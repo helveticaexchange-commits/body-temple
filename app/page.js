@@ -90,7 +90,7 @@ export default function HomePage() {
           <div className="flex justify-between items-center py-4">
             {/* Logo */}
             <div className="flex items-center space-x-2">
-              <Lotus className="h-8 w-8 text-primary" />
+              <Flower className="h-8 w-8 text-primary" />
               <span className="font-playfair text-xl font-semibold">Body Temple</span>
             </div>
 
