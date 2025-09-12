@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Calendar, Clock, Star, Gift, Users, MapPin, Phone, Mail } from 'lucide-react'
 import BookingFlow from '@/components/BookingFlow'
 
-// Luxury spa images with Persian-inspired design elements
+// Luxury spa images
 const images = {
   hero: 'https://images.stockcake.com/public/5/1/f/51f0d4fb-f9d5-4846-81c1-efce7004d07c_large/ornate-persian-bath-stockcake.jpg',
   spa1: 'https://images.pexels.com/photos/4156300/pexels-photo-4156300.jpeg',
@@ -38,21 +38,21 @@ export default function HomePage() {
         'nav.giftCards': 'Cartes Cadeaux',
         'nav.professionals': 'Professionnels',
         'nav.contact': 'Contact',
-        'hero.title': 'Temple du Corps',
+        'hero.title': 'Body Temple',
         'hero.subtitle': 'Massage & Spa',
-        'hero.tagline': 'Un sanctuaire de bien-être inspiré de la tradition persane',
-        'hero.description': 'Découvrez nos soins luxueux dans un cadre de 157 m² aux ambiances multisensorielles persanes.',
-        'booking.cta': 'Réserver un Soin',
+        'hero.slogan': 'Un sanctuaire. Une expérience. Un art.',
+        'hero.description': 'Découvrez nos soins luxueux dans un cadre de 157 m² dédié au bien-être et à la sérénité.',
+        'booking.cta': 'Réserver Maintenant',
         'booking.byTreatment': 'Réserver par Soin',
         'booking.byTime': 'Réserver par Horaire',
-        'booking.giftCard': 'Offrir une Carte Cadeau',
+        'booking.giftCard': 'Carte Cadeau',
         'treatments.title': 'Nos Soins',
         'treatments.massage': 'Massages',
         'treatments.facial': 'Soins du Visage',
         'treatments.signature': 'Soins Signature',
         'treatments.express': 'Soins Express',
         'rituals.title': 'Rituels Signature',
-        'rituals.subtitle': 'Expériences luxueuses combinant soins, sauna et cérémonie du thé persan',
+        'rituals.subtitle': 'Expériences luxueuses sur mesure',
         'memberships.title': 'Adhésions',
         'memberships.subtitle': 'Profitez de soins réguliers avec nos forfaits avantageux',
         'professionals.title': 'Espace Professionnel',
@@ -72,19 +72,19 @@ export default function HomePage() {
         'nav.contact': 'Contact',
         'hero.title': 'Body Temple',
         'hero.subtitle': 'Massage & Spa',
-        'hero.tagline': 'A wellness sanctuary inspired by Persian tradition',
-        'hero.description': 'Discover luxury treatments in our 157 m² facility with Persian multisensory ambiances.',
-        'booking.cta': 'Book a Treatment',
+        'hero.slogan': 'A sanctuary. An experience. An art.',
+        'hero.description': 'Discover luxury treatments in our 157 m² space dedicated to wellness and serenity.',
+        'booking.cta': 'Book Now',
         'booking.byTreatment': 'Book by Treatment',
         'booking.byTime': 'Book by Time',
-        'booking.giftCard': 'Give a Gift Card',
+        'booking.giftCard': 'Gift Card',
         'treatments.title': 'Our Treatments',
         'treatments.massage': 'Massages',
         'treatments.facial': 'Facials',
         'treatments.signature': 'Signature Treatments',
         'treatments.express': 'Express Treatments',
         'rituals.title': 'Signature Rituals',
-        'rituals.subtitle': 'Luxury experiences combining treatments, sauna and Persian tea ceremony',
+        'rituals.subtitle': 'Luxury experiences tailored for you',
         'memberships.title': 'Memberships',
         'memberships.subtitle': 'Enjoy regular treatments with our advantageous packages',
         'professionals.title': 'Professional Space',
@@ -135,8 +135,8 @@ export default function HomePage() {
         },
         {
           id: 3,
-          name: currentLanguage === 'fr' ? 'Soin du Visage Persan' : 'Persian Facial',
-          description: currentLanguage === 'fr' ? 'Soin signature aux ingrédients persans traditionnels' : 'Signature treatment with traditional Persian ingredients',
+          name: currentLanguage === 'fr' ? 'Soin du Visage Premium' : 'Premium Facial',
+          description: currentLanguage === 'fr' ? 'Soin signature aux ingrédients de luxe' : 'Signature treatment with luxury ingredients',
           durations: [{ duration: 75, price: 150 }],
           category: 'facial',
           image: images.spa3
@@ -166,16 +166,16 @@ export default function HomePage() {
       setRituals([
         {
           id: 1,
-          name: currentLanguage === 'fr' ? 'Rituel Royal Persan' : 'Royal Persian Ritual',
-          description: currentLanguage === 'fr' ? 'Sauna privé + Massage 90min + Cérémonie du thé' : 'Private sauna + 90min Massage + Tea ceremony',
+          name: currentLanguage === 'fr' ? 'Rituel Royal' : 'Royal Ritual',
+          description: currentLanguage === 'fr' ? 'Sauna privé + Massage 90min + Soins complémentaires' : 'Private sauna + 90min Massage + Complementary treatments',
           totalDuration: 150,
           totalPrice: 280,
           image: images.hero
         },
         {
           id: 2,
-          name: currentLanguage === 'fr' ? 'Rituel des Saisons' : 'Seasonal Ritual',
-          description: currentLanguage === 'fr' ? 'Soin adapté aux énergies saisonnières' : 'Treatment adapted to seasonal energies',
+          name: currentLanguage === 'fr' ? 'Rituel Détente' : 'Relaxation Ritual',
+          description: currentLanguage === 'fr' ? 'Soin complet adapté à vos besoins' : 'Complete treatment adapted to your needs',
           totalDuration: 120,
           totalPrice: 220,
           image: images.spa1
@@ -197,17 +197,17 @@ export default function HomePage() {
       setMemberships([
         {
           id: 1,
-          name: currentLanguage === 'fr' ? 'Or Persan' : 'Persian Gold',
+          name: currentLanguage === 'fr' ? 'Adhésion Gold' : 'Gold Membership',
           description: currentLanguage === 'fr' ? '10 séances de soins' : '10 treatment sessions',
           price: 1000,
-          benefits: currentLanguage === 'fr' ? ['10% de réduction', 'Priorité de réservation', 'Thé persan offert'] : ['10% discount', 'Booking priority', 'Complimentary Persian tea']
+          benefits: currentLanguage === 'fr' ? ['10% de réduction', 'Priorité de réservation', 'Accès privilégié'] : ['10% discount', 'Booking priority', 'Privileged access']
         },
         {
           id: 2,
-          name: currentLanguage === 'fr' ? 'Platine Royal' : 'Royal Platinum',
+          name: currentLanguage === 'fr' ? 'Adhésion Platinum' : 'Platinum Membership',
           description: currentLanguage === 'fr' ? 'Adhésion VIP unlimited' : 'VIP unlimited membership',
           price: 2500,
-          benefits: currentLanguage === 'fr' ? ['Soins illimités', '20% de réduction', 'Accès sauna privé', 'Cérémonie thé incluse'] : ['Unlimited treatments', '20% discount', 'Private sauna access', 'Tea ceremony included']
+          benefits: currentLanguage === 'fr' ? ['Soins illimités', '20% de réduction', 'Accès sauna privé', 'Services exclusifs'] : ['Unlimited treatments', '20% discount', 'Private sauna access', 'Exclusive services']
         }
       ])
     }
@@ -224,17 +224,19 @@ export default function HomePage() {
       <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-persian-blue to-persian-green rounded-full"></div>
-              <span className="text-xl font-bold text-persian-blue">{t('hero.title')}</span>
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-800 to-emerald-600 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold text-sm">BT</span>
+              </div>
+              <span className="text-xl font-bold text-blue-800">{t('hero.title')}</span>
             </div>
             
             <div className="hidden md:flex items-center space-x-6">
-              <a href="#treatments" className="text-slate-700 hover:text-persian-blue transition-colors">{t('nav.treatments')}</a>
-              <a href="#rituals" className="text-slate-700 hover:text-persian-blue transition-colors">{t('nav.rituals')}</a>
-              <a href="#memberships" className="text-slate-700 hover:text-persian-blue transition-colors">{t('nav.memberships')}</a>
-              <a href="#professionals" className="text-slate-700 hover:text-persian-blue transition-colors">{t('nav.professionals')}</a>
-              <a href="#contact" className="text-slate-700 hover:text-persian-blue transition-colors">{t('nav.contact')}</a>
+              <a href="#treatments" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.treatments')}</a>
+              <a href="#rituals" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.rituals')}</a>
+              <a href="#memberships" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.memberships')}</a>
+              <a href="#professionals" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.professionals')}</a>
+              <a href="#contact" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.contact')}</a>
             </div>
 
             <div className="flex items-center space-x-3">
@@ -242,12 +244,12 @@ export default function HomePage() {
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="text-xs"
+                className="text-sm font-medium"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
               <Button 
-                className="bg-persian-blue hover:bg-persian-blue/90"
+                className="btn-primary"
                 onClick={() => openBookingModal('treatment')}
               >
                 {t('booking.cta')}
@@ -259,31 +261,31 @@ export default function HomePage() {
 
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-black/30 z-10"></div>
+        <div className="absolute inset-0 bg-black/40 z-10"></div>
         <img 
           src={images.hero} 
-          alt="Persian bath interior"
+          alt="Luxury spa interior"
           className="absolute inset-0 w-full h-full object-cover"
         />
         
         <div className="relative z-20 text-center text-white max-w-4xl mx-auto px-4">
-          <h1 className="text-6xl md:text-8xl font-light mb-4 tracking-wider">
+          <h1 className="text-6xl md:text-8xl font-light mb-4 tracking-wider hero-text">
             {t('hero.title')}
           </h1>
-          <p className="text-2xl md:text-3xl font-light mb-2 text-gold-400">
+          <p className="text-2xl md:text-3xl font-light mb-6 text-yellow-400 hero-text">
             {t('hero.subtitle')}
           </p>
-          <p className="text-lg md:text-xl mb-8 font-light max-w-2xl mx-auto leading-relaxed">
-            {t('hero.tagline')}
+          <p className="text-lg md:text-xl mb-8 font-light max-w-2xl mx-auto leading-relaxed hero-text">
+            {t('hero.slogan')}
           </p>
-          <p className="text-base mb-12 max-w-xl mx-auto text-gray-200">
+          <p className="text-base mb-12 max-w-xl mx-auto text-gray-200 hero-text">
             {t('hero.description')}
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Button 
               size="lg" 
-              className="bg-persian-blue hover:bg-persian-blue/90 text-white px-8 py-4 text-lg"
+              className="btn-primary text-lg px-8 py-4"
               onClick={() => openBookingModal('treatment')}
             >
               <Calendar className="mr-2 h-5 w-5" />
@@ -292,8 +294,7 @@ export default function HomePage() {
             
             <Button 
               size="lg" 
-              variant="outline" 
-              className="border-white text-white hover:bg-white hover:text-persian-blue px-8 py-4 text-lg"
+              className="btn-secondary text-lg px-8 py-4"
               onClick={() => openBookingModal('time')}
             >
               <Clock className="mr-2 h-5 w-5" />
@@ -302,8 +303,7 @@ export default function HomePage() {
             
             <Button 
               size="lg" 
-              variant="outline" 
-              className="border-gold-400 text-gold-400 hover:bg-gold-400 hover:text-white px-8 py-4 text-lg"
+              className="btn-gold text-lg px-8 py-4"
             >
               <Gift className="mr-2 h-5 w-5" />
               {t('booking.giftCard')}
@@ -316,17 +316,17 @@ export default function HomePage() {
       <section id="treatments" className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-persian-blue mb-4">{t('treatments.title')}</h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-persian-blue to-persian-green mx-auto"></div>
+            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('treatments.title')}</h2>
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
           </div>
           
           <Tabs defaultValue="all" className="w-full">
             <TabsList className="grid w-full grid-cols-5 mb-12 bg-slate-100">
-              <TabsTrigger value="all">Tous</TabsTrigger>
-              <TabsTrigger value="massage">{t('treatments.massage')}</TabsTrigger>
-              <TabsTrigger value="facial">{t('treatments.facial')}</TabsTrigger>
-              <TabsTrigger value="signature">{t('treatments.signature')}</TabsTrigger>
-              <TabsTrigger value="express">{t('treatments.express')}</TabsTrigger>
+              <TabsTrigger value="all" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">Tous</TabsTrigger>
+              <TabsTrigger value="massage" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">{t('treatments.massage')}</TabsTrigger>
+              <TabsTrigger value="facial" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">{t('treatments.facial')}</TabsTrigger>
+              <TabsTrigger value="signature" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">{t('treatments.signature')}</TabsTrigger>
+              <TabsTrigger value="express" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">{t('treatments.express')}</TabsTrigger>
             </TabsList>
             
             <TabsContent value="all" className="space-y-0">
@@ -340,21 +340,21 @@ export default function HomePage() {
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute top-4 right-4">
-                        <Badge className="bg-persian-blue">{treatment.category}</Badge>
+                        <Badge className="bg-blue-800 text-white">{treatment.category}</Badge>
                       </div>
                     </div>
                     <CardContent className="p-6">
-                      <CardTitle className="text-xl mb-2 text-persian-blue">{treatment.name}</CardTitle>
-                      <CardDescription className="mb-4">{treatment.description}</CardDescription>
+                      <CardTitle className="text-xl mb-2 text-blue-800">{treatment.name}</CardTitle>
+                      <CardDescription className="mb-4 text-gray-600">{treatment.description}</CardDescription>
                       <div className="flex flex-wrap gap-2 mb-4">
                         {treatment.durations?.map(d => (
-                          <Badge key={d.duration} variant="outline" className="text-persian-green border-persian-green">
+                          <Badge key={d.duration} variant="outline" className="text-emerald-600 border-emerald-600">
                             {d.duration}min - CHF {d.price}
                           </Badge>
                         ))}
                       </div>
                       <Button 
-                        className="w-full bg-persian-blue hover:bg-persian-blue/90"
+                        className="w-full btn-primary"
                         onClick={() => openBookingModal('treatment')}
                       >
                         Réserver
@@ -369,12 +369,12 @@ export default function HomePage() {
       </section>
 
       {/* Signature Rituals Section */}
-      <section id="rituals" className="py-20 bg-gradient-to-br from-slate-50 to-persian-blue/5">
+      <section id="rituals" className="py-20 bg-gradient-to-br from-slate-50 to-blue-50/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-persian-blue mb-4">{t('rituals.title')}</h2>
+            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('rituals.title')}</h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-6">{t('rituals.subtitle')}</p>
-            <div className="w-24 h-1 bg-gradient-to-r from-persian-blue to-persian-green mx-auto"></div>
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
           </div>
           
           <div className="grid md:grid-cols-2 gap-8">
@@ -388,23 +388,23 @@ export default function HomePage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                   <div className="absolute bottom-4 left-4 text-white">
-                    <Badge className="bg-gold-500 text-black mb-2">Signature</Badge>
+                    <Badge className="bg-yellow-500 text-black mb-2 font-medium">Signature</Badge>
                     <h3 className="text-2xl font-light">{ritual.name}</h3>
                   </div>
                 </div>
                 <CardContent className="p-6">
-                  <CardDescription className="mb-4 text-lg">{ritual.description}</CardDescription>
+                  <CardDescription className="mb-4 text-lg text-gray-600">{ritual.description}</CardDescription>
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center text-slate-600">
                       <Clock className="h-4 w-4 mr-1" />
                       <span>{ritual.totalDuration} min</span>
                     </div>
-                    <div className="text-2xl font-bold text-persian-blue">
+                    <div className="text-2xl font-bold text-blue-800">
                       CHF {ritual.totalPrice}
                     </div>
                   </div>
                   <Button 
-                    className="w-full bg-gradient-to-r from-persian-blue to-persian-green hover:from-persian-blue/90 hover:to-persian-green/90"
+                    className="w-full bg-gradient-to-r from-blue-800 to-emerald-600 hover:from-blue-900 hover:to-emerald-700 text-white font-semibold py-3"
                     onClick={() => openBookingModal('treatment')}
                   >
                     Réserver ce Rituel
@@ -420,37 +420,37 @@ export default function HomePage() {
       <section id="memberships" className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-persian-blue mb-4">{t('memberships.title')}</h2>
+            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('memberships.title')}</h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-6">{t('memberships.subtitle')}</p>
-            <div className="w-24 h-1 bg-gradient-to-r from-persian-blue to-persian-green mx-auto"></div>
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
           </div>
           
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {memberships.map((membership, index) => (
-              <Card key={membership.id} className={`relative overflow-hidden hover:shadow-xl transition-shadow duration-300 ${index === 1 ? 'border-2 border-gold-400' : ''}`}>
+              <Card key={membership.id} className={`relative overflow-hidden hover:shadow-xl transition-shadow duration-300 ${index === 1 ? 'border-2 border-yellow-400' : ''}`}>
                 {index === 1 && (
                   <div className="absolute top-4 right-4">
-                    <Badge className="bg-gold-500 text-black">
+                    <Badge className="bg-yellow-500 text-black font-medium">
                       <Star className="h-3 w-3 mr-1" />
                       VIP
                     </Badge>
                   </div>
                 )}
                 <CardContent className="p-8">
-                  <CardTitle className="text-2xl mb-2 text-persian-blue">{membership.name}</CardTitle>
-                  <CardDescription className="mb-6 text-lg">{membership.description}</CardDescription>
-                  <div className="text-3xl font-bold text-persian-blue mb-6">
+                  <CardTitle className="text-2xl mb-2 text-blue-800">{membership.name}</CardTitle>
+                  <CardDescription className="mb-6 text-lg text-gray-600">{membership.description}</CardDescription>
+                  <div className="text-3xl font-bold text-blue-800 mb-6">
                     CHF {membership.price}
                   </div>
                   <ul className="space-y-3 mb-8">
                     {membership.benefits?.map((benefit, idx) => (
                       <li key={idx} className="flex items-center text-slate-600">
-                        <div className="w-2 h-2 bg-persian-green rounded-full mr-3"></div>
+                        <div className="w-2 h-2 bg-emerald-600 rounded-full mr-3"></div>
                         {benefit}
                       </li>
                     ))}
                   </ul>
-                  <Button className={`w-full ${index === 1 ? 'bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-black' : 'bg-persian-blue hover:bg-persian-blue/90'}`}>
+                  <Button className={`w-full font-semibold py-3 ${index === 1 ? 'bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-black' : 'btn-primary'}`}>
                     Choisir cette Adhésion
                   </Button>
                 </CardContent>
@@ -461,12 +461,12 @@ export default function HomePage() {
       </section>
 
       {/* Professionals Section */}
-      <section id="professionals" className="py-20 bg-gradient-to-br from-slate-50 to-persian-blue/5">
+      <section id="professionals" className="py-20 bg-gradient-to-br from-slate-50 to-blue-50/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-persian-blue mb-4">{t('professionals.title')}</h2>
+            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('professionals.title')}</h2>
             <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-6">{t('professionals.subtitle')}</p>
-            <div className="w-24 h-1 bg-gradient-to-r from-persian-blue to-persian-green mx-auto"></div>
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
           </div>
           
           <div className="max-w-4xl mx-auto">
@@ -474,26 +474,26 @@ export default function HomePage() {
               <CardContent className="p-8">
                 <div className="grid md:grid-cols-2 gap-8 items-center">
                   <div>
-                    <h3 className="text-2xl font-light text-persian-blue mb-4">Location de Cabines</h3>
+                    <h3 className="text-2xl font-light text-blue-800 mb-4">Location de Cabines</h3>
                     <ul className="space-y-3 text-slate-600">
                       <li className="flex items-center">
-                        <Users className="h-5 w-5 mr-3 text-persian-green" />
-                        Tarif horaire: CHF 30/heure
+                        <Users className="h-5 w-5 mr-3 text-emerald-600" />
+                        <span className="font-medium">Tarif horaire: CHF 30/heure</span>
                       </li>
                       <li className="flex items-center">
-                        <Calendar className="h-5 w-5 mr-3 text-persian-green" />
-                        Forfaits mensuels: CHF 400-500/mois
+                        <Calendar className="h-5 w-5 mr-3 text-emerald-600" />
+                        <span className="font-medium">Forfaits mensuels: CHF 400-500/mois</span>
                       </li>
                       <li className="flex items-center">
-                        <Star className="h-5 w-5 mr-3 text-persian-green" />
-                        Accès aux équipements premium
+                        <Star className="h-5 w-5 mr-3 text-emerald-600" />
+                        <span className="font-medium">Accès aux équipements premium</span>
                       </li>
                       <li className="flex items-center">
-                        <Gift className="h-5 w-5 mr-3 text-persian-green" />
-                        Ambiance persane authentique
+                        <Gift className="h-5 w-5 mr-3 text-emerald-600" />
+                        <span className="font-medium">Ambiance luxueuse et authentique</span>
                       </li>
                     </ul>
-                    <Button className="mt-6 bg-persian-blue hover:bg-persian-blue/90">
+                    <Button className="mt-6 btn-primary">
                       Candidater
                     </Button>
                   </div>
@@ -515,39 +515,39 @@ export default function HomePage() {
       <section id="contact" className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-persian-blue mb-4">{t('contact.title')}</h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-persian-blue to-persian-green mx-auto"></div>
+            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('contact.title')}</h2>
+            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
           </div>
           
           <div className="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto">
             <div>
-              <h3 className="text-2xl font-light text-persian-blue mb-6">Informations</h3>
+              <h3 className="text-2xl font-light text-blue-800 mb-6">Informations</h3>
               <div className="space-y-6">
                 <div className="flex items-start">
-                  <MapPin className="h-6 w-6 text-persian-green mr-4 mt-1" />
+                  <MapPin className="h-6 w-6 text-emerald-600 mr-4 mt-1" />
                   <div>
-                    <p className="font-medium">Adresse</p>
+                    <p className="font-medium text-slate-800">Adresse</p>
                     <p className="text-slate-600">157 m² de bien-être<br />Emplacement à préciser</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Phone className="h-6 w-6 text-persian-green mr-4 mt-1" />
+                  <Phone className="h-6 w-6 text-emerald-600 mr-4 mt-1" />
                   <div>
-                    <p className="font-medium">Téléphone</p>
+                    <p className="font-medium text-slate-800">Téléphone</p>
                     <p className="text-slate-600">+41 XX XXX XX XX</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Mail className="h-6 w-6 text-persian-green mr-4 mt-1" />
+                  <Mail className="h-6 w-6 text-emerald-600 mr-4 mt-1" />
                   <div>
-                    <p className="font-medium">Email</p>
+                    <p className="font-medium text-slate-800">Email</p>
                     <p className="text-slate-600">info@bodytemple.com</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Clock className="h-6 w-6 text-persian-green mr-4 mt-1" />
+                  <Clock className="h-6 w-6 text-emerald-600 mr-4 mt-1" />
                   <div>
-                    <p className="font-medium">Horaires</p>
+                    <p className="font-medium text-slate-800">Horaires</p>
                     <p className="text-slate-600">
                       Lun-Ven: 9h00-19h00<br />
                       Sam: 9h00-17h00<br />
@@ -557,43 +557,43 @@ export default function HomePage() {
                 </div>
               </div>
               
-              <Button className="mt-8 bg-persian-green hover:bg-persian-green/90">
+              <Button className="mt-8 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6">
                 <Phone className="h-4 w-4 mr-2" />
                 WhatsApp
               </Button>
             </div>
             
             <div>
-              <h3 className="text-2xl font-light text-persian-blue mb-6">Nous Contacter</h3>
+              <h3 className="text-2xl font-light text-blue-800 mb-6">Nous Contacter</h3>
               <div className="space-y-4">
                 <div className="grid md:grid-cols-2 gap-4">
                   <input 
                     type="text" 
                     placeholder="Prénom"
-                    className="px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-persian-blue/20 focus:border-persian-blue"
+                    className="px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-800"
                   />
                   <input 
                     type="text" 
                     placeholder="Nom"
-                    className="px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-persian-blue/20 focus:border-persian-blue"
+                    className="px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-800"
                   />
                 </div>
                 <input 
                   type="email" 
                   placeholder="Email"
-                  className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-persian-blue/20 focus:border-persian-blue"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-800"
                 />
                 <input 
                   type="tel" 
                   placeholder="Téléphone"
-                  className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-persian-blue/20 focus:border-persian-blue"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-800"
                 />
                 <textarea 
                   placeholder="Message"
                   rows="5"
-                  className="w-full px-4 py-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-persian-blue/20 focus:border-persian-blue resize-none"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 resize-none text-slate-800"
                 ></textarea>
-                <Button className="w-full bg-persian-blue hover:bg-persian-blue/90">
+                <Button className="w-full btn-primary">
                   Envoyer le Message
                 </Button>
               </div>
@@ -607,12 +607,14 @@ export default function HomePage() {
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 bg-gradient-to-br from-persian-blue to-persian-green rounded-full"></div>
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-800 to-emerald-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">BT</span>
+                </div>
                 <span className="text-xl font-bold">{t('hero.title')}</span>
               </div>
               <p className="text-slate-400 text-sm">
-                {t('hero.tagline')}
+                {t('hero.slogan')}
               </p>
             </div>
             
