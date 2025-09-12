@@ -246,9 +246,16 @@ class BodyTempleSpaAPITester:
         response = self.make_request("GET", "/availability")
         
         if response and response.status_code == 400:
-            self.log_result("Availability Error Handling", True, "Correctly returns 400 for missing date")
+            try:
+                error_data = response.json()
+                if "error" in error_data:
+                    self.log_result("Availability Error Handling", True, "Correctly returns 400 for missing date")
+                else:
+                    self.log_result("Availability Error Handling", False, "400 response should include error message")
+            except json.JSONDecodeError:
+                self.log_result("Availability Error Handling", True, "Correctly returns 400 for missing date")
         else:
-            self.log_result("Availability Error Handling", False, "Should return 400 for missing date")
+            self.log_result("Availability Error Handling", False, f"Should return 400 for missing date, got {response.status_code if response else 'No response'}")
         
         return True
     
