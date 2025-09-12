@@ -236,25 +236,25 @@ export default function HomePage() {
               </div>
             </div>
             
-            <div className="hidden md:flex items-center space-x-6">
-              <a href="#treatments" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.treatments')}</a>
-              <a href="#rituals" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.rituals')}</a>
-              <a href="#memberships" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.memberships')}</a>
-              <a href="#professionals" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.professionals')}</a>
-              <a href="#contact" className="text-slate-700 hover:text-blue-800 transition-colors font-medium">{t('nav.contact')}</a>
+            <div className="hidden md:flex items-center space-x-8">
+              <a href="#treatments" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.treatments')}</a>
+              <a href="#rituals" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.rituals')}</a>
+              <a href="#memberships" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.memberships')}</a>
+              <a href="#professionals" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.professionals')}</a>
+              <a href="#contact" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.contact')}</a>
             </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-4">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="text-sm font-medium"
+                className="text-sm font-medium text-gray-600 hover:text-bt-royal-blue"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
               <Button 
-                className="btn-primary"
+                className="btn-luxury-primary"
                 onClick={() => openBookingModal('treatment')}
               >
                 {t('booking.cta')}
