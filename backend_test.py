@@ -59,7 +59,8 @@ class BodyTempleSpaAPITester:
                 
             return response
         except requests.exceptions.RequestException as e:
-            return None, str(e)
+            print(f"Request failed for {method} {url}: {str(e)}")
+            return None
     
     def test_root_endpoint(self):
         """Test root API endpoint"""
