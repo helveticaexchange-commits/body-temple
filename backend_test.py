@@ -52,6 +52,8 @@ class BodyTempleSpaAPITester:
                 response = requests.put(url, json=data, params=params, headers=default_headers, timeout=30)
             elif method.upper() == "DELETE":
                 response = requests.delete(url, params=params, headers=default_headers, timeout=30)
+            elif method.upper() == "OPTIONS":
+                response = requests.options(url, params=params, headers=default_headers, timeout=30)
             else:
                 raise ValueError(f"Unsupported HTTP method: {method}")
                 
