@@ -24,8 +24,9 @@ model User {
   updatedAt   DateTime @updatedAt
   
   // Relations
-  bookings         Booking[]
-  therapistProfile Therapist?
+  bookings           Booking[]
+  therapistProfile   Therapist?
+  professionalProfile Professional?
   giftCardsPurchased GiftCard[] @relation("GiftCardPurchaser")
   giftCardsReceived  GiftCard[] @relation("GiftCardRecipient")
   membershipTiers    Membership[]
