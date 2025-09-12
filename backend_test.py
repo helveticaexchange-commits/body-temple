@@ -468,25 +468,46 @@ class BodyTempleSpaAPITester:
         response = self.make_request("GET", "/non-existent-route")
         
         if response and response.status_code == 404:
-            self.log_result("404 Error Handling", True, "Correctly returns 404 for non-existent routes")
+            try:
+                error_data = response.json()
+                if "error" in error_data:
+                    self.log_result("404 Error Handling", True, "Correctly returns 404 for non-existent routes")
+                else:
+                    self.log_result("404 Error Handling", False, "404 response should include error message")
+            except json.JSONDecodeError:
+                self.log_result("404 Error Handling", True, "Correctly returns 404 for non-existent routes")
         else:
-            self.log_result("404 Error Handling", False, "Should return 404 for non-existent routes")
+            self.log_result("404 Error Handling", False, f"Should return 404 for non-existent routes, got {response.status_code if response else 'No response'}")
         
         # Test 404 for non-existent user
         response = self.make_request("GET", "/users/non-existent-id")
         
         if response and response.status_code == 404:
-            self.log_result("User 404 Handling", True, "Correctly returns 404 for non-existent user")
+            try:
+                error_data = response.json()
+                if "error" in error_data:
+                    self.log_result("User 404 Handling", True, "Correctly returns 404 for non-existent user")
+                else:
+                    self.log_result("User 404 Handling", False, "404 response should include error message")
+            except json.JSONDecodeError:
+                self.log_result("User 404 Handling", True, "Correctly returns 404 for non-existent user")
         else:
-            self.log_result("User 404 Handling", False, "Should return 404 for non-existent user")
+            self.log_result("User 404 Handling", False, f"Should return 404 for non-existent user, got {response.status_code if response else 'No response'}")
         
         # Test 404 for non-existent gift card
         response = self.make_request("GET", "/gift-cards/INVALID-CODE")
         
         if response and response.status_code == 404:
-            self.log_result("Gift Card 404 Handling", True, "Correctly returns 404 for invalid gift card code")
+            try:
+                error_data = response.json()
+                if "error" in error_data:
+                    self.log_result("Gift Card 404 Handling", True, "Correctly returns 404 for invalid gift card code")
+                else:
+                    self.log_result("Gift Card 404 Handling", False, "404 response should include error message")
+            except json.JSONDecodeError:
+                self.log_result("Gift Card 404 Handling", True, "Correctly returns 404 for invalid gift card code")
         else:
-            self.log_result("Gift Card 404 Handling", False, "Should return 404 for invalid gift card code")
+            self.log_result("Gift Card 404 Handling", False, f"Should return 404 for invalid gift card code, got {response.status_code if response else 'No response'}")
         
         return True
     
