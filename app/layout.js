@@ -1,7 +1,8 @@
-import { Inter } from "next/font/google"
+import { Inter, Playfair_Display } from "next/font/google"
 import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"] })
+const playfair = Playfair_Display({ subsets: ["latin"] })
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
@@ -58,7 +59,14 @@ export default function RootLayout({ children }) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Body Temple" />
       </head>
-      <body className={inter.className}>{children}</body>
+      <body className={`${inter.className} ${playfair.variable} antialiased`}>
+        <style jsx global>{`
+          :root {
+            --font-playfair: ${playfair.style.fontFamily};
+          }
+        `}</style>
+        {children}
+      </body>
     </html>
   )
 }
