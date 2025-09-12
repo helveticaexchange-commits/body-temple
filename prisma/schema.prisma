@@ -1,15 +1,538 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
-  output   = "../lib/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// User Management
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  phone         String?
+  firstName     String
+  lastName      String
+  dateOfBirth   DateTime?
+  language      String   @default("en") // "en" or "fr"
+  role          UserRole @default(CLIENT)
+  status        UserStatus @default(ACTIVE)
+  emailVerified Boolean  @default(false)
+  phoneVerified Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relationships
+  bookings           Booking[]
+  memberships        Membership[]
+  giftCards          GiftCard[]
+  referrals          Referral[] @relation("ReferrerUser")
+  referredBy         Referral[] @relation("ReferredUser")
+  loyaltyPoints      LoyaltyPoint[]
+  notifications      Notification[]
+  professionalProfile ProfessionalProfile?
+  
+  @@map("users")
+}
+
+enum UserRole {
+  CLIENT
+  PROFESSIONAL
+  STAFF
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  PENDING_APPROVAL
+}
+
+// Professional Module
+model ProfessionalProfile {
+  id          String @id @default(uuid())
+  userId      String @unique
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  businessName     String
+  description      String?
+  specializations  String[]
+  certifications   String[]
+  hourlyRate       Decimal  @default(30.00) @db.Decimal(10, 2)
+  monthlyRate      Decimal  @default(450.00) @db.Decimal(10, 2)
+  isApproved       Boolean  @default(false)
+  profileVisible   Boolean  @default(false)
+  
+  // Professional bookings
+  cabinBookings    CabinBooking[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("professional_profiles")
+}
+
+// Treatment System
+model TreatmentCategory {
+  id        String      @id @default(uuid())
+  name      String
+  nameEn    String
+  nameFr    String
+  icon      String?
+  order     Int         @default(0)
+  isActive  Boolean     @default(true)
+  
+  treatments Treatment[]
+  
+  @@map("treatment_categories")
+}
+
+model Treatment {
+  id          String   @id @default(uuid())
+  name        String
+  nameEn      String
+  nameFr      String
+  description String?
+  descriptionEn String?
+  descriptionFr String?
+  
+  categoryId  String
+  category    TreatmentCategory @relation(fields: [categoryId], references: [id])
+  
+  durations   TreatmentDuration[]
+  tags        String[]
+  isActive    Boolean  @default(true)
+  isSignature Boolean  @default(false)
+  order       Int      @default(0)
+  
+  bookings    Booking[]
+  rituals     SignatureRitual[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("treatments")
+}
+
+model TreatmentDuration {
+  id          String   @id @default(uuid())
+  treatmentId String
+  treatment   Treatment @relation(fields: [treatmentId], references: [id], onDelete: Cascade)
+  
+  duration    Int      // minutes
+  price       Decimal  @db.Decimal(10, 2)
+  
+  @@unique([treatmentId, duration])
+  @@map("treatment_durations")
+}
+
+model SignatureRitual {
+  id          String @id @default(uuid())
+  name        String
+  nameEn      String
+  nameFr      String
+  description String?
+  descriptionEn String?
+  descriptionFr String?
+  
+  treatments  Treatment[]
+  totalPrice  Decimal @db.Decimal(10, 2)
+  duration    Int // total minutes
+  isActive    Boolean @default(true)
+  
+  bookings    Booking[]
+  
+  @@map("signature_rituals")
+}
+
+// Cabin & Therapist System  
+model Cabin {
+  id       String @id @default(uuid())
+  name     String
+  nameEn   String
+  nameFr   String
+  capacity Int    @default(1)
+  amenities String[]
+  isActive Boolean @default(true)
+  
+  bookings      Booking[]
+  cabinBookings CabinBooking[]
+  availability  CabinAvailability[]
+  
+  @@map("cabins")
+}
+
+model CabinAvailability {
+  id      String @id @default(uuid())
+  cabinId String
+  cabin   Cabin  @relation(fields: [cabinId], references: [id], onDelete: Cascade)
+  
+  dayOfWeek Int // 0 = Sunday, 1 = Monday, etc.
+  startTime String // "09:00"
+  endTime   String // "18:00"
+  isActive  Boolean @default(true)
+  
+  @@unique([cabinId, dayOfWeek])
+  @@map("cabin_availability")
+}
+
+model Therapist {
+  id          String @id @default(uuid())
+  firstName   String
+  lastName    String
+  email       String @unique
+  phone       String?
+  specializations String[]
+  bio         String?
+  bioEn       String?
+  bioFr       String?
+  isActive    Boolean @default(true)
+  
+  bookings Booking[]
+  availability TherapistAvailability[]
+  
+  @@map("therapists")
+}
+
+model TherapistAvailability {
+  id          String @id @default(uuid())
+  therapistId String
+  therapist   Therapist @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+  
+  dayOfWeek Int // 0 = Sunday, 1 = Monday, etc.
+  startTime String // "09:00"
+  endTime   String // "18:00" 
+  isActive  Boolean @default(true)
+  
+  @@unique([therapistId, dayOfWeek])
+  @@map("therapist_availability")
+}
+
+// Booking System
+model Booking {
+  id          String @id @default(uuid())
+  userId      String
+  user        User   @relation(fields: [userId], references: [id])
+  
+  // Treatment booking
+  treatmentId String?
+  treatment   Treatment? @relation(fields: [treatmentId], references: [id])
+  
+  // Ritual booking
+  ritualId    String?
+  ritual      SignatureRitual? @relation(fields: [ritualId], references: [id])
+  
+  therapistId String?
+  therapist   Therapist? @relation(fields: [therapistId], references: [id])
+  
+  cabinId     String
+  cabin       Cabin @relation(fields: [cabinId], references: [id])
+  
+  bookingDate DateTime
+  startTime   String // "14:30"
+  duration    Int    // minutes
+  endTime     String // calculated
+  
+  basePrice   Decimal @db.Decimal(10, 2)
+  addOnsPrice Decimal @default(0) @db.Decimal(10, 2)
+  totalPrice  Decimal @db.Decimal(10, 2)
+  
+  status      BookingStatus @default(CONFIRMED)
+  paymentStatus PaymentStatus @default(PENDING)
+  
+  notes       String?
+  addOns      Json[] // Array of add-on services
+  
+  paymentTransactions PaymentTransaction[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("bookings")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+// Professional Cabin Bookings
+model CabinBooking {
+  id              String @id @default(uuid())
+  professionalId  String
+  professional    ProfessionalProfile @relation(fields: [professionalId], references: [id])
+  
+  cabinId         String
+  cabin           Cabin @relation(fields: [cabinId], references: [id])
+  
+  bookingType     CabinBookingType
+  bookingDate     DateTime?  // for hourly bookings
+  startTime       String?    // for hourly bookings
+  duration        Int?       // minutes, for hourly bookings
+  
+  // Monthly recurring booking
+  recurringStartDate DateTime? // for monthly bookings
+  recurringEndDate   DateTime? // for monthly bookings
+  
+  price           Decimal @db.Decimal(10, 2)
+  status          BookingStatus @default(CONFIRMED)
+  paymentStatus   PaymentStatus @default(PENDING)
+  
+  paymentTransactions PaymentTransaction[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("cabin_bookings")
+}
+
+enum CabinBookingType {
+  HOURLY
+  MONTHLY
+}
+
+// Payment System
+model PaymentTransaction {
+  id            String @id @default(uuid())
+  sessionId     String @unique
+  paymentId     String?
+  
+  userId        String
+  userEmail     String
+  amount        Decimal @db.Decimal(10, 2)
+  currency      String @default("CHF")
+  
+  paymentStatus PaymentStatus @default(PENDING)
+  status        String @default("initiated")
+  metadata      Json?
+  
+  // Link to bookings
+  bookingId     String?
+  booking       Booking? @relation(fields: [bookingId], references: [id])
+  
+  cabinBookingId String?
+  cabinBooking   CabinBooking? @relation(fields: [cabinBookingId], references: [id])
+  
+  // Link to purchases
+  membershipId  String?
+  membership    Membership? @relation(fields: [membershipId], references: [id])
+  
+  giftCardId    String?
+  giftCard      GiftCard? @relation(fields: [giftCardId], references: [id])
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("payment_transactions")
+}
+
+// Membership System
+model MembershipTier {
+  id          String @id @default(uuid())
+  name        String
+  nameEn      String
+  nameFr      String
+  description String?
+  descriptionEn String?
+  descriptionFr String?
+  
+  price       Decimal @db.Decimal(10, 2)
+  sessions    Int     // number of sessions included
+  validityDays Int    @default(365) // how long membership is valid
+  
+  benefits    Json    // array of benefits
+  isActive    Boolean @default(true)
+  order       Int     @default(0)
+  
+  memberships Membership[]
+  
+  @@map("membership_tiers")
+}
+
+model Membership {
+  id       String @id @default(uuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+  
+  tierId   String
+  tier     MembershipTier @relation(fields: [tierId], references: [id])
+  
+  sessionsRemaining Int
+  purchaseDate      DateTime @default(now())
+  expiryDate        DateTime
+  isActive          Boolean  @default(true)
+  
+  qrCode   String @unique // Generated QR code for membership
+  
+  paymentTransactions PaymentTransaction[]
+  
+  @@map("memberships")
+}
+
+// Gift Card System
+model GiftCard {
+  id          String @id @default(uuid())
+  code        String @unique
+  qrCode      String @unique
+  
+  purchasedBy String?
+  purchaser   User?  @relation(fields: [purchasedBy], references: [id])
+  
+  amount      Decimal @db.Decimal(10, 2)
+  balance     Decimal @db.Decimal(10, 2) // remaining balance
+  
+  recipientEmail String?
+  recipientName  String?
+  message        String?
+  
+  isActive    Boolean  @default(true)
+  expiryDate  DateTime?
+  
+  // Usage tracking
+  usages      GiftCardUsage[]
+  
+  paymentTransactions PaymentTransaction[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("gift_cards")
+}
+
+model GiftCardUsage {
+  id         String @id @default(uuid())
+  giftCardId String
+  giftCard   GiftCard @relation(fields: [giftCardId], references: [id])
+  
+  usedBy     String
+  amount     Decimal @db.Decimal(10, 2)
+  usedFor    String // description of what it was used for
+  
+  createdAt DateTime @default(now())
+  
+  @@map("gift_card_usage")
+}
+
+// Loyalty & Referral System
+model LoyaltyPoint {
+  id      String @id @default(uuid())
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+  
+  points  Int
+  reason  String // "booking", "referral", "birthday", etc.
+  bookingId String? // if earned from booking
+  
+  createdAt DateTime @default(now())
+  
+  @@map("loyalty_points")
+}
+
+model Referral {
+  id          String @id @default(uuid())
+  referrerId  String
+  referrer    User   @relation("ReferrerUser", fields: [referrerId], references: [id])
+  
+  referredId  String
+  referred    User   @relation("ReferredUser", fields: [referredId], references: [id])
+  
+  code        String @unique
+  discountAmount Decimal @db.Decimal(10, 2) // discount given to both
+  
+  isUsed      Boolean @default(false)
+  usedAt      DateTime?
+  
+  createdAt DateTime @default(now())
+  
+  @@map("referrals")
+}
+
+// Notification System
+model Notification {
+  id      String @id @default(uuid())
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+  
+  type    NotificationType
+  title   String
+  titleEn String
+  titleFr String
+  message String
+  messageEn String
+  messageFr String
+  
+  isRead  Boolean @default(false)
+  sentAt  DateTime @default(now())
+  
+  // Email/SMS tracking
+  emailSent Boolean @default(false)
+  smsSent   Boolean @default(false)
+  
+  @@map("notifications")
+}
+
+enum NotificationType {
+  BOOKING_CONFIRMATION
+  BOOKING_REMINDER
+  BOOKING_CANCELLED
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  MEMBERSHIP_EXPIRING
+  GIFT_CARD_RECEIVED
+  REFERRAL_REWARD
+  SYSTEM_ANNOUNCEMENT
+}
+
+// Blog/CMS System
+model BlogPost {
+  id        String @id @default(uuid())
+  slug      String @unique
+  
+  title     String
+  titleEn   String
+  titleFr   String
+  
+  content   String
+  contentEn String
+  contentFr String
+  
+  excerpt   String?
+  excerptEn String?
+  excerptFr String?
+  
+  featuredImage String?
+  tags      String[]
+  
+  isPublished Boolean @default(false)
+  publishedAt DateTime?
+  
+  authorId  String // admin user who created
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("blog_posts")
+}
+
+// System Settings
+model SystemSetting {
+  id    String @id @default(uuid())
+  key   String @unique
+  value Json
+  
+  updatedAt DateTime @updatedAt
+  
+  @@map("system_settings")
 }
