@@ -287,30 +287,30 @@ export default function HomePage() {
             {t('hero.description')}
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
             <Button 
               size="lg" 
-              className="btn-primary text-lg px-8 py-4"
+              className="btn-luxury-primary text-lg px-10 py-4 shadow-2xl"
               onClick={() => openBookingModal('treatment')}
             >
-              <Calendar className="mr-2 h-5 w-5" />
+              <Calendar className="mr-3 h-6 w-6" />
               {t('booking.byTreatment')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-secondary text-lg px-8 py-4"
+              className="btn-luxury-outline text-lg px-10 py-4 shadow-2xl"
               onClick={() => openBookingModal('time')}
             >
-              <Clock className="mr-2 h-5 w-5" />
+              <Clock className="mr-3 h-6 w-6" />
               {t('booking.byTime')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-gold text-lg px-8 py-4"
+              className="btn-luxury-gold text-lg px-10 py-4 shadow-2xl"
             >
-              <Gift className="mr-2 h-5 w-5" />
+              <Gift className="mr-3 h-6 w-6" />
               {t('booking.giftCard')}
             </Button>
           </div>
