@@ -1,0 +1,97 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "submit": "Envoyer",
+    "cancel": "Annuler",
+    "save": "Sauvegarder",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "close": "Fermer"
+  },
+  "navigation": {
+    "home": "Accueil",
+    "treatments": "Nos Soins",
+    "rituals": "Rituels Signature",
+    "memberships": "Cartes & Abonnements",
+    "book": "Réserver",
+    "contact": "Contact",
+    "about": "À Propos",
+    "login": "Se Connecter",
+    "dashboard": "Tableau de Bord",
+    "admin": "Administration"
+  },
+  "hero": {
+    "slogan": "Un sanctuaire. Une expérience. Un art.",
+    "subtitle": "Plongez-vous dans le luxe d'inspiration persane où chaque toucher raconte une histoire et chaque moment devient un rituel sacré.",
+    "bookNow": "Réservez Votre Expérience",
+    "exploreTreatments": "Découvrir les Soins",
+    "viewOffers": "Offres Spéciales"
+  },
+  "treatments": {
+    "title": "Nos Soins",
+    "subtitle": "Découvrez notre collection de rituels de guérison et d'expériences transformatrices",
+    "categories": {
+      "body": "Soins du Corps",
+      "face": "Soins du Visage",
+      "express": "Soins Express",
+      "duo": "Soins en Couple"
+    },
+    "duration": "Durée",
+    "price": "Prix",
+    "bookTreatment": "Réserver ce Soin"
+  },
+  "booking": {
+    "title": "Réservez Votre Expérience",
+    "selectTreatment": "Sélectionner un Soin",
+    "selectDuration": "Choisir la Durée",
+    "selectDateTime": "Sélectionner Date & Heure",
+    "selectTherapist": "Choisir un Thérapeute",
+    "addOns": "Services Complémentaires",
+    "summary": "Résumé de Réservation",
+    "payment": "Paiement",
+    "confirmation": "Confirmation",
+    "totalPrice": "Prix Total",
+    "proceedToPayment": "Procéder au Paiement",
+    "confirmBooking": "Confirmer la Réservation"
+  },
+  "memberships": {
+    "title": "Abonnements & Cartes",
+    "subtitle": "Débloquez des avantages exclusifs et économisez sur votre parcours bien-être",
+    "benefits": "Avantages",
+    "purchaseMembership": "Acheter un Abonnement",
+    "sessions": "séances",
+    "validity": "Valable",
+    "days": "jours"
+  },
+  "dashboard": {
+    "welcome": "Bienvenue",
+    "upcomingBookings": "Réservations à Venir",
+    "bookingHistory": "Historique des Réservations",
+    "membership": "Mon Abonnement",
+    "loyaltyPoints": "Points de Fidélité",
+    "referrals": "Parrainages",
+    "profile": "Paramètres du Profil",
+    "noBookings": "Aucune réservation trouvée",
+    "bookingDetails": "Détails de la Réservation",
+    "rebook": "Réserver à Nouveau",
+    "cancel": "Annuler la Réservation",
+    "download": "Télécharger le Reçu"
+  },
+  "admin": {
+    "dashboard": "Tableau de Bord Admin",
+    "treatments": "Gérer les Soins",
+    "bookings": "Aperçu des Réservations",
+    "users": "Gestion des Utilisateurs",
+    "professionals": "Professionnels",
+    "cabins": "Cabines & Planification",
+    "memberships": "Abonnements",
+    "giftCards": "Cartes Cadeaux",
+    "reports": "Rapports & Analyses",
+    "settings": "Paramètres Système"
+  }
+}

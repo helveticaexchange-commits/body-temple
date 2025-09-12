@@ -1,0 +1,97 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "filter": "Filter",
+    "next": "Next",
+    "previous": "Previous",
+    "close": "Close"
+  },
+  "navigation": {
+    "home": "Home",
+    "treatments": "Our Treatments",
+    "rituals": "Signature Rituals",
+    "memberships": "Cards & Memberships",
+    "book": "Book Now",
+    "contact": "Contact",
+    "about": "About",
+    "login": "Sign In",
+    "dashboard": "Dashboard",
+    "admin": "Admin"
+  },
+  "hero": {
+    "slogan": "A sanctuary. An experience. An art.",
+    "subtitle": "Immerse yourself in Persian-inspired luxury where every touch tells a story and every moment becomes a sacred ritual.",
+    "bookNow": "Book Your Experience",
+    "exploreTreatments": "Explore Treatments",
+    "viewOffers": "Special Offers"
+  },
+  "treatments": {
+    "title": "Our Treatments",
+    "subtitle": "Discover our collection of healing rituals and transformative experiences",
+    "categories": {
+      "body": "Body Treatments",
+      "face": "Facial Treatments",
+      "express": "Express Treatments",
+      "duo": "Couple's Treatments"
+    },
+    "duration": "Duration",
+    "price": "Price",
+    "bookTreatment": "Book This Treatment"
+  },
+  "booking": {
+    "title": "Book Your Experience",
+    "selectTreatment": "Select Treatment",
+    "selectDuration": "Choose Duration",
+    "selectDateTime": "Select Date & Time",
+    "selectTherapist": "Choose Therapist",
+    "addOns": "Add-On Services",
+    "summary": "Booking Summary",
+    "payment": "Payment",
+    "confirmation": "Confirmation",
+    "totalPrice": "Total Price",
+    "proceedToPayment": "Proceed to Payment",
+    "confirmBooking": "Confirm Booking"
+  },
+  "memberships": {
+    "title": "Memberships & Cards",
+    "subtitle": "Unlock exclusive benefits and save on your wellness journey",
+    "benefits": "Benefits",
+    "purchaseMembership": "Purchase Membership",
+    "sessions": "sessions",
+    "validity": "Valid for",
+    "days": "days"
+  },
+  "dashboard": {
+    "welcome": "Welcome",
+    "upcomingBookings": "Upcoming Bookings",
+    "bookingHistory": "Booking History",
+    "membership": "My Membership",
+    "loyaltyPoints": "Loyalty Points",
+    "referrals": "Referrals",
+    "profile": "Profile Settings",
+    "noBookings": "No bookings found",
+    "bookingDetails": "Booking Details",
+    "rebook": "Book Again",
+    "cancel": "Cancel Booking",
+    "download": "Download Receipt"
+  },
+  "admin": {
+    "dashboard": "Admin Dashboard",
+    "treatments": "Manage Treatments",
+    "bookings": "Bookings Overview",
+    "users": "User Management",
+    "professionals": "Professionals",
+    "cabins": "Cabins & Schedule",
+    "memberships": "Memberships",
+    "giftCards": "Gift Cards",
+    "reports": "Reports & Analytics",
+    "settings": "System Settings"
+  }
+}
