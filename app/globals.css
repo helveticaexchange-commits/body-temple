@@ -4,6 +4,18 @@
 
 @layer base {
   :root {
+    /* Body Temple Luxury Color Palette - Based on Logo */
+    --bt-royal-blue: #1e3a8a;
+    --bt-gold: #d4af37;
+    --bt-gold-light: #f4e4aa;
+    --bt-emerald: #10b981;
+    --bt-emerald-dark: #059669;
+    --bt-navy: #1e293b;
+    --bt-cream: #fefdf8;
+    --bt-white: #ffffff;
+    --bt-gray-light: #f8fafc;
+    --bt-gray: #64748b;
+    
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -55,22 +67,153 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 }
 
-/* Custom styles for Body Temple Spa */
-.hero-text {
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+/* Body Temple Luxury Design System */
+.bt-royal-blue { color: var(--bt-royal-blue); }
+.bt-gold { color: var(--bt-gold); }
+.bt-emerald { color: var(--bt-emerald); }
+.bt-navy { color: var(--bt-navy); }
+
+.bg-bt-royal-blue { background-color: var(--bt-royal-blue); }
+.bg-bt-gold { background-color: var(--bt-gold); }
+.bg-bt-emerald { background-color: var(--bt-emerald); }
+.bg-bt-navy { background-color: var(--bt-navy); }
+.bg-bt-cream { background-color: var(--bt-cream); }
+
+/* Luxury Button Styles */
+.btn-luxury-primary {
+  @apply bg-bt-royal-blue hover:bg-bt-navy text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl border border-transparent;
 }
 
-.btn-primary {
-  @apply bg-blue-800 hover:bg-blue-900 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl;
+.btn-luxury-gold {
+  @apply bg-bt-gold hover:bg-yellow-600 text-bt-navy font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl;
 }
 
-.btn-secondary {
-  @apply bg-white hover:bg-gray-100 text-blue-800 font-semibold py-3 px-6 rounded-lg border-2 border-white transition-all duration-200 shadow-lg hover:shadow-xl;
+.btn-luxury-outline {
+  @apply bg-transparent hover:bg-bt-royal-blue text-bt-royal-blue hover:text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl border-2 border-bt-royal-blue;
 }
 
-.btn-gold {
-  @apply bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl;
+.btn-luxury-emerald {
+  @apply bg-bt-emerald hover:bg-bt-emerald-dark text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl;
+}
+
+/* Hero Text Shadows */
+.hero-text-shadow {
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+/* Luxury Card Styles */
+.card-luxury {
+  @apply bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100;
+}
+
+.card-luxury-gold {
+  @apply bg-gradient-to-br from-bt-cream to-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-bt-gold/20;
+}
+
+/* Progress Steps for Booking */
+.step-indicator {
+  @apply w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm transition-all duration-300;
+}
+
+.step-inactive {
+  @apply bg-gray-200 text-gray-600;
+}
+
+.step-active {
+  @apply bg-bt-royal-blue text-white shadow-lg;
+}
+
+.step-completed {
+  @apply bg-bt-gold text-bt-navy shadow-lg;
+}
+
+.step-connector {
+  @apply h-1 flex-1 transition-all duration-300;
+}
+
+.step-connector-inactive {
+  @apply bg-gray-200;
+}
+
+.step-connector-active {
+  @apply bg-bt-gold;
+}
+
+/* Luxury Gradients */
+.gradient-luxury {
+  background: linear-gradient(135deg, var(--bt-royal-blue) 0%, var(--bt-emerald) 100%);
+}
+
+.gradient-gold {
+  background: linear-gradient(135deg, var(--bt-gold) 0%, #f4e4aa 100%);
+}
+
+/* Booking Modal Improvements */
+.booking-modal {
+  @apply max-w-4xl max-h-[90vh] overflow-hidden;
+}
+
+.booking-content {
+  @apply max-h-[70vh] overflow-y-auto;
+}
+
+.booking-footer {
+  @apply sticky bottom-0 bg-white border-t border-gray-200 p-6 flex justify-between items-center;
+}
+
+/* Treatment Card Hover Effects */
+.treatment-card {
+  @apply transform hover:scale-105 transition-transform duration-300;
+}
+
+/* Luxury Typography */
+.heading-luxury {
+  @apply font-light tracking-wide;
+}
+
+.text-luxury {
+  @apply text-gray-600 leading-relaxed;
+}
+
+/* Animation for luxury feel */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+
+/* Custom scrollbar for luxury feel */
+.luxury-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.luxury-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.luxury-scroll::-webkit-scrollbar-thumb {
+  background: var(--bt-gold);
+  border-radius: 4px;
+}
+
+.luxury-scroll::-webkit-scrollbar-thumb:hover {
+  background: #b8941f;
 }

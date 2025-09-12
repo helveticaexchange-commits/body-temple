@@ -7,18 +7,17 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Calendar } from '@/components/ui/calendar'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { CalendarDays, Clock, User, MapPin, CreditCard, Gift, Check } from 'lucide-react'
+import { CalendarDays, Clock, User, MapPin, CreditCard, Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { format, addDays, isBefore, startOfDay } from 'date-fns'
 import { fr, enUS } from 'date-fns/locale'
 
 export default function BookingFlow({ isOpen, onClose, initialType = 'treatment', locale = 'fr' }) {
   // Booking flow state
   const [currentStep, setCurrentStep] = useState(1)
-  const [bookingType, setBookingType] = useState(initialType) // 'treatment' or 'time'
+  const [bookingType, setBookingType] = useState(initialType)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
@@ -41,18 +40,43 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   const [availableSlots, setAvailableSlots] = useState([])
   const [addOns, setAddOns] = useState([])
 
+  // Reset function when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      resetBookingFlow()
+      loadTreatments()
+      loadAddOns()
+    }
+  }, [isOpen])
+
+  const resetBookingFlow = () => {
+    setCurrentStep(1)
+    setSelectedTreatment(null)
+    setSelectedDuration(null)
+    setSelectedDate(null)
+    setSelectedSlot(null)
+    setSelectedAddOns([])
+    setCustomerInfo({
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      notes: ''
+    })
+    setError(null)
+    setAvailableSlots([])
+  }
+
   // Translation helper
   const t = (key) => {
     const translations = {
       fr: {
         'booking.title': 'Réservation',
-        'booking.byTreatment': 'Réserver par Soin',
-        'booking.byTime': 'Réserver par Horaire',
-        'booking.step1': 'Étape 1: Sélection',
-        'booking.step2': 'Étape 2: Date & Heure',
-        'booking.step3': 'Étape 3: Options',
-        'booking.step4': 'Étape 4: Informations',
-        'booking.step5': 'Étape 5: Confirmation',
+        'booking.step1': 'Sélection du soin',
+        'booking.step2': 'Date et heure',
+        'booking.step3': 'Options',
+        'booking.step4': 'Vos informations',
+        'booking.step5': 'Confirmation',
         'booking.selectTreatment': 'Choisissez votre soin',
         'booking.selectDuration': 'Choisissez la durée',
         'booking.selectDate': 'Choisissez une date',
@@ -72,18 +96,15 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         'form.email': 'Email',
         'form.phone': 'Téléphone',
         'form.notes': 'Notes (optionnel)',
-        'calendar.unavailable': 'Non disponible',
         'time.noSlots': 'Aucun créneau disponible pour cette date',
       },
       en: {
         'booking.title': 'Booking',
-        'booking.byTreatment': 'Book by Treatment',
-        'booking.byTime': 'Book by Time',
-        'booking.step1': 'Step 1: Selection',
-        'booking.step2': 'Step 2: Date & Time',
-        'booking.step3': 'Step 3: Options',
-        'booking.step4': 'Step 4: Information',
-        'booking.step5': 'Step 5: Confirmation',
+        'booking.step1': 'Select treatment',
+        'booking.step2': 'Date and time',
+        'booking.step3': 'Options',
+        'booking.step4': 'Your information',
+        'booking.step5': 'Confirmation',
         'booking.selectTreatment': 'Choose your treatment',
         'booking.selectDuration': 'Choose duration',
         'booking.selectDate': 'Choose a date',
@@ -103,20 +124,11 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         'form.email': 'Email',
         'form.phone': 'Phone',
         'form.notes': 'Notes (optional)',
-        'calendar.unavailable': 'Unavailable',
         'time.noSlots': 'No available slots for this date',
       }
     }
     return translations[locale]?.[key] || key
   }
-
-  // Load treatments on component mount
-  useEffect(() => {
-    if (isOpen) {
-      loadTreatments()
-      loadAddOns()
-    }
-  }, [isOpen])
 
   // Load available slots when date and treatment are selected
   useEffect(() => {
@@ -142,8 +154,6 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
 
   const loadAddOns = async () => {
     try {
-      // For now, create some sample add-ons
-      // In a real implementation, this would be an API call
       setAddOns([
         {
           id: 'addon-1',
@@ -153,7 +163,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         },
         {
           id: 'addon-2', 
-          name: locale === 'fr' ? 'Cérémonie du Thé Persan' : 'Persian Tea Ceremony',
+          name: locale === 'fr' ? 'Soins Complémentaires' : 'Complementary Treatments',
           price: 15,
           duration: 15
         },
@@ -275,7 +285,6 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       
       let userData
       if (userResponse.status === 409) {
-        // User exists, we could fetch it, but for now we'll use email as identifier
         userData = { id: 'temp-' + customerInfo.email }
       } else {
         userData = await userResponse.json()
@@ -312,8 +321,9 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       
       const booking = await bookingResponse.json()
       
-      // Success! Show confirmation or redirect
-      alert(t('booking.success'))
+      // Success!
+      alert('Réservation confirmée avec succès!')
+      resetBookingFlow()
       onClose()
       
     } catch (err) {
@@ -333,341 +343,381 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     return format(date, 'EEEE, MMMM d, yyyy', { locale: locale === 'fr' ? fr : enUS })
   }
 
-  // Check if date is available (not in the past, not too far in future)
   const isDateDisabled = (date) => {
     const today = startOfDay(new Date())
-    const maxDate = addDays(today, 60) // 60 days in advance
+    const maxDate = addDays(today, 60)
     return isBefore(date, today) || isBefore(maxDate, date)
+  }
+
+  const getStepClass = (stepNumber) => {
+    if (stepNumber < currentStep) return 'step-completed'
+    if (stepNumber === currentStep) return 'step-active'
+    return 'step-inactive'
+  }
+
+  const getConnectorClass = (stepNumber) => {
+    if (stepNumber < currentStep) return 'step-connector-active'
+    return 'step-connector-inactive'
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-2xl text-persian-blue flex items-center">
-            <CalendarDays className="mr-2 h-6 w-6" />
+      <DialogContent className="booking-modal">
+        <DialogHeader className="border-b border-gray-100 pb-6">
+          <DialogTitle className="text-3xl font-light bt-royal-blue text-center">
+            <CalendarDays className="inline-block mr-3 h-8 w-8" />
             {t('booking.title')}
           </DialogTitle>
-          <DialogDescription>
-            {bookingType === 'treatment' ? t('booking.byTreatment') : t('booking.byTime')}
+          <DialogDescription className="text-center text-gray-600 mt-2">
+            Body Temple Massage & Spa
           </DialogDescription>
         </DialogHeader>
 
-        {/* Progress indicator */}
-        <div className="flex items-center justify-between mb-6">
-          {[1, 2, 3, 4, 5].map((step) => (
-            <div key={step} className="flex items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                step <= currentStep 
-                  ? 'bg-persian-blue text-white' 
-                  : 'bg-gray-200 text-gray-600'
-              }`}>
+        {/* Progress Steps - Always Visible */}
+        <div className="flex items-center justify-between px-4 py-6 bg-bt-cream/30 rounded-lg">
+          {[1, 2, 3, 4, 5].map((step, index) => (
+            <div key={step} className="flex items-center flex-1">
+              <div className={`step-indicator ${getStepClass(step)}`}>
                 {step < currentStep ? <Check className="h-4 w-4" /> : step}
               </div>
-              {step < 5 && (
-                <div className={`w-12 h-1 ${
-                  step < currentStep ? 'bg-persian-blue' : 'bg-gray-200'
-                }`} />
+              {index < 4 && (
+                <div className={`step-connector ${getConnectorClass(step)}`} />
               )}
             </div>
           ))}
         </div>
 
-        {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded mb-4">
-            {error}
-          </div>
-        )}
-
-        {/* Step 1: Treatment Selection */}
-        {currentStep === 1 && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold mb-4">{t('booking.selectTreatment')}</h3>
-              
-              {loading ? (
-                <p>{t('common.loading')}</p>
-              ) : (
-                <div className="grid gap-4 max-h-96 overflow-y-auto">
-                  {treatments.map(treatment => (
-                    <Card 
-                      key={treatment.id}
-                      className={`cursor-pointer transition-all hover:shadow-md ${
-                        selectedTreatment?.id === treatment.id ? 'ring-2 ring-persian-blue bg-persian-blue/5' : ''
-                      }`}
-                      onClick={() => handleTreatmentSelect(treatment)}
-                    >
-                      <CardContent className="p-4">
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <h4 className="font-medium">{treatment.name}</h4>
-                            <p className="text-sm text-muted-foreground mb-2">{treatment.description}</p>
-                            <Badge variant="outline" className="mb-2">{treatment.category}</Badge>
-                            <div className="flex flex-wrap gap-2">
-                              {treatment.durations.map(d => (
-                                <Badge key={d.duration} variant="secondary" className="text-xs">
-                                  {d.duration}min - CHF {d.price}
-                                </Badge>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
+        <div className="booking-content luxury-scroll px-6">
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg mb-6">
+              {error}
             </div>
+          )}
 
-            {selectedTreatment && (
+          {/* Step 1: Treatment Selection */}
+          {currentStep === 1 && (
+            <div className="space-y-6 animate-fadeInUp">
               <div>
-                <h3 className="text-lg font-semibold mb-4">{t('booking.selectDuration')}</h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {selectedTreatment.durations.map(duration => (
-                    <Card 
-                      key={duration.duration}
-                      className={`cursor-pointer transition-all hover:shadow-md ${
-                        selectedDuration?.duration === duration.duration ? 'ring-2 ring-persian-blue bg-persian-blue/5' : ''
-                      }`}
-                      onClick={() => handleDurationSelect(duration)}
-                    >
-                      <CardContent className="p-4 text-center">
-                        <div className="text-lg font-bold">{duration.duration} min</div>
-                        <div className="text-persian-blue font-medium">CHF {duration.price}</div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Step 2: Date & Time Selection */}
-        {currentStep === 2 && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold mb-4">{t('booking.selectDate')}</h3>
-              <Calendar
-                mode="single"
-                selected={selectedDate}
-                onSelect={handleDateSelect}
-                disabled={isDateDisabled}
-                locale={locale === 'fr' ? fr : enUS}
-                className="rounded-md border"
-              />
-            </div>
-
-            {selectedDate && (
-              <div>
-                <h3 className="text-lg font-semibold mb-4">{t('booking.selectTime')}</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {formatDate(selectedDate)}
-                </p>
+                <h3 className="text-xl font-medium bt-royal-blue mb-6">{t('booking.selectTreatment')}</h3>
                 
                 {loading ? (
-                  <p>{t('common.loading')}</p>
-                ) : availableSlots.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-2 max-h-64 overflow-y-auto">
-                    {availableSlots.map((slot, index) => (
-                      <Card
-                        key={index}
-                        className={`cursor-pointer transition-all hover:shadow-md ${
-                          selectedSlot === slot ? 'ring-2 ring-persian-blue bg-persian-blue/5' : ''
-                        }`}
-                        onClick={() => handleSlotSelect(slot)}
+                  <div className="text-center py-12">
+                    <div className="animate-spin rounded-full h-12 w-12 border-4 border-bt-gold border-t-transparent mx-auto"></div>
+                    <p className="mt-4 text-gray-600">{t('common.loading')}</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-4 max-h-96 overflow-y-auto luxury-scroll">
+                    {treatments.map((treatment, index) => (
+                      <Card 
+                        key={treatment.id}
+                        className={`card-luxury treatment-card cursor-pointer ${
+                          selectedTreatment?.id === treatment.id ? 'ring-2 ring-bt-gold bg-bt-cream/30' : ''
+                        } stagger-${Math.min(index + 1, 3)}`}
+                        onClick={() => handleTreatmentSelect(treatment)}
                       >
-                        <CardContent className="p-3 text-center">
-                          <div className="font-medium">{formatTime(slot.startTime)}</div>
-                          <div className="text-xs text-muted-foreground">{slot.therapistName}</div>
+                        <CardContent className="p-6">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <h4 className="font-medium text-lg bt-navy mb-2">{treatment.name}</h4>
+                              <p className="text-gray-600 mb-4 leading-relaxed">{treatment.description}</p>
+                              <Badge variant="outline" className="bt-emerald border-bt-emerald mb-3">
+                                {treatment.category}
+                              </Badge>
+                              <div className="flex flex-wrap gap-2">
+                                {treatment.durations?.map(d => (
+                                  <Badge key={d.duration} className="bg-bt-gold/10 text-bt-navy border-bt-gold">
+                                    {d.duration}min - CHF {d.price}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
                         </CardContent>
                       </Card>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-muted-foreground">{t('time.noSlots')}</p>
                 )}
               </div>
-            )}
-          </div>
-        )}
 
-        {/* Step 3: Add-ons */}
-        {currentStep === 3 && (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold">{t('booking.addOns')}</h3>
-            
-            <div className="grid gap-4">
-              {addOns.map(addOn => (
-                <Card 
-                  key={addOn.id}
-                  className={`cursor-pointer transition-all hover:shadow-md ${
-                    selectedAddOns.find(item => item.id === addOn.id) ? 'ring-2 ring-persian-green bg-persian-green/5' : ''
-                  }`}
-                  onClick={() => handleAddOnToggle(addOn)}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <h4 className="font-medium">{addOn.name}</h4>
-                        {addOn.duration > 0 && (
-                          <p className="text-sm text-muted-foreground">{addOn.duration} min</p>
-                        )}
-                      </div>
-                      <div className="text-right">
-                        <div className="font-bold">CHF {addOn.price}</div>
-                        {selectedAddOns.find(item => item.id === addOn.id) && (
-                          <Check className="h-4 w-4 text-persian-green ml-auto" />
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Step 4: Customer Information */}
-        {currentStep === 4 && (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold">{t('booking.customerInfo')}</h3>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="firstName">{t('form.firstName')}</Label>
-                <Input
-                  id="firstName"
-                  value={customerInfo.firstName}
-                  onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="lastName">{t('form.lastName')}</Label>
-                <Input
-                  id="lastName"
-                  value={customerInfo.lastName}
-                  onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
-                  required
-                />
-              </div>
-            </div>
-            
-            <div>
-              <Label htmlFor="email">{t('form.email')}</Label>
-              <Input
-                id="email"
-                type="email"
-                value={customerInfo.email}
-                onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
-                required
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="phone">{t('form.phone')}</Label>
-              <Input
-                id="phone"
-                type="tel"
-                value={customerInfo.phone}
-                onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="notes">{t('form.notes')}</Label>
-              <Textarea
-                id="notes"
-                value={customerInfo.notes}
-                onChange={(e) => setCustomerInfo(prev => ({ ...prev, notes: e.target.value }))}
-                rows={3}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Step 5: Confirmation */}
-        {currentStep === 5 && (
-          <div className="space-y-6">
-            <h3 className="text-lg font-semibold">{t('booking.confirmation')}</h3>
-            
-            <Card className="bg-slate-50">
-              <CardContent className="p-6">
-                <h4 className="font-medium mb-4">{t('booking.summary')}</h4>
-                
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="font-medium">{t('booking.treatment')}:</span>
-                    <span>{selectedTreatment?.name}</span>
-                  </div>
-                  
-                  <div className="flex justify-between">
-                    <span className="font-medium">{t('booking.duration')}:</span>
-                    <span>{selectedDuration?.duration} min</span>
-                  </div>
-                  
-                  <div className="flex justify-between">
-                    <span className="font-medium">{t('booking.date')}:</span>
-                    <span>{selectedDate && formatDate(selectedDate)}</span>
-                  </div>
-                  
-                  <div className="flex justify-between">
-                    <span className="font-medium">{t('booking.time')}:</span>
-                    <span>{selectedSlot && formatTime(selectedSlot.startTime)}</span>
-                  </div>
-                  
-                  <div className="flex justify-between">
-                    <span className="font-medium">{t('booking.therapist')}:</span>
-                    <span>{selectedSlot?.therapistName}</span>
-                  </div>
-                  
-                  {selectedAddOns.length > 0 && (
-                    <div>
-                      <span className="font-medium">{t('booking.addOns')}:</span>
-                      {selectedAddOns.map(addOn => (
-                        <div key={addOn.id} className="flex justify-between ml-4">
-                          <span>• {addOn.name}</span>
-                          <span>CHF {addOn.price}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  
-                  <hr className="my-4" />
-                  
-                  <div className="flex justify-between text-lg font-bold">
-                    <span>{t('booking.total')}:</span>
-                    <span>CHF {calculateTotal()}</span>
+              {selectedTreatment && (
+                <div className="animate-fadeInUp stagger-2">
+                  <h3 className="text-xl font-medium bt-royal-blue mb-4">{t('booking.selectDuration')}</h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    {selectedTreatment.durations?.map(duration => (
+                      <Card 
+                        key={duration.duration}
+                        className={`card-luxury cursor-pointer text-center py-6 ${
+                          selectedDuration?.duration === duration.duration ? 'card-luxury-gold ring-2 ring-bt-gold' : ''
+                        }`}
+                        onClick={() => handleDurationSelect(duration)}
+                      >
+                        <CardContent className="p-4">
+                          <div className="text-2xl font-light bt-navy mb-2">{duration.duration} min</div>
+                          <div className="text-xl font-medium bt-gold">CHF {duration.price}</div>
+                        </CardContent>
+                      </Card>
+                    ))}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+              )}
+            </div>
+          )}
 
-        {/* Navigation buttons */}
-        <div className="flex justify-between pt-4">
+          {/* Step 2: Date & Time Selection */}
+          {currentStep === 2 && (
+            <div className="space-y-6 animate-fadeInUp">
+              <div>
+                <h3 className="text-xl font-medium bt-royal-blue mb-6">{t('booking.selectDate')}</h3>
+                <div className="flex justify-center">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={handleDateSelect}
+                    disabled={isDateDisabled}
+                    locale={locale === 'fr' ? fr : enUS}
+                    className="rounded-xl border border-gray-200 bg-white shadow-lg"
+                  />
+                </div>
+              </div>
+
+              {selectedDate && (
+                <div className="animate-fadeInUp stagger-2">
+                  <h3 className="text-xl font-medium bt-royal-blue mb-4">{t('booking.selectTime')}</h3>
+                  <p className="text-gray-600 mb-6 text-center">
+                    {formatDate(selectedDate)}
+                  </p>
+                  
+                  {loading ? (
+                    <div className="text-center py-12">
+                      <div className="animate-spin rounded-full h-12 w-12 border-4 border-bt-gold border-t-transparent mx-auto"></div>
+                      <p className="mt-4 text-gray-600">{t('common.loading')}</p>
+                    </div>
+                  ) : availableSlots.length > 0 ? (
+                    <div className="grid grid-cols-3 gap-3 max-h-64 overflow-y-auto luxury-scroll">
+                      {availableSlots.map((slot, index) => (
+                        <Card
+                          key={index}
+                          className={`card-luxury cursor-pointer text-center py-4 hover:shadow-lg ${
+                            selectedSlot === slot ? 'card-luxury-gold ring-2 ring-bt-gold' : ''
+                          }`}
+                          onClick={() => handleSlotSelect(slot)}
+                        >
+                          <CardContent className="p-3">
+                            <div className="font-medium text-lg bt-navy">{formatTime(slot.startTime)}</div>
+                            <div className="text-sm text-gray-600 mt-1">{slot.therapistName}</div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-12 text-gray-500">
+                      <Clock className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                      <p>{t('time.noSlots')}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Step 3: Add-ons */}
+          {currentStep === 3 && (
+            <div className="space-y-6 animate-fadeInUp">
+              <h3 className="text-xl font-medium bt-royal-blue mb-6">{t('booking.addOns')}</h3>
+              
+              <div className="grid gap-4">
+                {addOns.map((addOn, index) => (
+                  <Card 
+                    key={addOn.id}
+                    className={`card-luxury cursor-pointer ${
+                      selectedAddOns.find(item => item.id === addOn.id) ? 'card-luxury-gold ring-2 ring-bt-emerald' : ''
+                    } stagger-${Math.min(index + 1, 3)}`}
+                    onClick={() => handleAddOnToggle(addOn)}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <h4 className="font-medium text-lg bt-navy mb-1">{addOn.name}</h4>
+                          {addOn.duration > 0 && (
+                            <p className="text-sm text-gray-600">{addOn.duration} min</p>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xl font-medium bt-gold">CHF {addOn.price}</div>
+                          {selectedAddOns.find(item => item.id === addOn.id) && (
+                            <Check className="h-5 w-5 bt-emerald ml-auto mt-1" />
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Customer Information */}
+          {currentStep === 4 && (
+            <div className="space-y-6 animate-fadeInUp">
+              <h3 className="text-xl font-medium bt-royal-blue mb-6">{t('booking.customerInfo')}</h3>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="firstName" className="text-gray-700 font-medium">{t('form.firstName')}</Label>
+                  <Input
+                    id="firstName"
+                    value={customerInfo.firstName}
+                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
+                    className="mt-1 border-gray-300 focus:border-bt-royal-blue focus:ring-bt-royal-blue/20"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName" className="text-gray-700 font-medium">{t('form.lastName')}</Label>
+                  <Input
+                    id="lastName"
+                    value={customerInfo.lastName}
+                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
+                    className="mt-1 border-gray-300 focus:border-bt-royal-blue focus:ring-bt-royal-blue/20"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="email" className="text-gray-700 font-medium">{t('form.email')}</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={customerInfo.email}
+                  onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
+                  className="mt-1 border-gray-300 focus:border-bt-royal-blue focus:ring-bt-royal-blue/20"
+                  required
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="phone" className="text-gray-700 font-medium">{t('form.phone')}</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={customerInfo.phone}
+                  onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
+                  className="mt-1 border-gray-300 focus:border-bt-royal-blue focus:ring-bt-royal-blue/20"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="notes" className="text-gray-700 font-medium">{t('form.notes')}</Label>
+                <Textarea
+                  id="notes"
+                  value={customerInfo.notes}
+                  onChange={(e) => setCustomerInfo(prev => ({ ...prev, notes: e.target.value }))}
+                  className="mt-1 border-gray-300 focus:border-bt-royal-blue focus:ring-bt-royal-blue/20"
+                  rows={3}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Step 5: Confirmation */}
+          {currentStep === 5 && (
+            <div className="space-y-6 animate-fadeInUp">
+              <h3 className="text-xl font-medium bt-royal-blue mb-6">{t('booking.confirmation')}</h3>
+              
+              <Card className="card-luxury-gold">
+                <CardContent className="p-8">
+                  <h4 className="font-medium text-lg bt-navy mb-6">{t('booking.summary')}</h4>
+                  
+                  <div className="space-y-4">
+                    <div className="flex justify-between py-2 border-b border-bt-gold/20">
+                      <span className="font-medium text-gray-700">Soin:</span>
+                      <span className="bt-navy">{selectedTreatment?.name}</span>
+                    </div>
+                    
+                    <div className="flex justify-between py-2 border-b border-bt-gold/20">
+                      <span className="font-medium text-gray-700">Durée:</span>
+                      <span className="bt-navy">{selectedDuration?.duration} min</span>
+                    </div>
+                    
+                    <div className="flex justify-between py-2 border-b border-bt-gold/20">
+                      <span className="font-medium text-gray-700">Date:</span>
+                      <span className="bt-navy">{selectedDate && formatDate(selectedDate)}</span>
+                    </div>
+                    
+                    <div className="flex justify-between py-2 border-b border-bt-gold/20">
+                      <span className="font-medium text-gray-700">Heure:</span>
+                      <span className="bt-navy">{selectedSlot && formatTime(selectedSlot.startTime)}</span>
+                    </div>
+                    
+                    <div className="flex justify-between py-2 border-b border-bt-gold/20">
+                      <span className="font-medium text-gray-700">Thérapeute:</span>
+                      <span className="bt-navy">{selectedSlot?.therapistName}</span>
+                    </div>
+                    
+                    {selectedAddOns.length > 0 && (
+                      <div className="py-2 border-b border-bt-gold/20">
+                        <span className="font-medium text-gray-700">Options:</span>
+                        {selectedAddOns.map(addOn => (
+                          <div key={addOn.id} className="flex justify-between ml-4 mt-1">
+                            <span className="text-gray-600">• {addOn.name}</span>
+                            <span className="bt-navy">CHF {addOn.price}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    
+                    <div className="flex justify-between text-xl font-medium pt-4 border-t-2 border-bt-gold">
+                      <span className="bt-navy">{t('booking.total')}:</span>
+                      <span className="bt-gold">CHF {calculateTotal()}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+        </div>
+
+        {/* Footer with Navigation - Always Visible */}
+        <div className="booking-footer">
           <Button 
             variant="outline" 
             onClick={handleBack}
             disabled={currentStep === 1 || loading}
+            className="btn-luxury-outline"
           >
+            <ChevronLeft className="h-4 w-4 mr-2" />
             {t('common.back')}
           </Button>
           
-          <Button 
-            onClick={currentStep === 5 ? handleSubmit : handleNext}
-            disabled={
-              loading || 
-              (currentStep === 1 && (!selectedTreatment || !selectedDuration)) ||
-              (currentStep === 2 && (!selectedDate || !selectedSlot)) ||
-              (currentStep === 4 && (!customerInfo.firstName || !customerInfo.lastName || !customerInfo.email))
-            }
-            className="bg-persian-blue hover:bg-persian-blue/90"
-          >
-            {loading ? t('common.loading') : (currentStep === 5 ? t('booking.book') : t('common.next'))}
-          </Button>
+          <div className="flex items-center space-x-3">
+            <span className="text-sm text-gray-500">
+              Étape {currentStep} sur 5
+            </span>
+            
+            <Button 
+              onClick={currentStep === 5 ? handleSubmit : handleNext}
+              disabled={
+                loading || 
+                (currentStep === 1 && (!selectedTreatment || !selectedDuration)) ||
+                (currentStep === 2 && (!selectedDate || !selectedSlot)) ||
+                (currentStep === 4 && (!customerInfo.firstName || !customerInfo.lastName || !customerInfo.email))
+              }
+              className={currentStep === 5 ? "btn-luxury-gold" : "btn-luxury-primary"}
+            >
+              {loading ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                  {t('common.loading')}
+                </>
+              ) : (
+                <>
+                  {currentStep === 5 ? t('booking.book') : t('common.next')}
+                  {currentStep < 5 && <ChevronRight className="h-4 w-4 ml-2" />}
+                </>
+              )}
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
