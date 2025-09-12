@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcryptjs from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import BodyTempleAssistant from '@/lib/llm-assistant'
 
 // Helper function to get current user from token
 async function getCurrentUser(request) {
@@ -46,6 +47,7 @@ export async function GET(request) {
           treatments: '/api?path=treatments',
           bookings: '/api?path=bookings',
           memberships: '/api?path=memberships',
+          chat: '/api?path=chat',
           admin: '/api?path=admin'
         }
       })
@@ -65,6 +67,21 @@ export async function GET(request) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
       }
       return NextResponse.json({ user })
+    }
+    
+    // Body Temple Assistant Chat
+    if (path === 'chat/history') {
+      const sessionId = searchParams.get('sessionId')
+      if (!sessionId) {
+        return NextResponse.json({ error: 'Session ID is required' }, { status: 400 })
+      }
+      
+      // In a real implementation, you'd store chat history in the database
+      // For now, returning empty history
+      return NextResponse.json({ 
+        history: [],
+        sessionId 
+      })
     }
     
     // Treatment endpoints
@@ -345,6 +362,25 @@ export async function POST(request) {
   try {
     const body = await request.json()
     
+    // Body Temple Assistant Chat
+    if (path === 'chat') {
+      const { message, sessionId } = body
+      
+      if (!message) {
+        return NextResponse.json({ error: 'Message is required' }, { status: 400 })
+      }
+      
+      const assistant = new BodyTempleAssistant()
+      const result = await assistant.sendMessage(message, sessionId || `session_${Date.now()}`)
+      
+      return NextResponse.json({
+        response: result.response,
+        sessionId: result.sessionId,
+        success: result.success,
+        error: result.error
+      })
+    }
+    
     // Authentication
     if (path === 'auth/register') {
       const { email, firstName, lastName, phone, password } = body
@@ -358,8 +394,8 @@ export async function POST(request) {
         return NextResponse.json({ error: 'User already exists' }, { status: 400 })
       }
       
-      // Hash password
-      const hashedPassword = await bcryptjs.hash(password, 12)
+      // Hash password (though we're using magic links, kept for completeness)
+      const hashedPassword = await bcryptjs.hash(password || 'temp', 12)
       
       // Create user
       const user = await prisma.user.create({
