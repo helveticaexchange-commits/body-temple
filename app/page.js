@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Calendar, Clock, Star, Gift, Users, MapPin, Phone, Mail } from 'lucide-react'
+import BookingFlow from '@/components/BookingFlow'
 
 // Luxury spa images with Persian-inspired design elements
 const images = {
@@ -18,9 +18,14 @@ const images = {
 }
 
 export default function HomePage() {
-  const [selectedTreatment, setSelectedTreatment] = useState(null)
-  const [bookingType, setBookingType] = useState('treatment') // 'treatment' or 'time'
+  const [bookingModalOpen, setBookingModalOpen] = useState(false)
+  const [bookingType, setBookingType] = useState('treatment')
   const [currentLanguage, setCurrentLanguage] = useState('fr')
+  
+  // Sample data - in production, this would come from API
+  const [treatments, setTreatments] = useState([])
+  const [rituals, setRituals] = useState([])
+  const [memberships, setMemberships] = useState([])
 
   // Translation function
   const t = (key) => {
@@ -94,148 +99,124 @@ export default function HomePage() {
     return translations[currentLanguage]?.[key] || key
   }
 
-  // Sample data for treatments
-  const treatments = [
-    {
-      id: 1,
-      name: currentLanguage === 'fr' ? 'Massage Suédois' : 'Swedish Massage',
-      description: currentLanguage === 'fr' ? 'Massage relaxant classique aux huiles essentielles' : 'Classic relaxing massage with essential oils',
-      durations: [{ duration: 60, price: 120 }, { duration: 90, price: 170 }],
-      category: 'massage',
-      image: images.spa1
-    },
-    {
-      id: 2,
-      name: currentLanguage === 'fr' ? 'Massage en Duo' : 'Couples Massage',
-      description: currentLanguage === 'fr' ? 'Expérience relaxante à partager' : 'Relaxing experience to share',
-      durations: [{ duration: 60, price: 220 }, { duration: 90, price: 320 }],
-      category: 'massage',
-      image: images.spa2
-    },
-    {
-      id: 3,
-      name: currentLanguage === 'fr' ? 'Soin du Visage Persan' : 'Persian Facial',
-      description: currentLanguage === 'fr' ? 'Soin signature aux ingrédients persans traditionnels' : 'Signature treatment with traditional Persian ingredients',
-      durations: [{ duration: 75, price: 150 }],
-      category: 'facial',
-      image: images.spa3
-    },
-    {
-      id: 4,
-      name: currentLanguage === 'fr' ? 'Massage Express' : 'Express Massage',
-      description: currentLanguage === 'fr' ? 'Détente rapide ciblée' : 'Quick targeted relaxation',
-      durations: [{ duration: 30, price: 70 }],
-      category: 'express',
-      image: images.spa4
-    }
-  ]
+  // Load data on component mount
+  useEffect(() => {
+    loadTreatments()
+    loadRituals()
+    loadMemberships()
+  }, [currentLanguage])
 
-  const rituals = [
-    {
-      id: 1,
-      name: currentLanguage === 'fr' ? 'Rituel Royal Persan' : 'Royal Persian Ritual',
-      description: currentLanguage === 'fr' ? 'Sauna privé + Massage 90min + Cérémonie du thé' : 'Private sauna + 90min Massage + Tea ceremony',
-      duration: 150,
-      price: 280,
-      image: images.hero
-    },
-    {
-      id: 2,
-      name: currentLanguage === 'fr' ? 'Rituel des Saisons' : 'Seasonal Ritual',
-      description: currentLanguage === 'fr' ? 'Soin adapté aux énergies saisonnières' : 'Treatment adapted to seasonal energies',
-      duration: 120,
-      price: 220,
-      image: images.spa1
+  const loadTreatments = async () => {
+    try {
+      const response = await fetch('/api/treatments')
+      if (response.ok) {
+        const data = await response.json()
+        setTreatments(data.slice(0, 6)) // Show first 6 treatments
+      }
+    } catch (err) {
+      console.error('Error loading treatments:', err)
+      // Fallback to sample data
+      setTreatments([
+        {
+          id: 1,
+          name: currentLanguage === 'fr' ? 'Massage Suédois' : 'Swedish Massage',
+          description: currentLanguage === 'fr' ? 'Massage relaxant classique aux huiles essentielles' : 'Classic relaxing massage with essential oils',
+          durations: [{ duration: 60, price: 120 }, { duration: 90, price: 170 }],
+          category: 'massage',
+          image: images.spa1
+        },
+        {
+          id: 2,
+          name: currentLanguage === 'fr' ? 'Massage en Duo' : 'Couples Massage',
+          description: currentLanguage === 'fr' ? 'Expérience relaxante à partager' : 'Relaxing experience to share',
+          durations: [{ duration: 60, price: 220 }, { duration: 90, price: 320 }],
+          category: 'massage',
+          image: images.spa2
+        },
+        {
+          id: 3,
+          name: currentLanguage === 'fr' ? 'Soin du Visage Persan' : 'Persian Facial',
+          description: currentLanguage === 'fr' ? 'Soin signature aux ingrédients persans traditionnels' : 'Signature treatment with traditional Persian ingredients',
+          durations: [{ duration: 75, price: 150 }],
+          category: 'facial',
+          image: images.spa3
+        },
+        {
+          id: 4,
+          name: currentLanguage === 'fr' ? 'Massage Express' : 'Express Massage',
+          description: currentLanguage === 'fr' ? 'Détente rapide ciblée' : 'Quick targeted relaxation',
+          durations: [{ duration: 30, price: 70 }],
+          category: 'express',
+          image: images.spa4
+        }
+      ])
     }
-  ]
+  }
 
-  const memberships = [
-    {
-      id: 1,
-      name: currentLanguage === 'fr' ? 'Or Persan' : 'Persian Gold',
-      description: currentLanguage === 'fr' ? '10 séances de soins' : '10 treatment sessions',
-      price: 1000,
-      benefits: currentLanguage === 'fr' ? ['10% de réduction', 'Priorité de réservation', 'Thé persan offert'] : ['10% discount', 'Booking priority', 'Complimentary Persian tea']
-    },
-    {
-      id: 2,
-      name: currentLanguage === 'fr' ? 'Platine Royal' : 'Royal Platinum',
-      description: currentLanguage === 'fr' ? 'Adhésion VIP unlimited' : 'VIP unlimited membership',
-      price: 2500,
-      benefits: currentLanguage === 'fr' ? ['Soins illimités', '20% de réduction', 'Accès sauna privé', 'Cérémonie thé incluse'] : ['Unlimited treatments', '20% discount', 'Private sauna access', 'Tea ceremony included']
+  const loadRituals = async () => {
+    try {
+      const response = await fetch('/api/rituals')
+      if (response.ok) {
+        const data = await response.json()
+        setRituals(data)
+      }
+    } catch (err) {
+      console.error('Error loading rituals:', err)
+      // Fallback to sample data
+      setRituals([
+        {
+          id: 1,
+          name: currentLanguage === 'fr' ? 'Rituel Royal Persan' : 'Royal Persian Ritual',
+          description: currentLanguage === 'fr' ? 'Sauna privé + Massage 90min + Cérémonie du thé' : 'Private sauna + 90min Massage + Tea ceremony',
+          totalDuration: 150,
+          totalPrice: 280,
+          image: images.hero
+        },
+        {
+          id: 2,
+          name: currentLanguage === 'fr' ? 'Rituel des Saisons' : 'Seasonal Ritual',
+          description: currentLanguage === 'fr' ? 'Soin adapté aux énergies saisonnières' : 'Treatment adapted to seasonal energies',
+          totalDuration: 120,
+          totalPrice: 220,
+          image: images.spa1
+        }
+      ])
     }
-  ]
+  }
 
-  // Booking dialog component
-  const BookingDialog = ({ trigger, type }) => (
-    <Dialog>
-      <DialogTrigger asChild>
-        {trigger}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px]">
-        <DialogHeader>
-          <DialogTitle className="text-2xl text-persian-blue">
-            {type === 'treatment' ? t('booking.byTreatment') : t('booking.byTime')}
-          </DialogTitle>
-          <DialogDescription>
-            {type === 'treatment' 
-              ? 'Sélectionnez d\'abord votre soin, puis choisissez votre créneau horaire'
-              : 'Choisissez d\'abord votre créneau, puis sélectionnez votre soin'
-            }
-          </DialogDescription>
-        </DialogHeader>
-        
-        <div className="space-y-6">
-          {type === 'treatment' ? (
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Sélectionnez un soin</h3>
-              <div className="grid gap-3">
-                {treatments.map(treatment => (
-                  <Card key={treatment.id} className="cursor-pointer hover:shadow-md transition-shadow"
-                        onClick={() => setSelectedTreatment(treatment)}>
-                    <CardContent className="p-4">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1">
-                          <h4 className="font-medium">{treatment.name}</h4>
-                          <p className="text-sm text-muted-foreground">{treatment.description}</p>
-                          <div className="flex gap-2 mt-2">
-                            {treatment.durations.map(d => (
-                              <Badge key={d.duration} variant="outline">
-                                {d.duration}min - CHF {d.price}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                        <img src={treatment.image} alt={treatment.name} className="w-16 h-16 rounded-lg object-cover ml-4"/>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Sélectionnez un créneau</h3>
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                {['09:00', '10:30', '12:00', '13:30', '15:00', '16:30'].map(time => (
-                  <Button key={time} variant="outline" className="text-sm">
-                    {time}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
-          
-          <div className="flex justify-between">
-            <Button variant="outline">Retour</Button>
-            <Button className="bg-persian-blue hover:bg-persian-blue/90">
-              Continuer
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
-  )
+  const loadMemberships = async () => {
+    try {
+      const response = await fetch('/api/memberships')
+      if (response.ok) {
+        const data = await response.json()
+        setMemberships(data)
+      }
+    } catch (err) {
+      console.error('Error loading memberships:', err)
+      // Fallback to sample data
+      setMemberships([
+        {
+          id: 1,
+          name: currentLanguage === 'fr' ? 'Or Persan' : 'Persian Gold',
+          description: currentLanguage === 'fr' ? '10 séances de soins' : '10 treatment sessions',
+          price: 1000,
+          benefits: currentLanguage === 'fr' ? ['10% de réduction', 'Priorité de réservation', 'Thé persan offert'] : ['10% discount', 'Booking priority', 'Complimentary Persian tea']
+        },
+        {
+          id: 2,
+          name: currentLanguage === 'fr' ? 'Platine Royal' : 'Royal Platinum',
+          description: currentLanguage === 'fr' ? 'Adhésion VIP unlimited' : 'VIP unlimited membership',
+          price: 2500,
+          benefits: currentLanguage === 'fr' ? ['Soins illimités', '20% de réduction', 'Accès sauna privé', 'Cérémonie thé incluse'] : ['Unlimited treatments', '20% discount', 'Private sauna access', 'Tea ceremony included']
+        }
+      ])
+    }
+  }
+
+  const openBookingModal = (type) => {
+    setBookingType(type)
+    setBookingModalOpen(true)
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -265,7 +246,10 @@ export default function HomePage() {
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
-              <Button className="bg-persian-blue hover:bg-persian-blue/90">
+              <Button 
+                className="bg-persian-blue hover:bg-persian-blue/90"
+                onClick={() => openBookingModal('treatment')}
+              >
                 {t('booking.cta')}
               </Button>
             </div>
@@ -297,27 +281,30 @@ export default function HomePage() {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <BookingDialog 
-              type="treatment"
-              trigger={
-                <Button size="lg" className="bg-persian-blue hover:bg-persian-blue/90 text-white px-8 py-4 text-lg">
-                  <Calendar className="mr-2 h-5 w-5" />
-                  {t('booking.byTreatment')}
-                </Button>
-              }
-            />
+            <Button 
+              size="lg" 
+              className="bg-persian-blue hover:bg-persian-blue/90 text-white px-8 py-4 text-lg"
+              onClick={() => openBookingModal('treatment')}
+            >
+              <Calendar className="mr-2 h-5 w-5" />
+              {t('booking.byTreatment')}
+            </Button>
             
-            <BookingDialog 
-              type="time"
-              trigger={
-                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-persian-blue px-8 py-4 text-lg">
-                  <Clock className="mr-2 h-5 w-5" />
-                  {t('booking.byTime')}
-                </Button>
-              }
-            />
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="border-white text-white hover:bg-white hover:text-persian-blue px-8 py-4 text-lg"
+              onClick={() => openBookingModal('time')}
+            >
+              <Clock className="mr-2 h-5 w-5" />
+              {t('booking.byTime')}
+            </Button>
             
-            <Button size="lg" variant="outline" className="border-gold-400 text-gold-400 hover:bg-gold-400 hover:text-white px-8 py-4 text-lg">
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="border-gold-400 text-gold-400 hover:bg-gold-400 hover:text-white px-8 py-4 text-lg"
+            >
               <Gift className="mr-2 h-5 w-5" />
               {t('booking.giftCard')}
             </Button>
@@ -348,7 +335,7 @@ export default function HomePage() {
                   <Card key={treatment.id} className="overflow-hidden hover:shadow-xl transition-shadow duration-300">
                     <div className="aspect-video relative">
                       <img 
-                        src={treatment.image} 
+                        src={treatment.image || images.spa1} 
                         alt={treatment.name}
                         className="w-full h-full object-cover"
                       />
@@ -360,13 +347,16 @@ export default function HomePage() {
                       <CardTitle className="text-xl mb-2 text-persian-blue">{treatment.name}</CardTitle>
                       <CardDescription className="mb-4">{treatment.description}</CardDescription>
                       <div className="flex flex-wrap gap-2 mb-4">
-                        {treatment.durations.map(d => (
+                        {treatment.durations?.map(d => (
                           <Badge key={d.duration} variant="outline" className="text-persian-green border-persian-green">
                             {d.duration}min - CHF {d.price}
                           </Badge>
                         ))}
                       </div>
-                      <Button className="w-full bg-persian-blue hover:bg-persian-blue/90">
+                      <Button 
+                        className="w-full bg-persian-blue hover:bg-persian-blue/90"
+                        onClick={() => openBookingModal('treatment')}
+                      >
                         Réserver
                       </Button>
                     </CardContent>
@@ -392,7 +382,7 @@ export default function HomePage() {
               <Card key={ritual.id} className="overflow-hidden hover:shadow-xl transition-shadow duration-300 bg-white/80 backdrop-blur-sm">
                 <div className="aspect-[4/3] relative">
                   <img 
-                    src={ritual.image} 
+                    src={ritual.image || images.hero} 
                     alt={ritual.name}
                     className="w-full h-full object-cover"
                   />
@@ -407,13 +397,16 @@ export default function HomePage() {
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center text-slate-600">
                       <Clock className="h-4 w-4 mr-1" />
-                      <span>{ritual.duration} min</span>
+                      <span>{ritual.totalDuration} min</span>
                     </div>
                     <div className="text-2xl font-bold text-persian-blue">
-                      CHF {ritual.price}
+                      CHF {ritual.totalPrice}
                     </div>
                   </div>
-                  <Button className="w-full bg-gradient-to-r from-persian-blue to-persian-green hover:from-persian-blue/90 hover:to-persian-green/90">
+                  <Button 
+                    className="w-full bg-gradient-to-r from-persian-blue to-persian-green hover:from-persian-blue/90 hover:to-persian-green/90"
+                    onClick={() => openBookingModal('treatment')}
+                  >
                     Réserver ce Rituel
                   </Button>
                 </CardContent>
@@ -450,7 +443,7 @@ export default function HomePage() {
                     CHF {membership.price}
                   </div>
                   <ul className="space-y-3 mb-8">
-                    {membership.benefits.map((benefit, idx) => (
+                    {membership.benefits?.map((benefit, idx) => (
                       <li key={idx} className="flex items-center text-slate-600">
                         <div className="w-2 h-2 bg-persian-green rounded-full mr-3"></div>
                         {benefit}
@@ -658,6 +651,14 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* Booking Modal */}
+      <BookingFlow 
+        isOpen={bookingModalOpen}
+        onClose={() => setBookingModalOpen(false)}
+        initialType={bookingType}
+        locale={currentLanguage}
+      />
     </div>
   )
 }
