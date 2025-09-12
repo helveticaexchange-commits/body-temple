@@ -1,3 +1,5 @@
 {
-  "env_image_name": "nextjs_mongo_shadcn_base_image_cloud_arm:release-12092025-2"
+  "env_image_name": "nextjs_mongo_shadcn_base_image_cloud_arm:release-12092025-2",
+  "job_id": "e6999cb0-6156-4370-8729-0da3926f0a9b",
+  "created_at": "2025-09-12T23:21:06.954877+00:00Z"
 }
