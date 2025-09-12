@@ -341,7 +341,7 @@ export default function HomePage() {
             {/* Brand */}
             <div className="space-y-4">
               <div className="flex items-center space-x-2">
-                <Lotus className="h-6 w-6 text-primary" />
+                <Flower className="h-6 w-6 text-primary" />
                 <span className="font-playfair text-lg font-semibold">Body Temple</span>
               </div>
               <p className="text-sm text-muted-foreground">
