@@ -12,130 +12,142 @@ import {
   Calendar, 
   Star, 
   Gift, 
-  Users,
   Clock,
   MapPin,
   Phone,
   Mail,
   Sparkles,
-  Heart,
-  Flower
+  Crown,
+  Gem,
+  Flower2
 } from 'lucide-react'
 
 export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'Our Treatments', href: '/treatments' },
-    { name: 'Signature Rituals', href: '/rituals' },
-    { name: 'Memberships', href: '/memberships' },
-    { name: 'Book Now', href: '/book', highlight: true },
+    { name: 'Accueil', href: '/' },
+    { name: 'Nos Soins', href: '/treatments' },
+    { name: 'Rituels Signature', href: '/rituals' },
+    { name: 'Abonnements', href: '/memberships' },
+    { name: 'Réserver', href: '/book', highlight: true },
     { name: 'Contact', href: '/contact' },
   ]
 
   const treatments = [
     {
-      name: 'Persian Rose Ritual',
+      name: 'Rituel Rose Persane',
       duration: '90 min',
-      price: 'CHF 180',
-      description: 'A transformative journey with rose oil and healing stones',
-      image: 'https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwyfHxzcGElMjB0cmVhdG1lbnR8ZW58MHx8fHwxNzU3NzEzMDU3fDA&ixlib=rb-4.1.0&q=85'
+      price: '180 CHF',
+      description: 'Un voyage transformateur avec huile de rose et pierres thérapeutiques',
+      image: 'https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2',
+      category: 'Signature'
     },
     {
-      name: 'Deep Tissue Therapy',
+      name: 'Thérapie Tissus Profonds',
       duration: '60 min',
-      price: 'CHF 120',
-      description: 'Professional therapeutic massage for muscle recovery',
-      image: 'https://images.unsplash.com/photo-1630595632518-8217c0bceb8f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwzfHxzcGElMjB0cmVhdG1lbnR8ZW58MHx8fHwxNzU3NzEzMDU3fDA&ixlib=rb-4.1.0&q=85'
+      price: '120 CHF',
+      description: 'Massage thérapeutique professionnel pour la récupération musculaire',
+      image: 'https://images.unsplash.com/photo-1630595632518-8217c0bceb8f',
+      category: 'Thérapeutique'
     },
     {
-      name: 'Couples Sanctuary',
+      name: 'Sanctuaire Couples',
       duration: '120 min',
-      price: 'CHF 320',
-      description: 'Intimate couples experience in our private suite',
-      image: 'https://images.pexels.com/photos/33852650/pexels-photo-33852650.jpeg'
+      price: '320 CHF',
+      description: 'Expérience intime en couple dans notre suite privée',
+      image: 'https://images.pexels.com/photos/33852650/pexels-photo-33852650.jpeg',
+      category: 'Couple'
     }
   ]
 
   const memberships = [
     {
-      name: 'Silver Serenity',
+      name: 'Sérénité Argent',
       sessions: 5,
-      price: 'CHF 450',
-      original: 'CHF 600',
-      benefits: ['5 Massage Sessions', 'Priority Booking', '15% Product Discount']
+      price: '450 CHF',
+      original: '600 CHF',
+      benefits: ['5 Séances Massage', 'Réservation Prioritaire', '15% Réduction Produits'],
+      tier: 'silver'
     },
     {
-      name: 'Gold Harmony',
+      name: 'Harmonie Or',
       sessions: 10,
-      price: 'CHF 800',
-      original: 'CHF 1200',
-      benefits: ['10 Massage Sessions', 'Free Add-ons', 'VIP Lounge Access', '25% Product Discount']
+      price: '800 CHF',
+      original: '1200 CHF',
+      benefits: ['10 Séances Massage', 'Services Complémentaires', 'Accès Salon VIP', '25% Réduction'],
+      tier: 'gold',
+      popular: true
     },
     {
-      name: 'Platinum Bliss',
+      name: 'Béatitude Platine',
       sessions: 15,
-      price: 'CHF 1050',
-      original: 'CHF 1800',
-      benefits: ['15 Massage Sessions', 'Monthly Free Facial', 'Concierge Service', '35% Product Discount']
+      price: '1050 CHF',
+      original: '1800 CHF',
+      benefits: ['15 Séances Massage', 'Facial Mensuel Gratuit', 'Service Conciergerie', '35% Réduction'],
+      tier: 'platinum'
     }
   ]
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 bg-background/95 backdrop-blur-md border-b">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            {/* Logo */}
-            <div className="flex items-center space-x-2">
-              <Flower className="h-8 w-8 text-primary" />
-              <span className="font-playfair text-xl font-semibold">Body Temple</span>
-            </div>
+      {/* Navigation Luxueuse */}
+      <nav className="fixed top-0 w-full z-50 glass-luxury border-b border-white/10">
+        <div className="container-luxury">
+          <div className="flex justify-between items-center py-6">
+            <Link href="/" className="flex items-center space-x-3 group">
+              <div className="p-2 rounded-full bg-gradient-to-br from-accent/20 to-accent/10">
+                <Flower2 className="h-8 w-8 text-accent" />
+              </div>
+              <div>
+                <span className="font-playfair-medium text-2xl text-foreground">Body Temple</span>
+                <p className="text-xs text-muted-foreground -mt-1">Massage & Spa</p>
+              </div>
+            </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-8">
+            <div className="hidden lg:flex items-center space-x-8">
               {navigation.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`text-sm font-medium smooth-transition ${
+                  className={`font-light smooth-luxury ${
                     item.highlight
-                      ? 'bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90'
-                      : 'text-muted-foreground hover:text-foreground'
+                      ? 'gold-gradient text-foreground px-6 py-3 rounded-full elevation-gold hover:scale-105'
+                      : 'text-muted-foreground hover:text-foreground relative group'
                   }`}
                 >
                   {item.name}
+                  {!item.highlight && (
+                    <span className="absolute bottom-0 left-0 w-0 h-0.5 gold-gradient group-hover:w-full smooth-luxury"></span>
+                  )}
                 </Link>
               ))}
             </div>
 
-            {/* Mobile menu button */}
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2"
               >
-                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </Button>
             </div>
           </div>
         </div>
 
-        {/* Mobile Navigation */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-background border-t">
-            <div className="container mx-auto px-4 py-4 space-y-4">
+          <div className="lg:hidden glass-luxury border-t border-white/10">
+            <div className="container-luxury py-6 space-y-4">
               {navigation.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`block text-sm font-medium smooth-transition ${
+                  className={`block font-light smooth-luxury ${
                     item.highlight
-                      ? 'bg-primary text-primary-foreground px-4 py-2 rounded-md'
-                      : 'text-muted-foreground hover:text-foreground'
+                      ? 'gold-gradient text-foreground px-6 py-3 rounded-full text-center'
+                      : 'text-muted-foreground hover:text-foreground py-2'
                   }`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -147,115 +159,131 @@ export default function HomePage() {
         )}
       </nav>
 
-      {/* Hero Section */}
+      {/* Hero Luxueux */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background Image */}
         <div 
           className="absolute inset-0 z-0"
           style={{
-            backgroundImage: 'url(https://images.unsplash.com/photo-1703108783854-a3f23dbaab95?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBzcGF8ZW58MHx8fHRlYWx8MTc1NzcxMzAwMnww&ixlib=rb-4.1.0&q=85)',
+            backgroundImage: 'linear-gradient(135deg, rgba(30, 41, 59, 0.6), rgba(30, 41, 59, 0.4)), url(https://images.unsplash.com/photo-1703108783854-a3f23dbaab95)',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
+            backgroundAttachment: 'fixed',
           }}
-        >
-          <div className="absolute inset-0 bg-black/40"></div>
-        </div>
+        />
 
-        {/* Hero Content */}
-        <div className="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
-          <h1 className="font-playfair text-4xl md:text-6xl lg:text-7xl font-bold mb-6 hero-text-shadow">
-            A sanctuary. An experience. An art.
+        <div className="relative z-10 text-center text-white container-luxury animate-fade-in-up">
+          <div className="mb-6">
+            <Crown className="h-16 w-16 text-accent mx-auto mb-4 opacity-80" />
+          </div>
+          
+          <h1 className="font-playfair-light display-1 mb-8 hero-text-shadow">
+            Un sanctuaire.<br />
+            <span className="text-luxury">Une expérience.</span><br />
+            Un art.
           </h1>
-          <p className="text-lg md:text-xl lg:text-2xl mb-8 hero-text-shadow max-w-2xl mx-auto">
-            Immerse yourself in Persian-inspired luxury where every touch tells a story and every moment becomes a sacred ritual.
+          
+          <p className="body-luxury max-w-3xl mx-auto mb-12 hero-text-shadow opacity-90">
+            Plongez-vous dans le luxe d'inspiration persane où chaque toucher raconte une histoire 
+            et chaque moment devient un rituel sacré de bien-être et de sérénité absolue.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          
+          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
             <Button 
               size="lg" 
-              className="gold-gradient text-black font-semibold px-8 py-3 rounded-full smooth-transition hover:scale-105"
+              className="gold-gradient text-foreground px-10 py-4 rounded-full font-medium elevation-gold luxury-hover text-lg"
             >
-              <Calendar className="mr-2 h-5 w-5" />
-              Book Your Experience
+              <Calendar className="mr-3 h-5 w-5" />
+              Réserver Votre Expérience
             </Button>
             <Button 
               size="lg" 
               variant="outline" 
-              className="bg-white/10 border-white/30 text-white backdrop-blur-sm hover:bg-white/20"
+              className="glass-luxury border-white/30 text-white hover:bg-white/10 px-10 py-4 rounded-full font-light text-lg"
             >
-              Explore Treatments
+              Découvrir Nos Soins
             </Button>
           </div>
         </div>
 
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-          <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
-            <div className="w-1 h-3 bg-white/50 rounded-full mt-2"></div>
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Stats */}
-      <section className="py-16 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div>
-              <div className="text-3xl font-bold text-primary mb-2">50+</div>
-              <div className="text-muted-foreground">Signature Treatments</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-primary mb-2">15+</div>
-              <div className="text-muted-foreground">Expert Therapists</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-primary mb-2">5000+</div>
-              <div className="text-muted-foreground">Happy Clients</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-primary mb-2">7</div>
-              <div className="text-muted-foreground">Private Suites</div>
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
+          <div className="animate-bounce">
+            <div className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center">
+              <div className="w-1 h-3 bg-white/50 rounded-full mt-2 animate-pulse"></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Treatments */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">
-              Signature Treatments
+      {/* Statistiques Prestige */}
+      <section className="section-padding bg-muted/30">
+        <div className="container-luxury">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              { number: '15+', label: 'Années d\'Excellence', icon: Crown },
+              { number: '50+', label: 'Soins Signature', icon: Sparkles },
+              { number: '5000+', label: 'Clients Satisfaits', icon: Star },
+              { number: '7', label: 'Suites Privées', icon: Gem }
+            ].map((stat, index) => (
+              <div key={index} className="text-center group">
+                <div className="mb-4">
+                  <stat.icon className="h-8 w-8 text-accent mx-auto group-hover:scale-110 smooth-luxury" />
+                </div>
+                <div className="display-2 font-playfair-light text-foreground mb-2">{stat.number}</div>
+                <div className="text-muted-foreground font-light">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Soins Signature */}
+      <section className="section-padding">
+        <div className="container-luxury">
+          <div className="text-center mb-16 animate-fade-in-up">
+            <div className="mb-6">
+              <Sparkles className="h-12 w-12 text-accent mx-auto" />
+            </div>
+            <h2 className="display-2 font-playfair-light mb-6">
+              Soins <span className="text-luxury">Signature</span>
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Discover our collection of healing rituals and transformative experiences
+            <p className="body-luxury text-muted-foreground max-w-3xl mx-auto">
+              Découvrez notre collection de rituels thérapeutiques et d'expériences transformatrices, 
+              chacun conçu pour restaurer votre corps, votre esprit et votre âme.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-3 gap-8">
             {treatments.map((treatment, index) => (
-              <Card key={index} className="overflow-hidden hover:shadow-lg smooth-transition">
+              <Card key={index} className="overflow-hidden elevation-luxury luxury-hover smooth-luxury group">
                 <div 
-                  className="h-48 bg-cover bg-center"
+                  className="h-64 bg-cover bg-center relative"
                   style={{ backgroundImage: `url(${treatment.image})` }}
                 >
-                  <div className="h-full bg-black/20 flex items-end p-4">
-                    <Badge className="bg-white/90 text-black">
-                      {treatment.duration}
-                    </Badge>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent">
+                    <div className="absolute bottom-4 left-4">
+                      <Badge className="glass-luxury text-white border-white/20 mb-2">
+                        {treatment.category}
+                      </Badge>
+                      <div className="flex items-center gap-2 text-white">
+                        <Clock className="h-4 w-4" />
+                        <span className="text-sm">{treatment.duration}</span>
+                      </div>
+                    </div>
+                    <div className="absolute bottom-4 right-4">
+                      <span className="text-2xl font-playfair-medium text-accent">{treatment.price}</span>
+                    </div>
                   </div>
                 </div>
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <CardTitle className="font-playfair text-xl">{treatment.name}</CardTitle>
-                    <span className="text-lg font-semibold text-primary">{treatment.price}</span>
-                  </div>
-                  <CardDescription>{treatment.description}</CardDescription>
+                <CardHeader className="pb-4">
+                  <CardTitle className="font-playfair-medium text-xl">{treatment.name}</CardTitle>
+                  <CardDescription className="body-luxury text-sm leading-relaxed">
+                    {treatment.description}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button className="w-full">
+                  <Button className="w-full gold-gradient text-foreground font-medium luxury-hover">
                     <Sparkles className="mr-2 h-4 w-4" />
-                    Book This Treatment
+                    Réserver ce Soin
                   </Button>
                 </CardContent>
               </Card>
@@ -264,46 +292,74 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Memberships */}
-      <section className="py-16 bg-muted/50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">
-              Memberships & Cards
+      {/* Abonnements Prestige */}
+      <section className="section-padding bg-muted/30">
+        <div className="container-luxury">
+          <div className="text-center mb-16">
+            <div className="mb-6">
+              <Crown className="h-12 w-12 text-accent mx-auto" />
+            </div>
+            <h2 className="display-2 font-playfair-light mb-6">
+              Abonnements <span className="text-luxury">Prestige</span>
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-              Unlock exclusive benefits and save on your wellness journey
+            <p className="body-luxury text-muted-foreground max-w-3xl mx-auto">
+              Débloquez des avantages exclusifs et économisez sur votre parcours bien-être 
+              avec nos formules d'abonnement de luxe.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-3 gap-8">
             {memberships.map((membership, index) => (
-              <Card key={index} className={`relative overflow-hidden ${index === 1 ? 'ring-2 ring-primary scale-105' : ''}`}>
-                {index === 1 && (
-                  <div className="absolute top-4 right-4">
-                    <Badge className="gold-gradient text-black">Most Popular</Badge>
+              <Card 
+                key={index} 
+                className={`relative overflow-hidden elevation-luxury luxury-hover smooth-luxury ${
+                  membership.popular ? 'ring-2 ring-accent scale-105' : ''
+                }`}
+              >
+                {membership.popular && (
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <Badge className="gold-gradient text-foreground px-4 py-1 text-sm font-medium">
+                      Plus Populaire
+                    </Badge>
                   </div>
                 )}
-                <CardHeader>
-                  <CardTitle className="font-playfair text-xl">{membership.name}</CardTitle>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-primary">{membership.price}</span>
-                    <span className="text-sm text-muted-foreground line-through">{membership.original}</span>
+                
+                <CardHeader className="text-center pb-6">
+                  <div className="mb-4">
+                    {membership.tier === 'platinum' && <Crown className="h-8 w-8 text-accent mx-auto" />}
+                    {membership.tier === 'gold' && <Gem className="h-8 w-8 text-accent mx-auto" />}
+                    {membership.tier === 'silver' && <Star className="h-8 w-8 text-accent mx-auto" />}
                   </div>
-                  <CardDescription>{membership.sessions} sessions included</CardDescription>
+                  <CardTitle className="font-playfair-medium text-2xl mb-4">{membership.name}</CardTitle>
+                  <div className="mb-2">
+                    <span className="display-2 font-playfair-light text-accent">{membership.price}</span>
+                    <span className="text-lg text-muted-foreground line-through ml-3">{membership.original}</span>
+                  </div>
+                  <CardDescription className="body-luxury">
+                    {membership.sessions} séances incluses
+                  </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2">
+                
+                <CardContent className="space-y-6">
+                  <ul className="space-y-3">
                     {membership.benefits.map((benefit, idx) => (
-                      <li key={idx} className="flex items-center gap-2">
-                        <Star className="h-4 w-4 text-accent" />
-                        <span className="text-sm">{benefit}</span>
+                      <li key={idx} className="flex items-center gap-3">
+                        <div className="w-2 h-2 rounded-full bg-accent"></div>
+                        <span className="font-light">{benefit}</span>
                       </li>
                     ))}
                   </ul>
-                  <Button className="w-full" variant={index === 1 ? 'default' : 'outline'}>
+                  
+                  <Button 
+                    className={`w-full font-medium luxury-hover ${
+                      membership.popular 
+                        ? 'gold-gradient text-foreground' 
+                        : 'border border-accent/20 hover:bg-accent/5'
+                    }`}
+                    variant={membership.popular ? 'default' : 'outline'}
+                  >
                     <Gift className="mr-2 h-4 w-4" />
-                    Purchase Membership
+                    Choisir cet Abonnement
                   </Button>
                 </CardContent>
               </Card>
@@ -312,108 +368,95 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 persian-gradient">
-        <div className="container mx-auto px-4 text-center text-white">
-          <h2 className="font-playfair text-3xl md:text-4xl font-bold mb-4">
-            Ready to Begin Your Journey?
+      {/* Appel à l'Action Luxueux */}
+      <section className="section-padding luxury-gradient">
+        <div className="container-luxury text-center text-white">
+          <div className="mb-8">
+            <Gem className="h-16 w-16 text-accent mx-auto opacity-80" />
+          </div>
+          <h2 className="display-2 font-playfair-light mb-6">
+            Prêt à Commencer Votre Voyage ?
           </h2>
-          <p className="text-lg mb-8 max-w-2xl mx-auto">
-            Step into a world where ancient wisdom meets modern luxury. Your sanctuary awaits.
+          <p className="body-luxury max-w-3xl mx-auto mb-12 opacity-90">
+            Entrez dans un monde où la sagesse ancienne rencontre le luxe moderne. 
+            Votre sanctuaire de bien-être vous attend.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="gold-gradient text-black font-semibold">
-              <Calendar className="mr-2 h-5 w-5" />
-              Book Your Experience
+          <div className="flex flex-col sm:flex-row gap-6 justify-center">
+            <Button size="lg" className="gold-gradient text-foreground px-10 py-4 rounded-full font-medium elevation-gold luxury-hover">
+              <Calendar className="mr-3 h-5 w-5" />
+              Réserver Votre Expérience
             </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
-              <Gift className="mr-2 h-5 w-5" />
-              Gift Cards Available
+            <Button size="lg" variant="outline" className="glass-luxury border-white/30 text-white hover:bg-white/10 px-10 py-4 rounded-full font-light">
+              <Gift className="mr-3 h-5 w-5" />
+              Cartes Cadeaux Disponibles
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-background border-t">
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid md:grid-cols-4 gap-8">
-            {/* Brand */}
-            <div className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <Flower className="h-6 w-6 text-primary" />
-                <span className="font-playfair text-lg font-semibold">Body Temple</span>
+      {/* Footer Luxueux */}
+      <footer className="bg-card border-t border-border/50">
+        <div className="container-luxury py-16">
+          <div className="grid lg:grid-cols-4 gap-12">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="flex items-center space-x-3">
+                <div className="p-2 rounded-full bg-gradient-to-br from-accent/20 to-accent/10">
+                  <Flower2 className="h-6 w-6 text-accent" />
+                </div>
+                <div>
+                  <span className="font-playfair-medium text-xl">Body Temple</span>
+                  <p className="text-xs text-muted-foreground -mt-1">Massage & Spa</p>
+                </div>
               </div>
-              <p className="text-sm text-muted-foreground">
-                A sanctuary. An experience. An art. Where Persian-inspired luxury meets modern wellness.
+              <p className="body-luxury text-muted-foreground leading-relaxed max-w-md">
+                Un sanctuaire. Une expérience. Un art. Là où le luxe d'inspiration persane 
+                rencontre le bien-être moderne dans une atmosphère de sérénité absolue.
               </p>
             </div>
 
-            {/* Contact */}
-            <div className="space-y-4">
-              <h4 className="font-semibold">Contact</h4>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  <span>123 Wellness Street, Geneva, CH</span>
+            <div className="space-y-6">
+              <h4 className="font-playfair-medium text-lg">Contact</h4>
+              <div className="space-y-4 text-muted-foreground">
+                <div className="flex items-center gap-3">
+                  <MapPin className="h-5 w-5 text-accent" />
+                  <span className="font-light">123 Rue du Bien-être, Genève</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Phone className="h-4 w-4" />
-                  <span>+41 22 123 4567</span>
+                <div className="flex items-center gap-3">
+                  <Phone className="h-5 w-5 text-accent" />
+                  <span className="font-light">+41 22 123 4567</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4" />
-                  <span>hello@bodytemple.ch</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Hours */}
-            <div className="space-y-4">
-              <h4 className="font-semibold">Hours</h4>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <div className="flex justify-between">
-                  <span>Monday - Friday</span>
-                  <span>9:00 - 20:00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Saturday</span>
-                  <span>9:00 - 18:00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Sunday</span>
-                  <span>10:00 - 17:00</span>
+                <div className="flex items-center gap-3">
+                  <Mail className="h-5 w-5 text-accent" />
+                  <span className="font-light">hello@bodytemple.ch</span>
                 </div>
               </div>
             </div>
 
-            {/* Quick Links */}
-            <div className="space-y-4">
-              <h4 className="font-semibold">Quick Links</h4>
-              <div className="space-y-2 text-sm">
-                <Link href="/treatments" className="block text-muted-foreground hover:text-foreground smooth-transition">
-                  Our Treatments
-                </Link>
-                <Link href="/memberships" className="block text-muted-foreground hover:text-foreground smooth-transition">
-                  Memberships
-                </Link>
-                <Link href="/gift-cards" className="block text-muted-foreground hover:text-foreground smooth-transition">
-                  Gift Cards
-                </Link>
-                <Link href="/about" className="block text-muted-foreground hover:text-foreground smooth-transition">
-                  About Us
-                </Link>
+            <div className="space-y-6">
+              <h4 className="font-playfair-medium text-lg">Horaires</h4>
+              <div className="space-y-3 text-muted-foreground font-light">
+                <div className="flex justify-between">
+                  <span>Lundi - Vendredi</span>
+                  <span>9h00 - 20h00</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Samedi</span>
+                  <span>9h00 - 18h00</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Dimanche</span>
+                  <span>10h00 - 17h00</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; 2024 Body Temple Massage & Spa. All rights reserved. | Privacy Policy | Terms of Service</p>
+          <div className="border-t border-border/50 mt-12 pt-8 text-center text-muted-foreground font-light">
+            <p>&copy; 2024 Body Temple Massage & Spa. Tous droits réservés. | Politique de Confidentialité | Conditions d'Utilisation</p>
           </div>
         </div>
       </footer>
 
-      {/* Body Temple Assistant */}
       <BodyTempleAssistant />
     </div>
   )
