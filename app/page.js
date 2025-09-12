@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import BodyTempleAssistant from '@/components/BodyTempleAssistant'
 import { 
   Menu, 
   X, 
@@ -411,6 +412,9 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* Body Temple Assistant */}
+      <BodyTempleAssistant />
     </div>
   )
 }
