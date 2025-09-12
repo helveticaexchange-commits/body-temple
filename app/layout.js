@@ -4,6 +4,7 @@ import "./globals.css"
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
   title: "Body Temple Massage & Spa - A sanctuary. An experience. An art.",
   description: "Immerse yourself in Persian-inspired luxury where every touch tells a story and every moment becomes a sacred ritual. Professional massage therapy, spa treatments, and wellness experiences.",
   keywords: "spa, massage, wellness, Persian spa, luxury treatments, body temple",
@@ -32,18 +33,19 @@ export const metadata = {
     description: "A sanctuary. An experience. An art.",
     images: ["/og-image.jpg"]
   },
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 1,
-    userScalable: false
-  },
   manifest: "/manifest.json",
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon-16x16.png",
     apple: "/apple-touch-icon.png"
   }
+}
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false
 }
 
 export default function RootLayout({ children }) {
