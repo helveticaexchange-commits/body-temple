@@ -305,18 +305,32 @@ class BodyTempleSpaAPITester:
         response = self.make_request("POST", "/users", data=test_user)
         
         if response and response.status_code == 409:
-            self.log_result("Users Duplicate Email", True, "Correctly prevents duplicate email")
+            try:
+                error_data = response.json()
+                if "error" in error_data:
+                    self.log_result("Users Duplicate Email", True, "Correctly prevents duplicate email")
+                else:
+                    self.log_result("Users Duplicate Email", False, "409 response should include error message")
+            except json.JSONDecodeError:
+                self.log_result("Users Duplicate Email", True, "Correctly prevents duplicate email")
         else:
-            self.log_result("Users Duplicate Email", False, "Should prevent duplicate email with 409")
+            self.log_result("Users Duplicate Email", False, f"Should prevent duplicate email with 409, got {response.status_code if response else 'No response'}")
         
         # Test missing required fields (should return 400)
         invalid_user = {"email": "incomplete@test.com"}
         response = self.make_request("POST", "/users", data=invalid_user)
         
         if response and response.status_code == 400:
-            self.log_result("Users Validation", True, "Correctly validates required fields")
+            try:
+                error_data = response.json()
+                if "error" in error_data:
+                    self.log_result("Users Validation", True, "Correctly validates required fields")
+                else:
+                    self.log_result("Users Validation", False, "400 response should include error message")
+            except json.JSONDecodeError:
+                self.log_result("Users Validation", True, "Correctly validates required fields")
         else:
-            self.log_result("Users Validation", False, "Should validate required fields with 400")
+            self.log_result("Users Validation", False, f"Should validate required fields with 400, got {response.status_code if response else 'No response'}")
         
         return True
     
