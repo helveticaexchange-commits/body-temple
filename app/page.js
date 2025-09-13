@@ -378,17 +378,29 @@ export default function HomePage() {
     setBookingType(type)
     setBookingModalOpen(true)
     
-    // Présélectionner le soin avec PASSAGE DIRECT À L'ÉTAPE 2
+    // Présélectionner selon le type de service
     if (treatmentId && type === 'treatment') {
       const selectedTreat = [...classicTreatments, ...expressTreatments].find(t => t.id === treatmentId)
       if (selectedTreat) {
         setTimeout(() => {
-          window.dispatchEvent(new CustomEvent('preselectTreatment', { 
-            detail: { 
-              treatment: selectedTreat,
-              skipToStep2: true // PASSAGE DIRECT COMME LES RITUELS
-            } 
-          }))
+          // DIFFÉRENCIATION SELON CATÉGORIE
+          if (selectedTreat.category === 'classique' || selectedTreat.category === 'therapeutique') {
+            // CLASSIQUES/THÉRAPEUTIQUES : Rester étape 1 pour choix durée
+            window.dispatchEvent(new CustomEvent('preselectTreatment', { 
+              detail: { 
+                treatment: selectedTreat,
+                skipToStep2: false // RESTER ÉTAPE 1 POUR CHOISIR DURÉE
+              } 
+            }))
+          } else {
+            // EXPRESS/BEAUTÉ : Passage direct étape 2 comme rituels
+            window.dispatchEvent(new CustomEvent('preselectTreatment', { 
+              detail: { 
+                treatment: selectedTreat,
+                skipToStep2: true // PASSAGE DIRECT ÉTAPE 2
+              } 
+            }))
+          }
         }, 100)
       }
     } else if (ritualId && type === 'ritual') {
