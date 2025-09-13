@@ -254,7 +254,7 @@ export default function HomePage() {
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="text-ivory hover:text-gold transition-colors font-medium text-xs md:text-sm px-2 py-1"
+                className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium text-xs md:text-sm px-2 py-1"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
