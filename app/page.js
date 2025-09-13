@@ -465,75 +465,178 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* PROFESSIONALS SECTION - CONTENU COMPLET */}
+      {/* ESPACE PARTENAIRES - EXCLUSIF & PREMIUM */}
       <section id="professionals" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
-            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">{t('professionals.title')}</h2>
-            <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">Louez nos cabines professionnelles équipées (30 CHF/heure ou 450 CHF/mois)</p>
+            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">Espace Partenaires</h2>
+            <p className="text-base md:text-lg text-luxury max-w-3xl mx-auto mb-6">
+              Rejoignez le réseau exclusif Body Temple et proposez vos soins dans notre sanctuaire de bien-être. 
+              Adhésion premium obligatoire pour garantir l'excellence.
+            </p>
             <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald-rich to-gold-prestige mx-auto"></div>
           </div>
           
-          <div className="max-w-4xl mx-auto">
+          {/* ADHÉSIONS PRO - ARGENT / OR / PLATINE */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto mb-12">
+            {/* ADHÉSION ARGENT */}
+            <Card className="card-luxury relative">
+              <CardContent className="p-6 text-center">
+                <div className="mb-4">
+                  <Star className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
+                  <h3 className="text-xl heading-gold mb-2">Adhésion Argent</h3>
+                  <p className="text-luxury text-sm">Accès limité premium</p>
+                </div>
+                <div className="text-2xl heading-gold mb-4">CHF 280/mois</div>
+                <ul className="space-y-2 text-luxury text-xs mb-6">
+                  <li>• Location max 10h/mois</li>
+                  <li>• Accès cabines standard</li>
+                  <li>• Support technique</li>
+                  <li>• Validation Body Temple</li>
+                </ul>
+                <Button className="w-full btn-spa-refined-outline text-xs">
+                  Demander l'accès
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* ADHÉSION OR */}
+            <Card className="card-luxury relative border-2 border-gold-prestige/50">
+              <div className="absolute top-4 right-4">
+                <Badge className="bg-gold-prestige text-deep-black font-medium text-xs">
+                  <Star className="h-3 w-3 mr-1" />
+                  POPULAIRE
+                </Badge>
+              </div>
+              <CardContent className="p-6 text-center">
+                <div className="mb-4">
+                  <Star className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
+                  <h3 className="text-xl heading-gold mb-2">Adhésion Or</h3>
+                  <p className="text-luxury text-sm">Accès privilégié exclusif</p>
+                </div>
+                <div className="text-2xl heading-gold mb-4">CHF 450/mois</div>
+                <ul className="space-y-2 text-luxury text-xs mb-6">
+                  <li>• Accès illimité cabines premium</li>
+                  <li>• Fiche profil sur notre site</li>
+                  <li>• Accès rituels signature</li>
+                  <li>• Marketing Body Temple</li>
+                  <li>• Réseau partenaires exclusif</li>
+                </ul>
+                <Button className="w-full btn-spa-refined text-xs">
+                  Rejoindre l'élite
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* ADHÉSION PLATINE */}
+            <Card className="card-luxury relative">
+              <CardContent className="p-6 text-center">
+                <div className="mb-4">
+                  <Star className="h-8 w-8 text-emerald-rich mx-auto mb-2" />
+                  <h3 className="text-xl heading-emerald mb-2">Adhésion Platine</h3>
+                  <p className="text-luxury text-sm">Partenariat premium exclusif</p>
+                </div>
+                <div className="text-2xl heading-emerald mb-4">CHF 680/mois</div>
+                <ul className="space-y-2 text-luxury text-xs mb-6">
+                  <li>• Accès illimité + cabines VIP</li>
+                  <li>• Co-création rituels signature</li>
+                  <li>• Visibilité Instagram & newsletter</li>
+                  <li>• Events exclusifs Body Temple</li>
+                  <li>• Facturation automatique</li>
+                </ul>
+                <Button className="w-full btn-spa-refined-emerald text-xs">
+                  Partenariat VIP
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* FORFAITS SUR MESURE */}
+          <div className="text-center mb-8">
+            <h3 className="text-xl md:text-2xl font-luxury heading-gold mb-4">Forfaits Sur Mesure</h3>
+            <p className="text-luxury text-sm max-w-2xl mx-auto">
+              Services intégrés exclusifs pour nos partenaires premium
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-12">
+            <Card className="card-luxury">
+              <CardContent className="p-6">
+                <h4 className="text-lg heading-gold mb-3">Pack Visibilité Premium</h4>
+                <ul className="space-y-2 text-luxury text-sm mb-4">
+                  <li>• Fiche profil détaillée sur bodytemple.com</li>
+                  <li>• Stories Instagram mensuelles</li>
+                  <li>• Inclusion newsletter (2000+ abonnés)</li>
+                  <li>• Photos professionnelles incluses</li>
+                </ul>
+                <p className="text-gold-prestige text-sm font-medium">Inclus adhésions Or & Platine</p>
+              </CardContent>
+            </Card>
+
+            <Card className="card-luxury">
+              <CardContent className="p-6">
+                <h4 className="text-lg heading-gold mb-3">Rituels Signature Co-créés</h4>
+                <ul className="space-y-2 text-luxury text-sm mb-4">
+                  <li>• Développement rituel personnalisé</li>
+                  <li>• Validation équipe Body Temple</li>
+                  <li>• Promotion sur tous nos canaux</li>
+                  <li>• Partage revenus exclusif</li>
+                </ul>
+                <p className="text-gold-prestige text-sm font-medium">Réservé adhésion Platine</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* DEMANDE D'ACCÈS EXCLUSIVE */}
+          <div className="max-w-2xl mx-auto">
             <Card className="card-luxury">
               <CardContent className="p-6 md:p-8">
-                <div className="grid md:grid-cols-2 gap-8 items-center">
-                  <div>
-                    <h3 className="text-xl md:text-2xl font-luxury heading-gold mb-4">Location de Cabines Premium</h3>
-                    <ul className="space-y-4 text-luxury mb-6">
-                      <li className="flex items-center">
-                        <Users className="h-4 w-4 mr-3 text-emerald-rich flex-shrink-0" />
-                        <span className="text-sm md:text-base">Tarif horaire: 30 CHF/heure</span>
-                      </li>
-                      <li className="flex items-center">
-                        <Calendar className="h-4 w-4 mr-3 text-emerald-rich flex-shrink-0" />
-                        <span className="text-sm md:text-base">Forfait mensuel: 450 CHF/mois</span>
-                      </li>
-                      <li className="flex items-center">
-                        <Star className="h-4 w-4 mr-3 text-emerald-rich flex-shrink-0" />
-                        <span className="text-sm md:text-base">Adresse centrale à Petit-Lancy</span>
-                      </li>
-                      <li className="flex items-center">
-                        <Gift className="h-4 w-4 mr-3 text-emerald-rich flex-shrink-0" />
-                        <span className="text-sm md:text-base">Espace premium avec accès sauna inclus</span>
-                      </li>
-                    </ul>
-                    
-                    {/* FORMULAIRE DE DEMANDE */}
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <input 
-                          type="text" 
-                          placeholder="Nom complet"
-                          className="form-field-spa text-xs"
-                        />
-                        <input 
-                          type="text" 
-                          placeholder="Activité/Spécialité"
-                          className="form-field-spa text-xs"
-                        />
-                      </div>
-                      <input 
-                        type="email" 
-                        placeholder="Email professionnel"
-                        className="form-field-spa w-full text-xs"
-                      />
-                      <textarea 
-                        placeholder="Créneaux souhaités et message"
-                        rows="3"
-                        className="form-field-spa w-full resize-none no-scrollbar text-xs"
-                      ></textarea>
-                      <Button className="w-full btn-spa-refined-emerald text-xs">
-                        Demander une réservation de cabine
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="aspect-square">
-                    <img 
-                      src={images.spa3} 
-                      alt="Professional space"
-                      className="w-full h-full object-cover rounded-lg"
+                <div className="text-center mb-6">
+                  <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-2">Demande d'Accès Exclusive</h3>
+                  <p className="text-luxury text-sm">
+                    Candidature soumise à validation par notre équipe. 
+                    Seuls les professionnels alignés avec nos valeurs sont acceptés.
+                  </p>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input 
+                      type="text" 
+                      placeholder="Nom & Prénom *"
+                      className="form-field-spa text-xs"
                     />
+                    <input 
+                      type="text" 
+                      placeholder="Spécialité/Certification *"
+                      className="form-field-spa text-xs"
+                    />
+                  </div>
+                  <input 
+                    type="email" 
+                    placeholder="Email professionnel *"
+                    className="form-field-spa w-full text-xs"
+                  />
+                  <input 
+                    type="tel" 
+                    placeholder="Téléphone"
+                    className="form-field-spa w-full text-xs"
+                  />
+                  <textarea 
+                    placeholder="Présentez votre approche, vos valeurs et pourquoi vous souhaitez rejoindre Body Temple *"
+                    rows="4"
+                    className="form-field-spa w-full resize-none no-scrollbar text-xs"
+                  ></textarea>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <Button className="btn-spa-refined-outline text-xs">
+                      Adhésion Argent
+                    </Button>
+                    <Button className="btn-spa-refined text-xs">
+                      Adhésion Or
+                    </Button>
+                    <Button className="btn-spa-refined-emerald text-xs">
+                      Adhésion Platine
+                    </Button>
                   </div>
                 </div>
               </CardContent>
