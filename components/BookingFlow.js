@@ -652,6 +652,9 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       const startTime = new Date(selectedSlot?.startTime)
       const endTime = new Date(startTime.getTime() + totalDuration * 60000)
       
+      // Générer ID de réservation
+      const bookingId = `BT-${Date.now().toString().slice(-6)}`
+      
       // VÉRIFIER CONFLITS AVEC THÉRAPEUTE
       if (selectedTherapist?.id !== 'no-preference') {
         const hasConflict = existingBookings.some(booking => {
@@ -673,7 +676,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       
       // CRÉER LA RÉSERVATION LOCALE
       const newBooking = {
-        id: bookingResult.id,
+        id: bookingId,
         customerId: customerInfo.email,
         therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
         therapistName: selectedTherapist?.name,
