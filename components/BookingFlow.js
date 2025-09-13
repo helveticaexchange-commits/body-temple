@@ -55,8 +55,18 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       
       // Écouter la présélection de soin OU rituel
       const handlePreselectTreatment = (event) => {
-        const { treatment } = event.detail
+        const { treatment, skipToStep2 } = event.detail
         setSelectedTreatment(treatment)
+        
+        // Si c'est un service avec une seule durée, présélectionner et aller à l'étape 2
+        if (skipToStep2 && treatment.durations.length === 1) {
+          setSelectedDuration(treatment.durations[0])
+          setCurrentStep(2)
+        } else if (skipToStep2 && treatment.durations.length > 1) {
+          // Pour les services avec plusieurs durées, présélectionner la première
+          setSelectedDuration(treatment.durations[0])
+          setCurrentStep(2)
+        }
       }
       
       const handlePreselectRitual = (event) => {
