@@ -545,25 +545,26 @@
   opacity: 0.85;
 }
 
-/* CONTENU AVEC PADDING-BOTTOM PLUS IMPORTANT POUR ÉVITER CHEVAUCHEMENT */
-.booking-content {
-  flex: 1;
-  padding: 1rem;
+/* DÉFILEMENT COHÉRENT POUR TOUTES LES ÉTAPES */
+.step-scroll {
+  min-height: calc(100dvh - var(--header-h) - var(--footer-h));
+  padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 24px);
   overflow-y: auto;
-  max-height: calc(95vh - 160px);
-  padding-bottom: 120px; /* AUGMENTÉ: évite que le contenu passe sous la barre fixe */
+  overscroll-behavior: contain;
+  scroll-padding-bottom: calc(var(--footer-h) + 24px);
+  padding: 1rem;
 }
 
 @media (min-width: 640px) {
-  .booking-content {
+  .step-scroll {
     padding: 1.2rem 1.5rem;
-    padding-bottom: 120px; /* AUGMENTÉ pour desktop aussi */
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 24px);
   }
 }
 
 @media (max-width: 480px) {
-  .booking-content {
-    padding-bottom: 140px; /* ENCORE PLUS d'espace sur mobile */
+  .step-scroll {
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 32px);
   }
 }
 
