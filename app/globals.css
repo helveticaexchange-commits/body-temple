@@ -21,7 +21,7 @@
     
     /* VARIABLES POUR MISE EN PAGE COHÉRENTE */
     --header-h: 64px;
-    --footer-h: 72px;
+    --footer-h: 54px; /* RÉDUIT DE 25% - PLUS FINE */
     
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -125,12 +125,12 @@
   opacity: 0.9;
 }
 
-/* NAVIGATION RAFFINÉE AVEC SCRIM POUR LISIBILITÉ */
+/* NAVIGATION AVEC SCRIM POUR LISIBILITÉ PERMANENTE */
 .nav-luxury {
   background: linear-gradient(180deg, 
-    rgba(17, 17, 17, 0.85) 0%, 
+    rgba(17, 17, 17, 0.70) 0%, 
     rgba(4, 106, 56, 0.05) 40%, 
-    rgba(34, 34, 34, 0.85) 100%);
+    rgba(34, 34, 34, 0.70) 100%);
   backdrop-filter: blur(15px);
   border-bottom: 1px solid rgba(212, 175, 55, 0.15);
   position: sticky;
@@ -142,42 +142,55 @@
 /* NAVIGATION AU SCROLL - FOND RENFORCÉ */
 .nav-luxury.scrolled {
   background: linear-gradient(180deg, 
-    rgba(17, 17, 17, 0.95) 0%, 
+    rgba(17, 17, 17, 0.85) 0%, 
     rgba(4, 106, 56, 0.08) 40%, 
-    rgba(34, 34, 34, 0.95) 100%);
+    rgba(34, 34, 34, 0.85) 100%);
   backdrop-filter: blur(20px);
 }
 
-/* DÉFILEMENT COHÉRENT POUR TOUTES LES ÉTAPES */
+/* LIENS NAVIGATION - LISIBILITÉ ASSURÉE */
+.nav-link {
+  color: var(--ivory-warm);
+  font-weight: 500;
+  transition: color 0.25s ease;
+  opacity: 0.9;
+}
+
+.nav-link:hover {
+  color: var(--gold-prestige);
+  opacity: 1;
+}
+
+/* DÉFILEMENT COHÉRENT POUR TOUTES LES ÉTAPES 1-5 */
 .step-scroll {
   min-height: calc(100dvh - var(--header-h) - var(--footer-h));
-  padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 24px);
+  padding: 1rem;
+  padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 160px); /* 6-10 CM D'ESPACE */
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-padding-bottom: calc(var(--footer-h) + 24px);
-  padding: 1rem;
+  scroll-padding-bottom: calc(var(--footer-h) + 40px);
 }
 
 @media (min-width: 640px) {
   .step-scroll {
     padding: 1.2rem 1.5rem;
-    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 24px);
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 160px);
   }
 }
 
 @media (max-width: 480px) {
   .step-scroll {
-    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 32px);
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 180px); /* ENCORE PLUS sur mobile */
   }
 }
 
-/* BARRE FIXE - HAUTEUR DÉFINIE */
+/* BARRE FIXE - PLUS FINE ET ÉLÉGANTE */
 .footer-actions {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: var(--footer-h);
+  height: var(--footer-h); /* RÉDUITE DE 25% */
   z-index: 50;
   background: linear-gradient(135deg, 
     var(--deep-black) 0%, 
@@ -185,17 +198,17 @@
     var(--dark-texture) 75%,
     var(--deep-black) 100%);
   border-top: 1px solid rgba(212, 175, 55, 0.2);
-  padding: 0.8rem;
+  padding: 0.6rem; /* RÉDUIT */
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   backdrop-filter: blur(10px);
 }
 
 @media (min-width: 640px) {
   .footer-actions {
-    padding: 1rem 1.5rem;
+    padding: 0.8rem 1.5rem; /* RÉDUIT */
     gap: 1rem;
   }
 }
@@ -203,9 +216,10 @@
 @media (max-width: 480px) {
   .footer-actions {
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.5rem;
     height: auto;
     min-height: var(--footer-h);
+    padding: 0.8rem;
   }
 }
 
@@ -545,29 +559,6 @@
   opacity: 0.85;
 }
 
-/* DÉFILEMENT COHÉRENT POUR TOUTES LES ÉTAPES */
-.step-scroll {
-  min-height: calc(100dvh - var(--header-h) - var(--footer-h));
-  padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-padding-bottom: calc(var(--footer-h) + 24px);
-  padding: 1rem;
-}
-
-@media (min-width: 640px) {
-  .step-scroll {
-    padding: 1.2rem 1.5rem;
-    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 24px);
-  }
-}
-
-@media (max-width: 480px) {
-  .step-scroll {
-    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 32px);
-  }
-}
-
 /* CARTES TREATMENTS AVEC BOUTONS FINS */
 .treatment-card-luxury {
   background: linear-gradient(135deg, 
@@ -717,7 +708,36 @@
   background: rgba(34, 34, 34, 0.6);
 }
 
+/* CALENDRIER AVEC DATES LISIBLES */
+.rdp {
+  --rdp-cell-size: 2.5rem;
+  --rdp-accent-color: var(--gold-prestige);
+  --rdp-background-color: var(--emerald-rich);
+  --rdp-accent-color-dark: var(--gold-dark);
+  color: var(--ivory-warm);
+}
 
+.rdp-button {
+  color: var(--ivory-warm);
+  background: transparent;
+  border: none;
+}
+
+.rdp-button:hover {
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--gold-prestige);
+}
+
+.rdp-button_selected {
+  background: var(--emerald-rich);
+  color: var(--ivory-warm);
+  border: 2px solid var(--gold-prestige);
+}
+
+.rdp-button:disabled {
+  color: #555555;
+  background: transparent;
+}
 
 /* BADGES PRIX CLASSY */
 .treatment-pricing {
@@ -842,9 +862,5 @@
   .btn-spa-refined-emerald {
     padding: 0.3rem 0.8rem;
     font-size: 0.65rem;
-  }
-  
-  .booking-content {
-    padding-bottom: 100px; /* Plus d'espace sur mobile */
   }
 }
