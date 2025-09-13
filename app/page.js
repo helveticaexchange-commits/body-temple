@@ -251,7 +251,7 @@ export default function HomePage() {
                 <span className="logo-luxury text-xl md:text-2xl tracking-wide">
                   {t('hero.title')}
                 </span>
-                <span className="text-gold-prestige text-xs md:text-sm font-prestige tracking-wide opacity-90">
+                <span className="logo-luxury text-xs md:text-sm font-prestige tracking-wide opacity-90">
                   {t('hero.subtitle')}
                 </span>
               </div>
