@@ -87,7 +87,36 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     setLoading(false)
   }
 
-  // Check membership status and autofill - PRÉREMPLISSAGE MEMBRES
+  // Validation functions
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(email)
+  }
+
+  const validatePhone = (phone) => {
+    const phoneRegex = /^[\+]?[0-9\s\-\(\)]{8,}$/
+    return phoneRegex.test(phone)
+  }
+
+  const getFieldClass = (fieldName, value) => {
+    let baseClass = "form-field-spa"
+    
+    if (!value) return baseClass
+    
+    switch (fieldName) {
+      case 'email':
+        return `${baseClass} ${validateEmail(value) ? 'form-field-valid' : 'form-field-invalid'}`
+      case 'phone':
+        return `${baseClass} ${validatePhone(value) ? 'form-field-valid' : 'form-field-invalid'}`
+      case 'firstName':
+      case 'lastName':
+        return `${baseClass} ${value.length >= 2 ? 'form-field-valid' : 'form-field-invalid'}`
+      default:
+        return baseClass
+    }
+  }
+
+  // Check membership status and autofill - AMÉLIORER LA VÉRIFICATION
   const checkMembershipStatus = () => {
     const mockMember = {
       firstName: 'Marie',
