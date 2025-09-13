@@ -632,7 +632,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
-      // Préparer les données de réservation
+      // Créer la réservation en base AVANT le paiement
       const bookingData = {
         treatmentId: selectedTreatment?.id,
         ritualId: selectedTreatment?.category === 'ritual-vip' ? selectedTreatment.id : null,
@@ -640,9 +640,23 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         treatmentDate: selectedSlot?.startTime,
         therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
         addOnIds: selectedAddons.map(a => a.id),
-        customerId: customerInfo.email, // Temporaire
-        customerInfo: customerInfo
+        customerInfo: customerInfo,
+        totalAmount: calculateTotal(),
+        totalDuration: calculateTotalDuration()
       }
+      
+      // Stocker les données dans sessionStorage pour la page de succès
+      sessionStorage.setItem('lastBooking', JSON.stringify({
+        treatment: selectedTreatment?.name,
+        duration: selectedDuration?.duration,
+        addons: selectedAddons,
+        date: selectedDate,
+        slot: selectedSlot,
+        therapist: selectedTherapist,
+        total: calculateTotal(),
+        totalDuration: calculateTotalDuration(),
+        customer: customerInfo
+      }))
       
       // Déterminer le type de package
       let packageId = 'treatment'
