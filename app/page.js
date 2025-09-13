@@ -524,9 +524,50 @@ export default function HomePage() {
               <div className="space-y-8">
                 <div className="flex items-start contact-spacing">
                   <MapPin className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
-                  <div>
+                  <div className="flex-1">
                     <p className="contact-label text-sm md:text-base mb-2">Adresse</p>
-                    <p className="contact-text text-sm md:text-base">Chemin Louis-Hébert 2<br />1213 Petit-Lancy<br />au 4ème étage</p>
+                    <p className="contact-text text-sm md:text-base mb-3">Chemin Louis-Hébert 2<br />1213 Petit-Lancy<br />au 4ème étage</p>
+                    
+                    {/* MAP INTÉGRÉE */}
+                    <div className="mb-4 rounded-lg overflow-hidden border border-gold-prestige/20">
+                      <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2762.8234!2d6.1063!3d46.1734!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x478c7b0c0c0c0c0c%3A0x0!2sChemin%20Louis-H%C3%A9bert%202%2C%201213%20Petit-Lancy%2C%20Switzerland!5e0!3m2!1sen!2sch!4v1234567890"
+                        width="100%"
+                        height="150"
+                        style={{border: 0}}
+                        allowFullScreen=""
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                      ></iframe>
+                    </div>
+                    
+                    {/* LIENS TRANSPORT AVEC ADRESSE PRÉREMPLIE */}
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=Chemin%20Louis-H%C3%A9bert%202%2C%201213%20Petit-Lancy%2C%20Switzerland"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-spa-refined-outline text-xs px-3 py-1.5 inline-flex items-center"
+                      >
+                        🚗 Uber
+                      </a>
+                      <a
+                        href="https://www.tpg.ch/fr/itineraires?to=Chemin%20Louis-H%C3%A9bert%202%2C%201213%20Petit-Lancy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-spa-refined-outline text-xs px-3 py-1.5 inline-flex items-center"
+                      >
+                        🚌 TPG
+                      </a>
+                      <a
+                        href="https://www.taxi-phone.ch/commander?destination=Chemin%20Louis-H%C3%A9bert%202%2C%201213%20Petit-Lancy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-spa-refined-outline text-xs px-3 py-1.5 inline-flex items-center"
+                      >
+                        🚕 Taxi
+                      </a>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-start contact-spacing">
