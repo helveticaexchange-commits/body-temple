@@ -58,14 +58,19 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         const { treatment, skipToStep2 } = event.detail
         setSelectedTreatment(treatment)
         
-        // Si c'est un service avec une seule durée, présélectionner et aller à l'étape 2
+        // DIFFÉRENCIATION SELON CATÉGORIE
         if (skipToStep2 && treatment.durations.length === 1) {
+          // EXPRESS/BEAUTÉ : Présélectionner durée et aller directement étape 2
           setSelectedDuration(treatment.durations[0])
           setCurrentStep(2)
         } else if (skipToStep2 && treatment.durations.length > 1) {
-          // Pour les services avec plusieurs durées, présélectionner la première
+          // EXPRESS avec plusieurs durées : présélectionner première durée et aller étape 2
           setSelectedDuration(treatment.durations[0])
           setCurrentStep(2)
+        } else {
+          // CLASSIQUES/THÉRAPEUTIQUES : Rester étape 1 pour choix durée
+          setSelectedDuration(null)
+          setCurrentStep(1)
         }
       }
       
