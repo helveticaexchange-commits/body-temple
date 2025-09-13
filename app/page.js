@@ -322,8 +322,8 @@ export default function HomePage() {
       <section id="treatments" className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('treatments.title')}</h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
+            <h2 className="text-4xl font-light heading-luxury mb-4">{t('treatments.title')}</h2>
+            <div className="w-24 h-1 bg-gradient-to-r from-bt-persian-green to-bt-imperial-gold mx-auto"></div>
           </div>
           
           <Tabs defaultValue="all" className="w-full">
