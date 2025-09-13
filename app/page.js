@@ -115,42 +115,43 @@ export default function HomePage() {
       }
     } catch (err) {
       console.error('Error loading treatments:', err)
-      // Fallback to sample data
-      setTreatments([
-        {
-          id: 1,
-          name: currentLanguage === 'fr' ? 'Massage Suédois' : 'Swedish Massage',
-          description: currentLanguage === 'fr' ? 'Massage relaxant classique aux huiles essentielles' : 'Classic relaxing massage with essential oils',
-          durations: [{ duration: 60, price: 120 }, { duration: 90, price: 170 }],
-          category: 'massage',
-          image: images.spa1
-        },
-        {
-          id: 2,
-          name: currentLanguage === 'fr' ? 'Massage en Duo' : 'Couples Massage',
-          description: currentLanguage === 'fr' ? 'Expérience relaxante à partager' : 'Relaxing experience to share',
-          durations: [{ duration: 60, price: 220 }, { duration: 90, price: 320 }],
-          category: 'massage',
-          image: images.spa2
-        },
-        {
-          id: 3,
-          name: currentLanguage === 'fr' ? 'Soin du Visage Premium' : 'Premium Facial',
-          description: currentLanguage === 'fr' ? 'Soin signature aux ingrédients de luxe' : 'Signature treatment with luxury ingredients',
-          durations: [{ duration: 75, price: 150 }],
-          category: 'facial',
-          image: images.spa3
-        },
-        {
-          id: 4,
-          name: currentLanguage === 'fr' ? 'Massage Express' : 'Express Massage',
-          description: currentLanguage === 'fr' ? 'Détente rapide ciblée' : 'Quick targeted relaxation',
-          durations: [{ duration: 30, price: 70 }],
-          category: 'express',
-          image: images.spa4
-        }
-      ])
     }
+    
+    // Always use fallback data for now
+    setTreatments([
+      {
+        id: 1,
+        name: currentLanguage === 'fr' ? 'Massage de Relaxation' : 'Relaxation Massage',
+        description: currentLanguage === 'fr' ? 'Massage complet du corps apaisant pour une relaxation ultime' : 'Full body relaxing massage with essential oils',
+        durations: [{ duration: 60, price: 120 }, { duration: 90, price: 180 }],
+        category: 'massage',
+        image: images.spa1
+      },
+      {
+        id: 2,
+        name: currentLanguage === 'fr' ? 'Massage en Duo' : 'Couples Massage',
+        description: currentLanguage === 'fr' ? 'Expérience de massage relaxante à partager' : 'Relaxing massage experience to share',
+        durations: [{ duration: 60, price: 220 }, { duration: 90, price: 320 }],
+        category: 'massage',
+        image: images.spa2
+      },
+      {
+        id: 3,
+        name: currentLanguage === 'fr' ? 'Soin du Visage Premium' : 'Premium Facial',
+        description: currentLanguage === 'fr' ? 'Soin du visage luxueux avec des ingrédients premium' : 'Luxury facial treatment with premium ingredients',
+        durations: [{ duration: 75, price: 150 }],
+        category: 'facial',
+        image: images.spa3
+      },
+      {
+        id: 4,
+        name: currentLanguage === 'fr' ? 'Massage Express' : 'Express Massage',
+        description: currentLanguage === 'fr' ? 'Massage de relaxation rapide et ciblé' : 'Quick targeted relaxation massage',
+        durations: [{ duration: 30, price: 70 }],
+        category: 'express',
+        image: images.spa4
+      }
+    ])
   }
 
   const loadRituals = async () => {
