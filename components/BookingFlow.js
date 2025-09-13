@@ -328,7 +328,10 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   }
 
   const loadTherapists = () => {
-    const spaTherapists = [
+    // FILTRER LES THÉRAPEUTES SELON DISPONIBILITÉS
+    const existingBookings = JSON.parse(localStorage.getItem('bodyTempleBookings') || '[]')
+    
+    const allTherapists = [
       {
         id: 'therapist-1',
         name: 'Sarah Martinez',
@@ -352,7 +355,32 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       }
     ]
     
-    setTherapists(spaTherapists)
+    // Si on a une date et heure sélectionnées, filtrer selon disponibilité
+    if (selectedDate && selectedSlot && selectedDuration) {
+      const totalDuration = calculateTotalDuration()
+      const startTime = new Date(selectedSlot.startTime)
+      const endTime = new Date(startTime.getTime() + totalDuration * 60000)
+      
+      const availableTherapists = allTherapists.filter(therapist => {
+        // Vérifier si ce thérapeute est libre sur ce créneau
+        const hasConflict = existingBookings.some(booking => {
+          if (booking.therapistId !== therapist.id) return false
+          
+          const bookingStart = new Date(booking.startTime)
+          const bookingEnd = new Date(booking.endTime)
+          
+          return (startTime < bookingEnd && endTime > bookingStart)
+        })
+        
+        return !hasConflict
+      })
+      
+      console.log('THÉRAPEUTES DISPONIBLES:', availableTherapists.map(t => t.name))
+      setTherapists(availableTherapists)
+    } else {
+      // Pas de filtrage si pas de date/heure
+      setTherapists(allTherapists)
+    }
   }
 
   const loadAddons = () => {
