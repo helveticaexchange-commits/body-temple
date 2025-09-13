@@ -738,7 +738,7 @@
   box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
 }
 
-/* FORMULAIRE RAFFINÉ */
+/* FORMULAIRE AVEC VALIDATION VISUELLE */
 .form-field-spa {
   background: rgba(34, 34, 34, 0.4);
   border: 1px solid rgba(212, 175, 55, 0.2);
@@ -754,6 +754,27 @@
   box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
   outline: none;
   background: rgba(34, 34, 34, 0.6);
+}
+
+/* VALIDATION ÉTATS */
+.form-field-valid {
+  border-color: var(--emerald-light);
+  box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.3);
+}
+
+.form-field-invalid {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.3);
+}
+
+.form-field-valid:focus {
+  border-color: var(--emerald-light);
+  box-shadow: 0 0 0 2px rgba(46, 204, 113, 0.4);
+}
+
+.form-field-invalid:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.4);
 }
 
 /* TEXTAREA SANS SCROLLBAR VISIBLE */
