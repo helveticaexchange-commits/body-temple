@@ -363,6 +363,42 @@ frontend:
           agent: "user"
           comment: "CRITICAL: Need complete 5-step booking flow: Treatment → Duration → Therapist → Add-ons → Payment. Currently missing therapist selection and add-ons selection. Steps must be always visible with clean minimalist indicators."
 
+  - task: "5-Star Luxury UI Refinements"
+    implemented: false
+    working: false
+    file: "app/globals.css, components/BookingFlow.js, app/page.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "CRITICAL REFINEMENTS: 1) Strict emerald/gold/black/ivory palette only. 2) Buttons must be smaller, thinner, more refined. 3) Sticky footer with fixed Next/Back buttons. 4) Clickable step indicators for navigation. 5) Enhanced booking flow UX with inline duration selection. 6) Dark textured spa backgrounds throughout. 7) Smaller, refined form fields. 8) Mobile-first priority."
+
+  - task: "Clickable Step Navigation"
+    implemented: false
+    working: false
+    file: "components/BookingFlow.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "Step indicators (1-5) must be clickable. Users should be able to jump back to any previous step by clicking the number without restarting the process."
+
+  - task: "Refined Button System"
+    implemented: false
+    working: false
+    file: "app/globals.css"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "All buttons need to be smaller, thinner, more refined. Current buttons too large and heavy. Next/Back buttons must be fixed at bottom (sticky footer) and never disappear when scrolling."
+
   - task: "Button & Typography Refinement"
     implemented: false
     working: false
