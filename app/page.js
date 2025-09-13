@@ -259,7 +259,7 @@ export default function HomePage() {
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
               <Button 
-                className="btn-luxury-thin text-xs px-4 py-2"
+                className="btn-spa-refined text-xs px-3 py-1.5"
                 onClick={() => openBookingModal('treatment')}
               >
                 {t('booking.cta')}
