@@ -17,6 +17,39 @@ export async function OPTIONS() {
   return handleCORS(new NextResponse(null, { status: 200 }))
 }
 
+// Fallback data for when database is not available
+const fallbackData = {
+  treatments: [
+    {
+      id: "fallback-massage-1",
+      name: locale === 'fr' ? "Massage Relaxant" : "Relaxation Massage",
+      description: locale === 'fr' ? "Un massage apaisant pour détendre le corps et l'esprit" : "A soothing massage to relax body and mind",
+      category: "massage",
+      tags: ["body", "relaxation"],
+      durations: [
+        { duration: 60, price: 120.00 },
+        { duration: 90, price: 180.00 }
+      ]
+    },
+    {
+      id: "fallback-facial-1", 
+      name: locale === 'fr' ? "Soin du Visage Purifiant" : "Purifying Facial",
+      description: locale === 'fr' ? "Un soin du visage pour purifier et revitaliser la peau" : "A facial treatment to purify and revitalize the skin",
+      category: "facial",
+      tags: ["face", "purifying"],
+      durations: [
+        { duration: 45, price: 90.00 },
+        { duration: 75, price: 140.00 }
+      ]
+    }
+  ],
+  therapists: [],
+  cabins: [],
+  rituals: [],
+  memberships: [],
+  bookings: []
+}
+
 // Route handler function
 async function handleRoute(request, { params }) {
   const { path = [] } = params
