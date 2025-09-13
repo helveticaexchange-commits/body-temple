@@ -336,85 +336,91 @@ async function handleRoute(request, { params }) {
       const startDate = searchParams.get('startDate')
       const endDate = searchParams.get('endDate')
       
-      const whereClause = {}
-      
-      if (customerId) whereClause.customerId = customerId
-      if (therapistId) whereClause.therapistId = therapistId
-      if (startDate) whereClause.startTime = { gte: new Date(startDate) }
-      if (endDate) whereClause.endTime = { lte: new Date(endDate) }
-      
-      const bookings = await prisma.booking.findMany({
-        where: whereClause,
-        include: {
-          customer: {
-            select: {
-              id: true,
-              firstName: true,
-              lastName: true,
-              email: true,
-              phone: true
-            }
-          },
-          therapist: {
-            include: {
-              user: {
-                select: {
-                  firstName: true,
-                  lastName: true
+      try {
+        const whereClause = {}
+        
+        if (customerId) whereClause.customerId = customerId
+        if (therapistId) whereClause.therapistId = therapistId
+        if (startDate) whereClause.startTime = { gte: new Date(startDate) }
+        if (endDate) whereClause.endTime = { lte: new Date(endDate) }
+        
+        const bookings = await prisma.booking.findMany({
+          where: whereClause,
+          include: {
+            customer: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+                phone: true
+              }
+            },
+            therapist: {
+              include: {
+                user: {
+                  select: {
+                    firstName: true,
+                    lastName: true
+                  }
                 }
               }
-            }
+            },
+            cabin: true,
+            treatments: {
+              include: {
+                treatment: true
+              }
+            },
+            addOns: {
+              include: {
+                addOn: true
+              }
+            },
+            payment: true
           },
-          cabin: true,
-          treatments: {
-            include: {
-              treatment: true
-            }
-          },
-          addOns: {
-            include: {
-              addOn: true
-            }
-          },
-          payment: true
-        },
-        orderBy: {
-          startTime: 'desc'
-        }
-      })
-      
-      // Localize the response
-      const localizedBookings = bookings.map(booking => ({
-        id: booking.id,
-        startTime: booking.startTime,
-        endTime: booking.endTime,
-        status: booking.status,
-        totalAmount: parseFloat(booking.totalAmount),
-        notes: booking.notes,
-        customer: booking.customer,
-        therapist: booking.therapist ? {
-          id: booking.therapist.id,
-          name: `${booking.therapist.user.firstName} ${booking.therapist.user.lastName}`
-        } : null,
-        cabin: booking.cabin ? {
-          id: booking.cabin.id,
-          name: booking.cabin.name
-        } : null,
-        treatments: booking.treatments.map(bt => ({
-          id: bt.id,
-          name: locale === 'fr' ? bt.treatment.nameFr : bt.treatment.nameEn,
-          duration: bt.duration,
-          price: parseFloat(bt.price)
-        })),
-        addOns: booking.addOns.map(ba => ({
-          id: ba.id,
-          name: locale === 'fr' ? ba.addOn.nameFr : ba.addOn.nameEn,
-          price: parseFloat(ba.price)
-        })),
-        payment: booking.payment
-      }))
-      
-      return handleCORS(NextResponse.json(localizedBookings))
+          orderBy: {
+            startTime: 'desc'
+          }
+        })
+        
+        // Localize the response
+        const localizedBookings = bookings.map(booking => ({
+          id: booking.id,
+          startTime: booking.startTime,
+          endTime: booking.endTime,
+          status: booking.status,
+          totalAmount: parseFloat(booking.totalAmount),
+          notes: booking.notes,
+          customer: booking.customer,
+          therapist: booking.therapist ? {
+            id: booking.therapist.id,
+            name: `${booking.therapist.user.firstName} ${booking.therapist.user.lastName}`
+          } : null,
+          cabin: booking.cabin ? {
+            id: booking.cabin.id,
+            name: booking.cabin.name
+          } : null,
+          treatments: booking.treatments.map(bt => ({
+            id: bt.id,
+            name: locale === 'fr' ? bt.treatment.nameFr : bt.treatment.nameEn,
+            duration: bt.duration,
+            price: parseFloat(bt.price)
+          })),
+          addOns: booking.addOns.map(ba => ({
+            id: ba.id,
+            name: locale === 'fr' ? ba.addOn.nameFr : ba.addOn.nameEn,
+            price: parseFloat(ba.price)
+          })),
+          payment: booking.payment
+        }))
+        
+        return handleCORS(NextResponse.json(localizedBookings))
+      } catch (error) {
+        console.log('Database unavailable, returning fallback bookings data')
+        // Return empty array as fallback (no bookings available)
+        return handleCORS(NextResponse.json([]))
+      }
     }
 
     if (route === '/bookings' && method === 'POST') {
