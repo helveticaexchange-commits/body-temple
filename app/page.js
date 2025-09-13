@@ -508,7 +508,7 @@ export default function HomePage() {
                   <MapPin className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
                   <div>
                     <p className="contact-label text-sm md:text-base mb-2">Adresse</p>
-                    <p className="contact-text text-sm md:text-base">157 m² de bien-être<br />Emplacement à préciser</p>
+                    <p className="contact-text text-sm md:text-base">Chemin Louis-Hébert 2<br />1213 Petit-Lancy<br />au 4ème étage</p>
                   </div>
                 </div>
                 <div className="flex items-start contact-spacing">
