@@ -465,46 +465,79 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* MEMBERSHIPS SECTION */}
-      <section id="memberships" className="py-12 md:py-20 bg-elegant-black">
+      {/* PROFESSIONALS SECTION - CONTENU COMPLET */}
+      <section id="professionals" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
-            <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('memberships.title')}</h2>
-            <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">{t('memberships.subtitle')}</p>
-            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold-prestige to-emerald-rich mx-auto"></div>
+            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">{t('professionals.title')}</h2>
+            <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">Louez nos cabines professionnelles équipées (30 CHF/heure ou 450 CHF/mois)</p>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald-rich to-gold-prestige mx-auto"></div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
-            {memberships.map((membership, index) => (
-              <Card key={membership.id} className={`card-luxury relative ${index === 1 ? 'border-2 border-gold-prestige/50' : ''}`}>
-                {index === 1 && (
-                  <div className="absolute top-4 right-4">
-                    <Badge className="bg-gold-prestige text-deep-black font-medium text-xs">
-                      <Star className="h-3 w-3 mr-1" />
-                      VIP
-                    </Badge>
-                  </div>
-                )}
-                <CardContent className="p-6 md:p-8">
-                  <CardTitle className="text-xl md:text-2xl mb-2 heading-gold">{membership.name}</CardTitle>
-                  <CardDescription className="mb-6 text-base md:text-lg text-luxury">{membership.description}</CardDescription>
-                  <div className="text-2xl md:text-3xl font-bold heading-gold mb-6">
-                    CHF {membership.price}
-                  </div>
-                  <ul className="space-y-3 mb-8">
-                    {membership.benefits?.map((benefit, idx) => (
-                      <li key={idx} className="flex items-center text-luxury text-sm md:text-base">
-                        <div className="w-2 h-2 bg-emerald-rich rounded-full mr-3 flex-shrink-0"></div>
-                        {benefit}
+          <div className="max-w-4xl mx-auto">
+            <Card className="card-luxury">
+              <CardContent className="p-6 md:p-8">
+                <div className="grid md:grid-cols-2 gap-8 items-center">
+                  <div>
+                    <h3 className="text-xl md:text-2xl font-luxury heading-gold mb-4">Location de Cabines Premium</h3>
+                    <ul className="space-y-4 text-luxury mb-6">
+                      <li className="flex items-center">
+                        <Users className="h-4 w-4 mr-3 text-emerald-rich flex-shrink-0" />
+                        <span className="text-sm md:text-base">Tarif horaire: 30 CHF/heure</span>
                       </li>
-                    ))}
-                  </ul>
-                  <Button className={`w-full font-semibold py-3 text-sm ${index === 1 ? 'btn-spa-refined' : 'btn-spa-refined-emerald'}`}>
-                    Choisir cette Adhésion
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+                      <li className="flex items-center">
+                        <Calendar className="h-4 w-4 mr-3 text-emerald-rich flex-shrink-0" />
+                        <span className="text-sm md:text-base">Forfait mensuel: 450 CHF/mois</span>
+                      </li>
+                      <li className="flex items-center">
+                        <Star className="h-4 w-4 mr-3 text-emerald-rich flex-shrink-0" />
+                        <span className="text-sm md:text-base">Adresse centrale à Petit-Lancy</span>
+                      </li>
+                      <li className="flex items-center">
+                        <Gift className="h-4 w-4 mr-3 text-emerald-rich flex-shrink-0" />
+                        <span className="text-sm md:text-base">Espace premium avec accès sauna inclus</span>
+                      </li>
+                    </ul>
+                    
+                    {/* FORMULAIRE DE DEMANDE */}
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input 
+                          type="text" 
+                          placeholder="Nom complet"
+                          className="form-field-spa text-xs"
+                        />
+                        <input 
+                          type="text" 
+                          placeholder="Activité/Spécialité"
+                          className="form-field-spa text-xs"
+                        />
+                      </div>
+                      <input 
+                        type="email" 
+                        placeholder="Email professionnel"
+                        className="form-field-spa w-full text-xs"
+                      />
+                      <textarea 
+                        placeholder="Créneaux souhaités et message"
+                        rows="3"
+                        className="form-field-spa w-full resize-none no-scrollbar text-xs"
+                      ></textarea>
+                      <Button className="w-full btn-spa-refined-emerald text-xs">
+                        Demander une réservation de cabine
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="aspect-square">
+                    <img 
+                      src={images.spa3} 
+                      alt="Professional space"
+                      className="w-full h-full object-cover rounded-lg"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
