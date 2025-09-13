@@ -639,7 +639,7 @@ export default function HomePage() {
               <div className="space-y-2 text-luxury text-xs md:text-sm">
                 <p>+41 XX XXX XX XX</p>
                 <p>info@bodytemple.com</p>
-                <p>157 m² de bien-être</p>
+                <p>Chemin Louis-Hébert 2<br />1213 Petit-Lancy, 4ème étage</p>
               </div>
             </div>
           </div>
