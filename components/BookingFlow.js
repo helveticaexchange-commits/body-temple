@@ -549,9 +549,18 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
-      // Calcul total correct
+      // CALCULS CORRECTS - PAS D'ERREUR DE LOGIC
       const totalAmount = calculateTotal()
       const totalDuration = calculateTotalDuration()
+      
+      console.log('DEBUG CALCULS:', {
+        treatment: selectedTreatment?.name,
+        treatmentDuration: selectedDuration?.duration,
+        treatmentPrice: selectedDuration?.price,
+        addons: selectedAddons.map(a => ({ name: a.name, duration: a.duration, price: a.price })),
+        totalDuration: totalDuration,
+        totalAmount: totalAmount
+      })
       
       if (totalAmount <= 0) {
         setError('Erreur: montant invalide. Veuillez recharger la page.')
@@ -559,8 +568,47 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
+      // CRÉER RÉSERVATION EN BASE AVEC VRAIES DONNÉES
+      const bookingRequest = {
+        customerId: customerInfo.email, // Temporaire - utiliser email
+        treatmentId: selectedTreatment?.id,
+        duration: selectedDuration?.duration,
+        startTime: selectedSlot?.startTime,
+        endTime: new Date(new Date(selectedSlot?.startTime).getTime() + totalDuration * 60000).toISOString(),
+        therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
+        totalAmount: totalAmount,
+        status: 'PENDING',
+        notes: customerInfo.notes,
+        customerInfo: customerInfo,
+        addOns: selectedAddons.map(addon => ({
+          id: addon.id,
+          name: addon.name,
+          duration: addon.duration,
+          price: addon.price
+        }))
+      }
+      
+      console.log('BOOKING REQUEST:', bookingRequest)
+      
+      // Créer la réservation en base
+      const bookingResponse = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(bookingRequest)
+      })
+      
+      if (!bookingResponse.ok) {
+        throw new Error('Erreur création réservation en base')
+      }
+      
+      const bookingResult = await bookingResponse.json()
+      console.log('BOOKING CREATED:', bookingResult)
+      
       // Préparer données EXACTES pour la confirmation
       const bookingSummary = {
+        bookingId: bookingResult.id || `BT-${Date.now().toString().slice(-6)}`,
         treatment: selectedTreatment?.name,
         treatmentDuration: selectedDuration?.duration,
         treatmentPrice: selectedDuration?.price,
@@ -569,13 +617,14 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
           duration: addon.duration,
           price: addon.price
         })),
+        // DATES/HEURES EXACTES - PAS DE FAKE DATA
         date: selectedDate,
         slot: selectedSlot,
+        realDateTime: new Date(selectedSlot?.startTime), // VRAIE DATE POUR ICS
         therapist: selectedTherapist,
         total: totalAmount,
         totalDuration: totalDuration,
         customer: customerInfo,
-        bookingId: `BT-${Date.now().toString().slice(-6)}`,
         timestamp: new Date().toISOString()
       }
       
@@ -583,13 +632,13 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       localStorage.setItem('bodyTempleBooking', JSON.stringify(bookingSummary))
       
       // Simuler traitement paiement
-      await new Promise(resolve => setTimeout(resolve, 2000))
+      await new Promise(resolve => setTimeout(resolve, 1500))
       
-      // REDIRECTION CORRECTE
-      const successUrl = `/booking/success?booking_id=${bookingSummary.bookingId}&amount=${totalAmount}`
-      window.location.href = successUrl
+      // REDIRECTION CORRECTE SANS PARAMÈTRES PROBLÉMATIQUES
+      window.location.href = `/booking/success`
       
     } catch (err) {
+      console.error('ERREUR BOOKING:', err)
       setError('Erreur: ' + err.message)
       setLoading(false)
     }
