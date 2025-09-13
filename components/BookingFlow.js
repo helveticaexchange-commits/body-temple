@@ -900,8 +900,8 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
             )}
           </div>
 
-          {/* STICKY FOOTER - BARRE FIXE TOUJOURS VISIBLE */}
-          <div className="booking-footer">
+          {/* BARRE FIXE - TOUJOURS VISIBLE ET COHÉRENTE */}
+          <div className="footer-actions">
             <Button 
               onClick={handleBack}
               disabled={currentStep === 1 || loading}
