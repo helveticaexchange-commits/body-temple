@@ -627,8 +627,8 @@ export default function HomePage() {
             </Card>
 
             {/* ADHÉSION ÉMERAUDE */}
-            <Card className="card-luxury relative">
-              <CardContent className="p-6 text-center">
+            <Card className="card-luxury card-aligned relative">
+              <CardContent className="p-6 text-center card-body">
                 <div className="mb-4">
                   <Star className="h-8 w-8 text-emerald-rich mx-auto mb-2" />
                   <h3 className="text-xl heading-emerald mb-2">Adhésion Émeraude</h3>
@@ -642,9 +642,11 @@ export default function HomePage() {
                   <li>• Events exclusifs Body Temple</li>
                   <li>• Facturation automatique</li>
                 </ul>
-                <Button className="w-full btn-spa-refined-emerald text-xs">
-                  Partenariat VIP
-                </Button>
+                <div className="card-footer">
+                  <Button className="btn w-full btn-spa-refined-emerald text-xs">
+                    Partenariat VIP
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </div>
