@@ -16,29 +16,36 @@ export default function BookingSuccessPage() {
       const savedBooking = localStorage.getItem('bodyTempleBooking')
       if (savedBooking) {
         const booking = JSON.parse(savedBooking)
+        console.log('VRAIES DONNÉES BOOKING:', booking)
         
-        // Formatter les dates CORRECTEMENT
-        const appointmentDate = new Date(booking.date)
-        const appointmentTime = new Date(booking.slot.startTime)
+        // DATES/HEURES EXACTES - PAS DE CONVERSION ERRONÉE
+        const realDate = booking.realDateTime ? new Date(booking.realDateTime) : new Date(booking.slot.startTime)
         
         setBookingDetails({
           bookingId: booking.bookingId,
           treatment: booking.treatment,
           treatmentDuration: booking.treatmentDuration,
           treatmentPrice: booking.treatmentPrice,
-          addons: booking.addons,
-          date: format(appointmentDate, 'EEEE d MMMM yyyy', { locale: fr }),
-          time: format(appointmentTime, 'HH:mm'),
-          therapist: booking.therapist?.name || 'À confirmer',
+          addons: booking.addons || [],
+          // VRAIE DATE CHOISIE
+          date: format(new Date(booking.date), 'EEEE d MMMM yyyy', { locale: fr }),
+          time: format(realDate, 'HH:mm'),
+          therapist: booking.therapist?.name || booking.therapist || 'Aucune préférence',
           total: booking.total,
           totalDuration: booking.totalDuration,
           customer: booking.customer,
-          appointmentDateTime: appointmentTime // Pour ICS
+          appointmentDateTime: realDate // Pour ICS CORRECT
         })
         
-        // Nettoyer après utilisation
-        localStorage.removeItem('bodyTempleBooking')
+        console.log('DONNÉES FORMATÉES:', {
+          date: format(new Date(booking.date), 'EEEE d MMMM yyyy', { locale: fr }),
+          time: format(realDate, 'HH:mm'),
+          total: booking.total,
+          totalDuration: booking.totalDuration
+        })
+        
       } else {
+        console.warn('Pas de données booking sauvées')
         // Données par défaut si pas de booking sauvé
         setBookingDetails({
           bookingId: `BT-${Date.now().toString().slice(-6)}`,
@@ -47,7 +54,8 @@ export default function BookingSuccessPage() {
           time: '09:00',
           therapist: 'À confirmer',
           total: 100,
-          totalDuration: 60
+          totalDuration: 60,
+          addons: []
         })
       }
     } catch (error) {
@@ -55,15 +63,16 @@ export default function BookingSuccessPage() {
       // Données par défaut si erreur
       setBookingDetails({
         bookingId: `BT-${Date.now().toString().slice(-6)}`,
-        treatment: 'Réservation confirmée',
+        treatment: 'Erreur récupération données',
         date: format(new Date(), 'EEEE d MMMM yyyy', { locale: fr }),
         time: '09:00',
         therapist: 'À confirmer',
         total: 100,
-        totalDuration: 60
+        totalDuration: 60,
+        addons: []
       })
     }
-  }, []) // Pas de dépendance sessionId
+  }, []) // Pas de dépendance sessionId problématique
 
   // GÉNÉRATION ICS CORRIGÉE - EUROPE/ZURICH
   const generateCalendarFile = () => {
