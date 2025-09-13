@@ -6,17 +6,16 @@
 
 @layer base {
   :root {
-    /* Body Temple Luxury Spa Color Palette - Inspired by reference designs */
-    --bt-emerald-deep: #2d5a4d;
-    --bt-emerald: #439559;
-    --bt-emerald-light: #5fb370;
+    /* BODY TEMPLE SPA 5 ÉTOILES - Couleurs exactes du logo */
     --bt-gold: #d4af37;
     --bt-gold-light: #e8c574;
     --bt-gold-dark: #b8941f;
-    --bt-cream: #f8f6f0;
-    --bt-ivory: #faf8f2;
-    --bt-navy: #1a2332;
-    --bt-charcoal: #2d3748;
+    --bt-emerald: #2d5a4d;
+    --bt-emerald-light: #439559;
+    --bt-black: #1a1a1a;
+    --bt-charcoal: #2c2c2c;
+    --bt-ivory: #f4f3f0;
+    --bt-cream: #ede8d8;
     
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -46,178 +45,24 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    background: linear-gradient(135deg, var(--bt-black) 0%, var(--bt-charcoal) 100%);
+    color: var(--bt-ivory);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     line-height: 1.6;
+    min-height: 100vh;
   }
 }
 
-/* LUXURY SPA DESIGN SYSTEM */
-
-/* Typography Hierarchy */
-.font-luxury {
-  font-family: 'Cinzel', serif;
-}
-
-.heading-luxury {
-  font-family: 'Cinzel', serif;
-  font-weight: 300;
-  letter-spacing: 0.025em;
-  color: var(--bt-emerald-deep);
-}
-
-.heading-gold {
-  font-family: 'Cinzel', serif;
-  font-weight: 400;
-  letter-spacing: 0.025em;
-  color: var(--bt-gold);
-}
-
-.text-luxury {
-  color: var(--bt-charcoal);
-  line-height: 1.7;
-}
-
-/* Color Classes */
-.text-emerald-deep { color: var(--bt-emerald-deep); }
-.text-emerald { color: var(--bt-emerald); }
-.text-gold { color: var(--bt-gold); }
-.text-navy { color: var(--bt-navy); }
-.text-charcoal { color: var(--bt-charcoal); }
-
-.bg-emerald-deep { background-color: var(--bt-emerald-deep); }
-.bg-emerald { background-color: var(--bt-emerald); }
-.bg-gold { background-color: var(--bt-gold); }
-.bg-cream { background-color: var(--bt-cream); }
-.bg-ivory { background-color: var(--bt-ivory); }
-.bg-navy { background-color: var(--bt-navy); }
-
-/* Luxury Button System */
-.btn-luxury-primary {
-  background: linear-gradient(135deg, var(--bt-emerald-deep) 0%, var(--bt-emerald) 100%);
-  color: white;
-  font-weight: 500;
-  padding: 0.875rem 2rem;
-  border-radius: 0.75rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(67, 149, 89, 0.25);
-  border: none;
-  font-family: 'Inter', sans-serif;
-  letter-spacing: 0.015em;
-}
-
-.btn-luxury-primary:hover {
-  background: linear-gradient(135deg, var(--bt-emerald) 0%, var(--bt-emerald-light) 100%);
-  box-shadow: 0 8px 30px rgba(67, 149, 89, 0.35);
-  transform: translateY(-2px);
-}
-
-.btn-luxury-gold {
-  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  color: var(--bt-navy);
-  font-weight: 500;
-  padding: 0.875rem 2rem;
-  border-radius: 0.75rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
-  border: none;
-  font-family: 'Inter', sans-serif;
-  letter-spacing: 0.015em;
-}
-
-.btn-luxury-gold:hover {
-  background: linear-gradient(135deg, var(--bt-gold-light) 0%, var(--bt-gold) 100%);
-  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.35);
-  transform: translateY(-2px);
-}
-
-.btn-luxury-outline {
-  background: transparent;
-  color: white;
-  font-weight: 500;
-  padding: 0.875rem 2rem;
-  border-radius: 0.75rem;
-  transition: all 0.3s ease;
-  border: 2px solid var(--bt-gold);
-  font-family: 'Inter', sans-serif;
-  letter-spacing: 0.015em;
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.15);
-}
-
-.btn-luxury-outline:hover {
-  background: var(--bt-gold);
-  color: var(--bt-navy);
-  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.35);
-  transform: translateY(-2px);
-}
-
-/* Luxury Card System */
-.card-luxury {
-  background: var(--bt-ivory);
-  border-radius: 1rem;
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.1);
-  transition: all 0.4s ease;
-  overflow: hidden;
-}
-
-.card-luxury:hover {
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
-  transform: translateY(-4px);
-}
-
-.card-luxury-selected {
-  background: linear-gradient(135deg, var(--bt-cream) 0%, var(--bt-ivory) 100%);
-  border: 2px solid var(--bt-gold);
-  box-shadow: 0 12px 50px rgba(212, 175, 55, 0.25);
-}
-
-.card-emerald {
-  background: linear-gradient(135deg, var(--bt-emerald-deep) 0%, var(--bt-emerald) 100%);
-  color: white;
-}
-
-/* Decorative Elements */
-.arabesque-border {
+/* DESIGN SPA 5 ÉTOILES - FOND SOMBRE TEXTURÉ */
+.spa-background {
+  background: 
+    linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(44, 44, 44, 0.95) 100%),
+    radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(45, 90, 77, 0.08) 0%, transparent 50%);
   position: relative;
 }
 
-.arabesque-border::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 60px;
-  height: 3px;
-  background: linear-gradient(90deg, transparent 0%, var(--bt-gold) 50%, transparent 100%);
-}
-
-.lotus-decoration {
-  position: relative;
-}
-
-.lotus-decoration::after {
-  content: '❋';
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  color: var(--bt-gold);
-  font-size: 1.5rem;
-  opacity: 0.6;
-}
-
-/* Hero Section Enhancements */
-.hero-luxury {
-  background: linear-gradient(135deg, 
-    rgba(45, 90, 77, 0.9) 0%, 
-    rgba(67, 149, 89, 0.8) 50%, 
-    rgba(26, 35, 50, 0.9) 100%
-  );
-  position: relative;
-}
-
-.hero-luxury::before {
+.spa-background::before {
   content: '';
   position: absolute;
   top: 0;
@@ -225,101 +70,313 @@
   right: 0;
   bottom: 0;
   background-image: 
-    radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(67, 149, 89, 0.1) 0%, transparent 50%);
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 2px,
+      rgba(212, 175, 55, 0.03) 2px,
+      rgba(212, 175, 55, 0.03) 4px
+    );
   pointer-events: none;
 }
 
-.hero-text-shadow {
-  text-shadow: 
-    2px 2px 8px rgba(0, 0, 0, 0.8),
-    0 0 20px rgba(212, 175, 55, 0.3);
+/* TYPOGRAPHIE LUXURY SPA */
+.font-spa {
+  font-family: 'Cinzel', serif;
 }
 
-/* Booking Modal Luxury Design */
-.booking-modal-luxury {
-  background: var(--bt-ivory);
-  border-radius: 1.5rem;
+.heading-spa {
+  font-family: 'Cinzel', serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--bt-gold);
+}
+
+.heading-emerald {
+  font-family: 'Cinzel', serif;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: var(--bt-emerald-light);
+}
+
+.text-spa {
+  color: var(--bt-ivory);
+  line-height: 1.7;
+  opacity: 0.9;
+}
+
+/* BOUTONS SPA 5 ÉTOILES - TOUJOURS VISIBLES */
+.btn-spa-gold {
+  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
+  color: var(--bt-black);
+  font-weight: 600;
+  padding: 1rem 2.5rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--bt-gold);
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.btn-spa-gold:hover {
+  background: linear-gradient(135deg, var(--bt-gold-light) 0%, var(--bt-gold) 100%);
+  box-shadow: 0 12px 35px rgba(212, 175, 55, 0.6);
+  transform: translateY(-3px);
+}
+
+.btn-spa-emerald {
+  background: linear-gradient(135deg, var(--bt-emerald) 0%, var(--bt-emerald-light) 100%);
+  color: var(--bt-ivory);
+  font-weight: 600;
+  padding: 1rem 2.5rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--bt-emerald-light);
+  box-shadow: 0 8px 25px rgba(45, 90, 77, 0.4);
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.btn-spa-emerald:hover {
+  background: linear-gradient(135deg, var(--bt-emerald-light) 0%, var(--bt-emerald) 100%);
+  box-shadow: 0 12px 35px rgba(45, 90, 77, 0.6);
+  transform: translateY(-3px);
+}
+
+.btn-spa-black {
+  background: linear-gradient(135deg, var(--bt-charcoal) 0%, var(--bt-black) 100%);
+  color: var(--bt-gold);
+  font-weight: 600;
+  padding: 1rem 2.5rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--bt-gold);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s ease;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.btn-spa-black:hover {
+  background: linear-gradient(135deg, var(--bt-black) 0%, var(--bt-charcoal) 100%);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+  transform: translateY(-3px);
+}
+
+/* CARTES SPA LUXURY */
+.card-spa {
+  background: linear-gradient(135deg, rgba(244, 243, 240, 0.05) 0%, rgba(237, 232, 216, 0.05) 100%);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(212, 175, 55, 0.2);
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
-  max-width: 900px;
-  max-height: 90vh;
+  border-radius: 1rem;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+  transition: all 0.4s ease;
+  position: relative;
   overflow: hidden;
 }
 
-/* Progress Steps - Luxury Design */
-.booking-progress-luxury {
-  background: linear-gradient(135deg, var(--bt-cream) 0%, var(--bt-ivory) 100%);
-  padding: 1.5rem 2rem;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
+.card-spa::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--bt-gold) 0%, var(--bt-emerald-light) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
-.step-indicator-luxury {
-  width: 3rem;
-  height: 3rem;
+.card-spa:hover::before {
+  opacity: 1;
+}
+
+.card-spa:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 25px 50px rgba(212, 175, 55, 0.2);
+  border-color: var(--bt-gold);
+}
+
+.card-spa-selected {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(45, 90, 77, 0.15) 100%);
+  border: 2px solid var(--bt-gold);
+  box-shadow: 0 20px 40px rgba(212, 175, 55, 0.3);
+}
+
+.card-spa-selected::before {
+  opacity: 1;
+}
+
+/* MODAL SPA 5 ÉTOILES */
+.modal-spa {
+  background: linear-gradient(135deg, var(--bt-charcoal) 0%, var(--bt-black) 100%);
+  border: 2px solid var(--bt-gold);
+  border-radius: 1.5rem;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+  max-width: 1000px;
+  max-height: 90vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.modal-spa::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(45, 90, 77, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.modal-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ÉTAPES DE RÉSERVATION - TOUJOURS VISIBLES */
+.booking-steps {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(45, 90, 77, 0.1) 100%);
+  border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.step-spa {
+  width: 4rem;
+  height: 4rem;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 500;
-  font-size: 0.875rem;
-  transition: all 0.4s ease;
+  font-size: 1.2rem;
+  font-weight: 700;
   font-family: 'Cinzel', serif;
+  transition: all 0.4s ease;
   position: relative;
 }
 
-.step-inactive-luxury {
-  background: rgba(45, 90, 77, 0.1);
-  color: var(--bt-emerald-deep);
-  border: 2px solid rgba(45, 90, 77, 0.2);
+.step-spa-inactive {
+  background: linear-gradient(135deg, rgba(44, 44, 44, 0.8) 0%, rgba(26, 26, 26, 0.8) 100%);
+  color: rgba(244, 243, 240, 0.6);
+  border: 2px solid rgba(212, 175, 55, 0.3);
 }
 
-.step-active-luxury {
-  background: linear-gradient(135deg, var(--bt-emerald-deep) 0%, var(--bt-emerald) 100%);
-  color: white;
-  box-shadow: 0 6px 20px rgba(67, 149, 89, 0.3);
-  border: 2px solid var(--bt-emerald);
-}
-
-.step-completed-luxury {
+.step-spa-active {
   background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  color: var(--bt-navy);
-  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.3);
-  border: 2px solid var(--bt-gold);
+  color: var(--bt-black);
+  border: 2px solid var(--bt-gold-light);
+  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.5);
+  animation: pulse-gold 2s infinite;
 }
 
-.step-connector-luxury {
-  height: 2px;
-  flex: 1;
-  max-width: 60px;
+.step-spa-completed {
+  background: linear-gradient(135deg, var(--bt-emerald) 0%, var(--bt-emerald-light) 100%);
+  color: var(--bt-ivory);
+  border: 2px solid var(--bt-emerald-light);
+  box-shadow: 0 10px 25px rgba(45, 90, 77, 0.5);
+}
+
+.step-connector {
+  height: 3px;
+  width: 60px;
+  border-radius: 2px;
   transition: all 0.4s ease;
-  border-radius: 1px;
 }
 
-.step-connector-inactive-luxury {
-  background: rgba(45, 90, 77, 0.2);
+.step-connector-inactive {
+  background: rgba(212, 175, 55, 0.3);
 }
 
-.step-connector-active-luxury {
-  background: linear-gradient(90deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+.step-connector-active {
+  background: linear-gradient(90deg, var(--bt-gold) 0%, var(--bt-emerald-light) 100%);
+  box-shadow: 0 3px 10px rgba(212, 175, 55, 0.4);
 }
 
-/* Booking Content Areas */
-.booking-content-luxury {
+/* FLOW DE RÉSERVATION FLUIDE */
+.treatment-selection {
   padding: 2rem;
   max-height: 60vh;
   overflow-y: auto;
 }
 
-.booking-footer-luxury {
-  background: var(--bt-cream);
-  border-top: 1px solid rgba(212, 175, 55, 0.2);
-  padding: 1.5rem 2rem;
+.treatment-card {
+  background: linear-gradient(135deg, rgba(244, 243, 240, 0.08) 0%, rgba(237, 232, 216, 0.08) 100%);
+  border: 2px solid rgba(212, 175, 55, 0.2);
+  border-radius: 1rem;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.treatment-card:hover {
+  border-color: var(--bt-gold);
+  box-shadow: 0 15px 30px rgba(212, 175, 55, 0.2);
+  transform: translateY(-3px);
+}
+
+.treatment-card-selected {
+  border: 2px solid var(--bt-gold);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(45, 90, 77, 0.1) 100%);
+  box-shadow: 0 20px 40px rgba(212, 175, 55, 0.3);
+}
+
+.duration-options {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.duration-card {
+  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
+  color: var(--bt-black);
+  padding: 1rem 1.5rem;
+  border-radius: 0.75rem;
+  border: 2px solid var(--bt-gold-light);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  text-align: center;
+  min-width: 140px;
+}
+
+.duration-card:hover {
+  background: linear-gradient(135deg, var(--bt-gold-light) 0%, var(--bt-gold) 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+}
+
+.duration-card-selected {
+  background: linear-gradient(135deg, var(--bt-emerald) 0%, var(--bt-emerald-light) 100%);
+  color: var(--bt-ivory);
+  border-color: var(--bt-emerald-light);
+  box-shadow: 0 10px 25px rgba(45, 90, 77, 0.4);
+}
+
+/* FOOTER STICKY AVEC BOUTONS VISIBLES */
+.booking-footer {
+  background: linear-gradient(135deg, var(--bt-black) 0%, var(--bt-charcoal) 100%);
+  border-top: 2px solid var(--bt-gold);
+  padding: 2rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -328,125 +385,17 @@
   z-index: 10;
 }
 
-/* Treatment Grid Luxury */
-.treatment-grid-luxury {
-  display: grid;
-  gap: 1.5rem;
-  max-height: 500px;
-  overflow-y: auto;
-  padding-right: 0.5rem;
+/* ANIMATIONS SPA */
+@keyframes pulse-gold {
+  0%, 100% {
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.5);
+  }
+  50% {
+    box-shadow: 0 15px 35px rgba(212, 175, 55, 0.7);
+  }
 }
 
-.treatment-card-luxury {
-  background: var(--bt-ivory);
-  border-radius: 1rem;
-  padding: 1.5rem;
-  border: 2px solid transparent;
-  transition: all 0.4s ease;
-  cursor: pointer;
-  position: relative;
-}
-
-.treatment-card-luxury:hover {
-  border-color: rgba(212, 175, 55, 0.3);
-  box-shadow: 0 12px 40px rgba(212, 175, 55, 0.15);
-  transform: translateY(-2px);
-}
-
-.treatment-card-luxury.selected {
-  border-color: var(--bt-gold);
-  background: linear-gradient(135deg, var(--bt-cream) 0%, var(--bt-ivory) 100%);
-  box-shadow: 0 15px 50px rgba(212, 175, 55, 0.25);
-}
-
-.duration-grid-luxury {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.duration-card-luxury {
-  background: var(--bt-ivory);
-  border: 2px solid rgba(212, 175, 55, 0.2);
-  border-radius: 1rem;
-  padding: 1.5rem;
-  text-align: center;
-  transition: all 0.4s ease;
-  cursor: pointer;
-}
-
-.duration-card-luxury:hover {
-  border-color: var(--bt-gold);
-  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.2);
-  transform: translateY(-2px);
-}
-
-.duration-card-luxury.selected {
-  border-color: var(--bt-gold);
-  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  color: var(--bt-navy);
-  box-shadow: 0 12px 40px rgba(212, 175, 55, 0.3);
-}
-
-/* Badges */
-.badge-luxury {
-  background: linear-gradient(135deg, var(--bt-emerald) 0%, var(--bt-emerald-light) 100%);
-  color: white;
-  padding: 0.25rem 0.75rem;
-  border-radius: 2rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.025em;
-}
-
-.badge-gold {
-  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  color: var(--bt-navy);
-  padding: 0.25rem 0.75rem;
-  border-radius: 2rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.025em;
-}
-
-/* Scrollbar Styling */
-.luxury-scroll::-webkit-scrollbar {
-  width: 8px;
-}
-
-.luxury-scroll::-webkit-scrollbar-track {
-  background: var(--bt-cream);
-  border-radius: 4px;
-}
-
-.luxury-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  border-radius: 4px;
-}
-
-.luxury-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--bt-gold-dark);
-}
-
-/* Form Inputs Luxury */
-.input-luxury {
-  background: var(--bt-ivory);
-  border: 2px solid rgba(212, 175, 55, 0.2);
-  border-radius: 0.75rem;
-  padding: 0.875rem 1rem;
-  transition: all 0.3s ease;
-  font-family: 'Inter', sans-serif;
-}
-
-.input-luxury:focus {
-  border-color: var(--bt-gold);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
-  outline: none;
-}
-
-/* Animations */
-@keyframes fadeInUp {
+@keyframes fadeInSpa {
   from {
     opacity: 0;
     transform: translateY(30px);
@@ -457,66 +406,60 @@
   }
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200px 0;
-  }
-  100% {
-    background-position: calc(200px + 100%) 0;
-  }
+.animate-spa {
+  animation: fadeInSpa 0.6s ease-out;
 }
 
-.animate-fadeInUp {
-  animation: fadeInUp 0.6s ease-out forwards;
+/* NAVIGATION SPA */
+.nav-spa {
+  background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(44, 44, 44, 0.95) 100%);
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
 }
 
-.animate-shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(212, 175, 55, 0.1) 50%,
-    transparent 100%
-  );
-  background-size: 200px 100%;
-  animation: shimmer 2s infinite;
+/* SCROLLBAR SPA */
+.spa-scroll::-webkit-scrollbar {
+  width: 8px;
 }
 
-.stagger-1 { animation-delay: 0.1s; }
-.stagger-2 { animation-delay: 0.2s; }
-.stagger-3 { animation-delay: 0.3s; }
+.spa-scroll::-webkit-scrollbar-track {
+  background: rgba(44, 44, 44, 0.5);
+  border-radius: 4px;
+}
 
-/* Mobile Responsiveness */
+.spa-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
+  border-radius: 4px;
+}
+
+.spa-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--bt-gold-dark);
+}
+
+/* RESPONSIVE */
 @media (max-width: 768px) {
-  .booking-progress-luxury {
+  .booking-steps {
     padding: 1rem;
-    gap: 0.5rem;
+    gap: 1rem;
   }
   
-  .step-indicator-luxury {
-    width: 2.5rem;
-    height: 2.5rem;
-    font-size: 0.75rem;
+  .step-spa {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1rem;
   }
   
-  .step-connector-luxury {
-    max-width: 30px;
+  .step-connector {
+    width: 30px;
   }
   
-  .booking-content-luxury {
-    padding: 1.5rem;
+  .treatment-selection {
+    padding: 1rem;
   }
   
-  .booking-footer-luxury {
-    padding: 1rem 1.5rem;
+  .booking-footer {
+    padding: 1rem;
     flex-direction: column;
     gap: 1rem;
-  }
-  
-  .treatment-grid-luxury {
-    gap: 1rem;
-  }
-  
-  .duration-grid-luxury {
-    grid-template-columns: 1fr;
   }
 }
