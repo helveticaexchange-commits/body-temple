@@ -717,39 +717,7 @@
   background: rgba(34, 34, 34, 0.6);
 }
 
-/* STICKY FOOTER - BARRE FIXE TOUJOURS VISIBLE */
-.booking-footer {
-  background: linear-gradient(135deg, 
-    var(--deep-black) 0%, 
-    var(--charcoal) 25%, 
-    var(--dark-texture) 75%,
-    var(--deep-black) 100%);
-  border-top: 1px solid rgba(212, 175, 55, 0.2);
-  padding: 0.8rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 0.6rem;
-  position: sticky;
-  bottom: 0;
-  z-index: 20; /* Z-INDEX ÉLEVÉ POUR ÉVITER CHEVAUCHEMENT */
-  backdrop-filter: blur(10px);
-}
 
-@media (min-width: 640px) {
-  .booking-footer {
-    padding: 1rem 1.5rem;
-    gap: 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .booking-footer {
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-}
 
 /* BADGES PRIX CLASSY */
 .treatment-pricing {
