@@ -632,10 +632,10 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
-      // Créer la réservation en base AVANT le paiement
+      // Préparer les données de réservation
       const bookingData = {
-        treatmentId: selectedTreatment?.id,
-        ritualId: selectedTreatment?.category === 'ritual-vip' ? selectedTreatment.id : null,
+        treatmentId: selectedTreatment?.id?.includes('ritual-') ? null : selectedTreatment?.id,
+        ritualId: selectedTreatment?.category === 'ritual-vip' ? selectedTreatment.id.replace('ritual-', '') : null,
         duration: selectedDuration?.duration,
         treatmentDate: selectedSlot?.startTime,
         therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
