@@ -237,11 +237,11 @@ export default function HomePage() {
             </div>
             
             <div className="hidden md:flex items-center space-x-8">
-              <a href="#treatments" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.treatments')}</a>
-              <a href="#rituals" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.rituals')}</a>
-              <a href="#memberships" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.memberships')}</a>
-              <a href="#professionals" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.professionals')}</a>
-              <a href="#contact" className="text-gray-700 hover:text-bt-royal-blue transition-colors font-medium tracking-wide">{t('nav.contact')}</a>
+              <a href="#treatments" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.treatments')}</a>
+              <a href="#rituals" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.rituals')}</a>
+              <a href="#memberships" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.memberships')}</a>
+              <a href="#professionals" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.professionals')}</a>
+              <a href="#contact" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.contact')}</a>
             </div>
 
             <div className="flex items-center space-x-4">
@@ -249,7 +249,7 @@ export default function HomePage() {
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="text-sm font-medium text-gray-600 hover:text-bt-royal-blue"
+                className="text-sm font-medium text-gray-600 hover:text-bt-persian-green"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
