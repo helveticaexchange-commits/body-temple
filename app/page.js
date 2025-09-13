@@ -381,7 +381,7 @@ export default function HomePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {treatments.map(treatment => (
-              <Card key={treatment.id} className="card-luxury overflow-hidden">
+              <Card key={treatment.id} className="card-luxury overflow-hidden flex flex-col">
                 <div className="aspect-video relative">
                   <img 
                     src={treatment.image || images.spa1} 
@@ -392,9 +392,9 @@ export default function HomePage() {
                     <Badge className="bg-emerald-rich text-ivory-warm text-xs">{treatment.category}</Badge>
                   </div>
                 </div>
-                <CardContent className="p-4 md:p-6">
+                <CardContent className="p-4 md:p-6 flex flex-col flex-1">
                   <CardTitle className="text-lg md:text-xl mb-2 heading-gold">{treatment.name}</CardTitle>
-                  <CardDescription className="mb-4 text-luxury text-sm md:text-base">{treatment.description}</CardDescription>
+                  <CardDescription className="mb-4 text-luxury text-sm md:text-base flex-1">{treatment.description}</CardDescription>
                   
                   {/* PRICING DISPLAY WITH DURATIONS */}
                   <div className="treatment-pricing mb-4">
@@ -406,7 +406,7 @@ export default function HomePage() {
                   </div>
                   
                   <Button 
-                    className="w-full btn-spa-refined text-xs"
+                    className="w-full btn-spa-refined text-xs mt-auto"
                     onClick={() => openBookingModal('treatment', treatment.id)}
                   >
                     Réserver ce soin
