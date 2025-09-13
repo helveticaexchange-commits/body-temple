@@ -560,8 +560,8 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
             </div>
           </div>
 
-          {/* CONTENU PRINCIPAL - AVEC PADDING-BOTTOM POUR ÉVITER CHEVAUCHEMENT */}
-          <div className="booking-content luxury-scroll">
+          {/* CONTENU PRINCIPAL - DÉFILEMENT COHÉRENT ÉTAPES 1-5 */}
+          <div className="step-scroll luxury-scroll">
             {error && (
               <div className="bg-red-900/30 border border-red-400/60 text-red-200 p-2 rounded-lg mb-3 text-xs">
                 {error}
