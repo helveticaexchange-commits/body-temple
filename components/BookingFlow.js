@@ -684,6 +684,27 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     return treatmentPrice + addonsPrice
   }
 
+  // CALCUL DURÉE TOTALE AVEC ADD-ONS
+  const calculateTotalDuration = () => {
+    const treatmentDuration = selectedDuration ? selectedDuration.duration : 0
+    const addonsDuration = selectedAddons.reduce((sum, addon) => sum + addon.duration, 0)
+    return treatmentDuration + addonsDuration
+  }
+
+  // FORMAT DURÉE EN HEURES ET MINUTES
+  const formatDuration = (totalMinutes) => {
+    const hours = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+    
+    if (hours > 0 && minutes > 0) {
+      return `${hours}h${minutes.toString().padStart(2, '0')}`
+    } else if (hours > 0) {
+      return `${hours}h00`
+    } else {
+      return `${minutes}min`
+    }
+  }
+
   const formatTime = (dateString) => {
     const date = new Date(dateString)
     return format(date, 'HH:mm', { locale: locale === 'fr' ? fr : enUS })
