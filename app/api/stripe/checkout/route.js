@@ -131,7 +131,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Package invalide' }, { status: 400 })
     }
     
-    const package = SPA_PACKAGES[packageId]
+    const spaPackage = SPA_PACKAGES[packageId]
     let amount = 0
     
     // Calculer le montant selon le type
