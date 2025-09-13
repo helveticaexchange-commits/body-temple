@@ -222,55 +222,76 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen spa-background">
-      {/* Navigation SPA 5 ÉTOILES */}
-      <nav className="sticky top-0 z-50 nav-spa">
-        <div className="container mx-auto px-4 py-4">
+    <div className="min-h-screen luxury-spa-bg">
+      {/* MOBILE-FIRST NAVIGATION */}
+      <nav className="nav-luxury">
+        <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             {/* Logo officiel avec nom élégant */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 md:space-x-4">
               <img 
-                src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg" 
+                src={images.logo} 
                 alt="Body Temple Logo" 
-                className="h-16 w-16 object-contain"
+                className="h-12 w-12 md:h-16 md:w-16 object-contain"
               />
-              <span className="text-3xl font-spa font-light text-gold tracking-wide">
+              <span className="text-xl md:text-2xl font-luxury text-gold tracking-wide">
                 {t('hero.title')}
               </span>
             </div>
             
-            {/* Navigation luxury */}
-            <div className="hidden md:flex items-center space-x-8">
-              <a href="#treatments" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.treatments')}</a>
-              <a href="#rituals" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.rituals')}</a>
-              <a href="#memberships" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.memberships')}</a>
-              <a href="#professionals" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.professionals')}</a>
-              <a href="#contact" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.contact')}</a>
+            {/* Desktop Navigation */}
+            <div className="hidden lg:flex items-center space-x-6">
+              <a href="#treatments" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.treatments')}</a>
+              <a href="#rituals" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.rituals')}</a>
+              <a href="#memberships" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.memberships')}</a>
+              <a href="#professionals" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.professionals')}</a>
+              <a href="#contact" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.contact')}</a>
             </div>
 
-            {/* Boutons avec design luxury */}
-            <div className="flex items-center space-x-4">
+            {/* CTA & Language Buttons */}
+            <div className="flex items-center space-x-2 md:space-x-4">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="text-ivory hover:text-gold transition-colors font-medium"
+                className="text-ivory hover:text-gold transition-colors font-medium text-xs md:text-sm"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
               <Button 
-                className="btn-spa-gold"
+                className="btn-luxury-primary text-xs md:text-sm px-3 md:px-6 py-2 md:py-3"
                 onClick={() => openBookingModal('treatment')}
               >
                 {t('booking.cta')}
               </Button>
+              <Button 
+                variant="ghost"
+                size="sm"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden text-gold"
+              >
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </Button>
             </div>
           </div>
+
+          {/* Mobile Menu */}
+          {mobileMenuOpen && (
+            <div className="lg:hidden mt-4 pb-4 border-t border-gold/20 pt-4">
+              <div className="flex flex-col space-y-3">
+                <a href="#treatments" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.treatments')}</a>
+                <a href="#rituals" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.rituals')}</a>
+                <a href="#memberships" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.memberships')}</a>
+                <a href="#professionals" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.professionals')}</a>
+                <a href="#contact" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.contact')}</a>
+              </div>
+            </div>
+          )}
         </div>
       </nav>
 
-      {/* Hero Section Luxury */}
-      <section className="relative h-screen flex items-center justify-center overflow-hidden">
+      {/* HERO SECTION - MOBILE-FIRST LUXURY */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         <div className="hero-luxury absolute inset-0 z-10"></div>
         <img 
           src={images.hero} 
@@ -278,128 +299,116 @@ export default function HomePage() {
           className="absolute inset-0 w-full h-full object-cover"
         />
         
-        <div className="relative z-20 text-center text-white max-w-5xl mx-auto px-4">
-          {/* Titre principal avec typographie luxury */}
-          <h1 className="text-7xl md:text-9xl font-luxury font-light mb-6 tracking-wider hero-text-shadow">
+        <div className="relative z-20 text-center text-white max-w-6xl mx-auto px-4 py-8">
+          {/* Titre principal responsive */}
+          <h1 className="text-4xl md:text-7xl lg:text-9xl font-luxury font-light mb-4 md:mb-6 tracking-wider hero-text-shadow">
             {t('hero.title')}
           </h1>
           
           {/* Sous-titre doré élégant */}
-          <p className="text-3xl md:text-4xl font-luxury font-light mb-4 text-gold hero-text-shadow">
+          <p className="text-xl md:text-3xl lg:text-4xl font-luxury font-light mb-2 md:mb-4 text-gold hero-text-shadow">
             {t('hero.subtitle')}
           </p>
           
           {/* Slogan avec style arabesque */}
-          <div className="arabesque-border mb-8">
-            <p className="text-xl md:text-2xl font-light max-w-3xl mx-auto leading-relaxed hero-text-shadow opacity-95">
+          <div className="arabesque-border mb-6 md:mb-8">
+            <p className="text-base md:text-xl lg:text-2xl font-light max-w-3xl mx-auto leading-relaxed hero-text-shadow opacity-95">
               {t('hero.slogan')}
             </p>
           </div>
           
           {/* Description luxury */}
-          <p className="text-lg mb-16 max-w-2xl mx-auto text-gray-200 hero-text-shadow opacity-90 leading-relaxed">
+          <p className="text-sm md:text-lg mb-8 md:mb-16 max-w-2xl mx-auto text-gray-200 hero-text-shadow opacity-90 leading-relaxed">
             {t('hero.description')}
           </p>
           
-          {/* Boutons CTA luxury avec espacement généreux */}
-          <div className="flex flex-col sm:flex-row gap-8 justify-center items-center">
+          {/* Boutons CTA - Mobile First */}
+          <div className="flex flex-col sm:flex-row gap-4 md:gap-8 justify-center items-center">
             <Button 
               size="lg" 
-              className="btn-luxury-primary text-lg px-12 py-5 shadow-2xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-luxury-primary text-sm md:text-lg px-6 md:px-12 py-3 md:py-5 w-full sm:w-auto shadow-2xl transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('treatment')}
             >
-              <CalendarDays className="mr-3 h-6 w-6" />
+              <CalendarDays className="mr-2 h-4 w-4 md:h-6 md:w-6" />
               {t('booking.byTreatment')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-luxury-outline text-lg px-12 py-5 shadow-2xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-luxury-outline text-sm md:text-lg px-6 md:px-12 py-3 md:py-5 w-full sm:w-auto shadow-2xl transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('time')}
             >
-              <Clock className="mr-3 h-6 w-6" />
+              <Clock className="mr-2 h-4 w-4 md:h-6 md:w-6" />
               {t('booking.byTime')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-luxury-gold text-lg px-12 py-5 shadow-2xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-luxury-emerald text-sm md:text-lg px-6 md:px-12 py-3 md:py-5 w-full sm:w-auto shadow-2xl transform hover:scale-105 transition-transform duration-300"
             >
-              <Gift className="mr-3 h-6 w-6" />
+              <Gift className="mr-2 h-4 w-4 md:h-6 md:w-6" />
               {t('booking.giftCard')}
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Treatments Section */}
-      <section id="treatments" className="py-20 bg-white">
+      {/* TREATMENTS SECTION - LUXURY CARDS */}
+      <section id="treatments" className="py-12 md:py-20 bg-black">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-light heading-luxury mb-4">{t('treatments.title')}</h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-bt-persian-green to-bt-imperial-gold mx-auto"></div>
+          <div className="text-center mb-8 md:mb-16">
+            <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('treatments.title')}</h2>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold to-emerald-light mx-auto"></div>
           </div>
           
-          <Tabs defaultValue="all" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 mb-12 bg-slate-100">
-              <TabsTrigger value="all" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">Tous</TabsTrigger>
-              <TabsTrigger value="massage" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">{t('treatments.massage')}</TabsTrigger>
-              <TabsTrigger value="facial" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">{t('treatments.facial')}</TabsTrigger>
-              <TabsTrigger value="signature" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">{t('treatments.signature')}</TabsTrigger>
-              <TabsTrigger value="express" className="data-[state=active]:bg-blue-800 data-[state=active]:text-white">{t('treatments.express')}</TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="all" className="space-y-0">
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {treatments.map(treatment => (
-                  <Card key={treatment.id} className="overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                    <div className="aspect-video relative">
-                      <img 
-                        src={treatment.image || images.spa1} 
-                        alt={treatment.name}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute top-4 right-4">
-                        <Badge className="bg-blue-800 text-white">{treatment.category}</Badge>
-                      </div>
-                    </div>
-                    <CardContent className="p-6">
-                      <CardTitle className="text-xl mb-2 text-blue-800">{treatment.name}</CardTitle>
-                      <CardDescription className="mb-4 text-gray-600">{treatment.description}</CardDescription>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {treatment.durations?.map(d => (
-                          <Badge key={d.duration} variant="outline" className="text-emerald-600 border-emerald-600">
-                            {d.duration}min - CHF {d.price}
-                          </Badge>
-                        ))}
-                      </div>
-                      <Button 
-                        className="w-full btn-primary"
-                        onClick={() => openBookingModal('treatment')}
-                      >
-                        Réserver
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-          </Tabs>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            {treatments.map(treatment => (
+              <Card key={treatment.id} className="card-luxury overflow-hidden">
+                <div className="aspect-video relative">
+                  <img 
+                    src={treatment.image || images.spa1} 
+                    alt={treatment.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-4 right-4">
+                    <Badge className="bg-emerald text-ivory text-xs">{treatment.category}</Badge>
+                  </div>
+                </div>
+                <CardContent className="p-4 md:p-6">
+                  <CardTitle className="text-lg md:text-xl mb-2 heading-gold">{treatment.name}</CardTitle>
+                  <CardDescription className="mb-4 text-luxury text-sm md:text-base">{treatment.description}</CardDescription>
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {treatment.durations?.map(d => (
+                      <Badge key={d.duration} variant="outline" className="text-emerald border-emerald text-xs">
+                        {d.duration}min - CHF {d.price}
+                      </Badge>
+                    ))}
+                  </div>
+                  <Button 
+                    className="w-full btn-luxury-primary text-sm"
+                    onClick={() => openBookingModal('treatment')}
+                  >
+                    Réserver
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Signature Rituals Section */}
-      <section id="rituals" className="py-20 bg-gradient-to-br from-slate-50 to-blue-50/30">
+      {/* SIGNATURE RITUALS SECTION */}
+      <section id="rituals" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-black">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('rituals.title')}</h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-6">{t('rituals.subtitle')}</p>
-            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
+          <div className="text-center mb-8 md:mb-16">
+            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">{t('rituals.title')}</h2>
+            <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">{t('rituals.subtitle')}</p>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald to-gold mx-auto"></div>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             {rituals.map(ritual => (
-              <Card key={ritual.id} className="overflow-hidden hover:shadow-xl transition-shadow duration-300 bg-white/80 backdrop-blur-sm">
+              <Card key={ritual.id} className="card-luxury overflow-hidden">
                 <div className="aspect-[4/3] relative">
                   <img 
                     src={ritual.image || images.hero} 
@@ -408,23 +417,23 @@ export default function HomePage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                   <div className="absolute bottom-4 left-4 text-white">
-                    <Badge className="bg-yellow-500 text-black mb-2 font-medium">Signature</Badge>
-                    <h3 className="text-2xl font-light">{ritual.name}</h3>
+                    <Badge className="bg-gold text-black mb-2 font-medium text-xs">Signature</Badge>
+                    <h3 className="text-lg md:text-2xl font-luxury">{ritual.name}</h3>
                   </div>
                 </div>
-                <CardContent className="p-6">
-                  <CardDescription className="mb-4 text-lg text-gray-600">{ritual.description}</CardDescription>
+                <CardContent className="p-4 md:p-6">
+                  <CardDescription className="mb-4 text-base md:text-lg text-luxury">{ritual.description}</CardDescription>
                   <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center text-slate-600">
+                    <div className="flex items-center text-luxury">
                       <Clock className="h-4 w-4 mr-1" />
-                      <span>{ritual.totalDuration} min</span>
+                      <span className="text-sm md:text-base">{ritual.totalDuration} min</span>
                     </div>
-                    <div className="text-2xl font-bold text-blue-800">
+                    <div className="text-xl md:text-2xl font-bold heading-gold">
                       CHF {ritual.totalPrice}
                     </div>
                   </div>
                   <Button 
-                    className="w-full bg-gradient-to-r from-blue-800 to-emerald-600 hover:from-blue-900 hover:to-emerald-700 text-white font-semibold py-3"
+                    className="w-full btn-luxury-emerald text-sm"
                     onClick={() => openBookingModal('treatment')}
                   >
                     Réserver ce Rituel
@@ -436,41 +445,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Memberships Section */}
-      <section id="memberships" className="py-20 bg-white">
+      {/* MEMBERSHIPS SECTION */}
+      <section id="memberships" className="py-12 md:py-20 bg-black">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('memberships.title')}</h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-6">{t('memberships.subtitle')}</p>
-            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
+          <div className="text-center mb-8 md:mb-16">
+            <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('memberships.title')}</h2>
+            <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">{t('memberships.subtitle')}</p>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold to-emerald mx-auto"></div>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
             {memberships.map((membership, index) => (
-              <Card key={membership.id} className={`relative overflow-hidden hover:shadow-xl transition-shadow duration-300 ${index === 1 ? 'border-2 border-yellow-400' : ''}`}>
+              <Card key={membership.id} className={`card-luxury relative ${index === 1 ? 'border-2 border-gold/50' : ''}`}>
                 {index === 1 && (
                   <div className="absolute top-4 right-4">
-                    <Badge className="bg-yellow-500 text-black font-medium">
+                    <Badge className="bg-gold text-black font-medium text-xs">
                       <Star className="h-3 w-3 mr-1" />
                       VIP
                     </Badge>
                   </div>
                 )}
-                <CardContent className="p-8">
-                  <CardTitle className="text-2xl mb-2 text-blue-800">{membership.name}</CardTitle>
-                  <CardDescription className="mb-6 text-lg text-gray-600">{membership.description}</CardDescription>
-                  <div className="text-3xl font-bold text-blue-800 mb-6">
+                <CardContent className="p-6 md:p-8">
+                  <CardTitle className="text-xl md:text-2xl mb-2 heading-gold">{membership.name}</CardTitle>
+                  <CardDescription className="mb-6 text-base md:text-lg text-luxury">{membership.description}</CardDescription>
+                  <div className="text-2xl md:text-3xl font-bold heading-gold mb-6">
                     CHF {membership.price}
                   </div>
                   <ul className="space-y-3 mb-8">
                     {membership.benefits?.map((benefit, idx) => (
-                      <li key={idx} className="flex items-center text-slate-600">
-                        <div className="w-2 h-2 bg-emerald-600 rounded-full mr-3"></div>
+                      <li key={idx} className="flex items-center text-luxury text-sm md:text-base">
+                        <div className="w-2 h-2 bg-emerald rounded-full mr-3 flex-shrink-0"></div>
                         {benefit}
                       </li>
                     ))}
                   </ul>
-                  <Button className={`w-full font-semibold py-3 ${index === 1 ? 'bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-black' : 'btn-primary'}`}>
+                  <Button className={`w-full font-semibold py-3 text-sm ${index === 1 ? 'btn-luxury-primary' : 'btn-luxury-emerald'}`}>
                     Choisir cette Adhésion
                   </Button>
                 </CardContent>
@@ -480,95 +489,44 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Professionals Section */}
-      <section id="professionals" className="py-20 bg-gradient-to-br from-slate-50 to-blue-50/30">
+      {/* CONTACT SECTION */}
+      <section id="contact" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-black">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('professionals.title')}</h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-6">{t('professionals.subtitle')}</p>
-            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
+          <div className="text-center mb-8 md:mb-16">
+            <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('contact.title')}</h2>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold to-emerald mx-auto"></div>
           </div>
           
-          <div className="max-w-4xl mx-auto">
-            <Card className="bg-white/80 backdrop-blur-sm">
-              <CardContent className="p-8">
-                <div className="grid md:grid-cols-2 gap-8 items-center">
-                  <div>
-                    <h3 className="text-2xl font-light text-blue-800 mb-4">Location de Cabines</h3>
-                    <ul className="space-y-3 text-slate-600">
-                      <li className="flex items-center">
-                        <Users className="h-5 w-5 mr-3 text-emerald-600" />
-                        <span className="font-medium">Tarif horaire: CHF 30/heure</span>
-                      </li>
-                      <li className="flex items-center">
-                        <Calendar className="h-5 w-5 mr-3 text-emerald-600" />
-                        <span className="font-medium">Forfaits mensuels: CHF 400-500/mois</span>
-                      </li>
-                      <li className="flex items-center">
-                        <Star className="h-5 w-5 mr-3 text-emerald-600" />
-                        <span className="font-medium">Accès aux équipements premium</span>
-                      </li>
-                      <li className="flex items-center">
-                        <Gift className="h-5 w-5 mr-3 text-emerald-600" />
-                        <span className="font-medium">Ambiance luxueuse et authentique</span>
-                      </li>
-                    </ul>
-                    <Button className="mt-6 btn-primary">
-                      Candidater
-                    </Button>
-                  </div>
-                  <div className="aspect-square">
-                    <img 
-                      src={images.spa3} 
-                      alt="Professional space"
-                      className="w-full h-full object-cover rounded-lg"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section id="contact" className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-light text-blue-800 mb-4">{t('contact.title')}</h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-blue-800 to-emerald-600 mx-auto"></div>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 max-w-6xl mx-auto">
             <div>
-              <h3 className="text-2xl font-light text-blue-800 mb-6">Informations</h3>
+              <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-6">Informations</h3>
               <div className="space-y-6">
                 <div className="flex items-start">
-                  <MapPin className="h-6 w-6 text-emerald-600 mr-4 mt-1" />
+                  <MapPin className="h-5 w-5 md:h-6 md:w-6 text-emerald mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-slate-800">Adresse</p>
-                    <p className="text-slate-600">157 m² de bien-être<br />Emplacement à préciser</p>
+                    <p className="font-medium text-gold text-sm md:text-base">Adresse</p>
+                    <p className="text-luxury text-sm md:text-base">157 m² de bien-être<br />Emplacement à préciser</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Phone className="h-6 w-6 text-emerald-600 mr-4 mt-1" />
+                  <Phone className="h-5 w-5 md:h-6 md:w-6 text-emerald mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-slate-800">Téléphone</p>
-                    <p className="text-slate-600">+41 XX XXX XX XX</p>
+                    <p className="font-medium text-gold text-sm md:text-base">Téléphone</p>
+                    <p className="text-luxury text-sm md:text-base">+41 XX XXX XX XX</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Mail className="h-6 w-6 text-emerald-600 mr-4 mt-1" />
+                  <Mail className="h-5 w-5 md:h-6 md:w-6 text-emerald mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-slate-800">Email</p>
-                    <p className="text-slate-600">info@bodytemple.com</p>
+                    <p className="font-medium text-gold text-sm md:text-base">Email</p>
+                    <p className="text-luxury text-sm md:text-base">info@bodytemple.com</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Clock className="h-6 w-6 text-emerald-600 mr-4 mt-1" />
+                  <Clock className="h-5 w-5 md:h-6 md:w-6 text-emerald mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-slate-800">Horaires</p>
-                    <p className="text-slate-600">
+                    <p className="font-medium text-gold text-sm md:text-base">Horaires</p>
+                    <p className="text-luxury text-sm md:text-base">
                       Lun-Ven: 9h00-19h00<br />
                       Sam: 9h00-17h00<br />
                       Dim: Fermé
@@ -577,43 +535,43 @@ export default function HomePage() {
                 </div>
               </div>
               
-              <Button className="mt-8 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6">
+              <Button className="mt-6 md:mt-8 btn-luxury-emerald text-sm">
                 <Phone className="h-4 w-4 mr-2" />
                 WhatsApp
               </Button>
             </div>
             
-            <div>
-              <h3 className="text-2xl font-light text-blue-800 mb-6">Nous Contacter</h3>
+            <div className="card-luxury p-6 md:p-8">
+              <h3 className="text-xl md:text-2xl font-luxury heading-gold mb-6">Nous Contacter</h3>
               <div className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input 
                     type="text" 
                     placeholder="Prénom"
-                    className="px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-800"
+                    className="px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold text-ivory text-sm"
                   />
                   <input 
                     type="text" 
                     placeholder="Nom"
-                    className="px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-800"
+                    className="px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold text-ivory text-sm"
                   />
                 </div>
                 <input 
                   type="email" 
                   placeholder="Email"
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-800"
+                  className="w-full px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold text-ivory text-sm"
                 />
                 <input 
                   type="tel" 
                   placeholder="Téléphone"
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 text-slate-800"
+                  className="w-full px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold text-ivory text-sm"
                 />
                 <textarea 
                   placeholder="Message"
-                  rows="5"
-                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-800/20 focus:border-blue-800 resize-none text-slate-800"
+                  rows="4"
+                  className="w-full px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold resize-none text-ivory text-sm"
                 ></textarea>
-                <Button className="w-full btn-primary">
+                <Button className="w-full btn-luxury-primary text-sm">
                   Envoyer le Message
                 </Button>
               </div>
@@ -622,45 +580,47 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-slate-900 text-white py-12">
+      {/* FOOTER */}
+      <footer className="bg-black py-8 md:py-12 border-t border-gold/20">
         <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            <div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-6 md:mb-8">
+            <div className="col-span-2 md:col-span-1">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-800 to-emerald-600 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">BT</span>
-                </div>
-                <span className="text-xl font-bold">{t('hero.title')}</span>
+                <img 
+                  src={images.logo} 
+                  alt="Body Temple Logo" 
+                  className="h-8 w-8 md:h-10 md:w-10 object-contain"
+                />
+                <span className="text-lg md:text-xl font-luxury text-gold">{t('hero.title')}</span>
               </div>
-              <p className="text-slate-400 text-sm">
+              <p className="text-luxury text-xs md:text-sm">
                 {t('hero.slogan')}
               </p>
             </div>
             
             <div>
-              <h4 className="font-medium mb-4">Services</h4>
-              <ul className="space-y-2 text-slate-400 text-sm">
-                <li><a href="#treatments" className="hover:text-white transition-colors">{t('nav.treatments')}</a></li>
-                <li><a href="#rituals" className="hover:text-white transition-colors">{t('nav.rituals')}</a></li>
-                <li><a href="#memberships" className="hover:text-white transition-colors">{t('nav.memberships')}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t('nav.giftCards')}</a></li>
+              <h4 className="font-medium mb-3 md:mb-4 text-gold text-sm md:text-base">Services</h4>
+              <ul className="space-y-2 text-luxury text-xs md:text-sm">
+                <li><a href="#treatments" className="hover:text-gold transition-colors">{t('nav.treatments')}</a></li>
+                <li><a href="#rituals" className="hover:text-gold transition-colors">{t('nav.rituals')}</a></li>
+                <li><a href="#memberships" className="hover:text-gold transition-colors">{t('nav.memberships')}</a></li>
+                <li><a href="#" className="hover:text-gold transition-colors">{t('nav.giftCards')}</a></li>
               </ul>
             </div>
             
             <div>
-              <h4 className="font-medium mb-4">Informations</h4>
-              <ul className="space-y-2 text-slate-400 text-sm">
-                <li><a href="#about" className="hover:text-white transition-colors">{t('about.title')}</a></li>
-                <li><a href="#professionals" className="hover:text-white transition-colors">{t('nav.professionals')}</a></li>
-                <li><a href="#contact" className="hover:text-white transition-colors">{t('nav.contact')}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Politique de confidentialité</a></li>
+              <h4 className="font-medium mb-3 md:mb-4 text-gold text-sm md:text-base">Informations</h4>
+              <ul className="space-y-2 text-luxury text-xs md:text-sm">
+                <li><a href="#about" className="hover:text-gold transition-colors">{t('about.title')}</a></li>
+                <li><a href="#professionals" className="hover:text-gold transition-colors">{t('nav.professionals')}</a></li>
+                <li><a href="#contact" className="hover:text-gold transition-colors">{t('nav.contact')}</a></li>
+                <li><a href="#" className="hover:text-gold transition-colors">Politique de confidentialité</a></li>
               </ul>
             </div>
             
             <div>
-              <h4 className="font-medium mb-4">Contact</h4>
-              <div className="space-y-2 text-slate-400 text-sm">
+              <h4 className="font-medium mb-3 md:mb-4 text-gold text-sm md:text-base">Contact</h4>
+              <div className="space-y-2 text-luxury text-xs md:text-sm">
                 <p>+41 XX XXX XX XX</p>
                 <p>info@bodytemple.com</p>
                 <p>157 m² de bien-être</p>
@@ -668,13 +628,13 @@ export default function HomePage() {
             </div>
           </div>
           
-          <div className="border-t border-slate-800 pt-8 text-center text-slate-400 text-sm">
+          <div className="border-t border-gold/20 pt-6 md:pt-8 text-center text-luxury text-xs md:text-sm">
             <p>&copy; 2024 {t('hero.title')}. {t('footer.rights')}.</p>
           </div>
         </div>
       </footer>
 
-      {/* Booking Modal */}
+      {/* BOOKING MODAL */}
       <BookingFlow 
         isOpen={bookingModalOpen}
         onClose={() => setBookingModalOpen(false)}
