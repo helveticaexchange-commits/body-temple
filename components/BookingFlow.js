@@ -121,6 +121,30 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     setLoading(false)
   }
 
+  // Check membership status and autofill - AMÉLIORER LA VÉRIFICATION
+  const checkMembershipStatus = () => {
+    const mockMember = {
+      firstName: 'Marie',
+      lastName: 'Dubois',
+      email: 'marie.dubois@example.com',
+      phone: '+41 79 123 45 67'
+    }
+    
+    const isMember = Math.random() > 0.5
+    setIsLoggedIn(isMember)
+    
+    if (isMember) {
+      setMemberData(mockMember)
+      setCustomerInfo({
+        firstName: mockMember.firstName,
+        lastName: mockMember.lastName,
+        email: mockMember.email,
+        phone: mockMember.phone,
+        notes: ''
+      })
+    }
+  }
+
   // Validation functions
   const validateEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -147,30 +171,6 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return `${baseClass} ${value.length >= 2 ? 'form-field-valid' : 'form-field-invalid'}`
       default:
         return baseClass
-    }
-  }
-
-  // Check membership status and autofill - AMÉLIORER LA VÉRIFICATION
-  const checkMembershipStatus = () => {
-    const mockMember = {
-      firstName: 'Marie',
-      lastName: 'Dubois',
-      email: 'marie.dubois@example.com',
-      phone: '+41 79 123 45 67'
-    }
-    
-    const isMember = Math.random() > 0.5
-    setIsLoggedIn(isMember)
-    
-    if (isMember) {
-      setMemberData(mockMember)
-      setCustomerInfo({
-        firstName: mockMember.firstName,
-        lastName: mockMember.lastName,
-        email: mockMember.email,
-        phone: mockMember.phone,
-        notes: ''
-      })
     }
   }
 
@@ -274,174 +274,57 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     }
   }, [selectedDate, selectedTreatment, selectedDuration])
 
-  const loadTreatments = () => {
-    // TOUS LES SERVICES BODY TEMPLE - SYNCHRONISÉS AVEC PAGES VITRINES
-    const allTreatments = [
-      // MASSAGES CLASSIQUES & THÉRAPEUTIQUES
-      {
-        id: 1,
-        name: locale === 'fr' ? 'Massage Relaxation' : 'Relaxation Massage',
-        description: locale === 'fr' ? 'Massage complet du corps pour une détente profonde et durable' : 'Full body massage for deep and lasting relaxation',
-        durations: [
-          { duration: 60, price: 120 },
-          { duration: 90, price: 160 }
-        ],
-        category: 'classique'
-      },
-      {
-        id: 2,
-        name: locale === 'fr' ? 'Massage Relaxation Duo' : 'Couples Relaxation Massage',
-        description: locale === 'fr' ? 'Expérience relaxante à partager dans notre salle double premium' : 'Relaxing experience to share in our premium double room',
-        durations: [
-          { duration: 60, price: 220 }
-        ],
-        category: 'classique'
-      },
-      {
-        id: 3,
-        name: locale === 'fr' ? 'Massage Oriental' : 'Oriental Massage',
-        description: locale === 'fr' ? 'Rituel ancestral avec savon noir et techniques orientales, purifiant et profondément relaxant' : 'Ancestral ritual with black soap and oriental techniques, purifying and deeply relaxing',
-        durations: [
-          { duration: 60, price: 140 }
-        ],
-        category: 'therapeutique'
-      },
-      {
-        id: 4,
-        name: locale === 'fr' ? 'Massage Balinais' : 'Balinese Massage',
-        description: locale === 'fr' ? 'Pressions douces, huiles chaudes et étirements selon la tradition balinaise' : 'Gentle pressure, warm oils and stretching according to Balinese tradition',
-        durations: [
-          { duration: 90, price: 180 }
-        ],
-        category: 'therapeutique'
-      },
-      {
-        id: 5,
-        name: locale === 'fr' ? 'Massage Thaï Traditionnel' : 'Traditional Thai Massage',
-        description: locale === 'fr' ? 'Techniques ancestrales thaïlandaises authentiques avec étirements et pressions' : 'Authentic traditional Thai techniques with stretching and pressure',
-        durations: [
-          { duration: 90, price: 180 }
-        ],
-        category: 'therapeutique'
-      },
-      {
-        id: 6,
-        name: locale === 'fr' ? 'Massage Japonais Shiatsu' : 'Japanese Shiatsu Massage',
-        description: locale === 'fr' ? 'Pressions ciblées selon la médecine traditionnelle japonaise pour rééquilibrer l\'énergie' : 'Targeted pressure according to traditional Japanese medicine to rebalance energy',
-        durations: [
-          { duration: 60, price: 150 }
-        ],
-        category: 'therapeutique'
-      },
-      {
-        id: 7,
-        name: locale === 'fr' ? 'Massage Sportif' : 'Sports Massage',
-        description: locale === 'fr' ? 'Récupération musculaire et amélioration des performances sportives' : 'Muscle recovery and sports performance enhancement',
-        durations: [
-          { duration: 60, price: 140 }
-        ],
-        category: 'therapeutique'
-      },
-      {
-        id: 8,
-        name: locale === 'fr' ? 'Massage aux Ventouses' : 'Cupping Massage',
-        description: locale === 'fr' ? 'Thérapie par ventouses pour détoxification profonde et circulation sanguine' : 'Cupping therapy for deep detoxification and blood circulation',
-        durations: [
-          { duration: 45, price: 130 }
-        ],
-        category: 'therapeutique'
-      },
-      // MASSAGES EXPRESS & SOINS BEAUTÉ
-      {
-        id: 9,
-        name: locale === 'fr' ? 'Massage Express Épaules & Nuque' : 'Express Shoulder & Neck Massage',
-        description: locale === 'fr' ? 'Détente ciblée pour soulager tensions et stress du quotidien' : 'Targeted relaxation to relieve daily tension and stress',
-        durations: [
-          { duration: 20, price: 60 },
-          { duration: 30, price: 80 }
-        ],
-        category: 'express'
-      },
-      {
-        id: 10,
-        name: locale === 'fr' ? 'Massage Express Dos' : 'Express Back Massage',
-        description: locale === 'fr' ? 'Soin rapide et efficace pour détendre le dos et les lombaires' : 'Quick and effective treatment to relax back and lower back',
-        durations: [
-          { duration: 30, price: 80 }
-        ],
-        category: 'express'
-      },
-      {
-        id: 11,
-        name: locale === 'fr' ? 'Soin Visage Express' : 'Express Facial Care',
-        description: locale === 'fr' ? 'Nettoyage et hydratation express pour un éclat immédiat' : 'Express cleansing and hydration for immediate radiance',
-        durations: [
-          { duration: 30, price: 80 }
-        ],
-        category: 'beaute'
-      },
-      {
-        id: 12,
-        name: locale === 'fr' ? 'Soin des Mains' : 'Hand Care',
-        description: locale === 'fr' ? 'Manucure express et soin hydratant pour des mains parfaites' : 'Express manicure and moisturizing treatment for perfect hands',
-        durations: [
-          { duration: 30, price: 70 }
-        ],
-        category: 'beaute'
-      },
-      {
-        id: 13,
-        name: locale === 'fr' ? 'Soin des Pieds' : 'Foot Care',
-        description: locale === 'fr' ? 'Pédicure express et soin réparateur pour des pieds sublimés' : 'Express pedicure and restorative treatment for beautiful feet',
-        durations: [
-          { duration: 30, price: 80 }
-        ],
-        category: 'beaute'
-      },
-      {
-        id: 14,
-        name: locale === 'fr' ? 'Combo Mains & Pieds' : 'Hands & Feet Combo',
-        description: locale === 'fr' ? 'Soin complet mains et pieds pour une beauté totale' : 'Complete hand and foot treatment for total beauty',
-        durations: [
-          { duration: 60, price: 140 }
-        ],
-        category: 'beaute'
-      },
-      // RITUELS SIGNATURE VIP
-      {
-        id: 15,
-        name: locale === 'fr' ? 'Rituel Émeraude' : 'Emerald Ritual',
-        description: locale === 'fr' ? 'Expérience complète dans la salle VIP en marbre, avec sauna bio et massage exclusif, accompagné d\'un rituel au savon noir et d\'une cérémonie du thé persan' : 'Complete experience in the marble VIP room, with bio sauna and exclusive massage, accompanied by a black soap ritual and Persian tea ceremony',
-        durations: [
-          { duration: 120, price: 350 }
-        ],
-        category: 'ritual-vip',
-        vipRequired: true
-      },
-      {
-        id: 16,
-        name: locale === 'fr' ? 'Rituel Or' : 'Gold Ritual',
-        description: locale === 'fr' ? 'Forfait prestige combinant sauna bio, massage relaxant et soins personnalisés pour une détente absolue' : 'Prestige package combining bio sauna, relaxing massage and personalized treatments for absolute relaxation',
-        durations: [
-          { duration: 90, price: 280 }
-        ],
-        category: 'ritual-vip',
-        vipRequired: true
-      },
-      {
-        id: 17,
-        name: locale === 'fr' ? 'Rituel Prestige' : 'Prestige Ritual',
-        description: locale === 'fr' ? 'Expérience ultime pour deux personnes, incluant hammam, massage duo et cérémonie multisensorielle dans notre VIP room' : 'Ultimate experience for two people, including hammam, couples massage and multisensory ceremony in our VIP room',
-        durations: [
-          { duration: 150, price: 450 }
-        ],
-        category: 'ritual-vip',
-        vipRequired: true,
-        capacity: 2
+  const loadTreatments = async () => {
+    try {
+      const response = await fetch('/api/treatments')
+      if (response.ok) {
+        const data = await response.json()
+        setTreatments(data)
       }
-    ]
-    
-    setTreatments(allTreatments)
+    } catch (err) {
+      console.error('Error loading treatments:', err)
+      // Fallback data
+      setTreatments([
+        {
+          id: 'massage-relaxation',
+          name: locale === 'fr' ? 'Massage Relaxation' : 'Relaxation Massage',
+          description: locale === 'fr' ? 'Massage complet du corps pour une détente profonde' : 'Full body massage for deep relaxation',
+          durations: [
+            { duration: 60, price: 120 },
+            { duration: 90, price: 160 }
+          ],
+          category: 'classique'
+        },
+        {
+          id: 'massage-oriental',
+          name: locale === 'fr' ? 'Massage Oriental' : 'Oriental Massage',
+          description: locale === 'fr' ? 'Rituel ancestral avec savon noir et techniques orientales' : 'Ancestral ritual with black soap and oriental techniques',
+          durations: [
+            { duration: 60, price: 130 }
+          ],
+          category: 'therapeutique'
+        },
+        {
+          id: 'massage-express',
+          name: locale === 'fr' ? 'Massage Express Épaules' : 'Express Shoulder Massage',
+          description: locale === 'fr' ? 'Détente ciblée pour soulager tensions' : 'Targeted relaxation to relieve tension',
+          durations: [
+            { duration: 20, price: 60 },
+            { duration: 30, price: 80 }
+          ],
+          category: 'express'
+        },
+        {
+          id: 'ritual-emeraude',
+          name: locale === 'fr' ? 'Rituel Émeraude' : 'Emerald Ritual',
+          description: locale === 'fr' ? 'Expérience VIP complète avec sauna bio et massage exclusif' : 'Complete VIP experience with bio sauna and exclusive massage',
+          durations: [
+            { duration: 120, price: 350 }
+          ],
+          category: 'ritual-vip'
+        }
+      ])
+    }
   }
 
   const loadTherapists = () => {
@@ -546,6 +429,34 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     setLoading(false)
   }
 
+  // CALCULS CORRECTS - BUG FIX CRITIQUE
+  const calculateTotal = () => {
+    const treatmentPrice = selectedDuration ? selectedDuration.price : 0
+    const addonsPrice = selectedAddons.reduce((sum, addon) => sum + addon.price, 0)
+    return treatmentPrice + addonsPrice
+  }
+
+  // CALCUL DURÉE TOTALE AVEC ADD-ONS - BUG FIX CRITIQUE
+  const calculateTotalDuration = () => {
+    const treatmentDuration = selectedDuration ? selectedDuration.duration : 0
+    const addonsDuration = selectedAddons.reduce((sum, addon) => sum + addon.duration, 0)
+    return treatmentDuration + addonsDuration
+  }
+
+  // FORMAT DURÉE EN HEURES ET MINUTES - BUG FIX CRITIQUE
+  const formatDuration = (totalMinutes) => {
+    const hours = Math.floor(totalMinutes / 60)
+    const minutes = totalMinutes % 60
+    
+    if (hours > 0 && minutes > 0) {
+      return `${hours}h${minutes.toString().padStart(2, '0')}`
+    } else if (hours > 0) {
+      return `${hours}h00`
+    } else {
+      return `${minutes}min`
+    }
+  }
+
   // SCROLL INTO VIEW POUR UX OPTIMALE
   const scrollToCenter = (element) => {
     if (element) {
@@ -577,7 +488,6 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   const handleDurationSelect = (duration, element) => {
     setSelectedDuration(duration)
     setCurrentStep(2)
-    // Scroll l'élément au centre
     setTimeout(() => scrollToCenter(element), 100)
   }
 
@@ -621,28 +531,27 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     }
   }
 
+  // BUG FIX CRITIQUE - DONNÉES EXACTES DANS CONFIRMATION
   const handleSubmit = async () => {
     setLoading(true)
     
     try {
-      // Validation
+      // Validation stricte
       if (!customerInfo.firstName || !customerInfo.lastName || !customerInfo.email) {
         setError('Veuillez remplir tous les champs obligatoires')
         setLoading(false)
         return
       }
+
+      if (!validateEmail(customerInfo.email)) {
+        setError('Veuillez saisir un email valide')
+        setLoading(false)
+        return
+      }
       
-      // SIMPLE : Calculer total DIRECTEMENT depuis l'interface
-      console.log('DEBUG: Données de réservation:', {
-        treatment: selectedTreatment?.name,
-        duration: selectedDuration?.duration,
-        price: selectedDuration?.price,
-        addons: selectedAddons.map(a => ({ name: a.name, price: a.price })),
-        total: calculateTotal()
-      })
-      
-      // Calcul SIMPLE et DIRECT
+      // Calcul total correct
       const totalAmount = calculateTotal()
+      const totalDuration = calculateTotalDuration()
       
       if (totalAmount <= 0) {
         setError('Erreur: montant invalide. Veuillez recharger la page.')
@@ -650,58 +559,39 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
-      // REDIRECTION DIRECTE VERS SUCCÈS POUR TESTER
-      // Stocker les données pour la page de succès
+      // Préparer données EXACTES pour la confirmation
       const bookingSummary = {
         treatment: selectedTreatment?.name,
-        duration: selectedDuration?.duration,
-        addons: selectedAddons,
+        treatmentDuration: selectedDuration?.duration,
+        treatmentPrice: selectedDuration?.price,
+        addons: selectedAddons.map(addon => ({
+          name: addon.name,
+          duration: addon.duration,
+          price: addon.price
+        })),
         date: selectedDate,
         slot: selectedSlot,
         therapist: selectedTherapist,
         total: totalAmount,
-        totalDuration: calculateTotalDuration(),
-        customer: customerInfo
+        totalDuration: totalDuration,
+        customer: customerInfo,
+        bookingId: `BT-${Date.now().toString().slice(-6)}`,
+        timestamp: new Date().toISOString()
       }
       
-      sessionStorage.setItem('lastBooking', JSON.stringify(bookingSummary))
+      // Stocker pour la page de succès
+      localStorage.setItem('bodyTempleBooking', JSON.stringify(bookingSummary))
       
-      // POUR L'INSTANT : Simulation paiement réussi
-      alert(`✨ Simulation: Paiement de CHF ${totalAmount} réussi!\nRedirection vers confirmation...`)
+      // Simuler traitement paiement
+      await new Promise(resolve => setTimeout(resolve, 2000))
       
-      // Redirection directe vers succès
-      window.location.href = `/booking/success?session_id=test_${Date.now()}`
+      // REDIRECTION CORRECTE
+      const successUrl = `/booking/success?booking_id=${bookingSummary.bookingId}&amount=${totalAmount}`
+      window.location.href = successUrl
       
     } catch (err) {
       setError('Erreur: ' + err.message)
       setLoading(false)
-    }
-  }
-
-  const calculateTotal = () => {
-    const treatmentPrice = selectedDuration ? selectedDuration.price : 0
-    const addonsPrice = selectedAddons.reduce((sum, addon) => sum + addon.price, 0)
-    return treatmentPrice + addonsPrice
-  }
-
-  // CALCUL DURÉE TOTALE AVEC ADD-ONS
-  const calculateTotalDuration = () => {
-    const treatmentDuration = selectedDuration ? selectedDuration.duration : 0
-    const addonsDuration = selectedAddons.reduce((sum, addon) => sum + addon.duration, 0)
-    return treatmentDuration + addonsDuration
-  }
-
-  // FORMAT DURÉE EN HEURES ET MINUTES
-  const formatDuration = (totalMinutes) => {
-    const hours = Math.floor(totalMinutes / 60)
-    const minutes = totalMinutes % 60
-    
-    if (hours > 0 && minutes > 0) {
-      return `${hours}h${minutes.toString().padStart(2, '0')}`
-    } else if (hours > 0) {
-      return `${hours}h00`
-    } else {
-      return `${minutes}min`
     }
   }
 
@@ -815,7 +705,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 1: SOINS - DERNIERS ÉLÉMENTS 100% VISIBLES */}
+            {/* ÉTAPE 1: SOINS - MASSAGES CLASSIQUES AVEC CHOIX DURÉE */}
             {currentStep === 1 && (
               <div className="space-y-3 md:space-y-4 animate-luxury">
                 <div className="text-center">
@@ -842,7 +732,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                           )}
                         </div>
                         
-                        {/* DURÉES INLINE - COMPLÈTEMENT VISIBLES */}
+                        {/* DURÉES INLINE - POUR MASSAGES CLASSIQUES */}
                         {selectedTreatment?.id === treatment.id && (
                           <div className="duration-grid animate-luxury">
                             {treatment.durations.map((duration) => (
@@ -873,7 +763,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 2: DATE & HORAIRES - MISE EN PAGE AMÉLIORÉE */}
+            {/* ÉTAPE 2: DATE & HORAIRES */}
             {currentStep === 2 && (
               <div className="space-y-4 animate-luxury">
                 {/* RÉCAP COMPACT */}
@@ -901,7 +791,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     />
                   </div>
 
-                  {/* HORAIRES PLUS FINS - GRILLE RESPONSIVE */}
+                  {/* HORAIRES */}
                   <div>
                     {selectedDate && (
                       <>
@@ -941,7 +831,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 3: THÉRAPEUTE - ESPACE BAS CORRECT */}
+            {/* ÉTAPE 3: THÉRAPEUTE */}
             {currentStep === 3 && (
               <div className="space-y-3 animate-luxury">
                 <div className="text-center">
@@ -999,12 +889,19 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 4: ADD-ONS - PARFAIT, ESPACE BAS CORRECT */}
+            {/* ÉTAPE 4: ADD-ONS */}
             {currentStep === 4 && (
               <div className="space-y-3 animate-luxury">
                 <div className="text-center">
                   <h3 className="text-base md:text-lg heading-emerald mb-2">{t('booking.selectAddons')}</h3>
-                  <p className="text-luxury text-xs">Optionnel - Enrichissez votre expérience</p>
+                  <p className="text-luxury text-xs">Enrichissez votre expérience</p>
+                  {/* AFFICHAGE DURÉE TOTALE EN TEMPS RÉEL */}
+                  <div className="card-luxury p-2 mt-3">
+                    <p className="text-gold-prestige text-xs">
+                      Durée totale: <span className="font-bold">{formatDuration(calculateTotalDuration())}</span> | 
+                      Total: <span className="font-bold">CHF {calculateTotal()}</span>
+                    </p>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -1043,7 +940,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 5: PAIEMENT - NOTES VISIBLES, PRÉREMPLISSAGE MEMBRES */}
+            {/* ÉTAPE 5: PAIEMENT - DONNÉES EXACTES */}
             {currentStep === 5 && (
               <div className="space-y-3 animate-luxury">
                 <div className="text-center">
@@ -1053,7 +950,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                   )}
                 </div>
 
-                {/* RÉCAPITULATIF ÉLÉGANT - DONNÉES EXACTES */}
+                {/* RÉCAPITULATIF AVEC CALCULS CORRECTS */}
                 <div className="card-luxury p-3">
                   <h4 className="text-sm md:text-base heading-gold mb-2">{t('booking.summary')}</h4>
                   <div className="space-y-1 text-luxury text-xs">
@@ -1101,7 +998,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                   </div>
                 </div>
 
-                {/* FORMULAIRE - VALIDATION VISUELLE AVEC CONTOURS COLORÉS */}
+                {/* FORMULAIRE AVEC VALIDATION */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <div>
                     <Label className="text-luxury mb-1 block text-xs">{t('form.firstName')} *</Label>

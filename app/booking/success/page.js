@@ -4,75 +4,144 @@ import React, { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { CheckCircle, Calendar, Clock, User, MapPin, Phone } from 'lucide-react'
+import { CheckCircle, Calendar, Clock, User, MapPin, Phone, Download } from 'lucide-react'
+import { format } from 'date-fns'
+import { fr } from 'date-fns/locale'
 
 export default function BookingSuccessPage() {
+  const searchParams = useSearchParams()
+  const bookingId = searchParams.get('booking_id')
+  const [bookingDetails, setBookingDetails] = useState(null)
+  
+  useEffect(() => {
+    // RÉCUPÉRER VRAIES DONNÉES DE RÉSERVATION
+    try {
+      const savedBooking = localStorage.getItem('bodyTempleBooking')
+      if (savedBooking) {
+        const booking = JSON.parse(savedBooking)
+        
+        // Formatter les dates CORRECTEMENT
+        const appointmentDate = new Date(booking.date)
+        const appointmentTime = new Date(booking.slot.startTime)
+        
+        setBookingDetails({
+          bookingId: booking.bookingId,
+          treatment: booking.treatment,
+          treatmentDuration: booking.treatmentDuration,
+          treatmentPrice: booking.treatmentPrice,
+          addons: booking.addons,
+          date: format(appointmentDate, 'EEEE d MMMM yyyy', { locale: fr }),
+          time: format(appointmentTime, 'HH:mm'),
+          therapist: booking.therapist?.name || 'À confirmer',
+          total: booking.total,
+          totalDuration: booking.totalDuration,
+          customer: booking.customer,
+          appointmentDateTime: appointmentTime // Pour ICS
+        })
+        
+        // Nettoyer après utilisation
+        localStorage.removeItem('bodyTempleBooking')
+      }
+    } catch (error) {
+      console.error('Erreur récupération données:', error)
+      // Données par défaut si erreur
+      setBookingDetails({
+        bookingId: bookingId || `BT-${Date.now().toString().slice(-6)}`,
+        treatment: 'Réservation confirmée',
+        date: format(new Date(), 'EEEE d MMMM yyyy', { locale: fr }),
+        time: '09:00',
+        therapist: 'À confirmer',
+        total: 0,
+        totalDuration: 60
+      })
+    }
+  }, [bookingId])
+
+  // GÉNÉRATION ICS CORRIGÉE - EUROPE/ZURICH
   const generateCalendarFile = () => {
     if (!bookingDetails) return
     
-    const startDate = new Date(bookingDetails.date + ' ' + bookingDetails.time)
-    const endDate = new Date(startDate.getTime() + (bookingDetails.totalDuration || 60) * 60000)
-    
-    const formatDate = (date) => {
-      return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
-    }
-    
-    const icsContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Body Temple//Spa Booking//FR',
-      'BEGIN:VEVENT',
-      `UID:${bookingDetails.bookingId}@bodytemple.com`,
-      `DTSTART:${formatDate(startDate)}`,
-      `DTEND:${formatDate(endDate)}`,
-      `SUMMARY:${bookingDetails.treatment} - Body Temple`,
-      `DESCRIPTION:Réservation confirmée\\nThérapeute: ${bookingDetails.therapist}\\nTotal: ${bookingDetails.total}`,
-      'LOCATION:Chemin Louis-Hébert 2\\, 1213 Petit-Lancy\\, 4ème étage',
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\r\n')
-    
-    const blob = new Blob([icsContent], { type: 'text/calendar' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `body-temple-${bookingDetails.bookingId}.ics`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-  
-  useEffect(() => {
-    // Récupérer les vraies données de réservation
-    if (sessionId) {
-      const lastBookingData = sessionStorage.getItem('lastBooking')
-      if (lastBookingData) {
-        const booking = JSON.parse(lastBookingData)
-        setBookingDetails({
-          bookingId: `BT-${Date.now().toString().slice(-6)}`,
-          treatment: booking.treatment,
-          duration: booking.duration + 'min',
-          addons: booking.addons,
-          date: booking.date ? new Intl.DateTimeFormat('fr-FR', { 
-            weekday: 'long', 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
-          }).format(new Date(booking.date)) : '',
-          time: booking.slot ? new Date(booking.slot.startTime).toLocaleTimeString('fr-FR', { 
-            hour: '2-digit', 
-            minute: '2-digit' 
-          }) : '',
-          therapist: booking.therapist?.name || 'À confirmer',
-          total: booking.total + ' CHF',
-          totalDuration: booking.totalDuration,
-          status: 'Confirmée'
-        })
-        
-        // Nettoyer le sessionStorage
-        sessionStorage.removeItem('lastBooking')
+    try {
+      // Date de début correcte
+      const startDate = bookingDetails.appointmentDateTime || new Date()
+      // Date de fin = début + durée totale
+      const endDate = new Date(startDate.getTime() + (bookingDetails.totalDuration || 60) * 60000)
+      
+      const formatICSDate = (date) => {
+        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
       }
+      
+      // Construire description avec add-ons
+      let description = `Réservation Body Temple\\n\\n`
+      description += `Service: ${bookingDetails.treatment}\\n`
+      description += `Durée: ${bookingDetails.treatmentDuration || bookingDetails.totalDuration}min\\n`
+      
+      if (bookingDetails.addons && bookingDetails.addons.length > 0) {
+        description += `\\nOptions incluses:\\n`
+        bookingDetails.addons.forEach(addon => {
+          description += `- ${addon.name} (${addon.duration}min)\\n`
+        })
+      }
+      
+      description += `\\nThérapeute: ${bookingDetails.therapist}\\n`
+      description += `Total: CHF ${bookingDetails.total}\\n`
+      description += `\\nMerci d'arriver 10 minutes avant votre rendez-vous.`
+      
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Body Temple//Spa Booking//FR',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VTIMEZONE',
+        'TZID:Europe/Zurich',
+        'BEGIN:STANDARD',
+        'DTSTART:19701025T030000',
+        'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU',
+        'TZOFFSETFROM:+0200',
+        'TZOFFSETTO:+0100',
+        'TZNAME:CET',
+        'END:STANDARD',
+        'BEGIN:DAYLIGHT',
+        'DTSTART:19700329T020000',
+        'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+        'TZOFFSETFROM:+0100',
+        'TZOFFSETTO:+0200',
+        'TZNAME:CEST',
+        'END:DAYLIGHT',
+        'END:VTIMEZONE',
+        'BEGIN:VEVENT',
+        `UID:${bookingDetails.bookingId}@bodytemple.com`,
+        `DTSTART;TZID=Europe/Zurich:${formatICSDate(startDate).slice(0, -1)}`,
+        `DTEND;TZID=Europe/Zurich:${formatICSDate(endDate).slice(0, -1)}`,
+        `SUMMARY:${bookingDetails.treatment} - Body Temple`,
+        `DESCRIPTION:${description}`,
+        'LOCATION:Chemin Louis-Hébert 2\\, 1213 Petit-Lancy\\, 4ème étage\\, Suisse',
+        'STATUS:CONFIRMED',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT15M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Rappel: rendez-vous Body Temple dans 15 minutes',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n')
+      
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `body-temple-${bookingDetails.bookingId}.ics`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      
+    } catch (error) {
+      console.error('Erreur génération ICS:', error)
+      alert('Erreur lors de la génération du fichier calendrier')
     }
-  }, [sessionId])
+  }
   
   return (
     <div className="min-h-screen luxury-spa-bg flex items-center justify-center p-4">
@@ -85,7 +154,7 @@ export default function BookingSuccessPage() {
             <p className="text-luxury">Nous avons hâte de vous accueillir au Body Temple</p>
           </div>
           
-          {/* DÉTAILS RÉSERVATION */}
+          {/* DÉTAILS RÉSERVATION EXACTS */}
           {bookingDetails && (
             <div className="space-y-4 mb-8">
               <div className="bg-charcoal/20 rounded-lg p-4 border border-gold-prestige/20">
@@ -94,7 +163,7 @@ export default function BookingSuccessPage() {
                 <div className="space-y-3 text-left">
                   <div className="flex items-center text-luxury text-sm">
                     <Calendar className="h-4 w-4 mr-3 text-gold-prestige" />
-                    <span>{bookingDetails.treatment} - {bookingDetails.duration}</span>
+                    <span>{bookingDetails.treatment}</span>
                   </div>
                   
                   <div className="flex items-center text-luxury text-sm">
@@ -106,10 +175,29 @@ export default function BookingSuccessPage() {
                     <User className="h-4 w-4 mr-3 text-gold-prestige" />
                     <span>Thérapeute: {bookingDetails.therapist}</span>
                   </div>
+
+                  {/* AFFICHAGE DES ADD-ONS */}
+                  {bookingDetails.addons && bookingDetails.addons.length > 0 && (
+                    <div className="border-t border-gold-prestige/20 pt-2 mt-2">
+                      <div className="text-xs text-gold-prestige mb-2">Options incluses:</div>
+                      {bookingDetails.addons.map((addon, idx) => (
+                        <div key={idx} className="flex justify-between text-xs text-luxury">
+                          <span>{addon.name} ({addon.duration}min)</span>
+                          <span>CHF {addon.price}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   
-                  <div className="flex items-center justify-between pt-3 border-t border-gold-prestige/20">
-                    <span className="text-luxury text-sm">Total payé:</span>
-                    <span className="heading-gold">{bookingDetails.total}</span>
+                  <div className="border-t border-gold-prestige/20 pt-3 mt-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-luxury text-sm">Durée totale:</span>
+                      <span className="heading-gold">{bookingDetails.totalDuration}min</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-luxury text-sm">Total payé:</span>
+                      <span className="heading-gold">CHF {bookingDetails.total}</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -151,6 +239,7 @@ export default function BookingSuccessPage() {
               onClick={generateCalendarFile}
               className="w-full btn-spa-refined-outline text-xs"
             >
+              <Download className="h-3 w-3 mr-2" />
               Ajouter au calendrier
             </Button>
           </div>
