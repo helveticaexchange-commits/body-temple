@@ -53,16 +53,35 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       loadAddons()
       checkMembershipStatus()
       
-      // Écouter la présélection de soin
+      // Écouter la présélection de soin OU rituel
       const handlePreselectTreatment = (event) => {
         const { treatment } = event.detail
         setSelectedTreatment(treatment)
       }
       
+      const handlePreselectRitual = (event) => {
+        const { ritual } = event.detail
+        // Convertir le rituel en format traitement pour le flow
+        const ritualAsTreatment = {
+          id: `ritual-${ritual.id}`,
+          name: ritual.name,
+          description: ritual.description,
+          durations: [{ duration: ritual.totalDuration, price: ritual.totalPrice }],
+          category: 'ritual-vip',
+          vipRequired: true,
+          includes: ritual.includes
+        }
+        setSelectedTreatment(ritualAsTreatment)
+        setSelectedDuration(ritualAsTreatment.durations[0])
+        setCurrentStep(2) // Aller directement à l'étape 2 (Date)
+      }
+      
       window.addEventListener('preselectTreatment', handlePreselectTreatment)
+      window.addEventListener('preselectRitual', handlePreselectRitual)
       
       return () => {
         window.removeEventListener('preselectTreatment', handlePreselectTreatment)
+        window.removeEventListener('preselectRitual', handlePreselectRitual)
       }
     }
   }, [isOpen])
