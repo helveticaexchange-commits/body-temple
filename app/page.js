@@ -492,12 +492,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CONTACT SECTION */}
-      <section id="contact" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-black">
+      {/* CONTACT SECTION - PALETTE MAGNIFIQUE */}
+      <section id="contact" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/60 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
             <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('contact.title')}</h2>
-            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold to-emerald mx-auto"></div>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold-prestige to-emerald-rich mx-auto"></div>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 max-w-6xl mx-auto">
@@ -505,30 +505,30 @@ export default function HomePage() {
               <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-6">Informations</h3>
               <div className="space-y-6">
                 <div className="flex items-start">
-                  <MapPin className="h-5 w-5 md:h-6 md:w-6 text-emerald mr-4 mt-1 flex-shrink-0" />
+                  <MapPin className="h-5 w-5 md:h-6 md:w-6 text-emerald-rich mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-gold text-sm md:text-base">Adresse</p>
+                    <p className="font-medium text-gold-prestige text-sm md:text-base">Adresse</p>
                     <p className="text-luxury text-sm md:text-base">157 m² de bien-être<br />Emplacement à préciser</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Phone className="h-5 w-5 md:h-6 md:w-6 text-emerald mr-4 mt-1 flex-shrink-0" />
+                  <Phone className="h-5 w-5 md:h-6 md:w-6 text-emerald-rich mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-gold text-sm md:text-base">Téléphone</p>
+                    <p className="font-medium text-gold-prestige text-sm md:text-base">Téléphone</p>
                     <p className="text-luxury text-sm md:text-base">+41 XX XXX XX XX</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Mail className="h-5 w-5 md:h-6 md:w-6 text-emerald mr-4 mt-1 flex-shrink-0" />
+                  <Mail className="h-5 w-5 md:h-6 md:w-6 text-emerald-rich mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-gold text-sm md:text-base">Email</p>
+                    <p className="font-medium text-gold-prestige text-sm md:text-base">Email</p>
                     <p className="text-luxury text-sm md:text-base">info@bodytemple.com</p>
                   </div>
                 </div>
                 <div className="flex items-start">
-                  <Clock className="h-5 w-5 md:h-6 md:w-6 text-emerald mr-4 mt-1 flex-shrink-0" />
+                  <Clock className="h-5 w-5 md:h-6 md:w-6 text-emerald-rich mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-gold text-sm md:text-base">Horaires</p>
+                    <p className="font-medium text-gold-prestige text-sm md:text-base">Horaires</p>
                     <p className="text-luxury text-sm md:text-base">
                       Lun-Ven: 9h00-19h00<br />
                       Sam: 9h00-17h00<br />
@@ -538,8 +538,8 @@ export default function HomePage() {
                 </div>
               </div>
               
-              <Button className="mt-6 md:mt-8 btn-luxury-emerald text-sm">
-                <Phone className="h-4 w-4 mr-2" />
+              <Button className="mt-6 md:mt-8 btn-spa-refined-emerald text-xs">
+                <Phone className="h-3 w-3 mr-2" />
                 WhatsApp
               </Button>
             </div>
@@ -551,30 +551,30 @@ export default function HomePage() {
                   <input 
                     type="text" 
                     placeholder="Prénom"
-                    className="px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold text-ivory text-sm"
+                    className="form-field-spa"
                   />
                   <input 
                     type="text" 
                     placeholder="Nom"
-                    className="px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold text-ivory text-sm"
+                    className="form-field-spa"
                   />
                 </div>
                 <input 
                   type="email" 
                   placeholder="Email"
-                  className="w-full px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold text-ivory text-sm"
+                  className="form-field-spa w-full"
                 />
                 <input 
                   type="tel" 
                   placeholder="Téléphone"
-                  className="w-full px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold text-ivory text-sm"
+                  className="form-field-spa w-full"
                 />
                 <textarea 
                   placeholder="Message"
                   rows="4"
-                  className="w-full px-4 py-3 bg-charcoal/50 border border-gold/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/20 focus:border-gold resize-none text-ivory text-sm"
+                  className="form-field-spa w-full resize-none"
                 ></textarea>
-                <Button className="w-full btn-luxury-primary text-sm">
+                <Button className="w-full btn-spa-refined text-xs">
                   Envoyer le Message
                 </Button>
               </div>
