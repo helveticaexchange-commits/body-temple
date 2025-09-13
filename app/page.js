@@ -262,24 +262,49 @@ export default function HomePage() {
       }
     } catch (err) {
       console.error('Error loading memberships:', err)
-      // Fallback to sample data
-      setMemberships([
-        {
-          id: 1,
-          name: currentLanguage === 'fr' ? 'Adhésion Gold' : 'Gold Membership',
-          description: currentLanguage === 'fr' ? '10 séances de soins' : '10 treatment sessions',
-          price: 1000,
-          benefits: currentLanguage === 'fr' ? ['10% de réduction', 'Priorité de réservation', 'Accès privilégié'] : ['10% discount', 'Booking priority', 'Privileged access']
-        },
-        {
-          id: 2,
-          name: currentLanguage === 'fr' ? 'Adhésion Platinum' : 'Platinum Membership',
-          description: currentLanguage === 'fr' ? 'Adhésion VIP unlimited' : 'VIP unlimited membership',
-          price: 2500,
-          benefits: currentLanguage === 'fr' ? ['Soins illimités', '20% de réduction', 'Accès sauna privé', 'Services exclusifs'] : ['Unlimited treatments', '20% discount', 'Private sauna access', 'Exclusive services']
-        }
-      ])
     }
+    
+    // ABONNEMENTS & OFFRES SPÉCIALES BODY TEMPLE
+    setMemberships([
+      {
+        id: 1,
+        name: currentLanguage === 'fr' ? 'Carte 10 Séances' : '10 Sessions Card',
+        description: currentLanguage === 'fr' ? 'Massage relaxation - Économisez CHF 100' : 'Relaxation massage - Save CHF 100',
+        price: 1100,
+        originalPrice: 1200,
+        benefits: currentLanguage === 'fr' ? 
+          ['10 massages relaxation 60min', 'Validité 12 mois', 'Réservation prioritaire', 'Économie CHF 100'] : 
+          ['10 relaxation massages 60min', 'Valid 12 months', 'Priority booking', 'Save CHF 100']
+      },
+      {
+        id: 2,
+        name: currentLanguage === 'fr' ? 'Carte 20 Séances Mixte' : '20 Mixed Sessions Card',
+        description: currentLanguage === 'fr' ? 'Tous types de massages - Économisez CHF 400' : 'All types of massages - Save CHF 400',
+        price: 2000,
+        originalPrice: 2400,
+        benefits: currentLanguage === 'fr' ? 
+          ['20 massages au choix', 'Validité 18 mois', 'Accès rituels réduits', 'Économie CHF 400'] : 
+          ['20 massages of choice', 'Valid 18 months', 'Reduced ritual access', 'Save CHF 400']
+      },
+      {
+        id: 3,
+        name: currentLanguage === 'fr' ? 'Formule Duo Mensuelle' : 'Monthly Couples Formula',
+        description: currentLanguage === 'fr' ? '1 massage couple par mois' : '1 couples massage per month',
+        price: 200,
+        benefits: currentLanguage === 'fr' ? 
+          ['1 massage duo/mois', 'Salle double premium', 'Réservation flexible', 'Engagement 6 mois'] : 
+          ['1 couples massage/month', 'Premium double room', 'Flexible booking', '6 month commitment']
+      },
+      {
+        id: 4,
+        name: currentLanguage === 'fr' ? 'Express Illimité' : 'Unlimited Express',
+        description: currentLanguage === 'fr' ? 'Massages express 20-30min illimités' : 'Unlimited 20-30min express massages',
+        price: 390,
+        benefits: currentLanguage === 'fr' ? 
+          ['Accès illimité 3x/semaine', 'Massages 20-30min', 'Parfait pour busy lifestyle', 'Engagement 3 mois'] : 
+          ['Unlimited access 3x/week', '20-30min massages', 'Perfect for busy lifestyle', '3 month commitment']
+      }
+    ])
   }
 
   const openBookingModal = (type, treatmentId = null) => {
