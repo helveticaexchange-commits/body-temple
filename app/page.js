@@ -655,7 +655,10 @@ export default function HomePage() {
                   alt="Body Temple Logo" 
                   className="h-8 w-8 md:h-10 md:w-10 object-contain"
                 />
-                <span className="text-lg md:text-xl font-luxury heading-gold">{t('hero.title')}</span>
+                <div className="flex flex-col">
+                  <span className="text-lg md:text-xl font-luxury heading-gold">{t('hero.title')}</span>
+                  <span className="text-xs md:text-sm font-prestige heading-gold opacity-80">{t('hero.subtitle')}</span>
+                </div>
               </div>
               <p className="text-luxury text-xs md:text-sm">
                 {t('hero.slogan')}
