@@ -322,31 +322,31 @@ export default function HomePage() {
             {t('hero.description')}
           </p>
           
-          {/* Boutons CTA - Mobile First */}
-          <div className="flex flex-col sm:flex-row gap-4 md:gap-8 justify-center items-center">
+          {/* Boutons CTA - Mobile First with Thin Styling */}
+          <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center items-center">
             <Button 
               size="lg" 
-              className="btn-luxury-primary text-sm md:text-lg px-6 md:px-12 py-3 md:py-5 w-full sm:w-auto shadow-2xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-luxury-thin text-sm px-6 py-3 w-full sm:w-auto shadow-xl transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('treatment')}
             >
-              <CalendarDays className="mr-2 h-4 w-4 md:h-6 md:w-6" />
+              <CalendarDays className="mr-2 h-4 w-4" />
               {t('booking.byTreatment')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-luxury-outline text-sm md:text-lg px-6 md:px-12 py-3 md:py-5 w-full sm:w-auto shadow-2xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-luxury-thin-outline text-sm px-6 py-3 w-full sm:w-auto shadow-xl transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('time')}
             >
-              <Clock className="mr-2 h-4 w-4 md:h-6 md:w-6" />
+              <Clock className="mr-2 h-4 w-4" />
               {t('booking.byTime')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-luxury-emerald text-sm md:text-lg px-6 md:px-12 py-3 md:py-5 w-full sm:w-auto shadow-2xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-luxury-thin-emerald text-sm px-6 py-3 w-full sm:w-auto shadow-xl transform hover:scale-105 transition-transform duration-300"
             >
-              <Gift className="mr-2 h-4 w-4 md:h-6 md:w-6" />
+              <Gift className="mr-2 h-4 w-4" />
               {t('booking.giftCard')}
             </Button>
           </div>
