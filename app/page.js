@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Calendar, Clock, Star, Gift, Users, MapPin, Phone, Mail } from 'lucide-react'
+import { Calendar, CalendarDays, Clock, Star, Gift, Users, MapPin, Phone, Mail } from 'lucide-react'
 import BookingFlow from '@/components/BookingFlow'
 
 // Luxury spa images
