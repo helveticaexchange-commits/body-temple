@@ -4,12 +4,13 @@
 
 @layer base {
   :root {
-    /* Body Temple Luxury Color Palette - Based on Logo */
-    --bt-royal-blue: #1e3a8a;
-    --bt-gold: #d4af37;
-    --bt-gold-light: #f4e4aa;
-    --bt-emerald: #10b981;
-    --bt-emerald-dark: #059669;
+    /* Body Temple Luxury Color Palette - ONLY Persian Green & Imperial Golden Yellow */
+    --bt-persian-green: #439559;
+    --bt-persian-green-light: #5fb370;
+    --bt-persian-green-dark: #2d6b3d;
+    --bt-imperial-gold: #d69429;
+    --bt-imperial-gold-light: #e5a742;
+    --bt-imperial-gold-dark: #b8791d;
     --bt-navy: #1e293b;
     --bt-cream: #fefdf8;
     --bt-white: #ffffff;
@@ -71,33 +72,44 @@
   }
 }
 
-/* Body Temple Luxury Design System */
-.bt-royal-blue { color: var(--bt-royal-blue); }
-.bt-gold { color: var(--bt-gold); }
-.bt-emerald { color: var(--bt-emerald); }
+/* Body Temple Luxury Design System - ONLY Two Colors */
+.bt-persian-green { color: var(--bt-persian-green); }
+.bt-imperial-gold { color: var(--bt-imperial-gold); }
 .bt-navy { color: var(--bt-navy); }
 
-.bg-bt-royal-blue { background-color: var(--bt-royal-blue); }
-.bg-bt-gold { background-color: var(--bt-gold); }
-.bg-bt-emerald { background-color: var(--bt-emerald); }
+.bg-bt-persian-green { background-color: var(--bt-persian-green); }
+.bg-bt-imperial-gold { background-color: var(--bt-imperial-gold); }
 .bg-bt-navy { background-color: var(--bt-navy); }
 .bg-bt-cream { background-color: var(--bt-cream); }
 
-/* Luxury Button Styles */
+/* Luxury Button Styles - Fixed Colors */
 .btn-luxury-primary {
-  @apply bg-bt-royal-blue hover:bg-bt-navy text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl border border-transparent;
+  @apply bg-bt-persian-green hover:bg-bt-persian-green-dark text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl border border-transparent;
+  background-color: var(--bt-persian-green);
+}
+
+.btn-luxury-primary:hover {
+  background-color: var(--bt-persian-green-dark);
 }
 
 .btn-luxury-gold {
-  @apply bg-bt-gold hover:bg-yellow-600 text-bt-navy font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl;
+  @apply text-bt-navy font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl;
+  background-color: var(--bt-imperial-gold);
+}
+
+.btn-luxury-gold:hover {
+  background-color: var(--bt-imperial-gold-dark);
 }
 
 .btn-luxury-outline {
-  @apply bg-transparent hover:bg-bt-royal-blue text-bt-royal-blue hover:text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl border-2 border-bt-royal-blue;
+  @apply bg-transparent text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl border-2;
+  border-color: var(--bt-imperial-gold);
+  color: var(--bt-imperial-gold);
 }
 
-.btn-luxury-emerald {
-  @apply bg-bt-emerald hover:bg-bt-emerald-dark text-white font-medium py-3 px-8 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl;
+.btn-luxury-outline:hover {
+  background-color: var(--bt-imperial-gold);
+  color: var(--bt-navy);
 }
 
 /* Hero Text Shadows */
@@ -111,12 +123,18 @@
 }
 
 .card-luxury-gold {
-  @apply bg-gradient-to-br from-bt-cream to-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-bt-gold/20;
+  @apply bg-gradient-to-br from-bt-cream to-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300;
+  border: 1px solid var(--bt-imperial-gold);
+  border-opacity: 0.2;
 }
 
-/* Progress Steps for Booking */
+/* FIXED Progress Steps for Booking - No More Bars Issue */
+.booking-progress {
+  @apply flex items-center justify-between px-6 py-4 bg-bt-cream rounded-lg mb-6;
+}
+
 .step-indicator {
-  @apply w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm transition-all duration-300;
+  @apply w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm transition-all duration-300 flex-shrink-0;
 }
 
 .step-inactive {
@@ -124,15 +142,17 @@
 }
 
 .step-active {
-  @apply bg-bt-royal-blue text-white shadow-lg;
+  background-color: var(--bt-persian-green);
+  @apply text-white shadow-lg;
 }
 
 .step-completed {
-  @apply bg-bt-gold text-bt-navy shadow-lg;
+  background-color: var(--bt-imperial-gold);
+  @apply text-bt-navy shadow-lg;
 }
 
 .step-connector {
-  @apply h-1 flex-1 transition-all duration-300;
+  @apply h-1 flex-1 mx-2 transition-all duration-300;
 }
 
 .step-connector-inactive {
@@ -140,29 +160,35 @@
 }
 
 .step-connector-active {
-  @apply bg-bt-gold;
+  background-color: var(--bt-imperial-gold);
 }
 
-/* Luxury Gradients */
-.gradient-luxury {
-  background: linear-gradient(135deg, var(--bt-royal-blue) 0%, var(--bt-emerald) 100%);
-}
-
-.gradient-gold {
-  background: linear-gradient(135deg, var(--bt-gold) 0%, #f4e4aa 100%);
-}
-
-/* Booking Modal Improvements */
+/* FIXED Booking Modal Styles - No More Layout Issues */
 .booking-modal {
-  @apply max-w-4xl max-h-[90vh] overflow-hidden;
+  @apply max-w-4xl w-full mx-auto;
+  max-height: 90vh;
 }
 
 .booking-content {
-  @apply max-h-[70vh] overflow-y-auto;
+  @apply px-6 py-4;
+  max-height: 60vh;
+  overflow-y: auto;
 }
 
 .booking-footer {
-  @apply sticky bottom-0 bg-white border-t border-gray-200 p-6 flex justify-between items-center;
+  @apply sticky bottom-0 bg-white border-t border-gray-200 px-6 py-4 flex justify-between items-center;
+  z-index: 10;
+}
+
+/* Treatment Selection Grid - Fixed Layout */
+.treatment-grid {
+  @apply grid gap-4;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.duration-grid {
+  @apply grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4;
 }
 
 /* Treatment Card Hover Effects */
@@ -173,6 +199,7 @@
 /* Luxury Typography */
 .heading-luxury {
   @apply font-light tracking-wide;
+  color: var(--bt-persian-green);
 }
 
 .text-luxury {
@@ -210,10 +237,10 @@
 }
 
 .luxury-scroll::-webkit-scrollbar-thumb {
-  background: var(--bt-gold);
+  background: var(--bt-imperial-gold);
   border-radius: 4px;
 }
 
 .luxury-scroll::-webkit-scrollbar-thumb:hover {
-  background: #b8941f;
+  background: var(--bt-imperial-gold-dark);
 }

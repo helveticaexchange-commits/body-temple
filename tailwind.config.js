@@ -18,12 +18,13 @@ module.exports = {
     },
     extend: {
       colors: {
-        // Body Temple Luxury Color Palette
-        'bt-royal-blue': '#1e3a8a',
-        'bt-gold': '#d4af37',
-        'bt-gold-light': '#f4e4aa',
-        'bt-emerald': '#10b981',
-        'bt-emerald-dark': '#059669',
+        // Body Temple Luxury Color Palette - ONLY Persian Green & Imperial Golden Yellow
+        'bt-persian-green': '#439559',
+        'bt-persian-green-light': '#5fb370',
+        'bt-persian-green-dark': '#2d6b3d',
+        'bt-imperial-gold': '#d69429',
+        'bt-imperial-gold-light': '#e5a742',
+        'bt-imperial-gold-dark': '#b8791d',
         'bt-navy': '#1e293b',
         'bt-cream': '#fefdf8',
         'bt-gray-light': '#f8fafc',
