@@ -184,44 +184,7 @@
 
 /* DÉFILEMENT ROBUSTE - REMPLACÉ PAR NOUVELLE SOLUTION MODAL */
 
-/* BARRE FIXE FINALE - NE PLUS TOUCHER */
-.footer-actions {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--footer-h);
-  z-index: 50;
-  background: linear-gradient(135deg, 
-    var(--deep-black) 0%, 
-    var(--charcoal) 25%, 
-    var(--dark-texture) 75%,
-    var(--deep-black) 100%);
-  border-top: 1px solid rgba(212, 175, 55, 0.2);
-  padding: 0.6rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-  backdrop-filter: blur(10px);
-}
-
-@media (min-width: 640px) {
-  .footer-actions {
-    padding: 0.8rem 1.5rem;
-    gap: 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .footer-actions {
-    flex-direction: column;
-    gap: 0.5rem;
-    height: auto;
-    min-height: var(--footer-h);
-    padding: 0.8rem;
-  }
-}
+/* FOOTER ACTIONS - REMPLACÉ PAR NOUVELLE SOLUTION MODAL */
 
 /* BOUTONS RAFFINÉS - NE PAS CHANGER */
 .btn-spa-refined {
