@@ -267,12 +267,19 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     return translations[locale]?.[key] || key
   }
 
-  // FLOW AUTOMATIQUE
+  // FLOW AUTOMATIQUE - RECHARGER THÉRAPEUTES SELON DISPONIBILITÉ
   useEffect(() => {
     if (selectedDate && selectedTreatment && selectedDuration) {
       loadAvailableSlots()
     }
   }, [selectedDate, selectedTreatment, selectedDuration])
+  
+  // RECHARGER THÉRAPEUTES QUAND SLOT CHANGE
+  useEffect(() => {
+    if (selectedSlot && selectedDuration) {
+      loadTherapists()
+    }
+  }, [selectedSlot, selectedDuration, selectedAddons]) // Inclure addons pour recalcul
 
   const loadTreatments = async () => {
     try {
