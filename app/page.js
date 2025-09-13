@@ -417,50 +417,146 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SIGNATURE RITUALS SECTION */}
+      {/* RITUELS SIGNATURE - EXPÉRIENCES VIP EXCLUSIVES */}
       <section id="rituals" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
-            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">{t('rituals.title')}</h2>
-            <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">{t('rituals.subtitle')}</p>
+            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">Rituels Signature</h2>
+            <p className="text-base md:text-lg text-luxury max-w-3xl mx-auto mb-6">
+              Expériences exclusives dans notre VIP room exceptionnelle avec 2 tables marbre et sauna bio privé
+            </p>
             <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald-rich to-gold-prestige mx-auto"></div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-            {rituals.map(ritual => (
-              <Card key={ritual.id} className="card-luxury overflow-hidden">
-                <div className="aspect-[4/3] relative">
-                  <img 
-                    src={ritual.image || images.hero} 
-                    alt={ritual.name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
-                  <div className="absolute bottom-4 left-4 text-white">
-                    <Badge className="bg-gold-prestige text-deep-black mb-2 font-medium text-xs">Signature</Badge>
-                    <h3 className="text-lg md:text-2xl font-luxury">{ritual.name}</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
+            {/* RITUEL ÉMERAUDE */}
+            <Card className="card-luxury overflow-hidden">
+              <div className="aspect-[4/3] relative">
+                <img 
+                  src={images.spa1} 
+                  alt="Rituel Émeraude"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div className="absolute bottom-4 left-4 text-white">
+                  <Badge className="bg-emerald-rich text-ivory-warm mb-2 font-medium text-xs">VIP Room</Badge>
+                  <h3 className="text-lg md:text-xl font-luxury">Rituel Émeraude</h3>
+                </div>
+              </div>
+              <CardContent className="p-4 md:p-6">
+                <CardDescription className="mb-4 text-luxury text-sm">
+                  Duo massage synchronisé + sauna bio privé + cérémonie du thé persan dans notre VIP room
+                </CardDescription>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center text-luxury">
+                    <Clock className="h-4 w-4 mr-1" />
+                    <span className="text-sm">120 min</span>
+                  </div>
+                  <div className="text-xl font-bold heading-emerald">
+                    CHF 480
                   </div>
                 </div>
-                <CardContent className="p-4 md:p-6">
-                  <CardDescription className="mb-4 text-base md:text-lg text-luxury">{ritual.description}</CardDescription>
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center text-luxury">
-                      <Clock className="h-4 w-4 mr-1" />
-                      <span className="text-sm md:text-base">{ritual.totalDuration} min</span>
-                    </div>
-                    <div className="text-xl md:text-2xl font-bold heading-gold">
-                      CHF {ritual.totalPrice}
-                    </div>
+                <ul className="space-y-1 text-luxury text-xs mb-4">
+                  <li>• 2 tables marbre chauffées</li>
+                  <li>• Sauna bio exclusif 30min</li>
+                  <li>• Thé persan & collations</li>
+                </ul>
+                <Button 
+                  className="w-full btn-spa-refined-emerald text-xs"
+                  onClick={() => openBookingModal('ritual')}
+                >
+                  Réserver ce Rituel
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* RITUEL MARBRE ROYAL */}
+            <Card className="card-luxury overflow-hidden border-2 border-gold-prestige/50">
+              <div className="absolute top-4 right-4">
+                <Badge className="bg-gold-prestige text-deep-black font-medium text-xs">
+                  <Star className="h-3 w-3 mr-1" />
+                  SIGNATURE
+                </Badge>
+              </div>
+              <div className="aspect-[4/3] relative">
+                <img 
+                  src={images.hero} 
+                  alt="Rituel Marbre Royal"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div className="absolute bottom-4 left-4 text-white">
+                  <Badge className="bg-gold-prestige text-deep-black mb-2 font-medium text-xs">ROYAL</Badge>
+                  <h3 className="text-lg md:text-xl font-luxury">Rituel Marbre Royal</h3>
+                </div>
+              </div>
+              <CardContent className="p-4 md:p-6">
+                <CardDescription className="mb-4 text-luxury text-sm">
+                  Hammam savon noir authentique + gommage aux sels de l'Himalaya + massage relaxant royal
+                </CardDescription>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center text-luxury">
+                    <Clock className="h-4 w-4 mr-1" />
+                    <span className="text-sm">150 min</span>
                   </div>
-                  <Button 
-                    className="w-full btn-spa-refined-emerald text-xs"
-                    onClick={() => openBookingModal('treatment')}
-                  >
-                    Réserver ce Rituel
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+                  <div className="text-xl font-bold heading-gold">
+                    CHF 620
+                  </div>
+                </div>
+                <ul className="space-y-1 text-luxury text-xs mb-4">
+                  <li>• Hammam authentique & gommage</li>
+                  <li>• Tables marbre chauffées</li>
+                  <li>• Huiles essentielles premium</li>
+                </ul>
+                <Button 
+                  className="w-full btn-spa-refined text-xs"
+                  onClick={() => openBookingModal('ritual')}
+                >
+                  Réserver ce Rituel
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* RITUEL BODY TEMPLE PRESTIGE */}
+            <Card className="card-luxury overflow-hidden">
+              <div className="aspect-[4/3] relative">
+                <img 
+                  src={images.spa2} 
+                  alt="Rituel Body Temple Prestige"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div className="absolute bottom-4 left-4 text-white">
+                  <Badge className="bg-emerald-rich text-ivory-warm mb-2 font-medium text-xs">PRESTIGE</Badge>
+                  <h3 className="text-lg md:text-xl font-luxury">Body Temple Prestige</h3>
+                </div>
+              </div>
+              <CardContent className="p-4 md:p-6">
+                <CardDescription className="mb-4 text-luxury text-sm">
+                  L'expérience ultime : sauna bio + massage duo + soins visage signature + dégustation exclusive
+                </CardDescription>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center text-luxury">
+                    <Clock className="h-4 w-4 mr-1" />
+                    <span className="text-sm">180 min</span>
+                  </div>
+                  <div className="text-xl font-bold heading-gold">
+                    CHF 850
+                  </div>
+                </div>
+                <ul className="space-y-1 text-luxury text-xs mb-4">
+                  <li>• VIP room complète 3h</li>
+                  <li>• 4 soins inclus</li>
+                  <li>• Dégustation & champagne</li>
+                </ul>
+                <Button 
+                  className="w-full btn-spa-refined text-xs"
+                  onClick={() => openBookingModal('ritual')}
+                >
+                  Réserver ce Rituel
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
