@@ -436,7 +436,7 @@ export default function HomePage() {
                     </div>
                   </div>
                   <Button 
-                    className="w-full btn-luxury-thin-emerald text-sm"
+                    className="w-full btn-spa-refined-emerald text-xs"
                     onClick={() => openBookingModal('treatment')}
                   >
                     Réserver ce Rituel
