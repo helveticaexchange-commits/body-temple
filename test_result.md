@@ -363,17 +363,17 @@ frontend:
           agent: "user"
           comment: "CRITICAL: Need complete 5-step booking flow: Treatment → Duration → Therapist → Add-ons → Payment. Currently missing therapist selection and add-ons selection. Steps must be always visible with clean minimalist indicators."
 
-  - task: "5-Star Luxury UI Refinements"
+  - task: "5-Star Spa Final Polish"
     implemented: false
     working: false
-    file: "app/globals.css, components/BookingFlow.js, app/page.js"
+    file: "app/globals.css, components/BookingFlow.js"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
         - working: false
           agent: "user"
-          comment: "CRITICAL REFINEMENTS: 1) Strict emerald/gold/black/ivory palette only. 2) Buttons must be smaller, thinner, more refined. 3) Sticky footer with fixed Next/Back buttons. 4) Clickable step indicators for navigation. 5) Enhanced booking flow UX with inline duration selection. 6) Dark textured spa backgrounds throughout. 7) Smaller, refined form fields. 8) Mobile-first priority."
+          comment: "CRITICAL CORRECTIONS: 1) Fix scrolling visibility - padding-bottom 96px to prevent content hiding behind fixed footer. 2) Enrich color palette: emerald #046A38, gold #D4AF37, deep black #111111, ivory #F5F5E1. 3) Visible checkboxes with emerald + gold styling. 4) Member autofill forms. 5) Fix payment/notes overlap. 6) Refined buttons. 7) Complete UX flow. 8) Body Temple logo in modal header."
 
   - task: "Clickable Step Navigation"
     implemented: false
