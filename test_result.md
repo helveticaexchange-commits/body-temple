@@ -337,18 +337,21 @@ agent_communication:
 
 frontend:
   - task: "Mobile-First Luxury UI Transformation"
-    implemented: false
+    implemented: true
     working: false
     file: "app/page.js, app/globals.css, components/BookingFlow.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: true
     status_history:
         - working: false
           agent: "main"
           comment: "Starting complete mobile-first transformation with exact emerald/gold/black luxury spa aesthetic from reference images. Focus on textured dark backgrounds, Persian-inspired design elements, and perfect mobile responsiveness."
+        - working: false
+          agent: "user"
+          comment: "USER FEEDBACK: Buttons too thick/bulky - need thinner elegant modern styling. Missing therapist selection step. Need add-ons step. Fonts need better hierarchy. Pricing display missing on treatments page. Need custom luxury visuals. Dark theme needs deeper textures (velvet black/dark jade). Mobile-first polish required."
 
-  - task: "Booking Modal Visibility Fix"
+  - task: "Booking Flow 5-Step Progression"
     implemented: false
     working: false
     file: "components/BookingFlow.js"
@@ -357,11 +360,49 @@ frontend:
     needs_retesting: true
     status_history:
         - working: false
-          agent: "main"
-          comment: "User reported booking modal window not visible or positioned too far down. Need to fix modal positioning and ensure proper z-index and visibility on mobile devices."
+          agent: "user"
+          comment: "CRITICAL: Need complete 5-step booking flow: Treatment → Duration → Therapist → Add-ons → Payment. Currently missing therapist selection and add-ons selection. Steps must be always visible with clean minimalist indicators."
+
+  - task: "Button & Typography Refinement"
+    implemented: false
+    working: false
+    file: "app/globals.css"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "Buttons are too thick/bulky - need thinner, elegant, modern luxury hotel/spa app styling. Fonts need better hierarchy, refined prestige sans-serif/minimal serif. Tighter padding, avoid blocky layouts."
+
+  - task: "Treatment Page Pricing Display"
+    implemented: false
+    working: false
+    file: "app/page.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "Treatment page missing prices/durations display. Users must see all available durations, prices per duration, and click directly to start booking from treatment cards."
+
+  - task: "Custom Luxury Visual Assets"
+    implemented: false
+    working: false
+    file: "app/page.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "Replace stock images with custom luxury visuals matching uploaded flyers. Use emerald/gold harmony, lotus, candles, herbal treatments, Persian luxury accents. Generate using NanoBanana or similar."
 
 agent_communication:
     - agent: "testing"
       message: "Comprehensive backend API testing completed. Created backend_test.py with 23 test cases covering all major endpoints. Database setup successful with Prisma + PostgreSQL. Test results: 17/23 tests passed (73.9% success rate). The 6 failing tests are due to Python requests library connection issues, not API problems - manual curl tests confirm all endpoints work correctly. All core functionality is working: CRUD operations, bilingual support, error handling, CORS, and booking system."
     - agent: "main"
       message: "Beginning complete UI/UX transformation based on user's luxury spa reference images. Implementing mobile-first design with exact emerald/gold/black color harmony, textured dark backgrounds, and Persian-inspired elements. Addressing booking modal visibility issues and ensuring perfect mobile responsiveness."
+    - agent: "user"
+      message: "Detailed feedback received: Need refined button styling (thinner, elegant), complete 5-step booking flow (missing therapist & add-ons), better typography hierarchy, pricing display on treatments, custom luxury visuals, deeper dark theme textures, and mobile-first polish. Elevating to true 5-star spa standards."
