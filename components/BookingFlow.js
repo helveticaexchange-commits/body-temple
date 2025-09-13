@@ -1053,7 +1053,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                   )}
                 </div>
 
-                {/* RÉCAPITULATIF ÉLÉGANT */}
+                {/* RÉCAPITULATIF ÉLÉGANT - DONNÉES EXACTES */}
                 <div className="card-luxury p-3">
                   <h4 className="text-sm md:text-base heading-gold mb-2">{t('booking.summary')}</h4>
                   <div className="space-y-1 text-luxury text-xs">
@@ -1062,7 +1062,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                       <span className="text-gold-prestige">{selectedTreatment?.name}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Durée:</span>
+                      <span>Durée traitement:</span>
                       <span className="text-gold-prestige">{selectedDuration?.duration} {t('treatment.min')}</span>
                     </div>
                     <div className="flex justify-between">
@@ -1079,17 +1079,24 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     </div>
                     {selectedAddons.length > 0 && (
                       <div className="border-t border-gold-prestige/20 pt-1 mt-1">
+                        <div className="text-xs text-gold-prestige mb-1">Options sélectionnées:</div>
                         {selectedAddons.map(addon => (
                           <div key={addon.id} className="flex justify-between">
-                            <span>{addon.name}:</span>
+                            <span>{addon.name} ({addon.duration}min):</span>
                             <span className="text-gold-prestige">CHF {addon.price}</span>
                           </div>
                         ))}
                       </div>
                     )}
-                    <div className="flex justify-between text-sm pt-2 border-t border-gold-prestige/30 font-medium">
-                      <span className="heading-gold">{t('booking.total')}:</span>
-                      <span className="heading-gold">{t('treatment.chf')} {calculateTotal()}</span>
+                    <div className="border-t border-gold-prestige/30 pt-2 mt-2">
+                      <div className="flex justify-between text-sm font-medium">
+                        <span className="heading-gold">Durée totale:</span>
+                        <span className="heading-gold">{formatDuration(calculateTotalDuration())}</span>
+                      </div>
+                      <div className="flex justify-between text-sm font-medium">
+                        <span className="heading-gold">{t('booking.total')}:</span>
+                        <span className="heading-gold">{t('treatment.chf')} {calculateTotal()}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
