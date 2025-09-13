@@ -9,12 +9,12 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Calendar } from '@/components/ui/calendar'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogOverlay } from '@/components/ui/dialog'
-import { CalendarDays, Clock, Check, ChevronLeft, ChevronRight, Sparkles, X, Star } from 'lucide-react'
+import { CalendarDays, Clock, Check, ChevronLeft, ChevronRight, Sparkles, X, Star, Users, Coffee, Flower2, Hand } from 'lucide-react'
 import { format, addDays, isBefore, startOfDay } from 'date-fns'
 import { fr, enUS } from 'date-fns/locale'
 
 export default function BookingFlow({ isOpen, onClose, initialType = 'treatment', locale = 'fr' }) {
-  // État du flow de réservation
+  // État du flow de réservation - 5 STEPS
   const [currentStep, setCurrentStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -25,6 +25,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   const [selectedDate, setSelectedDate] = useState(null)
   const [selectedSlot, setSelectedSlot] = useState(null)
   const [selectedTherapist, setSelectedTherapist] = useState(null)
+  const [selectedAddons, setSelectedAddons] = useState([])
   const [customerInfo, setCustomerInfo] = useState({
     firstName: '',
     lastName: '',
@@ -37,13 +38,15 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   const [treatments, setTreatments] = useState([])
   const [availableSlots, setAvailableSlots] = useState([])
   const [therapists, setTherapists] = useState([])
+  const [addons, setAddons] = useState([])
 
-  // RESET COMPLET à chaque ouverture - COMME DEMANDÉ
+  // RESET COMPLET à chaque ouverture - NO MEMORY
   useEffect(() => {
     if (isOpen) {
       resetFlow()
       loadTreatments()
       loadTherapists()
+      loadAddons()
     }
   }, [isOpen])
 
@@ -54,6 +57,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     setSelectedDate(null)
     setSelectedSlot(null)
     setSelectedTherapist(null)
+    setSelectedAddons([])
     setCustomerInfo({
       firstName: '',
       lastName: '',
@@ -72,14 +76,16 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       fr: {
         'booking.title': 'Réservation',
         'booking.subtitle': 'Un moment d\'exception vous attend',
-        'booking.step1': 'Sélection',
-        'booking.step2': 'Disponibilités', 
+        'booking.step1': 'Soin',
+        'booking.step2': 'Date', 
         'booking.step3': 'Thérapeute',
-        'booking.step4': 'Finalisation',
+        'booking.step4': 'Options',
+        'booking.step5': 'Paiement',
         'booking.selectTreatment': 'Choisissez votre soin',
         'booking.selectDate': 'Choisissez une date',
         'booking.selectTime': 'Horaires disponibles',
         'booking.selectTherapist': 'Choisissez votre thérapeute',
+        'booking.selectAddons': 'Options supplémentaires',
         'booking.noPreference': 'Aucune préférence',
         'booking.customerInfo': 'Vos informations',
         'booking.summary': 'Récapitulatif',
@@ -87,6 +93,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         'booking.confirm': 'Confirmer la réservation',
         'common.back': 'Retour',
         'common.next': 'Suivant',
+        'common.skip': 'Passer',
         'common.loading': 'Chargement...',
         'form.firstName': 'Prénom',
         'form.lastName': 'Nom',
@@ -96,18 +103,28 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         'treatment.min': 'min',
         'treatment.chf': 'CHF',
         'time.noSlots': 'Aucun créneau disponible',
+        'addons.sauna': 'Sauna privé',
+        'addons.sauna.desc': 'Accès au sauna privé pendant 30min',
+        'addons.tea': 'Cérémonie du thé',
+        'addons.tea.desc': 'Rituel de dégustation avec thés premium',
+        'addons.handcare': 'Soin des mains',
+        'addons.handcare.desc': 'Manucure et soin hydratant',
+        'addons.footcare': 'Soin des pieds',
+        'addons.footcare.desc': 'Pédicure et massage relaxant',
       },
       en: {
         'booking.title': 'Booking',
         'booking.subtitle': 'An exceptional moment awaits you',
-        'booking.step1': 'Selection',
-        'booking.step2': 'Availability',
+        'booking.step1': 'Treatment',
+        'booking.step2': 'Date',
         'booking.step3': 'Therapist', 
-        'booking.step4': 'Finalization',
+        'booking.step4': 'Add-ons',
+        'booking.step5': 'Payment',
         'booking.selectTreatment': 'Choose your treatment',
         'booking.selectDate': 'Choose a date',
         'booking.selectTime': 'Available times',
         'booking.selectTherapist': 'Choose your therapist',
+        'booking.selectAddons': 'Additional options',
         'booking.noPreference': 'No preference',
         'booking.customerInfo': 'Your information',
         'booking.summary': 'Summary',
@@ -115,6 +132,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         'booking.confirm': 'Confirm booking',
         'common.back': 'Back',
         'common.next': 'Next',
+        'common.skip': 'Skip',
         'common.loading': 'Loading...',
         'form.firstName': 'First Name',
         'form.lastName': 'Last Name',
@@ -124,6 +142,14 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         'treatment.min': 'min',
         'treatment.chf': 'CHF',
         'time.noSlots': 'No available slots',
+        'addons.sauna': 'Private sauna',
+        'addons.sauna.desc': 'Access to private sauna for 30min',
+        'addons.tea': 'Tea ceremony',
+        'addons.tea.desc': 'Tasting ritual with premium teas',
+        'addons.handcare': 'Hand care',
+        'addons.handcare.desc': 'Manicure and moisturizing treatment',
+        'addons.footcare': 'Foot care',
+        'addons.footcare.desc': 'Pedicure and relaxing massage',
       }
     }
     return translations[locale]?.[key] || key
@@ -190,23 +216,65 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         id: 'therapist-1',
         name: 'Sarah Martinez',
         specialty: locale === 'fr' ? 'Massage relaxation' : 'Relaxation massage',
-        experience: '8 ans'
+        experience: '8 ans',
+        rating: 4.9
       },
       {
         id: 'therapist-2', 
         name: 'Emma Dubois',
         specialty: locale === 'fr' ? 'Soins du visage' : 'Facial treatments',
-        experience: '6 ans'
+        experience: '6 ans',
+        rating: 4.8
       },
       {
         id: 'therapist-3',
         name: 'Aria Chen',
         specialty: locale === 'fr' ? 'Massage thérapeutique' : 'Therapeutic massage',
-        experience: '10 ans'
+        experience: '10 ans',
+        rating: 5.0
       }
     ]
     
     setTherapists(spaTherapists)
+  }
+
+  const loadAddons = () => {
+    const spaAddons = [
+      {
+        id: 'addon-sauna',
+        name: t('addons.sauna'),
+        description: t('addons.sauna.desc'),
+        price: 50,
+        duration: 30,
+        icon: Coffee
+      },
+      {
+        id: 'addon-tea',
+        name: t('addons.tea'),
+        description: t('addons.tea.desc'),
+        price: 35,
+        duration: 20,
+        icon: Coffee
+      },
+      {
+        id: 'addon-handcare',
+        name: t('addons.handcare'),
+        description: t('addons.handcare.desc'),
+        price: 45,
+        duration: 30,
+        icon: Hand
+      },
+      {
+        id: 'addon-footcare',
+        name: t('addons.footcare'),
+        description: t('addons.footcare.desc'),
+        price: 55,
+        duration: 40,
+        icon: Flower2
+      }
+    ]
+    
+    setAddons(spaAddons)
   }
 
   const loadAvailableSlots = () => {
@@ -236,7 +304,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     setLoading(false)
   }
 
-  // FLOW FLUIDE - EXACTEMENT comme demandé
+  // FLOW LOGIC
   const handleTreatmentSelect = (treatment) => {
     setSelectedTreatment(treatment)
     setSelectedDuration(null) // Reset pour permettre la sélection
@@ -244,31 +312,58 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
 
   const handleDurationSelect = (duration) => {
     setSelectedDuration(duration)
-    // AUTOMATIQUEMENT passer à l'étape 2 - COMME DEMANDÉ
+    // AUTO-ADVANCE to step 2
     setCurrentStep(2)
   }
 
   const handleDateSelect = (date) => {
     setSelectedDate(date)
     setSelectedSlot(null)
-    // Les horaires s'affichent automatiquement via useEffect
   }
 
   const handleSlotSelect = (slot) => {
     setSelectedSlot(slot)
-    // AUTOMATIQUEMENT passer à l'étape 3
+    // AUTO-ADVANCE to step 3 (Therapist)
     setCurrentStep(3)
   }
 
   const handleTherapistSelect = (therapist) => {
     setSelectedTherapist(therapist)
-    // AUTOMATIQUEMENT passer à l'étape 4 (finalisation)
+    // AUTO-ADVANCE to step 4 (Add-ons)
     setCurrentStep(4)
+  }
+
+  const handleAddonToggle = (addon) => {
+    setSelectedAddons(prev => {
+      const isSelected = prev.some(a => a.id === addon.id)
+      if (isSelected) {
+        return prev.filter(a => a.id !== addon.id)
+      } else {
+        return [...prev, addon]
+      }
+    })
   }
 
   const handleBack = () => {
     if (currentStep > 1) {
       setCurrentStep(currentStep - 1)
+      // Clear selections when going back to avoid confusion
+      if (currentStep === 2) {
+        setSelectedDate(null)
+        setSelectedSlot(null)
+      }
+      if (currentStep === 3) {
+        setSelectedTherapist(null)
+      }
+      if (currentStep === 4) {
+        setSelectedAddons([])
+      }
+    }
+  }
+
+  const handleNext = () => {
+    if (currentStep < 5) {
+      setCurrentStep(currentStep + 1)
     }
   }
 
@@ -295,7 +390,9 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   }
 
   const calculateTotal = () => {
-    return selectedDuration ? selectedDuration.price : 0
+    const treatmentPrice = selectedDuration ? selectedDuration.price : 0
+    const addonsPrice = selectedAddons.reduce((sum, addon) => sum + addon.price, 0)
+    return treatmentPrice + addonsPrice
   }
 
   const formatTime = (dateString) => {
@@ -319,65 +416,84 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     return 'step-inactive'
   }
 
+  const getStepLabelClass = (stepNumber) => {
+    if (stepNumber < currentStep) return 'step-label-completed'
+    if (stepNumber === currentStep) return 'step-label-active'
+    return 'step-label'
+  }
+
   const getConnectorClass = (stepNumber) => {
     if (stepNumber < currentStep) return 'step-connector-active'
     return 'step-connector-inactive'
   }
 
+  const stepLabels = [
+    t('booking.step1'), t('booking.step2'), t('booking.step3'), t('booking.step4'), t('booking.step5')
+  ]
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogOverlay className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9998]" />
+      <DialogOverlay className="fixed inset-0 bg-velvet-black/90 backdrop-blur-sm z-[9998]" />
       <DialogContent className="modal-luxury z-[9999]">
         <div className="modal-content">
-          {/* HEADER SPA 5 ÉTOILES */}
-          <DialogHeader className="text-center py-6 border-b border-gold/30 px-4">
+          {/* HEADER */}
+          <DialogHeader className="text-center py-4 md:py-6 border-b border-gold/20 px-4">
             <button 
               onClick={onClose}
-              className="absolute top-4 right-4 text-gold hover:text-gold-light transition-colors z-10"
+              className="absolute top-3 right-3 md:top-4 md:right-4 text-gold hover:text-gold-light transition-colors z-10"
             >
-              <X className="h-6 w-6" />
+              <X className="h-5 w-5 md:h-6 md:w-6" />
             </button>
-            <DialogTitle className="text-2xl md:text-3xl heading-gold flex items-center justify-center gap-2 md:gap-4">
-              <Sparkles className="h-6 w-6 md:h-8 md:w-8 text-gold" />
+            <DialogTitle className="text-xl md:text-2xl lg:text-3xl heading-gold flex items-center justify-center gap-2">
+              <Sparkles className="h-5 w-5 md:h-6 md:w-6 lg:h-8 lg:w-8 text-gold" />
               {t('booking.title')}
-              <Sparkles className="h-6 w-6 md:h-8 md:w-8 text-gold" />
+              <Sparkles className="h-5 w-5 md:h-6 md:w-6 lg:h-8 lg:w-8 text-gold" />
             </DialogTitle>
-            <DialogDescription className="text-luxury text-base md:text-lg mt-2">
+            <DialogDescription className="text-luxury text-sm md:text-base mt-2">
               {t('booking.subtitle')}
             </DialogDescription>
           </DialogHeader>
 
-          {/* ÉTAPES TOUJOURS VISIBLES - MOBILE OPTIMIZED */}
+          {/* 5-STEP PROGRESSION - ALWAYS VISIBLE */}
           <div className="booking-steps">
-            {[1, 2, 3, 4].map((step, index) => (
+            {[1, 2, 3, 4, 5].map((step, index) => (
               <div key={step} className="flex items-center">
                 <div className={`step-luxury ${getStepClass(step)}`}>
-                  {step < currentStep ? <Check className="h-4 w-4 md:h-5 md:w-5" /> : step}
+                  {step < currentStep ? <Check className="h-3 w-3 md:h-4 md:w-4" /> : step}
                 </div>
-                {index < 3 && (
+                {index < 4 && (
                   <div className={`step-connector ${getConnectorClass(step)}`} />
                 )}
               </div>
             ))}
+            
+            {/* STEP LABELS */}
+            <div className="step-labels">
+              {stepLabels.map((label, index) => (
+                <div key={index} className={`step-label ${getStepLabelClass(index + 1)}`}>
+                  {label}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* CONTENU PRINCIPAL */}
           <div className="booking-content luxury-scroll">
             {error && (
-              <div className="bg-red-900/20 border border-red-500/50 text-red-300 p-4 rounded-lg mb-6">
+              <div className="bg-red-900/20 border border-red-500/50 text-red-300 p-3 rounded-lg mb-4 text-sm">
                 {error}
               </div>
             )}
 
             {/* ÉTAPE 1: SÉLECTION SOIN + DURÉE */}
             {currentStep === 1 && (
-              <div className="space-y-6 animate-luxury">
+              <div className="space-y-4 md:space-y-6 animate-luxury">
                 <div className="text-center">
-                  <h3 className="text-xl md:text-2xl heading-emerald mb-2">{t('booking.selectTreatment')}</h3>
-                  <p className="text-luxury text-sm md:text-base">Nos soins d'exception</p>
+                  <h3 className="text-lg md:text-xl lg:text-2xl heading-emerald mb-2">{t('booking.selectTreatment')}</h3>
+                  <p className="text-luxury text-xs md:text-sm">Nos soins d'exception</p>
                 </div>
                 
-                <div className="space-y-4">
+                <div className="space-y-3 md:space-y-4">
                   {treatments.map((treatment) => (
                     <div key={treatment.id} className="space-y-3">
                       <div 
@@ -387,19 +503,19 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                         onClick={() => handleTreatmentSelect(treatment)}
                       >
                         <div className="flex justify-between items-start mb-3">
-                          <div className="flex-1 pr-4">
-                            <h4 className="text-lg md:text-xl heading-gold mb-2">{treatment.name}</h4>
-                            <p className="text-luxury leading-relaxed mb-3 text-sm md:text-base">{treatment.description}</p>
-                            <Badge className="bg-emerald text-ivory px-2 py-1 text-xs">
+                          <div className="flex-1 pr-3">
+                            <h4 className="text-base md:text-lg lg:text-xl heading-gold mb-2">{treatment.name}</h4>
+                            <p className="text-luxury leading-relaxed mb-2 text-xs md:text-sm">{treatment.description}</p>
+                            <Badge className="bg-emerald text-ivory px-2 py-0.5 text-xs">
                               {treatment.category}
                             </Badge>
                           </div>
                           {selectedTreatment?.id === treatment.id && (
-                            <Check className="h-6 w-6 md:h-8 md:w-8 text-gold flex-shrink-0" />
+                            <Check className="h-5 w-5 md:h-6 md:w-6 text-gold flex-shrink-0" />
                           )}
                         </div>
                         
-                        {/* DURÉES APPARAISSENT IMMÉDIATEMENT - MOBILE RESPONSIVE */}
+                        {/* DURÉES AVEC PRICING */}
                         {selectedTreatment?.id === treatment.id && (
                           <div className="duration-grid animate-luxury">
                             {treatment.durations.map((duration) => (
@@ -413,10 +529,10 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                                   handleDurationSelect(duration)
                                 }}
                               >
-                                <div className="text-base md:text-lg font-bold">
+                                <div className="text-sm md:text-base font-medium">
                                   {duration.duration} {t('treatment.min')}
                                 </div>
-                                <div className="text-lg md:text-xl font-bold mt-1">
+                                <div className="text-base md:text-lg font-bold mt-0.5">
                                   {t('treatment.chf')} {duration.price}
                                 </div>
                               </div>
@@ -432,16 +548,16 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
 
             {/* ÉTAPE 2: DISPONIBILITÉS */}
             {currentStep === 2 && (
-              <div className="space-y-6 animate-luxury">
+              <div className="space-y-4 md:space-y-6 animate-luxury">
                 <div className="text-center">
-                  <h3 className="text-xl md:text-2xl heading-emerald mb-2">{t('booking.selectDate')}</h3>
-                  <p className="text-luxury text-sm md:text-base">
+                  <h3 className="text-lg md:text-xl lg:text-2xl heading-emerald mb-2">{t('booking.selectDate')}</h3>
+                  <p className="text-luxury text-xs md:text-sm">
                     {selectedTreatment?.name} - {selectedDuration?.duration} {t('treatment.min')}
                   </p>
                 </div>
 
-                <div className="space-y-6">
-                  {/* CALENDRIER - MOBILE RESPONSIVE */}
+                <div className="space-y-4 md:space-y-6">
+                  {/* CALENDRIER */}
                   <div className="flex justify-center">
                     <Calendar
                       mode="single"
@@ -449,32 +565,32 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                       onSelect={handleDateSelect}
                       disabled={isDateDisabled}
                       locale={locale === 'fr' ? fr : enUS}
-                      className="bg-charcoal/50 border-2 border-gold/30 rounded-xl p-2 md:p-4"
+                      className="bg-charcoal/30 border border-gold/20 rounded-xl p-3"
                     />
                   </div>
 
-                  {/* HORAIRES - APPARAISSENT IMMÉDIATEMENT */}
+                  {/* HORAIRES */}
                   {selectedDate && (
                     <div>
-                      <h4 className="text-lg md:text-xl heading-gold mb-4 text-center">
+                      <h4 className="text-base md:text-lg heading-gold mb-3 text-center">
                         {formatDate(selectedDate)}
                       </h4>
                       
                       {loading ? (
-                        <div className="text-center py-8">
-                          <div className="animate-spin rounded-full h-8 w-8 md:h-12 md:w-12 border-4 border-gold border-t-transparent mx-auto"></div>
-                          <p className="text-luxury mt-4 text-sm md:text-base">{t('common.loading')}</p>
+                        <div className="text-center py-6 md:py-8">
+                          <div className="animate-spin rounded-full h-6 w-6 md:h-8 md:w-8 border-2 border-gold border-t-transparent mx-auto"></div>
+                          <p className="text-luxury mt-3 text-xs md:text-sm">{t('common.loading')}</p>
                         </div>
                       ) : availableSlots.length > 0 ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-64 overflow-y-auto luxury-scroll">
+                        <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 md:gap-3 max-h-48 md:max-h-64 overflow-y-auto luxury-scroll">
                           {availableSlots.map((slot) => (
                             <Card
                               key={slot.id}
-                              className="card-luxury cursor-pointer text-center py-3 hover:scale-105 transition-transform"
+                              className="card-luxury cursor-pointer text-center py-2 md:py-3 hover:scale-105 transition-transform"
                               onClick={() => handleSlotSelect(slot)}
                             >
                               <CardContent className="p-2">
-                                <div className="text-base md:text-lg heading-gold">
+                                <div className="text-sm md:text-base heading-gold">
                                   {formatTime(slot.startTime)}
                                 </div>
                               </CardContent>
@@ -482,9 +598,9 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-8 text-luxury">
-                          <Clock className="h-12 w-12 md:h-16 md:w-16 mx-auto mb-4 opacity-50" />
-                          <p className="text-sm md:text-base">{t('time.noSlots')}</p>
+                        <div className="text-center py-6 md:py-8 text-luxury">
+                          <Clock className="h-8 w-8 md:h-12 md:w-12 mx-auto mb-3 opacity-50" />
+                          <p className="text-xs md:text-sm">{t('time.noSlots')}</p>
                         </div>
                       )}
                     </div>
@@ -493,27 +609,27 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 3: THÉRAPEUTE */}
+            {/* ÉTAPE 3: THÉRAPEUTE - CRITICAL REINTRODUCED */}
             {currentStep === 3 && (
-              <div className="space-y-6 animate-luxury">
+              <div className="space-y-4 md:space-y-6 animate-luxury">
                 <div className="text-center">
-                  <h3 className="text-xl md:text-2xl heading-emerald mb-2">{t('booking.selectTherapist')}</h3>
+                  <h3 className="text-lg md:text-xl lg:text-2xl heading-emerald mb-2">{t('booking.selectTherapist')}</h3>
                 </div>
 
                 <div className="space-y-3">
-                  {/* AUCUNE PRÉFÉRENCE */}
+                  {/* AUCUNE PRÉFÉRENCE - DEFAULT */}
                   <div 
-                    className={`card-luxury cursor-pointer p-4 md:p-6 ${
+                    className={`card-luxury cursor-pointer p-3 md:p-4 ${
                       selectedTherapist?.id === 'no-preference' ? 'treatment-card-selected' : ''
                     }`}
                     onClick={() => handleTherapistSelect({ id: 'no-preference', name: t('booking.noPreference') })}
                   >
                     <div className="text-center">
-                      <Star className="h-6 w-6 md:h-8 md:w-8 text-gold mx-auto mb-2" />
-                      <h4 className="text-lg md:text-xl heading-gold mb-2">{t('booking.noPreference')}</h4>
-                      <p className="text-luxury text-sm md:text-base">Notre équipe choisira pour vous</p>
+                      <Star className="h-5 w-5 md:h-6 md:w-6 text-gold mx-auto mb-2" />
+                      <h4 className="text-base md:text-lg heading-gold mb-1">{t('booking.noPreference')}</h4>
+                      <p className="text-luxury text-xs md:text-sm">Notre équipe choisira pour vous</p>
                       {selectedTherapist?.id === 'no-preference' && (
-                        <Check className="h-6 w-6 text-gold mx-auto mt-2" />
+                        <Check className="h-5 w-5 text-gold mx-auto mt-2" />
                       )}
                     </div>
                   </div>
@@ -522,19 +638,25 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                   {therapists.map((therapist) => (
                     <div 
                       key={therapist.id}
-                      className={`card-luxury cursor-pointer p-4 md:p-6 ${
+                      className={`card-luxury cursor-pointer p-3 md:p-4 ${
                         selectedTherapist?.id === therapist.id ? 'treatment-card-selected' : ''
                       }`}
                       onClick={() => handleTherapistSelect(therapist)}
                     >
                       <div className="flex justify-between items-center">
                         <div className="flex-1">
-                          <h4 className="text-lg md:text-xl heading-gold mb-1">{therapist.name}</h4>
-                          <p className="text-luxury mb-1 text-sm md:text-base">{therapist.specialty}</p>
-                          <p className="text-luxury opacity-75 text-sm">{therapist.experience} d'expérience</p>
+                          <h4 className="text-base md:text-lg heading-gold mb-1">{therapist.name}</h4>
+                          <p className="text-luxury mb-1 text-xs md:text-sm">{therapist.specialty}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-luxury opacity-75 text-xs">{therapist.experience} d'expérience</p>
+                            <div className="flex items-center">
+                              <Star className="h-3 w-3 text-gold fill-current" />
+                              <span className="text-xs text-gold ml-1">{therapist.rating}</span>
+                            </div>
+                          </div>
                         </div>
                         {selectedTherapist?.id === therapist.id && (
-                          <Check className="h-6 w-6 text-gold flex-shrink-0" />
+                          <Check className="h-5 w-5 text-gold flex-shrink-0" />
                         )}
                       </div>
                     </div>
@@ -543,17 +665,59 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 4: FINALISATION */}
+            {/* ÉTAPE 4: ADD-ONS - NEW STEP */}
             {currentStep === 4 && (
-              <div className="space-y-6 animate-luxury">
+              <div className="space-y-4 md:space-y-6 animate-luxury">
                 <div className="text-center">
-                  <h3 className="text-xl md:text-2xl heading-emerald mb-2">{t('booking.customerInfo')}</h3>
+                  <h3 className="text-lg md:text-xl lg:text-2xl heading-emerald mb-2">{t('booking.selectAddons')}</h3>
+                  <p className="text-luxury text-xs md:text-sm">Optionnel - Enrichissez votre expérience</p>
+                </div>
+
+                <div className="space-y-3">
+                  {addons.map((addon) => {
+                    const isSelected = selectedAddons.some(a => a.id === addon.id)
+                    const IconComponent = addon.icon
+                    
+                    return (
+                      <div 
+                        key={addon.id}
+                        className={`addon-card ${isSelected ? 'addon-card-selected' : ''}`}
+                        onClick={() => handleAddonToggle(addon)}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-full bg-gold/10">
+                              <IconComponent className="h-4 w-4 md:h-5 md:w-5 text-gold" />
+                            </div>
+                            <div className="flex-1">
+                              <h5 className="text-sm md:text-base heading-gold mb-1">{addon.name}</h5>
+                              <p className="text-luxury text-xs md:text-sm opacity-80">{addon.description}</p>
+                              <p className="text-xs text-gold mt-1">{addon.duration}min</p>
+                            </div>
+                          </div>
+                          <div className="text-right flex items-center gap-3">
+                            <span className="text-base md:text-lg heading-gold">CHF {addon.price}</span>
+                            {isSelected && <Check className="h-5 w-5 text-gold" />}
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ÉTAPE 5: FINALISATION & PAIEMENT */}
+            {currentStep === 5 && (
+              <div className="space-y-4 md:space-y-6 animate-luxury">
+                <div className="text-center">
+                  <h3 className="text-lg md:text-xl lg:text-2xl heading-emerald mb-2">{t('booking.customerInfo')}</h3>
                 </div>
 
                 {/* RÉCAPITULATIF */}
-                <div className="card-luxury p-4 md:p-6">
-                  <h4 className="text-lg md:text-xl heading-gold mb-4">{t('booking.summary')}</h4>
-                  <div className="space-y-2 text-luxury text-sm md:text-base">
+                <div className="card-luxury p-3 md:p-4">
+                  <h4 className="text-base md:text-lg heading-gold mb-3">{t('booking.summary')}</h4>
+                  <div className="space-y-2 text-luxury text-xs md:text-sm">
                     <div className="flex justify-between">
                       <span>Soin:</span>
                       <span className="text-gold">{selectedTreatment?.name}</span>
@@ -574,7 +738,17 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                       <span>Thérapeute:</span>
                       <span className="text-gold">{selectedTherapist?.name}</span>
                     </div>
-                    <div className="flex justify-between text-lg md:text-xl pt-3 border-t border-gold/30">
+                    {selectedAddons.length > 0 && (
+                      <div className="border-t border-gold/20 pt-2 mt-2">
+                        {selectedAddons.map(addon => (
+                          <div key={addon.id} className="flex justify-between">
+                            <span>{addon.name}:</span>
+                            <span className="text-gold">CHF {addon.price}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex justify-between text-base md:text-lg pt-3 border-t border-gold/30 font-medium">
                       <span className="heading-gold">{t('booking.total')}:</span>
                       <span className="heading-gold">{t('treatment.chf')} {calculateTotal()}</span>
                     </div>
@@ -582,46 +756,46 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                 </div>
 
                 {/* INFORMATIONS CLIENT */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                   <div>
-                    <Label className="text-luxury mb-2 block text-sm">{t('form.firstName')}</Label>
+                    <Label className="text-luxury mb-2 block text-xs md:text-sm">{t('form.firstName')}</Label>
                     <Input
                       value={customerInfo.firstName}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
-                      className="bg-charcoal/50 border-gold/30 text-ivory"
+                      className="bg-charcoal/30 border-gold/20 text-ivory text-sm"
                     />
                   </div>
                   <div>
-                    <Label className="text-luxury mb-2 block text-sm">{t('form.lastName')}</Label>
+                    <Label className="text-luxury mb-2 block text-xs md:text-sm">{t('form.lastName')}</Label>
                     <Input
                       value={customerInfo.lastName}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
-                      className="bg-charcoal/50 border-gold/30 text-ivory"
+                      className="bg-charcoal/30 border-gold/20 text-ivory text-sm"
                     />
                   </div>
                   <div>
-                    <Label className="text-luxury mb-2 block text-sm">{t('form.email')}</Label>
+                    <Label className="text-luxury mb-2 block text-xs md:text-sm">{t('form.email')}</Label>
                     <Input
                       type="email"
                       value={customerInfo.email}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
-                      className="bg-charcoal/50 border-gold/30 text-ivory"
+                      className="bg-charcoal/30 border-gold/20 text-ivory text-sm"
                     />
                   </div>
                   <div>
-                    <Label className="text-luxury mb-2 block text-sm">{t('form.phone')}</Label>
+                    <Label className="text-luxury mb-2 block text-xs md:text-sm">{t('form.phone')}</Label>
                     <Input
                       value={customerInfo.phone}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
-                      className="bg-charcoal/50 border-gold/30 text-ivory"
+                      className="bg-charcoal/30 border-gold/20 text-ivory text-sm"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <Label className="text-luxury mb-2 block text-sm">{t('form.notes')}</Label>
+                    <Label className="text-luxury mb-2 block text-xs md:text-sm">{t('form.notes')}</Label>
                     <Textarea
                       value={customerInfo.notes}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, notes: e.target.value }))}
-                      className="bg-charcoal/50 border-gold/30 text-ivory"
+                      className="bg-charcoal/30 border-gold/20 text-ivory text-sm"
                       rows={3}
                     />
                   </div>
@@ -630,40 +804,57 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
             )}
           </div>
 
-          {/* FOOTER AVEC BOUTONS TOUJOURS VISIBLES */}
+          {/* FOOTER AVEC BOUTONS TOUJOURS VISIBLES - REFINED */}
           <div className="booking-footer">
             <Button 
               onClick={handleBack}
               disabled={currentStep === 1 || loading}
-              className="btn-luxury-outline text-xs md:text-sm px-3 md:px-6 py-2 md:py-3"
+              className="btn-luxury-thin-outline text-xs px-4 py-2"
             >
-              <ChevronLeft className="h-4 w-4 mr-1" />
+              <ChevronLeft className="h-3 w-3 mr-1" />
               {t('common.back')}
             </Button>
             
-            <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-4">
-              <span className="text-luxury text-xs md:text-sm">
-                Étape {currentStep} sur 4
+            <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-3">
+              <span className="text-luxury text-xs">
+                Étape {currentStep} sur 5
               </span>
               
-              {currentStep === 4 ? (
+              {currentStep === 5 ? (
                 <Button 
                   onClick={handleSubmit}
                   disabled={loading || !customerInfo.firstName || !customerInfo.lastName || !customerInfo.email}
-                  className="btn-luxury-primary text-xs md:text-sm px-4 md:px-6 py-2 md:py-3 w-full md:w-auto"
+                  className="btn-luxury-thin text-xs px-5 py-2 w-full md:w-auto"
                 >
                   {loading ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent mr-2"></div>
+                      <div className="animate-spin rounded-full h-3 w-3 border-2 border-velvet-black border-t-transparent mr-2"></div>
                       {t('common.loading')}
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4 mr-2" />
+                      <Sparkles className="h-3 w-3 mr-2" />
                       {t('booking.confirm')}
                     </>
                   )}
                 </Button>
+              ) : currentStep === 4 ? (
+                // Add-ons step can be skipped
+                <div className="flex gap-2">
+                  <Button 
+                    onClick={handleNext}
+                    className="btn-luxury-thin-outline text-xs px-4 py-2"
+                  >
+                    {t('common.skip')}
+                  </Button>
+                  <Button 
+                    onClick={handleNext}
+                    className="btn-luxury-thin-emerald text-xs px-4 py-2"
+                  >
+                    {t('common.next')}
+                    <ChevronRight className="h-3 w-3 ml-1" />
+                  </Button>
+                </div>
               ) : (
                 <Button 
                   disabled={
@@ -671,11 +862,11 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     (currentStep === 2 && !selectedSlot) ||
                     (currentStep === 3 && !selectedTherapist)
                   }
-                  className="btn-luxury-emerald text-xs md:text-sm px-4 md:px-6 py-2 md:py-3 w-full md:w-auto"
-                  onClick={() => setCurrentStep(currentStep + 1)}
+                  className="btn-luxury-thin-emerald text-xs px-4 py-2 w-full md:w-auto"
+                  onClick={currentStep === 1 ? undefined : handleNext}
                 >
                   {t('common.next')}
-                  <ChevronRight className="h-4 w-4 ml-1" />
+                  <ChevronRight className="h-3 w-3 ml-1" />
                 </Button>
               )}
             </div>
