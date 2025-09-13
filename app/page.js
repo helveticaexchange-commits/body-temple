@@ -225,42 +225,46 @@ export default function HomePage() {
       <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              {/* Body Temple Logo */}
-              <div className="flex items-center space-x-3">
-                <img 
-                  src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg" 
-                  alt="Body Temple Logo" 
-                  className="h-12 w-12 object-contain"
-                />
-                <span className="text-xl font-light bt-navy tracking-wide">{t('hero.title')}</span>
-              </div>
+            {/* Logo officiel avec nom élégant */}
+            <div className="flex items-center space-x-4">
+              <img 
+                src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg" 
+                alt="Body Temple Logo" 
+                className="h-14 w-14 object-contain"
+              />
+              <span className="text-2xl font-luxury font-light text-emerald-deep tracking-wide">
+                {t('hero.title')}
+              </span>
             </div>
             
+            {/* Navigation luxury */}
             <div className="hidden md:flex items-center space-x-8">
-              <a href="#treatments" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.treatments')}</a>
-              <a href="#rituals" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.rituals')}</a>
-              <a href="#memberships" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.memberships')}</a>
-              <a href="#professionals" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.professionals')}</a>
-              <a href="#contact" className="text-gray-700 hover:text-bt-persian-green transition-colors font-medium tracking-wide">{t('nav.contact')}</a>
+              <a href="#treatments" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.treatments')}</a>
+              <a href="#rituals" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.rituals')}</a>
+              <a href="#memberships" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.memberships')}</a>
+              <a href="#professionals" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.professionals')}</a>
+              <a href="#contact" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.contact')}</a>
             </div>
 
+            {/* Boutons avec design luxury */}
             <div className="flex items-center space-x-4">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="text-sm font-medium text-gray-600 hover:text-bt-persian-green"
+                className="text-sm font-medium text-charcoal hover:text-emerald transition-colors"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
               <Button 
-                className="btn-luxury-primary"
+                className="btn-luxury-primary shadow-lg"
                 onClick={() => openBookingModal('treatment')}
               >
                 {t('booking.cta')}
               </Button>
             </div>
+          </div>
+        </div>
           </div>
         </div>
       </nav>
