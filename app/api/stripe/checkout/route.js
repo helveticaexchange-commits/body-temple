@@ -135,19 +135,19 @@ export async function POST(request) {
     let amount = 0
     
     // Calculer le montant selon le type
-    if (package.calculateAmount) {
+    if (spaPackage.calculateAmount) {
       amount = await calculateBookingAmount(bookingData)
-    } else if (package.customAmount && customAmount) {
+    } else if (spaPackage.customAmount && customAmount) {
       // Carte cadeau avec montant personnalisé
-      if (customAmount < package.minAmount || customAmount > package.maxAmount) {
+      if (customAmount < spaPackage.minAmount || customAmount > spaPackage.maxAmount) {
         return NextResponse.json({
-          error: `Montant doit être entre CHF ${package.minAmount} et CHF ${package.maxAmount}`
+          error: `Montant doit être entre CHF ${spaPackage.minAmount} et CHF ${spaPackage.maxAmount}`
         }, { status: 400 })
       }
       amount = Math.round(customAmount * 100)
     } else {
       // Montant fixe (abonnements, forfaits)
-      amount = Math.round(package.amount * 100)
+      amount = Math.round(spaPackage.amount * 100)
     }
     
     // URLs de retour
