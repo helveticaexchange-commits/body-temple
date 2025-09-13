@@ -402,7 +402,7 @@ export default function HomePage() {
                   
                   <Button 
                     className="w-full btn-spa-refined text-xs"
-                    onClick={() => openBookingModal('treatment')}
+                    onClick={() => openBookingModal('treatment', treatment.id)}
                   >
                     Réserver ce soin
                   </Button>
