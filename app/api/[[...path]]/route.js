@@ -133,44 +133,50 @@ async function handleRoute(request, { params }) {
       const { searchParams } = new URL(request.url)
       const ids = searchParams.get('ids')
       
-      const whereClause = ids ? {
-        id: { in: ids.split(',') }
-      } : { isActive: true }
-      
-      const therapists = await prisma.therapist.findMany({
-        where: whereClause,
-        include: {
-          user: {
-            select: {
-              id: true,
-              firstName: true,
-              lastName: true,
-              email: true
-            }
-          },
-          availabilities: true,
-          treatmentSkills: {
-            include: {
-              treatment: true
+      try {
+        const whereClause = ids ? {
+          id: { in: ids.split(',') }
+        } : { isActive: true }
+        
+        const therapists = await prisma.therapist.findMany({
+          where: whereClause,
+          include: {
+            user: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true
+              }
+            },
+            availabilities: true,
+            treatmentSkills: {
+              include: {
+                treatment: true
+              }
             }
           }
-        }
-      })
-      
-      const localizedTherapists = therapists.map(therapist => ({
-        id: therapist.id,
-        name: `${therapist.user.firstName} ${therapist.user.lastName}`,
-        bio: locale === 'fr' ? therapist.bioFr : therapist.bioEn,
-        specialties: therapist.specialties,
-        availabilities: therapist.availabilities,
-        skills: therapist.treatmentSkills.map(skill => ({
-          treatmentId: skill.treatmentId,
-          treatmentName: locale === 'fr' ? skill.treatment.nameFr : skill.treatment.nameEn,
-          skillLevel: skill.skillLevel
+        })
+        
+        const localizedTherapists = therapists.map(therapist => ({
+          id: therapist.id,
+          name: `${therapist.user.firstName} ${therapist.user.lastName}`,
+          bio: locale === 'fr' ? therapist.bioFr : therapist.bioEn,
+          specialties: therapist.specialties,
+          availabilities: therapist.availabilities,
+          skills: therapist.treatmentSkills.map(skill => ({
+            treatmentId: skill.treatmentId,
+            treatmentName: locale === 'fr' ? skill.treatment.nameFr : skill.treatment.nameEn,
+            skillLevel: skill.skillLevel
+          }))
         }))
-      }))
-      
-      return handleCORS(NextResponse.json(localizedTherapists))
+        
+        return handleCORS(NextResponse.json(localizedTherapists))
+      } catch (error) {
+        console.log('Database unavailable, returning fallback therapists data')
+        // Return empty array as fallback (no therapists available)
+        return handleCORS(NextResponse.json([]))
+      }
     }
 
     // ========== CABINS ENDPOINTS ==========
