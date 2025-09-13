@@ -239,13 +239,13 @@ export default function HomePage() {
               </span>
             </div>
             
-            {/* Desktop Navigation */}
+            {/* Desktop Navigation - Lisibilité Améliorée */}
             <div className="hidden lg:flex items-center space-x-6">
-              <a href="#treatments" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.treatments')}</a>
-              <a href="#rituals" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.rituals')}</a>
-              <a href="#memberships" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.memberships')}</a>
-              <a href="#professionals" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.professionals')}</a>
-              <a href="#contact" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-sm">{t('nav.contact')}</a>
+              <a href="#treatments" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium tracking-wide text-sm opacity-90 hover:opacity-100">{t('nav.treatments')}</a>
+              <a href="#rituals" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium tracking-wide text-sm opacity-90 hover:opacity-100">{t('nav.rituals')}</a>
+              <a href="#memberships" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium tracking-wide text-sm opacity-90 hover:opacity-100">{t('nav.memberships')}</a>
+              <a href="#professionals" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium tracking-wide text-sm opacity-90 hover:opacity-100">{t('nav.professionals')}</a>
+              <a href="#contact" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium tracking-wide text-sm opacity-90 hover:opacity-100">{t('nav.contact')}</a>
             </div>
 
             {/* CTA & Language Buttons */}
