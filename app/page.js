@@ -269,42 +269,52 @@ export default function HomePage() {
         </div>
       </nav>
 
-      {/* Hero Section */}
+      {/* Hero Section Luxury */}
       <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-black/40 z-10"></div>
+        <div className="hero-luxury absolute inset-0 z-10"></div>
         <img 
           src={images.hero} 
           alt="Luxury spa interior"
           className="absolute inset-0 w-full h-full object-cover"
         />
         
-        <div className="relative z-20 text-center text-white max-w-4xl mx-auto px-4">
-          <h1 className="text-6xl md:text-8xl font-light mb-4 tracking-wider hero-text">
+        <div className="relative z-20 text-center text-white max-w-5xl mx-auto px-4">
+          {/* Titre principal avec typographie luxury */}
+          <h1 className="text-7xl md:text-9xl font-luxury font-light mb-6 tracking-wider hero-text-shadow">
             {t('hero.title')}
           </h1>
-          <p className="text-2xl md:text-3xl font-light mb-6 text-yellow-400 hero-text">
+          
+          {/* Sous-titre doré élégant */}
+          <p className="text-3xl md:text-4xl font-luxury font-light mb-4 text-gold hero-text-shadow">
             {t('hero.subtitle')}
           </p>
-          <p className="text-lg md:text-xl mb-8 font-light max-w-2xl mx-auto leading-relaxed hero-text">
-            {t('hero.slogan')}
-          </p>
-          <p className="text-base mb-12 max-w-xl mx-auto text-gray-200 hero-text">
+          
+          {/* Slogan avec style arabesque */}
+          <div className="arabesque-border mb-8">
+            <p className="text-xl md:text-2xl font-light max-w-3xl mx-auto leading-relaxed hero-text-shadow opacity-95">
+              {t('hero.slogan')}
+            </p>
+          </div>
+          
+          {/* Description luxury */}
+          <p className="text-lg mb-16 max-w-2xl mx-auto text-gray-200 hero-text-shadow opacity-90 leading-relaxed">
             {t('hero.description')}
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+          {/* Boutons CTA luxury avec espacement généreux */}
+          <div className="flex flex-col sm:flex-row gap-8 justify-center items-center">
             <Button 
               size="lg" 
-              className="btn-luxury-primary text-lg px-10 py-4 shadow-2xl"
+              className="btn-luxury-primary text-lg px-12 py-5 shadow-2xl transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('treatment')}
             >
-              <Calendar className="mr-3 h-6 w-6" />
+              <CalendarDays className="mr-3 h-6 w-6" />
               {t('booking.byTreatment')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-luxury-outline text-lg px-10 py-4 shadow-2xl"
+              className="btn-luxury-outline text-lg px-12 py-5 shadow-2xl transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('time')}
             >
               <Clock className="mr-3 h-6 w-6" />
@@ -313,7 +323,7 @@ export default function HomePage() {
             
             <Button 
               size="lg" 
-              className="btn-luxury-gold text-lg px-10 py-4 shadow-2xl"
+              className="btn-luxury-gold text-lg px-12 py-5 shadow-2xl transform hover:scale-105 transition-transform duration-300"
             >
               <Gift className="mr-3 h-6 w-6" />
               {t('booking.giftCard')}
