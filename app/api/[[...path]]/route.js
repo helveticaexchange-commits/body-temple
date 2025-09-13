@@ -631,22 +631,28 @@ async function handleRoute(request, { params }) {
 
     // ========== MEMBERSHIPS ==========
     if (route === '/memberships' && method === 'GET') {
-      const tiers = await prisma.membershipTier.findMany({
-        where: { isActive: true },
-        orderBy: { price: 'asc' }
-      })
-      
-      const localizedTiers = tiers.map(tier => ({
-        id: tier.id,
-        name: locale === 'fr' ? tier.nameFr : tier.nameEn,
-        description: locale === 'fr' ? tier.descriptionFr : tier.descriptionEn,
-        price: parseFloat(tier.price),
-        creditsPerMonth: tier.creditsPerMonth,
-        discountPercent: tier.discountPercent,
-        benefits: tier.benefits
-      }))
-      
-      return handleCORS(NextResponse.json(localizedTiers))
+      try {
+        const tiers = await prisma.membershipTier.findMany({
+          where: { isActive: true },
+          orderBy: { price: 'asc' }
+        })
+        
+        const localizedTiers = tiers.map(tier => ({
+          id: tier.id,
+          name: locale === 'fr' ? tier.nameFr : tier.nameEn,
+          description: locale === 'fr' ? tier.descriptionFr : tier.descriptionEn,
+          price: parseFloat(tier.price),
+          creditsPerMonth: tier.creditsPerMonth,
+          discountPercent: tier.discountPercent,
+          benefits: tier.benefits
+        }))
+        
+        return handleCORS(NextResponse.json(localizedTiers))
+      } catch (error) {
+        console.log('Database unavailable, returning fallback memberships data')
+        // Return empty array as fallback (no memberships available)
+        return handleCORS(NextResponse.json([]))
+      }
     }
 
     // ========== GIFT CARDS ==========
