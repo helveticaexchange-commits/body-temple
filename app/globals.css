@@ -6,16 +6,17 @@
 
 @layer base {
   :root {
-    /* BODY TEMPLE SPA 5 ÉTOILES - Couleurs exactes du logo */
-    --bt-gold: #d4af37;
-    --bt-gold-light: #e8c574;
-    --bt-gold-dark: #b8941f;
-    --bt-emerald: #2d5a4d;
-    --bt-emerald-light: #439559;
-    --bt-black: #1a1a1a;
-    --bt-charcoal: #2c2c2c;
-    --bt-ivory: #f4f3f0;
-    --bt-cream: #ede8d8;
+    /* BODY TEMPLE SPA - LUXURY PERSIAN COLORS FROM REFERENCE IMAGES */
+    --gold: #d4af37;
+    --gold-light: #e8c574;
+    --gold-dark: #b8941f;
+    --emerald: #2d5a4d;
+    --emerald-light: #439559;
+    --emerald-dark: #1f3d36;
+    --black: #0d0d0d;
+    --charcoal: #1a1a1a;
+    --ivory: #f8f6f0;
+    --cream: #f4f2e8;
     
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -45,24 +46,25 @@
     @apply border-border;
   }
   body {
-    background: linear-gradient(135deg, var(--bt-black) 0%, var(--bt-charcoal) 100%);
-    color: var(--bt-ivory);
+    background: var(--black);
+    color: var(--ivory);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     line-height: 1.6;
     min-height: 100vh;
   }
 }
 
-/* DESIGN SPA 5 ÉTOILES - FOND SOMBRE TEXTURÉ */
-.spa-background {
+/* LUXURY SPA BACKGROUND - TEXTURED DARK FROM REFERENCE IMAGES */
+.luxury-spa-bg {
   background: 
-    linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(44, 44, 44, 0.95) 100%),
-    radial-gradient(circle at 20% 50%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(45, 90, 77, 0.08) 0%, transparent 50%);
+    radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(45, 90, 77, 0.08) 0%, transparent 40%),
+    linear-gradient(135deg, var(--black) 0%, var(--charcoal) 50%, var(--black) 100%);
   position: relative;
+  min-height: 100vh;
 }
 
-.spa-background::before {
+.luxury-spa-bg::before {
   content: '';
   position: absolute;
   top: 0;
@@ -70,162 +72,185 @@
   right: 0;
   bottom: 0;
   background-image: 
-    repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 2px,
-      rgba(212, 175, 55, 0.03) 2px,
-      rgba(212, 175, 55, 0.03) 4px
-    );
+    url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M20 20c0-11.046-8.954-20-20-20v20h20z' fill='%23d4af37' fill-opacity='0.02'/%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.3;
   pointer-events: none;
 }
 
-/* TYPOGRAPHIE LUXURY SPA */
-.font-spa {
+/* PERSIAN-INSPIRED TYPOGRAPHY */
+.font-luxury {
   font-family: 'Cinzel', serif;
+  font-weight: 300;
+  letter-spacing: 0.05em;
 }
 
-.heading-spa {
+.heading-gold {
   font-family: 'Cinzel', serif;
+  color: var(--gold);
   font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--bt-gold);
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 4px rgba(212, 175, 55, 0.3);
 }
 
 .heading-emerald {
   font-family: 'Cinzel', serif;
+  color: var(--emerald-light);
   font-weight: 300;
-  letter-spacing: 0.02em;
-  color: var(--bt-emerald-light);
+  letter-spacing: 0.03em;
 }
 
-.text-spa {
-  color: var(--bt-ivory);
+.text-luxury {
+  color: var(--ivory);
   line-height: 1.7;
   opacity: 0.9;
 }
 
-/* BOUTONS SPA 5 ÉTOILES - TOUJOURS VISIBLES */
-.btn-spa-gold {
-  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  color: var(--bt-black);
+/* MOBILE-FIRST NAVIGATION */
+.nav-luxury {
+  background: linear-gradient(180deg, rgba(13, 13, 13, 0.95) 0%, rgba(26, 26, 26, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+@media (max-width: 768px) {
+  .nav-luxury {
+    padding: 0.75rem 0;
+  }
+}
+
+/* LUXURY BUTTONS - ALWAYS VISIBLE */
+.btn-luxury-primary {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  color: var(--black);
   font-weight: 600;
-  padding: 1rem 2.5rem;
-  border-radius: 0.75rem;
-  border: 2px solid var(--bt-gold);
-  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
-  transition: all 0.3s ease;
+  padding: 1rem 2rem;
+  border-radius: 2rem;
+  border: 2px solid var(--gold);
+  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.4);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-family: 'Inter', sans-serif;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   font-size: 0.9rem;
 }
 
-.btn-spa-gold:hover {
-  background: linear-gradient(135deg, var(--bt-gold-light) 0%, var(--bt-gold) 100%);
-  box-shadow: 0 12px 35px rgba(212, 175, 55, 0.6);
-  transform: translateY(-3px);
+.btn-luxury-primary:hover {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+  box-shadow: 0 12px 48px rgba(212, 175, 55, 0.6);
+  transform: translateY(-2px) scale(1.02);
 }
 
-.btn-spa-emerald {
-  background: linear-gradient(135deg, var(--bt-emerald) 0%, var(--bt-emerald-light) 100%);
-  color: var(--bt-ivory);
+.btn-luxury-outline {
+  background: transparent;
+  color: var(--gold);
   font-weight: 600;
-  padding: 1rem 2.5rem;
-  border-radius: 0.75rem;
-  border: 2px solid var(--bt-emerald-light);
-  box-shadow: 0 8px 25px rgba(45, 90, 77, 0.4);
-  transition: all 0.3s ease;
-  font-family: 'Inter', sans-serif;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  font-size: 0.9rem;
-}
-
-.btn-spa-emerald:hover {
-  background: linear-gradient(135deg, var(--bt-emerald-light) 0%, var(--bt-emerald) 100%);
-  box-shadow: 0 12px 35px rgba(45, 90, 77, 0.6);
-  transform: translateY(-3px);
-}
-
-.btn-spa-black {
-  background: linear-gradient(135deg, var(--bt-charcoal) 0%, var(--bt-black) 100%);
-  color: var(--bt-gold);
-  font-weight: 600;
-  padding: 1rem 2.5rem;
-  border-radius: 0.75rem;
-  border: 2px solid var(--bt-gold);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
-  transition: all 0.3s ease;
-  font-family: 'Inter', sans-serif;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  font-size: 0.9rem;
-}
-
-.btn-spa-black:hover {
-  background: linear-gradient(135deg, var(--bt-black) 0%, var(--bt-charcoal) 100%);
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
-  transform: translateY(-3px);
-}
-
-/* CARTES SPA LUXURY */
-.card-spa {
-  background: linear-gradient(135deg, rgba(244, 243, 240, 0.05) 0%, rgba(237, 232, 216, 0.05) 100%);
+  padding: 1rem 2rem;
+  border-radius: 2rem;
+  border: 2px solid var(--gold);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(10px);
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.btn-luxury-outline:hover {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  color: var(--black);
+  box-shadow: 0 12px 48px rgba(212, 175, 55, 0.6);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-luxury-emerald {
+  background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-light) 100%);
+  color: var(--ivory);
+  font-weight: 600;
+  padding: 1rem 2rem;
+  border-radius: 2rem;
+  border: 2px solid var(--emerald-light);
+  box-shadow: 0 8px 32px rgba(45, 90, 77, 0.4);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+
+.btn-luxury-emerald:hover {
+  background: linear-gradient(135deg, var(--emerald-light) 0%, var(--emerald) 100%);
+  box-shadow: 0 12px 48px rgba(45, 90, 77, 0.6);
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* LUXURY CARDS - INSPIRED BY REFERENCE IMAGES */
+.card-luxury {
+  background: linear-gradient(135deg, rgba(248, 246, 240, 0.05) 0%, rgba(244, 242, 232, 0.05) 100%);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(212, 175, 55, 0.2);
-  border-radius: 1rem;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-  transition: all 0.4s ease;
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
 }
 
-.card-spa::before {
+.card-luxury::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--bt-gold) 0%, var(--bt-emerald-light) 100%);
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--emerald-light) 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-.card-spa:hover::before {
+.card-luxury:hover::before {
   opacity: 1;
 }
 
-.card-spa:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 25px 50px rgba(212, 175, 55, 0.2);
-  border-color: var(--bt-gold);
+.card-luxury:hover {
+  transform: translateY(-12px) scale(1.02);
+  box-shadow: 0 32px 80px rgba(212, 175, 55, 0.25);
+  border-color: var(--gold);
 }
 
-.card-spa-selected {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(45, 90, 77, 0.15) 100%);
-  border: 2px solid var(--bt-gold);
-  box-shadow: 0 20px 40px rgba(212, 175, 55, 0.3);
-}
-
-.card-spa-selected::before {
-  opacity: 1;
-}
-
-/* MODAL SPA 5 ÉTOILES */
-.modal-spa {
-  background: linear-gradient(135deg, var(--bt-charcoal) 0%, var(--bt-black) 100%);
-  border: 2px solid var(--bt-gold);
-  border-radius: 1.5rem;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
-  max-width: 1000px;
-  max-height: 90vh;
+/* LUXURY MODAL - MOBILE-FIRST */
+.modal-luxury {
+  background: linear-gradient(135deg, var(--charcoal) 0%, var(--black) 100%);
+  border: 2px solid var(--gold);
+  border-radius: 2rem;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.8);
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 95vw;
+  max-height: 95vh;
+  width: 100%;
   overflow: hidden;
-  position: relative;
+  z-index: 9999;
 }
 
-.modal-spa::before {
+@media (min-width: 640px) {
+  .modal-luxury {
+    max-width: 600px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .modal-luxury {
+    max-width: 900px;
+  }
+}
+
+.modal-luxury::before {
   content: '';
   position: absolute;
   top: 0;
@@ -233,8 +258,8 @@
   right: 0;
   bottom: 0;
   background: 
-    radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(45, 90, 77, 0.1) 0%, transparent 50%);
+    radial-gradient(circle at 25% 25%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(45, 90, 77, 0.08) 0%, transparent 50%);
   pointer-events: none;
   z-index: 0;
 }
@@ -242,62 +267,85 @@
 .modal-content {
   position: relative;
   z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
-/* ÉTAPES DE RÉSERVATION - TOUJOURS VISIBLES */
+/* BOOKING STEPS - MOBILE OPTIMIZED */
 .booking-steps {
   background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(45, 90, 77, 0.1) 100%);
   border-bottom: 2px solid rgba(212, 175, 55, 0.3);
-  padding: 2rem;
+  padding: 1.5rem 1rem;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 2rem;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  gap: 0.75rem;
+  flex-shrink: 0;
 }
 
-.step-spa {
-  width: 4rem;
-  height: 4rem;
+@media (min-width: 640px) {
+  .booking-steps {
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+}
+
+.step-luxury {
+  width: 3rem;
+  height: 3rem;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 700;
   font-family: 'Cinzel', serif;
-  transition: all 0.4s ease;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
 }
 
-.step-spa-inactive {
-  background: linear-gradient(135deg, rgba(44, 44, 44, 0.8) 0%, rgba(26, 26, 26, 0.8) 100%);
-  color: rgba(244, 243, 240, 0.6);
+@media (min-width: 640px) {
+  .step-luxury {
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.2rem;
+  }
+}
+
+.step-inactive {
+  background: linear-gradient(135deg, rgba(26, 26, 26, 0.8) 0%, rgba(13, 13, 13, 0.8) 100%);
+  color: rgba(248, 246, 240, 0.6);
   border: 2px solid rgba(212, 175, 55, 0.3);
 }
 
-.step-spa-active {
-  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  color: var(--bt-black);
-  border: 2px solid var(--bt-gold-light);
-  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.5);
+.step-active {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  color: var(--black);
+  border: 2px solid var(--gold-light);
+  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.5);
   animation: pulse-gold 2s infinite;
 }
 
-.step-spa-completed {
-  background: linear-gradient(135deg, var(--bt-emerald) 0%, var(--bt-emerald-light) 100%);
-  color: var(--bt-ivory);
-  border: 2px solid var(--bt-emerald-light);
-  box-shadow: 0 10px 25px rgba(45, 90, 77, 0.5);
+.step-completed {
+  background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-light) 100%);
+  color: var(--ivory);
+  border: 2px solid var(--emerald-light);
+  box-shadow: 0 8px 32px rgba(45, 90, 77, 0.5);
 }
 
 .step-connector {
-  height: 3px;
-  width: 60px;
-  border-radius: 2px;
+  height: 2px;
+  width: 2rem;
+  border-radius: 1px;
   transition: all 0.4s ease;
+}
+
+@media (min-width: 640px) {
+  .step-connector {
+    width: 3rem;
+    height: 3px;
+  }
 }
 
 .step-connector-inactive {
@@ -305,100 +353,136 @@
 }
 
 .step-connector-active {
-  background: linear-gradient(90deg, var(--bt-gold) 0%, var(--bt-emerald-light) 100%);
-  box-shadow: 0 3px 10px rgba(212, 175, 55, 0.4);
+  background: linear-gradient(90deg, var(--gold) 0%, var(--emerald-light) 100%);
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.4);
 }
 
-/* FLOW DE RÉSERVATION FLUIDE */
-.treatment-selection {
-  padding: 2rem;
-  max-height: 60vh;
+/* BOOKING CONTENT - MOBILE OPTIMIZED */
+.booking-content {
+  flex: 1;
+  padding: 1.5rem;
   overflow-y: auto;
+  max-height: calc(95vh - 200px);
 }
 
-.treatment-card {
-  background: linear-gradient(135deg, rgba(244, 243, 240, 0.08) 0%, rgba(237, 232, 216, 0.08) 100%);
+@media (min-width: 640px) {
+  .booking-content {
+    padding: 2rem;
+  }
+}
+
+.treatment-card-luxury {
+  background: linear-gradient(135deg, rgba(248, 246, 240, 0.08) 0%, rgba(244, 242, 232, 0.08) 100%);
   border: 2px solid rgba(212, 175, 55, 0.2);
-  border-radius: 1rem;
-  padding: 2rem;
-  margin-bottom: 1.5rem;
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
 }
 
-.treatment-card:hover {
-  border-color: var(--bt-gold);
-  box-shadow: 0 15px 30px rgba(212, 175, 55, 0.2);
-  transform: translateY(-3px);
+@media (min-width: 640px) {
+  .treatment-card-luxury {
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+  }
+}
+
+.treatment-card-luxury:hover {
+  border-color: var(--gold);
+  box-shadow: 0 16px 48px rgba(212, 175, 55, 0.2);
+  transform: translateY(-4px);
 }
 
 .treatment-card-selected {
-  border: 2px solid var(--bt-gold);
+  border: 2px solid var(--gold);
   background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(45, 90, 77, 0.1) 100%);
-  box-shadow: 0 20px 40px rgba(212, 175, 55, 0.3);
+  box-shadow: 0 20px 60px rgba(212, 175, 55, 0.3);
 }
 
-.duration-options {
-  display: flex;
+.duration-grid {
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 1rem;
   margin-top: 1.5rem;
-  flex-wrap: wrap;
 }
 
-.duration-card {
-  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  color: var(--bt-black);
-  padding: 1rem 1.5rem;
-  border-radius: 0.75rem;
-  border: 2px solid var(--bt-gold-light);
+@media (min-width: 640px) {
+  .duration-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+}
+
+.duration-luxury {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  color: var(--black);
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 2px solid var(--gold-light);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   font-weight: 600;
   text-align: center;
-  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
 }
 
-.duration-card:hover {
-  background: linear-gradient(135deg, var(--bt-gold-light) 0%, var(--bt-gold) 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+.duration-luxury:hover {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.4);
 }
 
-.duration-card-selected {
-  background: linear-gradient(135deg, var(--bt-emerald) 0%, var(--bt-emerald-light) 100%);
-  color: var(--bt-ivory);
-  border-color: var(--bt-emerald-light);
-  box-shadow: 0 10px 25px rgba(45, 90, 77, 0.4);
+.duration-luxury-selected {
+  background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-light) 100%);
+  color: var(--ivory);
+  border-color: var(--emerald-light);
+  box-shadow: 0 8px 24px rgba(45, 90, 77, 0.4);
 }
 
-/* FOOTER STICKY AVEC BOUTONS VISIBLES */
+/* FOOTER WITH ALWAYS VISIBLE BUTTONS */
 .booking-footer {
-  background: linear-gradient(135deg, var(--bt-black) 0%, var(--bt-charcoal) 100%);
-  border-top: 2px solid var(--bt-gold);
-  padding: 2rem;
+  background: linear-gradient(135deg, var(--black) 0%, var(--charcoal) 100%);
+  border-top: 2px solid var(--gold);
+  padding: 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
+  flex-shrink: 0;
+  gap: 1rem;
 }
 
-/* ANIMATIONS SPA */
+@media (min-width: 640px) {
+  .booking-footer {
+    padding: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .booking-footer {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+/* ANIMATIONS */
 @keyframes pulse-gold {
   0%, 100% {
-    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.5);
+    box-shadow: 0 8px 32px rgba(212, 175, 55, 0.5);
   }
   50% {
-    box-shadow: 0 15px 35px rgba(212, 175, 55, 0.7);
+    box-shadow: 0 12px 48px rgba(212, 175, 55, 0.7);
   }
 }
 
-@keyframes fadeInSpa {
+@keyframes fadeInLuxury {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -406,60 +490,81 @@
   }
 }
 
-.animate-spa {
-  animation: fadeInSpa 0.6s ease-out;
+.animate-luxury {
+  animation: fadeInLuxury 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* NAVIGATION SPA */
-.nav-spa {
-  background: linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(44, 44, 44, 0.95) 100%);
-  backdrop-filter: blur(15px);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+/* LUXURY SCROLLBAR */
+.luxury-scroll::-webkit-scrollbar {
+  width: 6px;
 }
 
-/* SCROLLBAR SPA */
-.spa-scroll::-webkit-scrollbar {
-  width: 8px;
+.luxury-scroll::-webkit-scrollbar-track {
+  background: rgba(26, 26, 26, 0.5);
+  border-radius: 3px;
 }
 
-.spa-scroll::-webkit-scrollbar-track {
-  background: rgba(44, 44, 44, 0.5);
-  border-radius: 4px;
+.luxury-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  border-radius: 3px;
 }
 
-.spa-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, var(--bt-gold) 0%, var(--bt-gold-light) 100%);
-  border-radius: 4px;
+.luxury-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-dark);
 }
 
-.spa-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--bt-gold-dark);
+/* HERO SECTION - INSPIRED BY REFERENCE IMAGES */
+.hero-luxury {
+  background: linear-gradient(135deg, rgba(13, 13, 13, 0.7) 0%, rgba(26, 26, 26, 0.6) 100%);
 }
 
-/* RESPONSIVE */
-@media (max-width: 768px) {
-  .booking-steps {
-    padding: 1rem;
-    gap: 1rem;
+.hero-text-shadow {
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+}
+
+.arabesque-border {
+  position: relative;
+  padding: 2rem 0;
+}
+
+.arabesque-border::before,
+.arabesque-border::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.arabesque-border::before {
+  top: 0;
+}
+
+.arabesque-border::after {
+  bottom: 0;
+}
+
+/* RESPONSIVE ADJUSTMENTS */
+@media (max-width: 480px) {
+  .hero-luxury h1 {
+    font-size: 2.5rem !important;
+    line-height: 1.1;
   }
   
-  .step-spa {
-    width: 3rem;
-    height: 3rem;
-    font-size: 1rem;
+  .hero-luxury .text-3xl {
+    font-size: 1.8rem !important;
   }
   
-  .step-connector {
-    width: 30px;
+  .hero-luxury .text-xl {
+    font-size: 1.1rem !important;
   }
   
-  .treatment-selection {
-    padding: 1rem;
-  }
-  
-  .booking-footer {
-    padding: 1rem;
-    flex-direction: column;
-    gap: 1rem;
+  .btn-luxury-primary,
+  .btn-luxury-outline,
+  .btn-luxury-emerald {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.8rem;
   }
 }
