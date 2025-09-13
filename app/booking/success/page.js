@@ -7,9 +7,39 @@ import { Card, CardContent } from '@/components/ui/card'
 import { CheckCircle, Calendar, Clock, User, MapPin, Phone } from 'lucide-react'
 
 export default function BookingSuccessPage() {
-  const searchParams = useSearchParams()
-  const sessionId = searchParams.get('session_id')
-  const [bookingDetails, setBookingDetails] = useState(null)
+  const generateCalendarFile = () => {
+    if (!bookingDetails) return
+    
+    const startDate = new Date(bookingDetails.date + ' ' + bookingDetails.time)
+    const endDate = new Date(startDate.getTime() + (bookingDetails.totalDuration || 60) * 60000)
+    
+    const formatDate = (date) => {
+      return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+    }
+    
+    const icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Body Temple//Spa Booking//FR',
+      'BEGIN:VEVENT',
+      `UID:${bookingDetails.bookingId}@bodytemple.com`,
+      `DTSTART:${formatDate(startDate)}`,
+      `DTEND:${formatDate(endDate)}`,
+      `SUMMARY:${bookingDetails.treatment} - Body Temple`,
+      `DESCRIPTION:Réservation confirmée\\nThérapeute: ${bookingDetails.therapist}\\nTotal: ${bookingDetails.total}`,
+      'LOCATION:Chemin Louis-Hébert 2\\, 1213 Petit-Lancy\\, 4ème étage',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n')
+    
+    const blob = new Blob([icsContent], { type: 'text/calendar' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `body-temple-${bookingDetails.bookingId}.ics`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
   
   useEffect(() => {
     // Récupérer les vraies données de réservation
