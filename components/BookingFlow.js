@@ -241,51 +241,172 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   }, [selectedDate, selectedTreatment, selectedDuration])
 
   const loadTreatments = () => {
-    const luxuryTreatments = [
+    // TOUS LES SERVICES BODY TEMPLE - SYNCHRONISÉS AVEC PAGES VITRINES
+    const allTreatments = [
+      // MASSAGES CLASSIQUES & THÉRAPEUTIQUES
       {
         id: 1,
-        name: locale === 'fr' ? 'Massage de Relaxation' : 'Relaxation Massage',
-        description: locale === 'fr' ? 'Massage complet du corps apaisant avec huiles essentielles' : 'Full body relaxing massage with essential oils',
+        name: locale === 'fr' ? 'Massage Relaxation' : 'Relaxation Massage',
+        description: locale === 'fr' ? 'Massage complet du corps pour une détente profonde et durable' : 'Full body massage for deep and lasting relaxation',
         durations: [
-          { duration: 45, price: 120 },
-          { duration: 60, price: 150 },
-          { duration: 90, price: 180 }
+          { duration: 60, price: 120 }
         ],
-        category: 'massage'
+        category: 'classique'
       },
       {
         id: 2,
-        name: locale === 'fr' ? 'Massage en Duo' : 'Couples Massage',
-        description: locale === 'fr' ? 'Expérience de massage dans notre suite privée' : 'Massage experience in our private suite',
+        name: locale === 'fr' ? 'Massage Relaxation Duo' : 'Couples Relaxation Massage',
+        description: locale === 'fr' ? 'Expérience relaxante à partager dans notre salle double premium' : 'Relaxing experience to share in our premium double room',
         durations: [
-          { duration: 60, price: 280 },
-          { duration: 90, price: 380 }
+          { duration: 60, price: 220 }
         ],
-        category: 'massage'
+        category: 'classique'
       },
       {
         id: 3,
-        name: locale === 'fr' ? 'Soin du Visage Signature' : 'Signature Facial',
-        description: locale === 'fr' ? 'Soin du visage luxueux avec techniques avancées' : 'Luxury facial with advanced techniques',
+        name: locale === 'fr' ? 'Massage Oriental' : 'Oriental Massage',
+        description: locale === 'fr' ? 'Rituel ancestral avec savon noir et techniques orientales, purifiant et profondément relaxant' : 'Ancestral ritual with black soap and oriental techniques, purifying and deeply relaxing',
         durations: [
-          { duration: 60, price: 180 },
-          { duration: 75, price: 220 }
+          { duration: 60, price: 140 }
         ],
-        category: 'facial'
+        category: 'therapeutique'
       },
       {
         id: 4,
-        name: locale === 'fr' ? 'Rituel Body Temple' : 'Body Temple Ritual',
-        description: locale === 'fr' ? 'Notre soin signature exclusif' : 'Our exclusive signature treatment',
+        name: locale === 'fr' ? 'Massage Balinais' : 'Balinese Massage',
+        description: locale === 'fr' ? 'Pressions douces, huiles chaudes et étirements selon la tradition balinaise' : 'Gentle pressure, warm oils and stretching according to Balinese tradition',
         durations: [
-          { duration: 90, price: 300 },
-          { duration: 120, price: 420 }
+          { duration: 90, price: 180 }
         ],
-        category: 'signature'
+        category: 'therapeutique'
+      },
+      {
+        id: 5,
+        name: locale === 'fr' ? 'Massage Thaï Traditionnel' : 'Traditional Thai Massage',
+        description: locale === 'fr' ? 'Techniques ancestrales thaïlandaises authentiques avec étirements et pressions' : 'Authentic traditional Thai techniques with stretching and pressure',
+        durations: [
+          { duration: 90, price: 180 }
+        ],
+        category: 'therapeutique'
+      },
+      {
+        id: 6,
+        name: locale === 'fr' ? 'Massage Japonais Shiatsu' : 'Japanese Shiatsu Massage',
+        description: locale === 'fr' ? 'Pressions ciblées selon la médecine traditionnelle japonaise pour rééquilibrer l\'énergie' : 'Targeted pressure according to traditional Japanese medicine to rebalance energy',
+        durations: [
+          { duration: 60, price: 150 }
+        ],
+        category: 'therapeutique'
+      },
+      {
+        id: 7,
+        name: locale === 'fr' ? 'Massage Sportif' : 'Sports Massage',
+        description: locale === 'fr' ? 'Récupération musculaire et amélioration des performances sportives' : 'Muscle recovery and sports performance enhancement',
+        durations: [
+          { duration: 60, price: 140 }
+        ],
+        category: 'therapeutique'
+      },
+      {
+        id: 8,
+        name: locale === 'fr' ? 'Massage aux Ventouses' : 'Cupping Massage',
+        description: locale === 'fr' ? 'Thérapie par ventouses pour détoxification profonde et circulation sanguine' : 'Cupping therapy for deep detoxification and blood circulation',
+        durations: [
+          { duration: 45, price: 130 }
+        ],
+        category: 'therapeutique'
+      },
+      // MASSAGES EXPRESS & SOINS BEAUTÉ
+      {
+        id: 9,
+        name: locale === 'fr' ? 'Massage Express Épaules & Nuque' : 'Express Shoulder & Neck Massage',
+        description: locale === 'fr' ? 'Détente ciblée pour soulager tensions et stress du quotidien' : 'Targeted relaxation to relieve daily tension and stress',
+        durations: [
+          { duration: 20, price: 60 },
+          { duration: 30, price: 80 }
+        ],
+        category: 'express'
+      },
+      {
+        id: 10,
+        name: locale === 'fr' ? 'Massage Express Dos' : 'Express Back Massage',
+        description: locale === 'fr' ? 'Soin rapide et efficace pour détendre le dos et les lombaires' : 'Quick and effective treatment to relax back and lower back',
+        durations: [
+          { duration: 30, price: 80 }
+        ],
+        category: 'express'
+      },
+      {
+        id: 11,
+        name: locale === 'fr' ? 'Soin Visage Express' : 'Express Facial Care',
+        description: locale === 'fr' ? 'Nettoyage et hydratation express pour un éclat immédiat' : 'Express cleansing and hydration for immediate radiance',
+        durations: [
+          { duration: 30, price: 80 }
+        ],
+        category: 'beaute'
+      },
+      {
+        id: 12,
+        name: locale === 'fr' ? 'Soin des Mains' : 'Hand Care',
+        description: locale === 'fr' ? 'Manucure express et soin hydratant pour des mains parfaites' : 'Express manicure and moisturizing treatment for perfect hands',
+        durations: [
+          { duration: 30, price: 70 }
+        ],
+        category: 'beaute'
+      },
+      {
+        id: 13,
+        name: locale === 'fr' ? 'Soin des Pieds' : 'Foot Care',
+        description: locale === 'fr' ? 'Pédicure express et soin réparateur pour des pieds sublimés' : 'Express pedicure and restorative treatment for beautiful feet',
+        durations: [
+          { duration: 30, price: 80 }
+        ],
+        category: 'beaute'
+      },
+      {
+        id: 14,
+        name: locale === 'fr' ? 'Combo Mains & Pieds' : 'Hands & Feet Combo',
+        description: locale === 'fr' ? 'Soin complet mains et pieds pour une beauté totale' : 'Complete hand and foot treatment for total beauty',
+        durations: [
+          { duration: 60, price: 140 }
+        ],
+        category: 'beaute'
+      },
+      // RITUELS SIGNATURE VIP
+      {
+        id: 15,
+        name: locale === 'fr' ? 'Rituel Émeraude' : 'Emerald Ritual',
+        description: locale === 'fr' ? 'Expérience complète dans la salle VIP en marbre, avec sauna bio et massage exclusif, accompagné d\'un rituel au savon noir et d\'une cérémonie du thé persan' : 'Complete experience in the marble VIP room, with bio sauna and exclusive massage, accompanied by a black soap ritual and Persian tea ceremony',
+        durations: [
+          { duration: 120, price: 350 }
+        ],
+        category: 'ritual-vip',
+        vipRequired: true
+      },
+      {
+        id: 16,
+        name: locale === 'fr' ? 'Rituel Or' : 'Gold Ritual',
+        description: locale === 'fr' ? 'Forfait prestige combinant sauna bio, massage relaxant et soins personnalisés pour une détente absolue' : 'Prestige package combining bio sauna, relaxing massage and personalized treatments for absolute relaxation',
+        durations: [
+          { duration: 90, price: 280 }
+        ],
+        category: 'ritual-vip',
+        vipRequired: true
+      },
+      {
+        id: 17,
+        name: locale === 'fr' ? 'Rituel Prestige' : 'Prestige Ritual',
+        description: locale === 'fr' ? 'Expérience ultime pour deux personnes, incluant hammam, massage duo et cérémonie multisensorielle dans notre VIP room' : 'Ultimate experience for two people, including hammam, couples massage and multisensory ceremony in our VIP room',
+        durations: [
+          { duration: 150, price: 450 }
+        ],
+        category: 'ritual-vip',
+        vipRequired: true,
+        capacity: 2
       }
     ]
     
-    setTreatments(luxuryTreatments)
+    setTreatments(allTreatments)
   }
 
   const loadTherapists = () => {
