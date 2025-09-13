@@ -442,3 +442,5 @@ agent_communication:
       message: "Beginning complete UI/UX transformation based on user's luxury spa reference images. Implementing mobile-first design with exact emerald/gold/black color harmony, textured dark backgrounds, and Persian-inspired elements. Addressing booking modal visibility issues and ensuring perfect mobile responsiveness."
     - agent: "user"
       message: "Detailed feedback received: Need refined button styling (thinner, elegant), complete 5-step booking flow (missing therapist & add-ons), better typography hierarchy, pricing display on treatments, custom luxury visuals, deeper dark theme textures, and mobile-first polish. Elevating to true 5-star spa standards."
+    - agent: "user"
+      message: "FINAL REFINEMENTS REQUIRED: Strict emerald/gold/black/ivory palette, smaller refined buttons, sticky footer navigation, clickable step indicators, inline duration selection, dark textured backgrounds, optimized form fields, mobile-first priority. Delivering luxury-grade spa experience."
