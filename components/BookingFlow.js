@@ -645,14 +645,56 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       
       console.log('SIMPLE BOOKING REQUEST:', simpleBookingRequest)
       
-      // POUR L'INSTANT : BYPASS API ET ALLER DIRECTEMENT AU SUCCÈS
-      // (L'API a un format incompatible, on corrigera après)
+      // BYPASS API ET SAUVER LOCALEMENT AVEC ANTI-DOUBLE-BOOKING
+      const existingBookings = JSON.parse(localStorage.getItem('bodyTempleBookings') || '[]')
       
-      let bookingResult = {
-        id: `BT-${Date.now().toString().slice(-6)}`,
-        status: 'CONFIRMED',
-        message: 'Réservation créée avec succès'
+      // Calculer heure de fin avec durée totale
+      const startTime = new Date(selectedSlot?.startTime)
+      const endTime = new Date(startTime.getTime() + totalDuration * 60000)
+      
+      // VÉRIFIER CONFLITS AVEC THÉRAPEUTE
+      if (selectedTherapist?.id !== 'no-preference') {
+        const hasConflict = existingBookings.some(booking => {
+          if (booking.therapistId !== selectedTherapist?.id) return false
+          
+          const bookingStart = new Date(booking.startTime)
+          const bookingEnd = new Date(booking.endTime)
+          
+          // Vérifier chevauchement
+          return (startTime < bookingEnd && endTime > bookingStart)
+        })
+        
+        if (hasConflict) {
+          setError(`${selectedTherapist.name} est déjà réservé(e) sur ce créneau`)
+          setLoading(false)
+          return
+        }
       }
+      
+      // CRÉER LA RÉSERVATION LOCALE
+      const newBooking = {
+        id: bookingResult.id,
+        customerId: customerInfo.email,
+        therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
+        therapistName: selectedTherapist?.name,
+        treatmentId: selectedTreatment?.id,
+        treatmentName: selectedTreatment?.name,
+        startTime: startTime.toISOString(),
+        endTime: endTime.toISOString(),
+        totalAmount: totalAmount,
+        totalDuration: totalDuration,
+        status: 'CONFIRMED',
+        addOns: selectedAddons,
+        customer: customerInfo,
+        createdAt: new Date().toISOString()
+      }
+      
+      // SAUVER LA RÉSERVATION
+      existingBookings.push(newBooking)
+      localStorage.setItem('bodyTempleBookings', JSON.stringify(existingBookings))
+      
+      console.log('RÉSERVATION SAUVÉE:', newBooking)
+      console.log('TOTAL RÉSERVATIONS:', existingBookings.length)
       
       // Préparer données EXACTES pour la confirmation
       const bookingSummary = {
