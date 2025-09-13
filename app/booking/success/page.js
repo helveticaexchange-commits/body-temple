@@ -148,7 +148,7 @@ export default function BookingSuccessPage() {
             </Button>
             
             <Button 
-              onClick={() => window.location.href = '/booking/calendar'}
+              onClick={generateCalendarFile}
               className="w-full btn-spa-refined-outline text-xs"
             >
               Ajouter au calendrier
