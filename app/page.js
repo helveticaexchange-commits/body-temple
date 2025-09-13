@@ -322,31 +322,31 @@ export default function HomePage() {
             {t('hero.description')}
           </p>
           
-          {/* Boutons CTA - Mobile First with Thin Styling */}
-          <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center items-center">
+          {/* Boutons CTA - Refined & Smaller */}
+          <div className="flex flex-col sm:flex-row gap-2 md:gap-3 justify-center items-center">
             <Button 
               size="lg" 
-              className="btn-luxury-thin text-sm px-6 py-3 w-full sm:w-auto shadow-xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-spa-refined text-xs px-4 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('treatment')}
             >
-              <CalendarDays className="mr-2 h-4 w-4" />
+              <CalendarDays className="mr-2 h-3 w-3" />
               {t('booking.byTreatment')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-luxury-thin-outline text-sm px-6 py-3 w-full sm:w-auto shadow-xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-spa-refined-outline text-xs px-4 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('time')}
             >
-              <Clock className="mr-2 h-4 w-4" />
+              <Clock className="mr-2 h-3 w-3" />
               {t('booking.byTime')}
             </Button>
             
             <Button 
               size="lg" 
-              className="btn-luxury-thin-emerald text-sm px-6 py-3 w-full sm:w-auto shadow-xl transform hover:scale-105 transition-transform duration-300"
+              className="btn-spa-refined-emerald text-xs px-4 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
             >
-              <Gift className="mr-2 h-4 w-4" />
+              <Gift className="mr-2 h-3 w-3" />
               {t('booking.giftCard')}
             </Button>
           </div>
