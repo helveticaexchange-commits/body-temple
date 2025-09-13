@@ -405,6 +405,9 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   const loadAvailableSlots = () => {
     setLoading(true)
     
+    // Récupérer les réservations existantes du localStorage
+    const existingBookings = JSON.parse(localStorage.getItem('bodyTempleBookings') || '[]')
+    
     // Génération des créneaux disponibles
     const slots = []
     const baseDate = new Date(selectedDate)
@@ -416,11 +419,24 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         const slotTime = new Date(baseDate)
         slotTime.setHours(hour, minute, 0, 0)
         
+        // Calculer heure de fin avec durée totale (traitement + add-ons estimés)
+        const estimatedDuration = selectedDuration?.duration || 60
+        const slotEndTime = new Date(slotTime.getTime() + estimatedDuration * 60000)
+        
+        // Vérifier si ce créneau est libre pour tous les thérapeutes
+        const isSlotAvailable = !existingBookings.some(booking => {
+          const bookingStart = new Date(booking.startTime)
+          const bookingEnd = new Date(booking.endTime)
+          
+          // Vérifier chevauchement
+          return (slotTime < bookingEnd && slotEndTime > bookingStart)
+        })
+        
         slots.push({
           id: `slot-${hour}-${minute}`,
           startTime: slotTime.toISOString(),
-          endTime: new Date(slotTime.getTime() + selectedDuration.duration * 60000).toISOString(),
-          available: Math.random() > 0.3
+          endTime: slotEndTime.toISOString(),
+          available: isSlotAvailable && Math.random() > 0.2 // 80% des créneaux libres
         })
       }
     }
