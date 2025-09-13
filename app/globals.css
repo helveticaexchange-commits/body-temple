@@ -182,26 +182,26 @@
   transform: scaleX(1);
 }
 
-/* DÉFILEMENT ROBUSTE POUR TOUTES LES ÉTAPES 1-5 */
+/* DÉFILEMENT ROBUSTE - ESPACE 6-7 CM APRÈS DERNIERS ÉLÉMENTS */
 .step-scroll {
   min-height: calc(100dvh - var(--header-h) - var(--footer-h));
   padding: 1rem;
-  padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 40px);
+  padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 200px); /* 6-7 CM D'ESPACE */
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-padding-bottom: calc(var(--footer-h) + 40px);
+  scroll-padding-bottom: calc(var(--footer-h) + 60px);
 }
 
 @media (min-width: 640px) {
   .step-scroll {
     padding: 1.2rem 1.5rem;
-    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 40px);
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 220px); /* PLUS D'ESPACE DESKTOP */
   }
 }
 
 @media (max-width: 480px) {
   .step-scroll {
-    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 60px);
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 240px); /* ENCORE PLUS MOBILE */
   }
 }
 
