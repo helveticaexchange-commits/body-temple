@@ -113,44 +113,110 @@ export default function HomePage() {
       const response = await fetch('/api/treatments')
       if (response.ok) {
         const data = await response.json()
-        setTreatments(data.slice(0, 6)) // Show first 6 treatments
+        setTreatments(data.slice(0, 12)) // Show more treatments
       }
     } catch (err) {
       console.error('Error loading treatments:', err)
     }
     
-    // Always use fallback data for now
+    // VRAIS SERVICES BODY TEMPLE - COMPLETS
     setTreatments([
+      // MASSAGES CLASSIQUES & THÉRAPEUTIQUES
       {
         id: 1,
-        name: currentLanguage === 'fr' ? 'Massage de Relaxation' : 'Relaxation Massage',
-        description: currentLanguage === 'fr' ? 'Massage complet du corps apaisant pour une relaxation ultime' : 'Full body relaxing massage with essential oils',
-        durations: [{ duration: 60, price: 120 }, { duration: 90, price: 180 }],
-        category: 'massage',
+        name: currentLanguage === 'fr' ? 'Massage Relaxation' : 'Relaxation Massage',
+        description: currentLanguage === 'fr' ? 'Massage complet du corps pour une relaxation profonde' : 'Full body massage for deep relaxation',
+        durations: [{ duration: 60, price: 120 }],
+        category: 'classique',
         image: images.spa1
       },
       {
         id: 2,
-        name: currentLanguage === 'fr' ? 'Massage en Duo' : 'Couples Massage',
-        description: currentLanguage === 'fr' ? 'Expérience de massage relaxante à partager' : 'Relaxing massage experience to share',
-        durations: [{ duration: 60, price: 220 }, { duration: 90, price: 320 }],
-        category: 'massage',
+        name: currentLanguage === 'fr' ? 'Massage Relaxation Duo' : 'Couples Relaxation Massage',
+        description: currentLanguage === 'fr' ? 'Expérience relaxante à partager dans notre salle double' : 'Relaxing experience to share in our double room',
+        durations: [{ duration: 60, price: 220 }],
+        category: 'classique',
         image: images.spa2
       },
       {
         id: 3,
-        name: currentLanguage === 'fr' ? 'Soin du Visage Premium' : 'Premium Facial',
-        description: currentLanguage === 'fr' ? 'Soin du visage luxueux avec des ingrédients premium' : 'Luxury facial treatment with premium ingredients',
-        durations: [{ duration: 75, price: 150 }],
-        category: 'facial',
+        name: currentLanguage === 'fr' ? 'Massage Oriental' : 'Oriental Massage',
+        description: currentLanguage === 'fr' ? 'Savon noir, hammam et étirements traditionnels' : 'Black soap, hammam and traditional stretching',
+        durations: [{ duration: 60, price: 140 }],
+        category: 'therapeutique',
         image: images.spa3
       },
       {
         id: 4,
-        name: currentLanguage === 'fr' ? 'Massage Express' : 'Express Massage',
-        description: currentLanguage === 'fr' ? 'Massage de relaxation rapide et ciblé' : 'Quick targeted relaxation massage',
-        durations: [{ duration: 30, price: 70 }],
+        name: currentLanguage === 'fr' ? 'Massage Balinais' : 'Balinese Massage',
+        description: currentLanguage === 'fr' ? 'Pressions douces, huiles chaudes et étirements balinais' : 'Gentle pressure, warm oils and Balinese stretching',
+        durations: [{ duration: 90, price: 180 }],
+        category: 'therapeutique',
+        image: images.spa4
+      },
+      {
+        id: 5,
+        name: currentLanguage === 'fr' ? 'Massage Thaï Traditionnel' : 'Traditional Thai Massage',
+        description: currentLanguage === 'fr' ? 'Techniques ancestrales thaïlandaises authentiques' : 'Authentic traditional Thai techniques',
+        durations: [{ duration: 90, price: 180 }],
+        category: 'therapeutique',
+        image: images.spa1
+      },
+      {
+        id: 6,
+        name: currentLanguage === 'fr' ? 'Massage Japonais Shiatsu' : 'Japanese Shiatsu Massage',
+        description: currentLanguage === 'fr' ? 'Pressions ciblées selon la médecine traditionnelle japonaise' : 'Targeted pressure according to traditional Japanese medicine',
+        durations: [{ duration: 60, price: 150 }],
+        category: 'therapeutique',
+        image: images.spa2
+      },
+      {
+        id: 7,
+        name: currentLanguage === 'fr' ? 'Massage aux Ventouses' : 'Cupping Massage',
+        description: currentLanguage === 'fr' ? 'Thérapie par ventouses pour détoxification profonde' : 'Cupping therapy for deep detoxification',
+        durations: [{ duration: 45, price: 130 }],
+        category: 'therapeutique',
+        image: images.spa3
+      },
+      {
+        id: 8,
+        name: currentLanguage === 'fr' ? 'Massage Sportif' : 'Sports Massage',
+        description: currentLanguage === 'fr' ? 'Récupération musculaire et performance sportive' : 'Muscle recovery and sports performance',
+        durations: [{ duration: 60, price: 140 }],
+        category: 'therapeutique',
+        image: images.spa4
+      },
+      // SOINS EXPRESS & BEAUTÉ
+      {
+        id: 9,
+        name: currentLanguage === 'fr' ? 'Massage Express Épaules' : 'Express Shoulder Massage',
+        description: currentLanguage === 'fr' ? 'Détente ciblée épaules et nuque' : 'Targeted shoulder and neck relaxation',
+        durations: [{ duration: 20, price: 60 }],
         category: 'express',
+        image: images.spa1
+      },
+      {
+        id: 10,
+        name: currentLanguage === 'fr' ? 'Massage Express Dos' : 'Express Back Massage',
+        description: currentLanguage === 'fr' ? 'Soin rapide et efficace du dos' : 'Quick and effective back treatment',
+        durations: [{ duration: 30, price: 80 }],
+        category: 'express',
+        image: images.spa2
+      },
+      {
+        id: 11,
+        name: currentLanguage === 'fr' ? 'Soin des Mains' : 'Hand Care',
+        description: currentLanguage === 'fr' ? 'Manucure express et soin hydratant' : 'Express manicure and moisturizing treatment',
+        durations: [{ duration: 30, price: 70 }],
+        category: 'beaute',
+        image: images.spa3
+      },
+      {
+        id: 12,
+        name: currentLanguage === 'fr' ? 'Soin Complet Mains & Pieds' : 'Complete Hand & Foot Care',
+        description: currentLanguage === 'fr' ? 'Manucure et pédicure complètes' : 'Complete manicure and pedicure',
+        durations: [{ duration: 60, price: 140 }],
+        category: 'beaute',
         image: images.spa4
       }
     ])
