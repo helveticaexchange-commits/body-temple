@@ -52,6 +52,18 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       loadTherapists()
       loadAddons()
       checkMembershipStatus()
+      
+      // Écouter la présélection de soin
+      const handlePreselectTreatment = (event) => {
+        const { treatment } = event.detail
+        setSelectedTreatment(treatment)
+      }
+      
+      window.addEventListener('preselectTreatment', handlePreselectTreatment)
+      
+      return () => {
+        window.removeEventListener('preselectTreatment', handlePreselectTreatment)
+      }
     }
   }, [isOpen])
 
