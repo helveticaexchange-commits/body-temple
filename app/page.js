@@ -576,8 +576,8 @@ export default function HomePage() {
           {/* ADHÉSIONS PRO - ARGENT / OR / PLATINE */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto mb-12">
             {/* ADHÉSION ARGENT */}
-            <Card className="card-luxury relative">
-              <CardContent className="p-6 text-center">
+            <Card className="card-luxury card-aligned relative">
+              <CardContent className="p-6 text-center card-body">
                 <div className="mb-4">
                   <Star className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
                   <h3 className="text-xl heading-gold mb-2">Adhésion Argent</h3>
@@ -590,9 +590,11 @@ export default function HomePage() {
                   <li>• Support technique</li>
                   <li>• Validation Body Temple</li>
                 </ul>
-                <Button className="w-full btn-spa-refined-outline text-xs">
-                  Demander l'accès
-                </Button>
+                <div className="card-footer">
+                  <Button className="btn w-full btn-spa-refined-outline text-xs">
+                    Demander l'accès
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 
