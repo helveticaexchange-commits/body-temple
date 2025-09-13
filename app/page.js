@@ -1,26 +1,28 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Calendar, CalendarDays, Clock, Star, Gift, Users, MapPin, Phone, Mail } from 'lucide-react'
+import { Calendar, CalendarDays, Clock, Star, Gift, Users, MapPin, Phone, Mail, Menu, X } from 'lucide-react'
 import BookingFlow from '@/components/BookingFlow'
 
-// Luxury spa images
+// Luxury spa images - Using reference aesthetics
 const images = {
-  hero: 'https://images.stockcake.com/public/5/1/f/51f0d4fb-f9d5-4846-81c1-efce7004d07c_large/ornate-persian-bath-stockcake.jpg',
-  spa1: 'https://images.pexels.com/photos/4156300/pexels-photo-4156300.jpeg',
-  spa2: 'https://images.pexels.com/photos/4202325/pexels-photo-4202325.jpeg',
+  hero: 'https://customer-assets.emergentagent.com/job_emerald-spa/artifacts/ih69qihc_C097070F-A178-4C82-A535-0D11E50AAE21.PNG',
+  spa1: 'https://customer-assets.emergentagent.com/job_emerald-spa/artifacts/9ggznmuf_A726CA04-4E5E-4B02-A000-7AD8F37FEDBC.PNG',
+  spa2: 'https://customer-assets.emergentagent.com/job_emerald-spa/artifacts/215yqc71_A21D41E8-491B-4034-9921-775449F40D0A.PNG',
   spa3: 'https://images.pexels.com/photos/6629530/pexels-photo-6629530.jpeg',
-  spa4: 'https://images.pexels.com/photos/3997993/pexels-photo-3997993.jpeg'
+  spa4: 'https://images.pexels.com/photos/3997993/pexels-photo-3997993.jpeg',
+  logo: 'https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg'
 }
 
 export default function HomePage() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false)
   const [bookingType, setBookingType] = useState('treatment')
   const [currentLanguage, setCurrentLanguage] = useState('fr')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   
   // Sample data - in production, this would come from API
   const [treatments, setTreatments] = useState([])
