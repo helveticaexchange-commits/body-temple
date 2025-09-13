@@ -590,6 +590,45 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       
       console.log('BOOKING REQUEST:', bookingRequest)
       
+      // CRÉER D'ABORD L'UTILISATEUR S'IL N'EXISTE PAS
+      let userResponse
+      try {
+        userResponse = await fetch('/api/users', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: customerInfo.email,
+            firstName: customerInfo.firstName,
+            lastName: customerInfo.lastName,
+            phone: customerInfo.phone,
+            role: 'CUSTOMER'
+          })
+        })
+        
+        if (!userResponse.ok) {
+          console.log('Utilisateur existe déjà ou erreur création utilisateur')
+        }
+      } catch (err) {
+        console.log('Erreur création utilisateur:', err.message)
+      }
+      
+      // Créer la réservation en base - RETRY avec meilleur format
+      const simpleBookingRequest = {
+        customerId: customerInfo.email,
+        startTime: selectedSlot?.startTime,
+        therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
+        totalAmount: totalAmount,
+        notes: customerInfo.notes || '',
+        treatments: [{
+          treatmentId: selectedTreatment?.id,
+          duration: selectedDuration?.duration
+        }]
+      }
+      
+      console.log('SIMPLE BOOKING REQUEST:', simpleBookingRequest)
+      
       // Créer la réservation en base
       const bookingResponse = await fetch('/api/bookings', {
         method: 'POST',
