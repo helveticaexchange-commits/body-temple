@@ -594,7 +594,7 @@ export default function HomePage() {
                   alt="Body Temple Logo" 
                   className="h-8 w-8 md:h-10 md:w-10 object-contain"
                 />
-                <span className="text-lg md:text-xl font-luxury text-gold-prestige">{t('hero.title')}</span>
+                <span className="text-lg md:text-xl font-luxury heading-gold">{t('hero.title')}</span>
               </div>
               <p className="text-luxury text-xs md:text-sm">
                 {t('hero.slogan')}
@@ -602,7 +602,7 @@ export default function HomePage() {
             </div>
             
             <div>
-              <h4 className="font-medium mb-3 md:mb-4 text-gold-prestige text-sm md:text-base">Services</h4>
+              <h4 className="font-medium mb-3 md:mb-4 heading-gold text-sm md:text-base">Services</h4>
               <ul className="space-y-2 text-luxury text-xs md:text-sm">
                 <li><a href="#treatments" className="hover:text-gold-prestige transition-colors">{t('nav.treatments')}</a></li>
                 <li><a href="#rituals" className="hover:text-gold-prestige transition-colors">{t('nav.rituals')}</a></li>
@@ -612,7 +612,7 @@ export default function HomePage() {
             </div>
             
             <div>
-              <h4 className="font-medium mb-3 md:mb-4 text-gold-prestige text-sm md:text-base">Informations</h4>
+              <h4 className="font-medium mb-3 md:mb-4 heading-gold text-sm md:text-base">Informations</h4>
               <ul className="space-y-2 text-luxury text-xs md:text-sm">
                 <li><a href="#about" className="hover:text-gold-prestige transition-colors">{t('about.title')}</a></li>
                 <li><a href="#professionals" className="hover:text-gold-prestige transition-colors">{t('nav.professionals')}</a></li>
@@ -622,7 +622,7 @@ export default function HomePage() {
             </div>
             
             <div>
-              <h4 className="font-medium mb-3 md:mb-4 text-gold-prestige text-sm md:text-base">Contact</h4>
+              <h4 className="font-medium mb-3 md:mb-4 heading-gold text-sm md:text-base">Contact</h4>
               <div className="space-y-2 text-luxury text-xs md:text-sm">
                 <p>+41 XX XXX XX XX</p>
                 <p>info@bodytemple.com</p>
