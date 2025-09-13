@@ -632,62 +632,48 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
-      // Préparer les données de réservation
-      const bookingData = {
-        treatmentId: selectedTreatment?.id?.includes('ritual-') ? null : selectedTreatment?.id,
-        ritualId: selectedTreatment?.category === 'ritual-vip' ? selectedTreatment.id.replace('ritual-', '') : null,
+      // SIMPLE : Calculer total DIRECTEMENT depuis l'interface
+      console.log('DEBUG: Données de réservation:', {
+        treatment: selectedTreatment?.name,
         duration: selectedDuration?.duration,
-        treatmentDate: selectedSlot?.startTime,
-        therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
-        addOnIds: selectedAddons.map(a => a.id),
-        customerInfo: customerInfo,
-        totalAmount: calculateTotal(),
-        totalDuration: calculateTotalDuration()
+        price: selectedDuration?.price,
+        addons: selectedAddons.map(a => ({ name: a.name, price: a.price })),
+        total: calculateTotal()
+      })
+      
+      // Calcul SIMPLE et DIRECT
+      const totalAmount = calculateTotal()
+      
+      if (totalAmount <= 0) {
+        setError('Erreur: montant invalide. Veuillez recharger la page.')
+        setLoading(false)
+        return
       }
       
-      // Stocker les données dans sessionStorage pour la page de succès
-      sessionStorage.setItem('lastBooking', JSON.stringify({
+      // REDIRECTION DIRECTE VERS SUCCÈS POUR TESTER
+      // Stocker les données pour la page de succès
+      const bookingSummary = {
         treatment: selectedTreatment?.name,
         duration: selectedDuration?.duration,
         addons: selectedAddons,
         date: selectedDate,
         slot: selectedSlot,
         therapist: selectedTherapist,
-        total: calculateTotal(),
+        total: totalAmount,
         totalDuration: calculateTotalDuration(),
         customer: customerInfo
-      }))
-      
-      // Déterminer le type de package
-      let packageId = 'treatment'
-      if (selectedTreatment?.category === 'ritual-vip') {
-        packageId = 'ritual'
       }
       
-      // Créer la session de paiement Stripe
-      const response = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          packageId: packageId,
-          bookingData: bookingData,
-          originUrl: window.location.origin
-        })
-      })
+      sessionStorage.setItem('lastBooking', JSON.stringify(bookingSummary))
       
-      if (!response.ok) {
-        throw new Error('Erreur lors de la création du paiement')
-      }
+      // POUR L'INSTANT : Simulation paiement réussi
+      alert(`✨ Simulation: Paiement de CHF ${totalAmount} réussi!\nRedirection vers confirmation...`)
       
-      const data = await response.json()
-      
-      // Rediriger vers Stripe (ou page de test)
-      window.location.href = data.url
+      // Redirection directe vers succès
+      window.location.href = `/booking/success?session_id=test_${Date.now()}`
       
     } catch (err) {
-      setError('Erreur lors du paiement: ' + err.message)
+      setError('Erreur: ' + err.message)
       setLoading(false)
     }
   }
