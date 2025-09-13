@@ -25,9 +25,11 @@ export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   
   // Sample data - in production, this would come from API
-  const [treatments, setTreatments] = useState([])
+  const [classicTreatments, setClassicTreatments] = useState([])
+  const [expressTreatments, setExpressTreatments] = useState([])
   const [rituals, setRituals] = useState([])
   const [memberships, setMemberships] = useState([])
+  const [offers, setOffers] = useState([])
 
   // Translation function
   const t = (key) => {
@@ -35,10 +37,10 @@ export default function HomePage() {
       fr: {
         'nav.home': 'Accueil',
         'nav.treatments': 'Soins',
+        'nav.express': 'Massages Express',
         'nav.rituals': 'Rituels Signature',
-        'nav.memberships': 'Adhésions',
-        'nav.giftCards': 'Cartes Cadeaux',
-        'nav.professionals': 'Professionnels',
+        'nav.offers': 'Offres & Abonnements',
+        'nav.professionals': 'Espace Pro',
         'nav.contact': 'Contact',
         'hero.title': 'Body Temple',
         'hero.subtitle': 'Massage & Spa',
@@ -48,29 +50,24 @@ export default function HomePage() {
         'booking.byTreatment': 'Réserver par Soin',
         'booking.byTime': 'Réserver par Créneau',
         'booking.giftCard': 'Carte Cadeau',
-        'treatments.title': 'Nos Soins',
-        'treatments.classique': 'Classiques',
-        'treatments.therapeutique': 'Thérapeutiques',
-        'treatments.express': 'Express',
-        'treatments.beaute': 'Beauté',
+        'treatments.title': 'Massages Classiques & Thérapeutiques',
+        'express.title': 'Massages Express & Soins Beauté',
         'rituals.title': 'Rituels Signature',
-        'rituals.subtitle': 'Expériences luxueuses sur mesure',
-        'memberships.title': 'Adhésions',
-        'memberships.subtitle': 'Profitez de soins réguliers avec nos forfaits avantageux',
+        'rituals.subtitle': 'Expériences VIP exclusives dans notre salle marbre',
+        'offers.title': 'Offres & Abonnements',
+        'offers.subtitle': 'Formules avantageuses pour profiter régulièrement',
         'professionals.title': 'Espace Professionnel',
-        'professionals.subtitle': 'Location de cabines pour thérapeutes externes',
-        'about.title': 'À Propos',
-        'about.subtitle': 'Notre philosophie du bien-être',
+        'professionals.subtitle': 'Adhésions premium pour thérapeutes certifiés',
         'contact.title': 'Contact',
         'footer.rights': 'Tous droits réservés',
       },
       en: {
         'nav.home': 'Home',
         'nav.treatments': 'Treatments',
+        'nav.express': 'Express Massages',
         'nav.rituals': 'Signature Rituals',
-        'nav.memberships': 'Memberships',
-        'nav.giftCards': 'Gift Cards',
-        'nav.professionals': 'Professionals',
+        'nav.offers': 'Offers & Memberships',
+        'nav.professionals': 'Pro Space',
         'nav.contact': 'Contact',
         'hero.title': 'Body Temple',
         'hero.subtitle': 'Massage & Spa',
@@ -78,21 +75,16 @@ export default function HomePage() {
         'hero.description': 'Discover luxury treatments in our 157 m² space dedicated to wellness and serenity.',
         'booking.cta': 'Book Now',
         'booking.byTreatment': 'Book by Treatment',
-        'booking.byTime': 'Book by Time',
+        'booking.byTime': 'Book by Time Slot',
         'booking.giftCard': 'Gift Card',
-        'treatments.title': 'Our Treatments',
-        'treatments.massage': 'Massages',
-        'treatments.facial': 'Facials',
-        'treatments.signature': 'Signature Treatments',
-        'treatments.express': 'Express Treatments',
+        'treatments.title': 'Classic & Therapeutic Massages',
+        'express.title': 'Express Massages & Beauty Care',
         'rituals.title': 'Signature Rituals',
-        'rituals.subtitle': 'Luxury experiences tailored for you',
-        'memberships.title': 'Memberships',
-        'memberships.subtitle': 'Enjoy regular treatments with our advantageous packages',
+        'rituals.subtitle': 'Exclusive VIP experiences in our marble room',
+        'offers.title': 'Offers & Memberships',
+        'offers.subtitle': 'Advantageous packages for regular treatments',
         'professionals.title': 'Professional Space',
-        'professionals.subtitle': 'Cabin rental for external therapists',
-        'about.title': 'About',
-        'about.subtitle': 'Our wellness philosophy',
+        'professionals.subtitle': 'Premium memberships for certified therapists',
         'contact.title': 'Contact',
         'footer.rights': 'All rights reserved',
       }
@@ -103,192 +95,201 @@ export default function HomePage() {
 
   // Load data on component mount
   useEffect(() => {
-    loadTreatments()
+    loadClassicTreatments()
+    loadExpressTreatments()
     loadRituals()
     loadMemberships()
+    loadOffers()
   }, [currentLanguage])
 
-  const loadTreatments = async () => {
-    try {
-      const response = await fetch('/api/treatments')
-      if (response.ok) {
-        const data = await response.json()
-        setTreatments(data.slice(0, 12)) // Show more treatments
-      }
-    } catch (err) {
-      console.error('Error loading treatments:', err)
-    }
-    
-    // VRAIS SERVICES BODY TEMPLE - COMPLETS
-    setTreatments([
-      // MASSAGES CLASSIQUES & THÉRAPEUTIQUES
+  const loadClassicTreatments = () => {
+    // MASSAGES CLASSIQUES & THÉRAPEUTIQUES
+    setClassicTreatments([
       {
         id: 1,
         name: currentLanguage === 'fr' ? 'Massage Relaxation' : 'Relaxation Massage',
-        description: currentLanguage === 'fr' ? 'Massage complet du corps pour une relaxation profonde' : 'Full body massage for deep relaxation',
+        description: currentLanguage === 'fr' ? 'Massage complet du corps pour une détente profonde et durable' : 'Full body massage for deep and lasting relaxation',
         durations: [{ duration: 60, price: 120 }],
-        category: 'classique',
         image: images.spa1
       },
       {
         id: 2,
         name: currentLanguage === 'fr' ? 'Massage Relaxation Duo' : 'Couples Relaxation Massage',
-        description: currentLanguage === 'fr' ? 'Expérience relaxante à partager dans notre salle double' : 'Relaxing experience to share in our double room',
+        description: currentLanguage === 'fr' ? 'Expérience relaxante à partager dans notre salle double premium' : 'Relaxing experience to share in our premium double room',
         durations: [{ duration: 60, price: 220 }],
-        category: 'classique',
         image: images.spa2
       },
       {
         id: 3,
         name: currentLanguage === 'fr' ? 'Massage Oriental' : 'Oriental Massage',
-        description: currentLanguage === 'fr' ? 'Savon noir, hammam et étirements traditionnels' : 'Black soap, hammam and traditional stretching',
+        description: currentLanguage === 'fr' ? 'Rituel ancestral avec savon noir et techniques orientales, purifiant et profondément relaxant' : 'Ancestral ritual with black soap and oriental techniques, purifying and deeply relaxing',
         durations: [{ duration: 60, price: 140 }],
-        category: 'therapeutique',
         image: images.spa3
       },
       {
         id: 4,
         name: currentLanguage === 'fr' ? 'Massage Balinais' : 'Balinese Massage',
-        description: currentLanguage === 'fr' ? 'Pressions douces, huiles chaudes et étirements balinais' : 'Gentle pressure, warm oils and Balinese stretching',
+        description: currentLanguage === 'fr' ? 'Pressions douces, huiles chaudes et étirements selon la tradition balinaise' : 'Gentle pressure, warm oils and stretching according to Balinese tradition',
         durations: [{ duration: 90, price: 180 }],
-        category: 'therapeutique',
         image: images.spa4
       },
       {
         id: 5,
         name: currentLanguage === 'fr' ? 'Massage Thaï Traditionnel' : 'Traditional Thai Massage',
-        description: currentLanguage === 'fr' ? 'Techniques ancestrales thaïlandaises authentiques' : 'Authentic traditional Thai techniques',
+        description: currentLanguage === 'fr' ? 'Techniques ancestrales thaïlandaises authentiques avec étirements et pressions' : 'Authentic traditional Thai techniques with stretching and pressure',
         durations: [{ duration: 90, price: 180 }],
-        category: 'therapeutique',
         image: images.spa1
       },
       {
         id: 6,
         name: currentLanguage === 'fr' ? 'Massage Japonais Shiatsu' : 'Japanese Shiatsu Massage',
-        description: currentLanguage === 'fr' ? 'Pressions ciblées selon la médecine traditionnelle japonaise' : 'Targeted pressure according to traditional Japanese medicine',
+        description: currentLanguage === 'fr' ? 'Pressions ciblées selon la médecine traditionnelle japonaise pour rééquilibrer l\'énergie' : 'Targeted pressure according to traditional Japanese medicine to rebalance energy',
         durations: [{ duration: 60, price: 150 }],
-        category: 'therapeutique',
         image: images.spa2
       },
       {
         id: 7,
-        name: currentLanguage === 'fr' ? 'Massage aux Ventouses' : 'Cupping Massage',
-        description: currentLanguage === 'fr' ? 'Thérapie par ventouses pour détoxification profonde' : 'Cupping therapy for deep detoxification',
-        durations: [{ duration: 45, price: 130 }],
-        category: 'therapeutique',
+        name: currentLanguage === 'fr' ? 'Massage Sportif' : 'Sports Massage',
+        description: currentLanguage === 'fr' ? 'Récupération musculaire et amélioration des performances sportives' : 'Muscle recovery and sports performance enhancement',
+        durations: [{ duration: 60, price: 140 }],
         image: images.spa3
       },
       {
         id: 8,
-        name: currentLanguage === 'fr' ? 'Massage Sportif' : 'Sports Massage',
-        description: currentLanguage === 'fr' ? 'Récupération musculaire et performance sportive' : 'Muscle recovery and sports performance',
-        durations: [{ duration: 60, price: 140 }],
-        category: 'therapeutique',
-        image: images.spa4
-      },
-      // SOINS EXPRESS & BEAUTÉ
-      {
-        id: 9,
-        name: currentLanguage === 'fr' ? 'Massage Express Épaules' : 'Express Shoulder Massage',
-        description: currentLanguage === 'fr' ? 'Détente ciblée épaules et nuque' : 'Targeted shoulder and neck relaxation',
-        durations: [{ duration: 20, price: 60 }],
-        category: 'express',
-        image: images.spa1
-      },
-      {
-        id: 10,
-        name: currentLanguage === 'fr' ? 'Massage Express Dos' : 'Express Back Massage',
-        description: currentLanguage === 'fr' ? 'Soin rapide et efficace du dos' : 'Quick and effective back treatment',
-        durations: [{ duration: 30, price: 80 }],
-        category: 'express',
-        image: images.spa2
-      },
-      {
-        id: 11,
-        name: currentLanguage === 'fr' ? 'Soin des Mains' : 'Hand Care',
-        description: currentLanguage === 'fr' ? 'Manucure express et soin hydratant' : 'Express manicure and moisturizing treatment',
-        durations: [{ duration: 30, price: 70 }],
-        category: 'beaute',
-        image: images.spa3
-      },
-      {
-        id: 12,
-        name: currentLanguage === 'fr' ? 'Soin Complet Mains & Pieds' : 'Complete Hand & Foot Care',
-        description: currentLanguage === 'fr' ? 'Manucure et pédicure complètes' : 'Complete manicure and pedicure',
-        durations: [{ duration: 60, price: 140 }],
-        category: 'beaute',
+        name: currentLanguage === 'fr' ? 'Massage aux Ventouses' : 'Cupping Massage',
+        description: currentLanguage === 'fr' ? 'Thérapie par ventouses pour détoxification profonde et circulation sanguine' : 'Cupping therapy for deep detoxification and blood circulation',
+        durations: [{ duration: 45, price: 130 }],
         image: images.spa4
       }
     ])
   }
 
-  const loadRituals = async () => {
-    try {
-      const response = await fetch('/api/rituals')
-      if (response.ok) {
-        const data = await response.json()
-        setRituals(data)
+  const loadExpressTreatments = () => {
+    // MASSAGES EXPRESS & SOINS BEAUTÉ
+    setExpressTreatments([
+      {
+        id: 9,
+        name: currentLanguage === 'fr' ? 'Massage Express Épaules & Nuque' : 'Express Shoulder & Neck Massage',
+        description: currentLanguage === 'fr' ? 'Détente ciblée pour soulager tensions et stress du quotidien' : 'Targeted relaxation to relieve daily tension and stress',
+        durations: [{ duration: 20, price: 60 }, { duration: 30, price: 80 }],
+        image: images.spa1
+      },
+      {
+        id: 10,
+        name: currentLanguage === 'fr' ? 'Massage Express Dos' : 'Express Back Massage',
+        description: currentLanguage === 'fr' ? 'Soin rapide et efficace pour détendre le dos et les lombaires' : 'Quick and effective treatment to relax back and lower back',
+        durations: [{ duration: 30, price: 80 }],
+        image: images.spa2
+      },
+      {
+        id: 11,
+        name: currentLanguage === 'fr' ? 'Soin Visage Express' : 'Express Facial Care',
+        description: currentLanguage === 'fr' ? 'Nettoyage et hydratation express pour un éclat immédiat' : 'Express cleansing and hydration for immediate radiance',
+        durations: [{ duration: 30, price: 80 }],
+        image: images.spa3
+      },
+      {
+        id: 12,
+        name: currentLanguage === 'fr' ? 'Soin des Mains' : 'Hand Care',
+        description: currentLanguage === 'fr' ? 'Manucure express et soin hydratant pour des mains parfaites' : 'Express manicure and moisturizing treatment for perfect hands',
+        durations: [{ duration: 30, price: 70 }],
+        image: images.spa4
+      },
+      {
+        id: 13,
+        name: currentLanguage === 'fr' ? 'Soin des Pieds' : 'Foot Care',
+        description: currentLanguage === 'fr' ? 'Pédicure express et soin réparateur pour des pieds sublimés' : 'Express pedicure and restorative treatment for beautiful feet',
+        durations: [{ duration: 30, price: 80 }],
+        image: images.spa1
+      },
+      {
+        id: 14,
+        name: currentLanguage === 'fr' ? 'Combo Mains & Pieds' : 'Hands & Feet Combo',
+        description: currentLanguage === 'fr' ? 'Soin complet mains et pieds pour une beauté totale' : 'Complete hand and foot treatment for total beauty',
+        durations: [{ duration: 60, price: 140 }],
+        image: images.spa2
       }
-    } catch (err) {
-      console.error('Error loading rituals:', err)
-      // Fallback to sample data
-      setRituals([
-        {
-          id: 1,
-          name: currentLanguage === 'fr' ? 'Rituel Royal' : 'Royal Ritual',
-          description: currentLanguage === 'fr' ? 'Sauna privé + Massage 90min + Soins complémentaires' : 'Private sauna + 90min Massage + Complementary treatments',
-          totalDuration: 150,
-          totalPrice: 280,
-          image: images.hero
-        },
-        {
-          id: 2,
-          name: currentLanguage === 'fr' ? 'Rituel Détente' : 'Relaxation Ritual',
-          description: currentLanguage === 'fr' ? 'Soin complet adapté à vos besoins' : 'Complete treatment adapted to your needs',
-          totalDuration: 120,
-          totalPrice: 220,
-          image: images.spa1
-        }
-      ])
-    }
+    ])
   }
 
-  const loadMemberships = async () => {
-    try {
-      const response = await fetch('/api/memberships')
-      if (response.ok) {
-        const data = await response.json()
-        setMemberships(data)
-      }
-    } catch (err) {
-      console.error('Error loading memberships:', err)
-    }
-    
-    // ABONNEMENTS & OFFRES SPÉCIALES BODY TEMPLE
-    setMemberships([
+  const loadRituals = () => {
+    // RITUELS SIGNATURE VIP AVEC DESCRIPTIONS ÉLÉGANTES
+    setRituals([
       {
         id: 1,
-        name: currentLanguage === 'fr' ? 'Carte 10 Séances' : '10 Sessions Card',
-        description: currentLanguage === 'fr' ? 'Massage relaxation - Économisez CHF 100' : 'Relaxation massage - Save CHF 100',
+        name: currentLanguage === 'fr' ? 'Rituel Émeraude' : 'Emerald Ritual',
+        description: currentLanguage === 'fr' ? 'Expérience complète dans la salle VIP en marbre, avec sauna bio et massage exclusif, accompagné d\'un rituel au savon noir et d\'une cérémonie du thé persan' : 'Complete experience in the marble VIP room, with bio sauna and exclusive massage, accompanied by a black soap ritual and Persian tea ceremony',
+        totalDuration: 120,
+        totalPrice: 350,
+        image: images.hero,
+        includes: ['Sauna bio 30min', 'Massage relaxant 60min', 'Savon noir & gommage', 'Cérémonie du thé persan']
+      },
+      {
+        id: 2,
+        name: currentLanguage === 'fr' ? 'Rituel Or' : 'Gold Ritual',
+        description: currentLanguage === 'fr' ? 'Forfait prestige combinant sauna bio, massage relaxant et soins personnalisés pour une détente absolue' : 'Prestige package combining bio sauna, relaxing massage and personalized treatments for absolute relaxation',
+        totalDuration: 90,
+        totalPrice: 280,
+        image: images.spa1,
+        includes: ['Sauna bio 20min', 'Massage oriental 60min', 'Gommage savon noir', 'Thé & collations']
+      },
+      {
+        id: 3,
+        name: currentLanguage === 'fr' ? 'Rituel Prestige' : 'Prestige Ritual',
+        description: currentLanguage === 'fr' ? 'Expérience ultime pour deux personnes, incluant hammam, massage duo et cérémonie multisensorielle dans notre VIP room' : 'Ultimate experience for two people, including hammam, couples massage and multisensory ceremony in our VIP room',
+        totalDuration: 150,
+        totalPrice: 450,
+        image: images.spa2,
+        includes: ['Hammam marbre 30min', 'Massage duo 90min', 'Cérémonie multisensorielle', 'Espace lounge VIP']
+      }
+    ])
+  }
+
+  const loadOffers = () => {
+    // OFFRES & ABONNEMENTS COMPLETS
+    setOffers([
+      // ABONNEMENTS SÉANCES
+      {
+        id: 1,
+        type: 'seances',
+        name: currentLanguage === 'fr' ? 'Pack Sérénité' : 'Serenity Pack',
+        description: currentLanguage === 'fr' ? '10 séances massage relaxation' : '10 relaxation massage sessions',
         price: 1100,
         originalPrice: 1200,
+        savings: 100,
         benefits: currentLanguage === 'fr' ? 
           ['10 massages relaxation 60min', 'Validité 12 mois', 'Réservation prioritaire', 'Économie CHF 100'] : 
           ['10 relaxation massages 60min', 'Valid 12 months', 'Priority booking', 'Save CHF 100']
       },
       {
         id: 2,
-        name: currentLanguage === 'fr' ? 'Carte 20 Séances Mixte' : '20 Mixed Sessions Card',
-        description: currentLanguage === 'fr' ? 'Tous types de massages - Économisez CHF 400' : 'All types of massages - Save CHF 400',
+        type: 'seances',
+        name: currentLanguage === 'fr' ? 'Pack Vitalité' : 'Vitality Pack',
+        description: currentLanguage === 'fr' ? '20 séances massage mixte' : '20 mixed massage sessions',
         price: 2000,
         originalPrice: 2400,
+        savings: 400,
         benefits: currentLanguage === 'fr' ? 
           ['20 massages au choix', 'Validité 18 mois', 'Accès rituels réduits', 'Économie CHF 400'] : 
           ['20 massages of choice', 'Valid 18 months', 'Reduced ritual access', 'Save CHF 400']
       },
       {
         id: 3,
-        name: currentLanguage === 'fr' ? 'Formule Duo Mensuelle' : 'Monthly Couples Formula',
+        type: 'seances',
+        name: currentLanguage === 'fr' ? 'Pack Évasion' : 'Escape Pack',
+        description: currentLanguage === 'fr' ? '30 séances tous services' : '30 sessions all services',
+        price: 2800,
+        originalPrice: 3600,
+        savings: 800,
+        benefits: currentLanguage === 'fr' ? 
+          ['30 séances tous soins', 'Validité 24 mois', 'Rituels inclus', 'Économie CHF 800'] : 
+          ['30 sessions all treatments', 'Valid 24 months', 'Rituals included', 'Save CHF 800']
+      },
+      // OFFRES MENSUELLES
+      {
+        id: 4,
+        type: 'monthly',
+        name: currentLanguage === 'fr' ? 'Duo Détente' : 'Couples Relaxation',
         description: currentLanguage === 'fr' ? '1 massage couple par mois' : '1 couples massage per month',
         price: 200,
         benefits: currentLanguage === 'fr' ? 
@@ -296,29 +297,103 @@ export default function HomePage() {
           ['1 couples massage/month', 'Premium double room', 'Flexible booking', '6 month commitment']
       },
       {
-        id: 4,
+        id: 5,
+        type: 'monthly',
         name: currentLanguage === 'fr' ? 'Express Illimité' : 'Unlimited Express',
-        description: currentLanguage === 'fr' ? 'Massages express 20-30min illimités' : 'Unlimited 20-30min express massages',
+        description: currentLanguage === 'fr' ? 'Massages express 20min illimités' : 'Unlimited 20min express massages',
         price: 390,
         benefits: currentLanguage === 'fr' ? 
-          ['Accès illimité 3x/semaine', 'Massages 20-30min', 'Parfait pour busy lifestyle', 'Engagement 3 mois'] : 
-          ['Unlimited access 3x/week', '20-30min massages', 'Perfect for busy lifestyle', '3 month commitment']
+          ['Accès illimité 3x/semaine', 'Massages 20-30min', 'Parfait busy lifestyle', 'Engagement 3 mois'] : 
+          ['Unlimited access 3x/week', '20-30min massages', 'Perfect busy lifestyle', '3 month commitment']
+      },
+      // CARTES & PROMOTIONS
+      {
+        id: 6,
+        type: 'gift',
+        name: currentLanguage === 'fr' ? 'Carte Cadeau Libre' : 'Open Gift Card',
+        description: currentLanguage === 'fr' ? 'Montant libre à définir' : 'Free amount to define',
+        price: null,
+        benefits: currentLanguage === 'fr' ? 
+          ['Montant au choix', 'Validité 24 mois', 'Tous services inclus', 'Coffret premium'] : 
+          ['Amount of choice', 'Valid 24 months', 'All services included', 'Premium box']
+      },
+      {
+        id: 7,
+        type: 'gift',
+        name: currentLanguage === 'fr' ? 'Carte Premium Or' : 'Premium Gold Card',
+        description: currentLanguage === 'fr' ? 'Carte cadeau prestige' : 'Prestige gift card',
+        price: 500,
+        benefits: currentLanguage === 'fr' ? 
+          ['CHF 500 de crédit', 'Coffret luxury', 'Livraison offerte', 'Message personnalisé'] : 
+          ['CHF 500 credit', 'Luxury box', 'Free delivery', 'Personalized message']
+      },
+      {
+        id: 8,
+        type: 'gift',
+        name: currentLanguage === 'fr' ? 'Carte Premium Émeraude' : 'Premium Emerald Card',
+        description: currentLanguage === 'fr' ? 'Carte cadeau VIP exclusive' : 'Exclusive VIP gift card',
+        price: 1000,
+        benefits: currentLanguage === 'fr' ? 
+          ['CHF 1\'000 de crédit', 'Accès rituels VIP', 'Coffret collector', 'Service conciergerie'] : 
+          ['CHF 1,000 credit', 'VIP ritual access', 'Collector box', 'Concierge service']
       }
     ])
   }
 
-  const openBookingModal = (type, treatmentId = null) => {
+  const loadMemberships = () => {
+    // ADHÉSIONS PROFESSIONNELLES UNIQUEMENT
+    setMemberships([
+      {
+        id: 1,
+        name: currentLanguage === 'fr' ? 'Adhésion Argent Pro' : 'Silver Pro Membership',
+        description: currentLanguage === 'fr' ? 'Location flexible par heure' : 'Flexible hourly rental',
+        price: 280,
+        benefits: currentLanguage === 'fr' ? 
+          ['Location max 10h/mois', 'Accès cabines standard', 'Support technique', 'Validation Body Temple'] : 
+          ['Max 10h/month rental', 'Standard cabin access', 'Technical support', 'Body Temple validation']
+      },
+      {
+        id: 2,
+        name: currentLanguage === 'fr' ? 'Adhésion Or Pro' : 'Gold Pro Membership',
+        description: currentLanguage === 'fr' ? 'Créneaux réservés hebdomadaires' : 'Weekly reserved slots',
+        price: 450,
+        benefits: currentLanguage === 'fr' ? 
+          ['Accès illimité cabines premium', 'Fiche profil sur notre site', 'Marketing Body Temple', 'Réseau exclusif'] : 
+          ['Unlimited premium cabin access', 'Profile on our site', 'Body Temple marketing', 'Exclusive network'],
+        popular: true
+      },
+      {
+        id: 3,
+        name: currentLanguage === 'fr' ? 'Adhésion Émeraude Pro' : 'Emerald Pro Membership',
+        description: currentLanguage === 'fr' ? 'Forfait mensuel VIP avec visibilité accrue' : 'VIP monthly package with increased visibility',
+        price: 680,
+        benefits: currentLanguage === 'fr' ? 
+          ['Accès illimité + cabines VIP', 'Co-création rituels signature', 'Visibilité Instagram & newsletter', 'Events exclusifs'] : 
+          ['Unlimited access + VIP cabins', 'Co-created signature rituals', 'Instagram & newsletter visibility', 'Exclusive events']
+      }
+    ])
+  }
+
+  const openBookingModal = (type, treatmentId = null, ritualId = null) => {
     setBookingType(type)
     setBookingModalOpen(true)
     
-    // Présélectionner le soin si un ID est fourni
+    // Présélectionner le soin ou rituel si un ID est fourni
     if (treatmentId && type === 'treatment') {
-      const selectedTreat = treatments.find(t => t.id === treatmentId)
+      const selectedTreat = [...classicTreatments, ...expressTreatments].find(t => t.id === treatmentId)
       if (selectedTreat) {
-        // Passer le soin présélectionné au modal
         setTimeout(() => {
           window.dispatchEvent(new CustomEvent('preselectTreatment', { 
             detail: { treatment: selectedTreat } 
+          }))
+        }, 100)
+      }
+    } else if (ritualId && type === 'ritual') {
+      const selectedRitual = rituals.find(r => r.id === ritualId)
+      if (selectedRitual) {
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('preselectRitual', { 
+            detail: { ritual: selectedRitual } 
           }))
         }, 100)
       }
@@ -327,7 +402,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen luxury-spa-bg">
-      {/* NAVIGATION AVEC BODY TEMPLE LISIBLE */}
+      {/* NAVIGATION AVEC BODY TEMPLE + MASSAGE & SPA LISIBLES */}
       <nav className="nav-luxury">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
@@ -348,11 +423,12 @@ export default function HomePage() {
               </div>
             </div>
             
-            {/* Desktop Navigation - Lisibilité avec soulignement */}
+            {/* Desktop Navigation - Menu Clair */}
             <div className="hidden lg:flex items-center space-x-6">
               <a href="#treatments" className="nav-link tracking-wide text-sm">{t('nav.treatments')}</a>
+              <a href="#express" className="nav-link tracking-wide text-sm">{t('nav.express')}</a>
               <a href="#rituals" className="nav-link tracking-wide text-sm">{t('nav.rituals')}</a>
-              <a href="#memberships" className="nav-link tracking-wide text-sm">{t('nav.memberships')}</a>
+              <a href="#offers" className="nav-link tracking-wide text-sm">{t('nav.offers')}</a>
               <a href="#professionals" className="nav-link tracking-wide text-sm">{t('nav.professionals')}</a>
               <a href="#contact" className="nav-link tracking-wide text-sm">{t('nav.contact')}</a>
             </div>
@@ -389,8 +465,9 @@ export default function HomePage() {
             <div className="lg:hidden mt-4 pb-4 border-t border-gold-prestige/20 pt-4">
               <div className="flex flex-col space-y-3">
                 <a href="#treatments" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.treatments')}</a>
+                <a href="#express" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.express')}</a>
                 <a href="#rituals" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.rituals')}</a>
-                <a href="#memberships" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.memberships')}</a>
+                <a href="#offers" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.offers')}</a>
                 <a href="#professionals" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.professionals')}</a>
                 <a href="#contact" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.contact')}</a>
               </div>
@@ -399,7 +476,7 @@ export default function HomePage() {
         </div>
       </nav>
 
-      {/* HERO SECTION - MOBILE-FIRST LUXURY */}
+      {/* HERO SECTION - TITRES RAPPROCHÉS */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         <div className="hero-luxury absolute inset-0 z-10"></div>
         <img 
@@ -464,17 +541,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* TREATMENTS SECTION - LUXURY CARDS */}
-      <section id="treatments" className="py-12 md:py-20 bg-elegant-black">
+      {/* MASSAGES CLASSIQUES & THÉRAPEUTIQUES */}
+      <section id="treatments" className="py-12 md:py-20 bg-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
             <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('treatments.title')}</h2>
             <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold-prestige to-emerald-rich mx-auto"></div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {treatments.map(treatment => (
-              <Card key={treatment.id} className="card-luxury overflow-hidden flex flex-col">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+            {classicTreatments.map(treatment => (
+              <Card key={treatment.id} className="card-luxury card-aligned overflow-hidden">
                 <div className="aspect-video relative">
                   <img 
                     src={treatment.image || images.spa1} 
@@ -482,11 +559,11 @@ export default function HomePage() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <CardContent className="p-4 md:p-6 flex flex-col flex-1">
+                <CardContent className="p-4 md:p-6 card-body">
                   <CardTitle className="text-lg md:text-xl mb-2 heading-gold">{treatment.name}</CardTitle>
-                  <CardDescription className="mb-4 text-luxury text-sm md:text-base flex-1">{treatment.description}</CardDescription>
+                  <CardDescription className="mb-4 text-luxury text-sm md:text-base">{treatment.description}</CardDescription>
                   
-                  {/* PRICING DISPLAY WITH DURATIONS - SANS BADGE CHEAP */}
+                  {/* PRICING DISPLAY ÉLÉGANT */}
                   <div className="treatment-pricing mb-4">
                     {treatment.durations?.map(d => (
                       <div key={d.duration} className="price-badge">
@@ -495,12 +572,14 @@ export default function HomePage() {
                     ))}
                   </div>
                   
-                  <Button 
-                    className="w-full btn-spa-refined text-xs mt-auto"
-                    onClick={() => openBookingModal('treatment', treatment.id)}
-                  >
-                    Réserver ce soin
-                  </Button>
+                  <div className="card-footer">
+                    <Button 
+                      className="btn w-full btn-spa-refined text-xs mt-auto"
+                      onClick={() => openBookingModal('treatment', treatment.id)}
+                    >
+                      Réserver ce soin
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
@@ -508,285 +587,282 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* RITUELS SIGNATURE - EXPÉRIENCES VIP EXCLUSIVES */}
-      <section id="rituals" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
+      {/* MASSAGES EXPRESS & SOINS BEAUTÉ */}
+      <section id="express" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
-            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">Rituels Signature</h2>
-            <p className="text-base md:text-lg text-luxury max-w-3xl mx-auto mb-6">
-              Expériences exclusives dans notre VIP room exceptionnelle avec 2 tables marbre et sauna bio privé
-            </p>
+            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">{t('express.title')}</h2>
             <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald-rich to-gold-prestige mx-auto"></div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
-            {/* RITUEL ÉMERAUDE */}
-            <Card className="card-luxury overflow-hidden">
-              <div className="aspect-[4/3] relative">
-                <img 
-                  src={images.spa1} 
-                  alt="Rituel Émeraude"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                <div className="absolute bottom-4 left-4 text-white">
-                  <Badge className="bg-emerald-rich text-ivory-warm mb-2 font-medium text-xs">VIP Room</Badge>
-                  <h3 className="text-lg md:text-xl font-luxury">Rituel Émeraude</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            {expressTreatments.map(treatment => (
+              <Card key={treatment.id} className="card-luxury card-aligned overflow-hidden">
+                <div className="aspect-video relative">
+                  <img 
+                    src={treatment.image || images.spa1} 
+                    alt={treatment.name}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-              </div>
-              <CardContent className="p-4 md:p-6">
-                <CardDescription className="mb-4 text-luxury text-sm">
-                  Duo massage synchronisé + sauna bio privé + cérémonie du thé persan dans notre VIP room
-                </CardDescription>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center text-luxury">
-                    <Clock className="h-4 w-4 mr-1" />
-                    <span className="text-sm">120 min</span>
+                <CardContent className="p-4 md:p-6 card-body">
+                  <CardTitle className="text-lg md:text-xl mb-2 heading-gold">{treatment.name}</CardTitle>
+                  <CardDescription className="mb-4 text-luxury text-sm md:text-base">{treatment.description}</CardDescription>
+                  
+                  <div className="treatment-pricing mb-4">
+                    {treatment.durations?.map(d => (
+                      <div key={d.duration} className="price-badge">
+                        {d.duration}min - CHF {d.price}
+                      </div>
+                    ))}
                   </div>
-                  <div className="text-xl font-bold heading-emerald">
-                    CHF 480
+                  
+                  <div className="card-footer">
+                    <Button 
+                      className="btn w-full btn-spa-refined text-xs mt-auto"
+                      onClick={() => openBookingModal('treatment', treatment.id)}
+                    >
+                      Réserver ce soin
+                    </Button>
                   </div>
-                </div>
-                <ul className="space-y-1 text-luxury text-xs mb-4">
-                  <li>• 2 tables marbre chauffées</li>
-                  <li>• Sauna bio exclusif 30min</li>
-                  <li>• Thé persan & collations</li>
-                </ul>
-                <Button 
-                  className="w-full btn-spa-refined-emerald text-xs"
-                  onClick={() => openBookingModal('ritual')}
-                >
-                  Réserver ce Rituel
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* RITUEL MARBRE ROYAL */}
-            <Card className="card-luxury overflow-hidden border-2 border-gold-prestige/50">
-              <div className="absolute top-4 right-4">
-                <Badge className="bg-gold-prestige text-deep-black font-medium text-xs">
-                  <Star className="h-3 w-3 mr-1" />
-                  SIGNATURE
-                </Badge>
-              </div>
-              <div className="aspect-[4/3] relative">
-                <img 
-                  src={images.hero} 
-                  alt="Rituel Marbre Royal"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                <div className="absolute bottom-4 left-4 text-white">
-                  <Badge className="bg-gold-prestige text-deep-black mb-2 font-medium text-xs">ROYAL</Badge>
-                  <h3 className="text-lg md:text-xl font-luxury">Rituel Marbre Royal</h3>
-                </div>
-              </div>
-              <CardContent className="p-4 md:p-6">
-                <CardDescription className="mb-4 text-luxury text-sm">
-                  Hammam savon noir authentique + gommage aux sels de l'Himalaya + massage relaxant royal
-                </CardDescription>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center text-luxury">
-                    <Clock className="h-4 w-4 mr-1" />
-                    <span className="text-sm">150 min</span>
-                  </div>
-                  <div className="text-xl font-bold heading-gold">
-                    CHF 620
-                  </div>
-                </div>
-                <ul className="space-y-1 text-luxury text-xs mb-4">
-                  <li>• Hammam authentique & gommage</li>
-                  <li>• Tables marbre chauffées</li>
-                  <li>• Huiles essentielles premium</li>
-                </ul>
-                <Button 
-                  className="w-full btn-spa-refined text-xs"
-                  onClick={() => openBookingModal('ritual')}
-                >
-                  Réserver ce Rituel
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* RITUEL BODY TEMPLE PRESTIGE */}
-            <Card className="card-luxury overflow-hidden">
-              <div className="aspect-[4/3] relative">
-                <img 
-                  src={images.spa2} 
-                  alt="Rituel Body Temple Prestige"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-                <div className="absolute bottom-4 left-4 text-white">
-                  <Badge className="bg-emerald-rich text-ivory-warm mb-2 font-medium text-xs">PRESTIGE</Badge>
-                  <h3 className="text-lg md:text-xl font-luxury">Body Temple Prestige</h3>
-                </div>
-              </div>
-              <CardContent className="p-4 md:p-6">
-                <CardDescription className="mb-4 text-luxury text-sm">
-                  L'expérience ultime : sauna bio + massage duo + soins visage signature + dégustation exclusive
-                </CardDescription>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center text-luxury">
-                    <Clock className="h-4 w-4 mr-1" />
-                    <span className="text-sm">180 min</span>
-                  </div>
-                  <div className="text-xl font-bold heading-gold">
-                    CHF 850
-                  </div>
-                </div>
-                <ul className="space-y-1 text-luxury text-xs mb-4">
-                  <li>• VIP room complète 3h</li>
-                  <li>• 4 soins inclus</li>
-                  <li>• Dégustation & champagne</li>
-                </ul>
-                <Button 
-                  className="w-full btn-spa-refined text-xs"
-                  onClick={() => openBookingModal('ritual')}
-                >
-                  Réserver ce Rituel
-                </Button>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ESPACE PARTENAIRES - EXCLUSIF & PREMIUM */}
-      <section id="professionals" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
+      {/* RITUELS SIGNATURE VIP - DESCRIPTIONS ÉLÉGANTES */}
+      <section id="rituals" className="py-12 md:py-20 bg-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
-            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">Espace Partenaires</h2>
-            <p className="text-base md:text-lg text-luxury max-w-3xl mx-auto mb-6">
-              Rejoignez le réseau exclusif Body Temple et proposez vos soins dans notre sanctuaire de bien-être. 
-              Adhésion premium obligatoire pour garantir l'excellence.
-            </p>
+            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">{t('rituals.title')}</h2>
+            <p className="text-base md:text-lg text-luxury max-w-3xl mx-auto mb-6">{t('rituals.subtitle')}</p>
             <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald-rich to-gold-prestige mx-auto"></div>
           </div>
           
-          {/* ADHÉSIONS PRO - ARGENT / OR / PLATINE */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
+            {rituals.map(ritual => (
+              <Card key={ritual.id} className="card-luxury card-aligned overflow-hidden">
+                <div className="aspect-[4/3] relative">
+                  <img 
+                    src={ritual.image || images.hero} 
+                    alt={ritual.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                  <div className="absolute bottom-4 left-4 text-white">
+                    <Badge className="bg-gold-prestige text-deep-black mb-2 font-medium text-xs">VIP</Badge>
+                    <h3 className="text-lg md:text-xl font-luxury">{ritual.name}</h3>
+                  </div>
+                </div>
+                <CardContent className="p-4 md:p-6 card-body">
+                  <CardDescription className="mb-4 text-luxury text-sm">{ritual.description}</CardDescription>
+                  
+                  {/* INCLUSIONS */}
+                  <ul className="space-y-1 text-luxury text-xs mb-4">
+                    {ritual.includes?.map((item, idx) => (
+                      <li key={idx} className="flex items-center">
+                        <div className="w-1.5 h-1.5 bg-gold-prestige rounded-full mr-2 flex-shrink-0"></div>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center text-luxury">
+                      <Clock className="h-4 w-4 mr-1" />
+                      <span className="text-sm">{ritual.totalDuration} min</span>
+                    </div>
+                    <div className="text-xl font-bold heading-gold">
+                      CHF {ritual.totalPrice}
+                    </div>
+                  </div>
+                  
+                  <div className="card-footer">
+                    <Button 
+                      className="btn w-full btn-spa-refined-emerald text-xs"
+                      onClick={() => openBookingModal('ritual', null, ritual.id)}
+                    >
+                      Réserver ce Rituel
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* OFFRES & ABONNEMENTS - NOUVELLE PAGE */}
+      <section id="offers" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-8 md:mb-16">
+            <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('offers.title')}</h2>
+            <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">{t('offers.subtitle')}</p>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold-prestige to-emerald-rich mx-auto"></div>
+          </div>
+          
+          {/* ABONNEMENTS SÉANCES */}
+          <div className="mb-16">
+            <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-8 text-center">Abonnements Séances</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto">
+              {offers.filter(offer => offer.type === 'seances').map((offer, index) => (
+                <Card key={offer.id} className={`card-luxury card-aligned relative ${index === 1 ? 'border-2 border-gold-prestige/50' : ''}`}>
+                  {index === 1 && (
+                    <div className="badge-populaire">
+                      <Star className="h-3 w-3 mr-1 inline" />
+                      POPULAIRE
+                    </div>
+                  )}
+                  <CardContent className="p-6 text-center card-body">
+                    <CardTitle className="text-xl heading-gold mb-2">{offer.name}</CardTitle>
+                    <CardDescription className="mb-4 text-luxury text-sm">{offer.description}</CardDescription>
+                    <div className="mb-2">
+                      <div className="text-2xl heading-gold font-bold">CHF {offer.price.toLocaleString()}</div>
+                      {offer.originalPrice && (
+                        <div className="text-sm text-luxury opacity-60 line-through">CHF {offer.originalPrice.toLocaleString()}</div>
+                      )}
+                      {offer.savings && (
+                        <div className="text-sm text-emerald-light font-medium">Économie CHF {offer.savings}</div>
+                      )}
+                    </div>
+                    <ul className="space-y-1 text-luxury text-xs mb-6">
+                      {offer.benefits?.map((benefit, idx) => (
+                        <li key={idx} className="flex items-center">
+                          <div className="w-1.5 h-1.5 bg-emerald-rich rounded-full mr-2 flex-shrink-0"></div>
+                          {benefit}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="card-footer">
+                      <Button className={`btn w-full text-xs ${index === 1 ? 'btn-spa-refined' : 'btn-spa-refined-emerald'}`}>
+                        Souscrire
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* OFFRES MENSUELLES */}
+          <div className="mb-16">
+            <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-8 text-center">Formules Mensuelles</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
+              {offers.filter(offer => offer.type === 'monthly').map(offer => (
+                <Card key={offer.id} className="card-luxury card-aligned">
+                  <CardContent className="p-6 card-body">
+                    <CardTitle className="text-xl heading-gold mb-2">{offer.name}</CardTitle>
+                    <CardDescription className="mb-4 text-luxury text-sm">{offer.description}</CardDescription>
+                    <div className="text-2xl heading-gold mb-4">CHF {offer.price}/mois</div>
+                    <ul className="space-y-2 text-luxury text-xs mb-6">
+                      {offer.benefits?.map((benefit, idx) => (
+                        <li key={idx} className="flex items-center">
+                          <div className="w-1.5 h-1.5 bg-emerald-rich rounded-full mr-2 flex-shrink-0"></div>
+                          {benefit}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="card-footer">
+                      <Button className="btn w-full btn-spa-refined-outline text-xs">
+                        S'abonner
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* CARTES CADEAUX */}
+          <div>
+            <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-8 text-center">Cartes Cadeaux</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto">
+              {offers.filter(offer => offer.type === 'gift').map(offer => (
+                <Card key={offer.id} className="card-luxury card-aligned">
+                  <CardContent className="p-6 text-center card-body">
+                    <div className="mb-4">
+                      <Gift className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
+                      <CardTitle className="text-lg heading-gold mb-2">{offer.name}</CardTitle>
+                      <CardDescription className="text-luxury text-sm">{offer.description}</CardDescription>
+                    </div>
+                    {offer.price && (
+                      <div className="text-2xl heading-gold mb-4">CHF {offer.price.toLocaleString()}</div>
+                    )}
+                    <ul className="space-y-1 text-luxury text-xs mb-6">
+                      {offer.benefits?.map((benefit, idx) => (
+                        <li key={idx} className="flex items-center">
+                          <div className="w-1.5 h-1.5 bg-gold-prestige rounded-full mr-2 flex-shrink-0"></div>
+                          {benefit}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="card-footer">
+                      <Button className="btn w-full btn-spa-refined text-xs">
+                        Acheter
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ESPACE PROFESSIONNEL - UNIQUEMENT PROS */}
+      <section id="professionals" className="py-12 md:py-20 bg-deep-black">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-8 md:mb-16">
+            <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">{t('professionals.title')}</h2>
+            <p className="text-base md:text-lg text-luxury max-w-3xl mx-auto mb-6">{t('professionals.subtitle')}</p>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald-rich to-gold-prestige mx-auto"></div>
+          </div>
+          
+          {/* ADHÉSIONS PRO UNIQUEMENT */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto mb-12">
-            {/* ADHÉSION ARGENT */}
-            <Card className="card-luxury card-aligned relative">
-              <CardContent className="p-6 text-center card-body">
-                <div className="mb-4">
-                  <Star className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
-                  <h3 className="text-xl heading-gold mb-2">Adhésion Argent</h3>
-                  <p className="text-luxury text-sm">Accès limité premium</p>
-                </div>
-                <div className="text-2xl heading-gold mb-4">CHF 280/mois</div>
-                <ul className="space-y-2 text-luxury text-xs mb-6">
-                  <li>• Location max 10h/mois</li>
-                  <li>• Accès cabines standard</li>
-                  <li>• Support technique</li>
-                  <li>• Validation Body Temple</li>
-                </ul>
-                <div className="card-footer">
-                  <Button className="btn w-full btn-spa-refined-outline text-xs">
-                    Demander l'accès
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* ADHÉSION OR - AVEC BADGE LISIBLE */}
-            <Card className="card-luxury card-aligned relative border-2 border-gold-prestige/50">
-              <div className="badge-populaire">
-                <Star className="h-3 w-3 mr-1 inline" />
-                POPULAIRE
-              </div>
-              <CardContent className="p-6 text-center card-body">
-                <div className="mb-4">
-                  <Star className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
-                  <h3 className="text-xl heading-gold mb-2">Adhésion Or</h3>
-                  <p className="text-luxury text-sm">Accès privilégié exclusif</p>
-                </div>
-                <div className="text-2xl heading-gold mb-4">CHF 450/mois</div>
-                <ul className="space-y-2 text-luxury text-xs mb-6">
-                  <li>• Accès illimité cabines premium</li>
-                  <li>• Fiche profil sur notre site</li>
-                  <li>• Accès rituels signature</li>
-                  <li>• Marketing Body Temple</li>
-                  <li>• Réseau partenaires exclusif</li>
-                </ul>
-                <div className="card-footer">
-                  <Button className="btn w-full btn-spa-refined text-xs">
-                    Rejoindre l'élite
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* ADHÉSION ÉMERAUDE */}
-            <Card className="card-luxury card-aligned relative">
-              <CardContent className="p-6 text-center card-body">
-                <div className="mb-4">
-                  <Star className="h-8 w-8 text-emerald-rich mx-auto mb-2" />
-                  <h3 className="text-xl heading-emerald mb-2">Adhésion Émeraude</h3>
-                  <p className="text-luxury text-sm">Partenariat premium exclusif</p>
-                </div>
-                <div className="text-2xl heading-emerald mb-4">CHF 680/mois</div>
-                <ul className="space-y-2 text-luxury text-xs mb-6">
-                  <li>• Accès illimité + cabines VIP</li>
-                  <li>• Co-création rituels signature</li>
-                  <li>• Visibilité Instagram & newsletter</li>
-                  <li>• Events exclusifs Body Temple</li>
-                  <li>• Facturation automatique</li>
-                </ul>
-                <div className="card-footer">
-                  <Button className="btn w-full btn-spa-refined-emerald text-xs">
-                    Partenariat VIP
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            {memberships.map((membership, index) => (
+              <Card key={membership.id} className={`card-luxury card-aligned relative ${membership.popular ? 'border-2 border-gold-prestige/50' : ''}`}>
+                {membership.popular && (
+                  <div className="badge-populaire">
+                    <Star className="h-3 w-3 mr-1 inline" />
+                    POPULAIRE
+                  </div>
+                )}
+                <CardContent className="p-6 text-center card-body">
+                  <div className="mb-4">
+                    <Star className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
+                    <h3 className="text-xl heading-gold mb-2">{membership.name}</h3>
+                    <p className="text-luxury text-sm">{membership.description}</p>
+                  </div>
+                  <div className="text-2xl heading-gold mb-4">CHF {membership.price}/mois</div>
+                  <ul className="space-y-2 text-luxury text-xs mb-6">
+                    {membership.benefits?.map((benefit, idx) => (
+                      <li key={idx} className="flex items-center">
+                        <div className="w-1.5 h-1.5 bg-emerald-rich rounded-full mr-2 flex-shrink-0"></div>
+                        {benefit}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="card-footer">
+                    <Button className={`btn w-full text-xs ${membership.popular ? 'btn-spa-refined' : 'btn-spa-refined-outline'}`}>
+                      Demander l'accès
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
-          {/* FORFAITS SUR MESURE */}
-          <div className="text-center mb-8">
-            <h3 className="text-xl md:text-2xl font-luxury heading-gold mb-4">Forfaits Sur Mesure</h3>
-            <p className="text-luxury text-sm max-w-2xl mx-auto">
-              Services intégrés exclusifs pour nos partenaires premium
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-12">
-            <Card className="card-luxury">
-              <CardContent className="p-6">
-                <h4 className="text-lg heading-gold mb-3">Pack Visibilité Premium</h4>
-                <ul className="space-y-2 text-luxury text-sm mb-4">
-                  <li>• Fiche profil détaillée sur bodytemple.com</li>
-                  <li>• Stories Instagram mensuelles</li>
-                  <li>• Inclusion newsletter (2000+ abonnés)</li>
-                  <li>• Photos professionnelles incluses</li>
-                </ul>
-                <p className="text-gold-prestige text-sm font-medium">Inclus adhésions Or & Platine</p>
-              </CardContent>
-            </Card>
-
-            <Card className="card-luxury">
-              <CardContent className="p-6">
-                <h4 className="text-lg heading-gold mb-3">Rituels Signature Co-créés</h4>
-                <ul className="space-y-2 text-luxury text-sm mb-4">
-                  <li>• Développement rituel personnalisé</li>
-                  <li>• Validation équipe Body Temple</li>
-                  <li>• Promotion sur tous nos canaux</li>
-                  <li>• Partage revenus exclusif</li>
-                </ul>
-                <p className="text-gold-prestige text-sm font-medium">Réservé adhésion Platine</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* DEMANDE D'ACCÈS EXCLUSIVE */}
+          {/* DEMANDE D'ACCÈS PRO */}
           <div className="max-w-2xl mx-auto">
             <Card className="card-luxury">
               <CardContent className="p-6 md:p-8">
                 <div className="text-center mb-6">
-                  <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-2">Demande d'Accès Exclusive</h3>
+                  <h3 className="text-xl md:text-2xl font-luxury heading-gold mb-2">Candidature Professionnelle</h3>
                   <p className="text-luxury text-sm">
-                    Candidature soumise à validation par notre équipe. 
-                    Seuls les professionnels alignés avec nos valeurs sont acceptés.
+                    Accès réservé aux thérapeutes certifiés. Candidature soumise à validation.
                   </p>
                 </div>
                 
@@ -799,7 +875,7 @@ export default function HomePage() {
                     />
                     <input 
                       type="text" 
-                      placeholder="Spécialité/Certification *"
+                      placeholder="Certification/Diplôme *"
                       className="form-field-spa text-xs"
                     />
                   </div>
@@ -808,27 +884,14 @@ export default function HomePage() {
                     placeholder="Email professionnel *"
                     className="form-field-spa w-full text-xs"
                   />
-                  <input 
-                    type="tel" 
-                    placeholder="Téléphone"
-                    className="form-field-spa w-full text-xs"
-                  />
                   <textarea 
-                    placeholder="Présentez votre approche, vos valeurs et pourquoi vous souhaitez rejoindre Body Temple *"
+                    placeholder="Présentez votre approche, vos valeurs et pourquoi rejoindre Body Temple *"
                     rows="4"
                     className="form-field-spa w-full resize-none no-scrollbar text-xs"
                   ></textarea>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <Button className="btn-spa-refined-outline text-xs">
-                      Adhésion Argent
-                    </Button>
-                    <Button className="btn-spa-refined text-xs">
-                      Adhésion Or
-                    </Button>
-                    <Button className="btn-spa-refined-emerald text-xs">
-                      Adhésion Platine
-                    </Button>
-                  </div>
+                  <Button className="w-full btn-spa-refined-emerald text-xs">
+                    Soumettre ma candidature
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -836,7 +899,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CONTACT SECTION - PALETTE CORRIGÉE */}
+      {/* CONTACT SECTION */}
       <section id="contact" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/60 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
@@ -867,7 +930,7 @@ export default function HomePage() {
                       ></iframe>
                     </div>
                     
-                    {/* LIENS TRANSPORT AVEC ADRESSE PRÉREMPLIE */}
+                    {/* LIENS TRANSPORT CORRIGÉS */}
                     <div className="flex flex-wrap gap-2">
                       <a
                         href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=Chemin%20Louis-H%C3%A9bert%202%2C%201213%20Petit-Lancy%2C%20Switzerland"
@@ -878,7 +941,7 @@ export default function HomePage() {
                         🚗 Uber
                       </a>
                       <a
-                        href="https://www.tpg.ch/fr/itineraires?to=Chemin%20Louis-H%C3%A9bert%202%2C%201213%20Petit-Lancy"
+                        href="https://www.google.com/maps/dir//Chemin+Louis-H%C3%A9bert+2,+1213+Petit-Lancy,+Switzerland"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-spa-refined-outline text-xs px-3 py-1.5 inline-flex items-center"
@@ -886,9 +949,7 @@ export default function HomePage() {
                         🚌 TPG
                       </a>
                       <a
-                        href="https://www.taxi-phone.ch/commander?destination=Chemin%20Louis-H%C3%A9bert%202%2C%201213%20Petit-Lancy"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href="tel:+41223431234"
                         className="btn-spa-refined-outline text-xs px-3 py-1.5 inline-flex items-center"
                       >
                         🚕 Taxi
@@ -993,19 +1054,19 @@ export default function HomePage() {
               <h4 className="font-medium mb-3 md:mb-4 heading-gold text-sm md:text-base">Services</h4>
               <ul className="space-y-2 text-luxury text-xs md:text-sm">
                 <li><a href="#treatments" className="hover:text-gold-prestige transition-colors">{t('nav.treatments')}</a></li>
+                <li><a href="#express" className="hover:text-gold-prestige transition-colors">{t('nav.express')}</a></li>
                 <li><a href="#rituals" className="hover:text-gold-prestige transition-colors">{t('nav.rituals')}</a></li>
-                <li><a href="#memberships" className="hover:text-gold-prestige transition-colors">{t('nav.memberships')}</a></li>
-                <li><a href="#" className="hover:text-gold-prestige transition-colors">{t('nav.giftCards')}</a></li>
+                <li><a href="#offers" className="hover:text-gold-prestige transition-colors">{t('nav.offers')}</a></li>
               </ul>
             </div>
             
             <div>
               <h4 className="font-medium mb-3 md:mb-4 heading-gold text-sm md:text-base">Informations</h4>
               <ul className="space-y-2 text-luxury text-xs md:text-sm">
-                <li><a href="#about" className="hover:text-gold-prestige transition-colors">{t('about.title')}</a></li>
                 <li><a href="#professionals" className="hover:text-gold-prestige transition-colors">{t('nav.professionals')}</a></li>
                 <li><a href="#contact" className="hover:text-gold-prestige transition-colors">{t('nav.contact')}</a></li>
                 <li><a href="#" className="hover:text-gold-prestige transition-colors">Politique de confidentialité</a></li>
+                <li><a href="#" className="hover:text-gold-prestige transition-colors">Conditions générales</a></li>
               </ul>
             </div>
             
