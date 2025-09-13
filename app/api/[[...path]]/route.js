@@ -181,21 +181,27 @@ async function handleRoute(request, { params }) {
 
     // ========== CABINS ENDPOINTS ==========
     if (route === '/cabins' && method === 'GET') {
-      const cabins = await prisma.cabin.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' }
-      })
-      
-      const localizedCabins = cabins.map(cabin => ({
-        id: cabin.id,
-        name: cabin.name,
-        description: locale === 'fr' ? cabin.descriptionFr : cabin.descriptionEn,
-        capacity: cabin.capacity,
-        amenities: cabin.amenities,
-        hourlyRate: cabin.hourlyRate ? parseFloat(cabin.hourlyRate) : null
-      }))
-      
-      return handleCORS(NextResponse.json(localizedCabins))
+      try {
+        const cabins = await prisma.cabin.findMany({
+          where: { isActive: true },
+          orderBy: { name: 'asc' }
+        })
+        
+        const localizedCabins = cabins.map(cabin => ({
+          id: cabin.id,
+          name: cabin.name,
+          description: locale === 'fr' ? cabin.descriptionFr : cabin.descriptionEn,
+          capacity: cabin.capacity,
+          amenities: cabin.amenities,
+          hourlyRate: cabin.hourlyRate ? parseFloat(cabin.hourlyRate) : null
+        }))
+        
+        return handleCORS(NextResponse.json(localizedCabins))
+      } catch (error) {
+        console.log('Database unavailable, returning fallback cabins data')
+        // Return empty array as fallback (no cabins available)
+        return handleCORS(NextResponse.json([]))
+      }
     }
 
     // ========== AVAILABILITY CHECKING ==========
