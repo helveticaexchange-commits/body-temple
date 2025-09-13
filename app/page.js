@@ -223,23 +223,23 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen luxury-spa-bg">
-      {/* MOBILE-FIRST NAVIGATION */}
+      {/* NAVIGATION AVEC BODY TEMPLE LISIBLE */}
       <nav className="nav-luxury">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            {/* Logo officiel avec nom élégant */}
+            {/* Logo avec Body Temple lisible */}
             <div className="flex items-center space-x-2 md:space-x-4">
               <img 
                 src={images.logo} 
                 alt="Body Temple Logo" 
                 className="h-12 w-12 md:h-16 md:w-16 object-contain"
               />
-              <span className="text-xl md:text-2xl font-luxury text-gold tracking-wide">
+              <span className="logo-luxury text-xl md:text-2xl tracking-wide">
                 {t('hero.title')}
               </span>
             </div>
             
-            {/* Desktop Navigation - Lisibilité Assurée */}
+            {/* Desktop Navigation - Lisibilité avec soulignement */}
             <div className="hidden lg:flex items-center space-x-6">
               <a href="#treatments" className="nav-link tracking-wide text-sm">{t('nav.treatments')}</a>
               <a href="#rituals" className="nav-link tracking-wide text-sm">{t('nav.rituals')}</a>
@@ -268,7 +268,7 @@ export default function HomePage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden text-gold p-1"
+                className="lg:hidden text-gold-prestige p-1"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </Button>
@@ -306,7 +306,7 @@ export default function HomePage() {
           </h1>
           
           {/* Sous-titre doré élégant */}
-          <p className="text-xl md:text-3xl lg:text-4xl font-luxury font-light mb-2 md:mb-4 text-gold hero-text-shadow">
+          <p className="text-xl md:text-3xl lg:text-4xl font-luxury font-light mb-2 md:mb-4 text-gold-prestige hero-text-shadow">
             {t('hero.subtitle')}
           </p>
           
@@ -322,7 +322,7 @@ export default function HomePage() {
             {t('hero.description')}
           </p>
           
-          {/* Boutons CTA - Raffinés et Plus Petits */}
+          {/* Boutons CTA - Raffinés */}
           <div className="flex flex-col sm:flex-row gap-2 md:gap-3 justify-center items-center">
             <Button 
               size="lg" 
@@ -354,11 +354,11 @@ export default function HomePage() {
       </section>
 
       {/* TREATMENTS SECTION - LUXURY CARDS */}
-      <section id="treatments" className="py-12 md:py-20 bg-black">
+      <section id="treatments" className="py-12 md:py-20 bg-elegant-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
             <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('treatments.title')}</h2>
-            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold to-emerald-light mx-auto"></div>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold-prestige to-emerald-rich mx-auto"></div>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
@@ -371,14 +371,14 @@ export default function HomePage() {
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute top-4 right-4">
-                    <Badge className="bg-emerald text-ivory text-xs">{treatment.category}</Badge>
+                    <Badge className="bg-emerald-rich text-ivory-warm text-xs">{treatment.category}</Badge>
                   </div>
                 </div>
                 <CardContent className="p-4 md:p-6">
                   <CardTitle className="text-lg md:text-xl mb-2 heading-gold">{treatment.name}</CardTitle>
                   <CardDescription className="mb-4 text-luxury text-sm md:text-base">{treatment.description}</CardDescription>
                   
-                  {/* PRICING DISPLAY WITH DURATIONS - AS REQUESTED */}
+                  {/* PRICING DISPLAY WITH DURATIONS */}
                   <div className="treatment-pricing mb-4">
                     {treatment.durations?.map(d => (
                       <div key={d.duration} className="price-badge">
@@ -401,12 +401,12 @@ export default function HomePage() {
       </section>
 
       {/* SIGNATURE RITUALS SECTION */}
-      <section id="rituals" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-black">
+      <section id="rituals" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
             <h2 className="text-2xl md:text-4xl font-luxury heading-emerald mb-4">{t('rituals.title')}</h2>
             <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">{t('rituals.subtitle')}</p>
-            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald to-gold mx-auto"></div>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-emerald-rich to-gold-prestige mx-auto"></div>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
@@ -420,7 +420,7 @@ export default function HomePage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                   <div className="absolute bottom-4 left-4 text-white">
-                    <Badge className="bg-gold text-black mb-2 font-medium text-xs">Signature</Badge>
+                    <Badge className="bg-gold-prestige text-deep-black mb-2 font-medium text-xs">Signature</Badge>
                     <h3 className="text-lg md:text-2xl font-luxury">{ritual.name}</h3>
                   </div>
                 </div>
@@ -449,20 +449,20 @@ export default function HomePage() {
       </section>
 
       {/* MEMBERSHIPS SECTION */}
-      <section id="memberships" className="py-12 md:py-20 bg-black">
+      <section id="memberships" className="py-12 md:py-20 bg-elegant-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
             <h2 className="text-2xl md:text-4xl font-luxury heading-gold mb-4">{t('memberships.title')}</h2>
             <p className="text-base md:text-lg text-luxury max-w-2xl mx-auto mb-6">{t('memberships.subtitle')}</p>
-            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold to-emerald mx-auto"></div>
+            <div className="w-16 md:w-24 h-0.5 md:h-1 bg-gradient-to-r from-gold-prestige to-emerald-rich mx-auto"></div>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
             {memberships.map((membership, index) => (
-              <Card key={membership.id} className={`card-luxury relative ${index === 1 ? 'border-2 border-gold/50' : ''}`}>
+              <Card key={membership.id} className={`card-luxury relative ${index === 1 ? 'border-2 border-gold-prestige/50' : ''}`}>
                 {index === 1 && (
                   <div className="absolute top-4 right-4">
-                    <Badge className="bg-gold text-black font-medium text-xs">
+                    <Badge className="bg-gold-prestige text-deep-black font-medium text-xs">
                       <Star className="h-3 w-3 mr-1" />
                       VIP
                     </Badge>
@@ -477,12 +477,12 @@ export default function HomePage() {
                   <ul className="space-y-3 mb-8">
                     {membership.benefits?.map((benefit, idx) => (
                       <li key={idx} className="flex items-center text-luxury text-sm md:text-base">
-                        <div className="w-2 h-2 bg-emerald rounded-full mr-3 flex-shrink-0"></div>
+                        <div className="w-2 h-2 bg-emerald-rich rounded-full mr-3 flex-shrink-0"></div>
                         {benefit}
                       </li>
                     ))}
                   </ul>
-                  <Button className={`w-full font-semibold py-3 text-sm ${index === 1 ? 'btn-luxury-primary' : 'btn-luxury-emerald'}`}>
+                  <Button className={`w-full font-semibold py-3 text-sm ${index === 1 ? 'btn-spa-refined' : 'btn-spa-refined-emerald'}`}>
                     Choisir cette Adhésion
                   </Button>
                 </CardContent>
@@ -492,7 +492,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CONTACT SECTION - PALETTE MAGNIFIQUE */}
+      {/* CONTACT SECTION - PALETTE CORRIGÉE */}
       <section id="contact" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/60 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
@@ -503,33 +503,33 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 max-w-6xl mx-auto">
             <div>
               <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-6">Informations</h3>
-              <div className="space-y-6">
-                <div className="flex items-start">
-                  <MapPin className="h-5 w-5 md:h-6 md:w-6 text-emerald-rich mr-4 mt-1 flex-shrink-0" />
+              <div className="space-y-8">
+                <div className="flex items-start contact-spacing">
+                  <MapPin className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-gold-prestige text-sm md:text-base">Adresse</p>
-                    <p className="text-luxury text-sm md:text-base">157 m² de bien-être<br />Emplacement à préciser</p>
+                    <p className="contact-label text-sm md:text-base mb-2">Adresse</p>
+                    <p className="contact-text text-sm md:text-base">157 m² de bien-être<br />Emplacement à préciser</p>
                   </div>
                 </div>
-                <div className="flex items-start">
-                  <Phone className="h-5 w-5 md:h-6 md:w-6 text-emerald-rich mr-4 mt-1 flex-shrink-0" />
+                <div className="flex items-start contact-spacing">
+                  <Phone className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-gold-prestige text-sm md:text-base">Téléphone</p>
-                    <p className="text-luxury text-sm md:text-base">+41 XX XXX XX XX</p>
+                    <p className="contact-label text-sm md:text-base mb-2">Téléphone</p>
+                    <p className="contact-text text-sm md:text-base">+41 XX XXX XX XX</p>
                   </div>
                 </div>
-                <div className="flex items-start">
-                  <Mail className="h-5 w-5 md:h-6 md:w-6 text-emerald-rich mr-4 mt-1 flex-shrink-0" />
+                <div className="flex items-start contact-spacing">
+                  <Mail className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-gold-prestige text-sm md:text-base">Email</p>
-                    <p className="text-luxury text-sm md:text-base">info@bodytemple.com</p>
+                    <p className="contact-label text-sm md:text-base mb-2">Email</p>
+                    <p className="contact-text text-sm md:text-base">info@bodytemple.com</p>
                   </div>
                 </div>
-                <div className="flex items-start">
-                  <Clock className="h-5 w-5 md:h-6 md:w-6 text-emerald-rich mr-4 mt-1 flex-shrink-0" />
+                <div className="flex items-start contact-spacing">
+                  <Clock className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-gold-prestige text-sm md:text-base">Horaires</p>
-                    <p className="text-luxury text-sm md:text-base">
+                    <p className="contact-label text-sm md:text-base mb-2">Horaires</p>
+                    <p className="contact-text text-sm md:text-base">
                       Lun-Ven: 9h00-19h00<br />
                       Sam: 9h00-17h00<br />
                       Dim: Fermé
@@ -572,7 +572,7 @@ export default function HomePage() {
                 <textarea 
                   placeholder="Message"
                   rows="4"
-                  className="form-field-spa w-full resize-none"
+                  className="form-field-spa w-full resize-none no-scrollbar"
                 ></textarea>
                 <Button className="w-full btn-spa-refined text-xs">
                   Envoyer le Message
@@ -584,7 +584,7 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-black py-8 md:py-12 border-t border-gold/20">
+      <footer className="bg-deep-black py-8 md:py-12 border-t border-gold-prestige/20">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-6 md:mb-8">
             <div className="col-span-2 md:col-span-1">
@@ -594,7 +594,7 @@ export default function HomePage() {
                   alt="Body Temple Logo" 
                   className="h-8 w-8 md:h-10 md:w-10 object-contain"
                 />
-                <span className="text-lg md:text-xl font-luxury text-gold">{t('hero.title')}</span>
+                <span className="text-lg md:text-xl font-luxury text-gold-prestige">{t('hero.title')}</span>
               </div>
               <p className="text-luxury text-xs md:text-sm">
                 {t('hero.slogan')}
@@ -602,27 +602,27 @@ export default function HomePage() {
             </div>
             
             <div>
-              <h4 className="font-medium mb-3 md:mb-4 text-gold text-sm md:text-base">Services</h4>
+              <h4 className="font-medium mb-3 md:mb-4 text-gold-prestige text-sm md:text-base">Services</h4>
               <ul className="space-y-2 text-luxury text-xs md:text-sm">
-                <li><a href="#treatments" className="hover:text-gold transition-colors">{t('nav.treatments')}</a></li>
-                <li><a href="#rituals" className="hover:text-gold transition-colors">{t('nav.rituals')}</a></li>
-                <li><a href="#memberships" className="hover:text-gold transition-colors">{t('nav.memberships')}</a></li>
-                <li><a href="#" className="hover:text-gold transition-colors">{t('nav.giftCards')}</a></li>
+                <li><a href="#treatments" className="hover:text-gold-prestige transition-colors">{t('nav.treatments')}</a></li>
+                <li><a href="#rituals" className="hover:text-gold-prestige transition-colors">{t('nav.rituals')}</a></li>
+                <li><a href="#memberships" className="hover:text-gold-prestige transition-colors">{t('nav.memberships')}</a></li>
+                <li><a href="#" className="hover:text-gold-prestige transition-colors">{t('nav.giftCards')}</a></li>
               </ul>
             </div>
             
             <div>
-              <h4 className="font-medium mb-3 md:mb-4 text-gold text-sm md:text-base">Informations</h4>
+              <h4 className="font-medium mb-3 md:mb-4 text-gold-prestige text-sm md:text-base">Informations</h4>
               <ul className="space-y-2 text-luxury text-xs md:text-sm">
-                <li><a href="#about" className="hover:text-gold transition-colors">{t('about.title')}</a></li>
-                <li><a href="#professionals" className="hover:text-gold transition-colors">{t('nav.professionals')}</a></li>
-                <li><a href="#contact" className="hover:text-gold transition-colors">{t('nav.contact')}</a></li>
-                <li><a href="#" className="hover:text-gold transition-colors">Politique de confidentialité</a></li>
+                <li><a href="#about" className="hover:text-gold-prestige transition-colors">{t('about.title')}</a></li>
+                <li><a href="#professionals" className="hover:text-gold-prestige transition-colors">{t('nav.professionals')}</a></li>
+                <li><a href="#contact" className="hover:text-gold-prestige transition-colors">{t('nav.contact')}</a></li>
+                <li><a href="#" className="hover:text-gold-prestige transition-colors">Politique de confidentialité</a></li>
               </ul>
             </div>
             
             <div>
-              <h4 className="font-medium mb-3 md:mb-4 text-gold text-sm md:text-base">Contact</h4>
+              <h4 className="font-medium mb-3 md:mb-4 text-gold-prestige text-sm md:text-base">Contact</h4>
               <div className="space-y-2 text-luxury text-xs md:text-sm">
                 <p>+41 XX XXX XX XX</p>
                 <p>info@bodytemple.com</p>
@@ -631,7 +631,7 @@ export default function HomePage() {
             </div>
           </div>
           
-          <div className="border-t border-gold/20 pt-6 md:pt-8 text-center text-luxury text-xs md:text-sm">
+          <div className="border-t border-gold-prestige/20 pt-6 md:pt-8 text-center text-luxury text-xs md:text-sm">
             <p>&copy; 2024 {t('hero.title')}. {t('footer.rights')}.</p>
           </div>
         </div>
