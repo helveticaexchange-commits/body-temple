@@ -528,12 +528,12 @@ export default function HomePage() {
               </CardContent>
             </Card>
 
-            {/* ADHÉSION PLATINE */}
+            {/* ADHÉSION ÉMERAUDE */}
             <Card className="card-luxury relative">
               <CardContent className="p-6 text-center">
                 <div className="mb-4">
                   <Star className="h-8 w-8 text-emerald-rich mx-auto mb-2" />
-                  <h3 className="text-xl heading-emerald mb-2">Adhésion Platine</h3>
+                  <h3 className="text-xl heading-emerald mb-2">Adhésion Émeraude</h3>
                   <p className="text-luxury text-sm">Partenariat premium exclusif</p>
                 </div>
                 <div className="text-2xl heading-emerald mb-4">CHF 680/mois</div>
