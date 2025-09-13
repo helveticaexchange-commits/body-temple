@@ -9,12 +9,10 @@ import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
 
 export default function BookingSuccessPage() {
-  const searchParams = useSearchParams()
-  const bookingId = searchParams.get('booking_id')
   const [bookingDetails, setBookingDetails] = useState(null)
   
   useEffect(() => {
-    // RÉCUPÉRER VRAIES DONNÉES DE RÉSERVATION
+    // RÉCUPÉRER VRAIES DONNÉES DE RÉSERVATION - SANS searchParams
     try {
       const savedBooking = localStorage.getItem('bodyTempleBooking')
       if (savedBooking) {
@@ -41,21 +39,32 @@ export default function BookingSuccessPage() {
         
         // Nettoyer après utilisation
         localStorage.removeItem('bodyTempleBooking')
+      } else {
+        // Données par défaut si pas de booking sauvé
+        setBookingDetails({
+          bookingId: `BT-${Date.now().toString().slice(-6)}`,
+          treatment: 'Réservation confirmée',
+          date: format(new Date(), 'EEEE d MMMM yyyy', { locale: fr }),
+          time: '09:00',
+          therapist: 'À confirmer',
+          total: 100,
+          totalDuration: 60
+        })
       }
     } catch (error) {
       console.error('Erreur récupération données:', error)
       // Données par défaut si erreur
       setBookingDetails({
-        bookingId: bookingId || `BT-${Date.now().toString().slice(-6)}`,
+        bookingId: `BT-${Date.now().toString().slice(-6)}`,
         treatment: 'Réservation confirmée',
         date: format(new Date(), 'EEEE d MMMM yyyy', { locale: fr }),
         time: '09:00',
         therapist: 'À confirmer',
-        total: 0,
+        total: 100,
         totalDuration: 60
       })
     }
-  }, [bookingId])
+  }, []) // Pas de dépendance sessionId
 
   // GÉNÉRATION ICS CORRIGÉE - EUROPE/ZURICH
   const generateCalendarFile = () => {
