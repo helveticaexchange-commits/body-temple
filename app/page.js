@@ -377,18 +377,21 @@ export default function HomePage() {
                 <CardContent className="p-4 md:p-6">
                   <CardTitle className="text-lg md:text-xl mb-2 heading-gold">{treatment.name}</CardTitle>
                   <CardDescription className="mb-4 text-luxury text-sm md:text-base">{treatment.description}</CardDescription>
-                  <div className="flex flex-wrap gap-2 mb-4">
+                  
+                  {/* PRICING DISPLAY WITH DURATIONS - AS REQUESTED */}
+                  <div className="treatment-pricing mb-4">
                     {treatment.durations?.map(d => (
-                      <Badge key={d.duration} variant="outline" className="text-emerald border-emerald text-xs">
+                      <div key={d.duration} className="price-badge">
                         {d.duration}min - CHF {d.price}
-                      </Badge>
+                      </div>
                     ))}
                   </div>
+                  
                   <Button 
-                    className="w-full btn-luxury-primary text-sm"
+                    className="w-full btn-luxury-thin text-sm"
                     onClick={() => openBookingModal('treatment')}
                   >
-                    Réserver
+                    Réserver ce soin
                   </Button>
                 </CardContent>
               </Card>
