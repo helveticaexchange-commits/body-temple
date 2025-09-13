@@ -220,9 +220,9 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      {/* Navigation */}
-      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200">
+    <div className="min-h-screen spa-background">
+      {/* Navigation SPA 5 ÉTOILES */}
+      <nav className="sticky top-0 z-50 nav-spa">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             {/* Logo officiel avec nom élégant */}
@@ -230,20 +230,20 @@ export default function HomePage() {
               <img 
                 src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg" 
                 alt="Body Temple Logo" 
-                className="h-14 w-14 object-contain"
+                className="h-16 w-16 object-contain"
               />
-              <span className="text-2xl font-luxury font-light text-emerald-deep tracking-wide">
+              <span className="text-3xl font-spa font-light text-gold tracking-wide">
                 {t('hero.title')}
               </span>
             </div>
             
             {/* Navigation luxury */}
             <div className="hidden md:flex items-center space-x-8">
-              <a href="#treatments" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.treatments')}</a>
-              <a href="#rituals" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.rituals')}</a>
-              <a href="#memberships" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.memberships')}</a>
-              <a href="#professionals" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.professionals')}</a>
-              <a href="#contact" className="text-charcoal hover:text-emerald transition-colors font-medium tracking-wide">{t('nav.contact')}</a>
+              <a href="#treatments" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.treatments')}</a>
+              <a href="#rituals" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.rituals')}</a>
+              <a href="#memberships" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.memberships')}</a>
+              <a href="#professionals" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.professionals')}</a>
+              <a href="#contact" className="text-ivory hover:text-gold transition-colors font-medium tracking-wide text-lg">{t('nav.contact')}</a>
             </div>
 
             {/* Boutons avec design luxury */}
@@ -252,12 +252,12 @@ export default function HomePage() {
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="text-sm font-medium text-charcoal hover:text-emerald transition-colors"
+                className="text-ivory hover:text-gold transition-colors font-medium"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
               <Button 
-                className="btn-luxury-primary shadow-lg"
+                className="btn-spa-gold"
                 onClick={() => openBookingModal('treatment')}
               >
                 {t('booking.cta')}
