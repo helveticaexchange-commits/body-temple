@@ -216,9 +216,22 @@ export default function HomePage() {
     }
   }
 
-  const openBookingModal = (type) => {
+  const openBookingModal = (type, treatmentId = null) => {
     setBookingType(type)
     setBookingModalOpen(true)
+    
+    // Présélectionner le soin si un ID est fourni
+    if (treatmentId && type === 'treatment') {
+      const selectedTreat = treatments.find(t => t.id === treatmentId)
+      if (selectedTreat) {
+        // Passer le soin présélectionné au modal
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('preselectTreatment', { 
+            detail: { treatment: selectedTreat } 
+          }))
+        }, 100)
+      }
+    }
   }
 
   return (
