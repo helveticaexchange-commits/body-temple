@@ -34,6 +34,10 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     notes: ''
   })
 
+  // Member data for autofill
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [memberData, setMemberData] = useState(null)
+
   // Données du spa
   const [treatments, setTreatments] = useState([])
   const [availableSlots, setAvailableSlots] = useState([])
@@ -47,6 +51,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       loadTreatments()
       loadTherapists()
       loadAddons()
+      checkMembershipStatus() // Check if user is logged in
     }
   }, [isOpen])
 
@@ -70,12 +75,40 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     setLoading(false)
   }
 
+  // Check membership status and autofill
+  const checkMembershipStatus = () => {
+    // Simulate checking membership status
+    // In production, this would check authentication state
+    const mockMember = {
+      firstName: 'Marie',
+      lastName: 'Dubois',
+      email: 'marie.dubois@example.com',
+      phone: '+41 79 123 45 67'
+    }
+    
+    // For demo: 50% chance user is logged in as member
+    const isMember = Math.random() > 0.5
+    setIsLoggedIn(isMember)
+    
+    if (isMember) {
+      setMemberData(mockMember)
+      setCustomerInfo({
+        firstName: mockMember.firstName,
+        lastName: mockMember.lastName,
+        email: mockMember.email,
+        phone: mockMember.phone,
+        notes: ''
+      })
+    }
+  }
+
   // Traductions
   const t = (key) => {
     const translations = {
       fr: {
         'booking.title': 'Réservation',
         'booking.subtitle': 'Un moment d\'exception vous attend',
+        'booking.member.welcome': 'Bon retour, {name}!',
         'booking.step1': 'Soin',
         'booking.step2': 'Date', 
         'booking.step3': 'Thérapeute',
@@ -100,6 +133,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         'form.email': 'Email',
         'form.phone': 'Téléphone',
         'form.notes': 'Notes spéciales',
+        'form.autofilled': 'Prérempli automatiquement',
         'treatment.min': 'min',
         'treatment.chf': 'CHF',
         'time.noSlots': 'Aucun créneau disponible',
@@ -117,6 +151,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       en: {
         'booking.title': 'Booking',
         'booking.subtitle': 'An exceptional moment awaits you',
+        'booking.member.welcome': 'Welcome back, {name}!',
         'booking.step1': 'Treatment',
         'booking.step2': 'Date',
         'booking.step3': 'Therapist', 
@@ -141,6 +176,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         'form.email': 'Email',
         'form.phone': 'Phone',
         'form.notes': 'Special notes',
+        'form.autofilled': 'Auto-filled',
         'treatment.min': 'min',
         'treatment.chf': 'CHF',
         'time.noSlots': 'No available slots',
@@ -389,6 +425,13 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     setLoading(true)
     
     try {
+      // Validation
+      if (!customerInfo.firstName || !customerInfo.lastName || !customerInfo.email) {
+        setError('Veuillez remplir tous les champs obligatoires')
+        setLoading(false)
+        return
+      }
+      
       // Simulation booking
       await new Promise(resolve => setTimeout(resolve, 2000))
       
@@ -451,24 +494,37 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogOverlay className="fixed inset-0 bg-elegant-black/90 backdrop-blur-sm z-[9998]" />
+      <DialogOverlay className="fixed inset-0 bg-deep-black/90 backdrop-blur-sm z-[9998]" />
       <DialogContent className="modal-luxury z-[9999]">
         <div className="modal-content">
-          {/* HEADER - REFINED */}
-          <DialogHeader className="text-center py-3 md:py-4 border-b border-gold/15 px-3 md:px-4">
+          {/* HEADER AVEC LOGO BODY TEMPLE - INTÉGRÉ */}
+          <DialogHeader className="text-center py-3 md:py-4 border-b border-gold-prestige/20 px-3 md:px-4">
             <button 
               onClick={onClose}
-              className="absolute top-2 right-2 md:top-3 md:right-3 text-gold hover:text-gold-light transition-colors z-10"
+              className="absolute top-2 right-2 md:top-3 md:right-3 text-gold-prestige hover:text-gold-soft transition-colors z-10"
             >
               <X className="h-4 w-4 md:h-5 md:w-5" />
             </button>
-            <DialogTitle className="text-lg md:text-xl lg:text-2xl heading-gold flex items-center justify-center gap-2">
-              <Sparkles className="h-4 w-4 md:h-5 md:w-5 text-gold" />
-              {t('booking.title')}
-              <Sparkles className="h-4 w-4 md:h-5 md:w-5 text-gold" />
-            </DialogTitle>
-            <DialogDescription className="text-luxury text-xs md:text-sm mt-1">
-              {t('booking.subtitle')}
+            
+            {/* LOGO BODY TEMPLE DANS L'EN-TÊTE */}
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <img 
+                src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg" 
+                alt="Body Temple Logo" 
+                className="h-8 w-8 md:h-10 md:w-10 object-contain"
+              />
+              <DialogTitle className="text-lg md:text-xl lg:text-2xl heading-gold flex items-center gap-1">
+                <Sparkles className="h-4 w-4 md:h-5 md:w-5 text-gold-prestige" />
+                {t('booking.title')}
+                <Sparkles className="h-4 w-4 md:h-5 md:w-5 text-gold-prestige" />
+              </DialogTitle>
+            </div>
+            
+            <DialogDescription className="text-luxury text-xs md:text-sm">
+              {isLoggedIn && memberData ? 
+                t('booking.member.welcome').replace('{name}', memberData.firstName) : 
+                t('booking.subtitle')
+              }
             </DialogDescription>
           </DialogHeader>
 
@@ -504,10 +560,10 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
             </div>
           </div>
 
-          {/* CONTENU PRINCIPAL - REFINED SPACING */}
+          {/* CONTENU PRINCIPAL - AVEC PADDING-BOTTOM POUR ÉVITER CHEVAUCHEMENT */}
           <div className="booking-content luxury-scroll">
             {error && (
-              <div className="bg-red-900/20 border border-red-500/50 text-red-300 p-2 rounded-lg mb-3 text-xs">
+              <div className="bg-red-900/30 border border-red-400/60 text-red-200 p-2 rounded-lg mb-3 text-xs">
                 {error}
               </div>
             )}
@@ -533,16 +589,16 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                           <div className="flex-1 pr-3">
                             <h4 className="text-sm md:text-base heading-gold mb-1">{treatment.name}</h4>
                             <p className="text-luxury leading-relaxed mb-2 text-xs">{treatment.description}</p>
-                            <Badge className="bg-emerald text-ivory px-2 py-0.5 text-xs">
+                            <Badge className="bg-emerald-rich text-ivory-warm px-2 py-0.5 text-xs">
                               {treatment.category}
                             </Badge>
                           </div>
                           {selectedTreatment?.id === treatment.id && (
-                            <Check className="h-4 w-4 md:h-5 md:w-5 text-gold flex-shrink-0" />
+                            <Check className="h-4 w-4 md:h-5 md:w-5 text-gold-prestige flex-shrink-0" />
                           )}
                         </div>
                         
-                        {/* INLINE DURATION SELECTION - WITHIN SAME WINDOW */}
+                        {/* INLINE DURATION SELECTION - BOUTONS FINS */}
                         {selectedTreatment?.id === treatment.id && (
                           <div className="duration-grid animate-luxury">
                             {treatment.durations.map((duration) => (
@@ -592,7 +648,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                       onSelect={handleDateSelect}
                       disabled={isDateDisabled}
                       locale={locale === 'fr' ? fr : enUS}
-                      className="bg-charcoal/20 border border-gold/15 rounded-lg p-2"
+                      className="bg-charcoal/20 border border-gold-prestige/20 rounded-lg p-2"
                     />
                   </div>
 
@@ -605,7 +661,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                       
                       {loading ? (
                         <div className="text-center py-4">
-                          <div className="animate-spin rounded-full h-5 w-5 md:h-6 md:w-6 border-2 border-gold border-t-transparent mx-auto"></div>
+                          <div className="animate-spin rounded-full h-5 w-5 md:h-6 md:w-6 border-2 border-gold-prestige border-t-transparent mx-auto"></div>
                           <p className="text-luxury mt-2 text-xs">{t('common.loading')}</p>
                         </div>
                       ) : availableSlots.length > 0 ? (
@@ -652,11 +708,13 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     onClick={() => handleTherapistSelect({ id: 'no-preference', name: t('booking.noPreference') })}
                   >
                     <div className="text-center">
-                      <Star className="h-4 w-4 text-gold mx-auto mb-1" />
+                      <Star className="h-4 w-4 text-gold-prestige mx-auto mb-1" />
                       <h4 className="text-sm heading-gold mb-1">{t('booking.noPreference')}</h4>
                       <p className="text-luxury text-xs">Notre équipe choisira pour vous</p>
                       {selectedTherapist?.id === 'no-preference' && (
-                        <Check className="h-4 w-4 text-gold mx-auto mt-1" />
+                        <div className="checkbox-luxury checkbox-luxury-checked mx-auto mt-2">
+                          <Check className="h-3 w-3" />
+                        </div>
                       )}
                     </div>
                   </div>
@@ -677,13 +735,15 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                           <div className="flex items-center gap-2">
                             <p className="text-luxury opacity-75 text-xs">{therapist.experience} d'expérience</p>
                             <div className="flex items-center">
-                              <Star className="h-3 w-3 text-gold fill-current" />
-                              <span className="text-xs text-gold ml-1">{therapist.rating}</span>
+                              <Star className="h-3 w-3 text-gold-prestige fill-current" />
+                              <span className="text-xs text-gold-prestige ml-1">{therapist.rating}</span>
                             </div>
                           </div>
                         </div>
                         {selectedTherapist?.id === therapist.id && (
-                          <Check className="h-4 w-4 text-gold flex-shrink-0" />
+                          <div className="checkbox-luxury checkbox-luxury-checked">
+                            <Check className="h-3 w-3" />
+                          </div>
                         )}
                       </div>
                     </div>
@@ -692,7 +752,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 4: ADD-ONS - REINTRODUCED */}
+            {/* ÉTAPE 4: ADD-ONS - CHECKBOXES TRÈS VISIBLES */}
             {currentStep === 4 && (
               <div className="space-y-3 animate-luxury">
                 <div className="text-center">
@@ -713,18 +773,21 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="p-1.5 rounded-full bg-gold/10">
-                              <IconComponent className="h-3 w-3 md:h-4 md:w-4 text-gold" />
+                            <div className="p-1.5 rounded-full bg-gold-prestige/10">
+                              <IconComponent className="h-3 w-3 md:h-4 md:w-4 text-gold-prestige" />
                             </div>
                             <div className="flex-1">
                               <h5 className="text-xs md:text-sm heading-gold mb-0.5">{addon.name}</h5>
                               <p className="text-luxury text-xs opacity-80">{addon.description}</p>
-                              <p className="text-xs text-gold mt-0.5">{addon.duration}min</p>
+                              <p className="text-xs text-gold-prestige mt-0.5">{addon.duration}min</p>
                             </div>
                           </div>
                           <div className="text-right flex items-center gap-2">
                             <span className="text-sm heading-gold">CHF {addon.price}</span>
-                            {isSelected && <Check className="h-4 w-4 text-gold" />}
+                            {/* CHECKBOX TRÈS VISIBLE - VERT ÉMERAUDE VIF AVEC CONTOUR DORÉ */}
+                            <div className={`checkbox-luxury ${isSelected ? 'checkbox-luxury-checked' : ''}`}>
+                              {isSelected && <Check className="h-3 w-3" />}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -734,79 +797,85 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               </div>
             )}
 
-            {/* ÉTAPE 5: FINALISATION & PAIEMENT - REFINED FORM FIELDS */}
+            {/* ÉTAPE 5: FINALISATION - AUTOFILL MEMBRES + CONTRÔLES ERREURS */}
             {currentStep === 5 && (
               <div className="space-y-3 animate-luxury">
                 <div className="text-center">
                   <h3 className="text-base md:text-lg heading-emerald mb-2">{t('booking.customerInfo')}</h3>
+                  {isLoggedIn && memberData && (
+                    <p className="text-gold-prestige text-xs mb-2">{t('form.autofilled')}</p>
+                  )}
                 </div>
 
-                {/* RÉCAPITULATIF - ELEGANT & MOBILE-FRIENDLY */}
+                {/* RÉCAPITULATIF ÉLÉGANT */}
                 <div className="card-luxury p-3">
                   <h4 className="text-sm md:text-base heading-gold mb-2">{t('booking.summary')}</h4>
                   <div className="space-y-1 text-luxury text-xs">
                     <div className="flex justify-between">
                       <span>Soin:</span>
-                      <span className="text-gold">{selectedTreatment?.name}</span>
+                      <span className="text-gold-prestige">{selectedTreatment?.name}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Durée:</span>
-                      <span className="text-gold">{selectedDuration?.duration} {t('treatment.min')}</span>
+                      <span className="text-gold-prestige">{selectedDuration?.duration} {t('treatment.min')}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Date:</span>
-                      <span className="text-gold">{selectedDate && formatDate(selectedDate)}</span>
+                      <span className="text-gold-prestige">{selectedDate && formatDate(selectedDate)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Heure:</span>
-                      <span className="text-gold">{selectedSlot && formatTime(selectedSlot.startTime)}</span>
+                      <span className="text-gold-prestige">{selectedSlot && formatTime(selectedSlot.startTime)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Thérapeute:</span>
-                      <span className="text-gold">{selectedTherapist?.name}</span>
+                      <span className="text-gold-prestige">{selectedTherapist?.name}</span>
                     </div>
                     {selectedAddons.length > 0 && (
-                      <div className="border-t border-gold/20 pt-1 mt-1">
+                      <div className="border-t border-gold-prestige/20 pt-1 mt-1">
                         {selectedAddons.map(addon => (
                           <div key={addon.id} className="flex justify-between">
                             <span>{addon.name}:</span>
-                            <span className="text-gold">CHF {addon.price}</span>
+                            <span className="text-gold-prestige">CHF {addon.price}</span>
                           </div>
                         ))}
                       </div>
                     )}
-                    <div className="flex justify-between text-sm pt-2 border-t border-gold/20 font-medium">
+                    <div className="flex justify-between text-sm pt-2 border-t border-gold-prestige/30 font-medium">
                       <span className="heading-gold">{t('booking.total')}:</span>
                       <span className="heading-gold">{t('treatment.chf')} {calculateTotal()}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* INFORMATIONS CLIENT - SMALLER REFINED FIELDS */}
+                {/* FORMULAIRE - PRÉREMPLI POUR MEMBRES */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <div>
-                    <Label className="text-luxury mb-1 block text-xs">{t('form.firstName')}</Label>
+                    <Label className="text-luxury mb-1 block text-xs">{t('form.firstName')} *</Label>
                     <Input
                       value={customerInfo.firstName}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
                       className="form-field-spa"
+                      required
                     />
                   </div>
                   <div>
-                    <Label className="text-luxury mb-1 block text-xs">{t('form.lastName')}</Label>
+                    <Label className="text-luxury mb-1 block text-xs">{t('form.lastName')} *</Label>
                     <Input
                       value={customerInfo.lastName}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
                       className="form-field-spa"
+                      required
                     />
                   </div>
                   <div>
-                    <Label className="text-luxury mb-1 block text-xs">{t('form.email')}</Label>
+                    <Label className="text-luxury mb-1 block text-xs">{t('form.email')} *</Label>
                     <Input
                       type="email"
                       value={customerInfo.email}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
                       className="form-field-spa"
+                      required
                     />
                   </div>
                   <div>
@@ -831,7 +900,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
             )}
           </div>
 
-          {/* STICKY FOOTER - FIXED AT BOTTOM - NEVER DISAPPEARS */}
+          {/* STICKY FOOTER - BARRE FIXE TOUJOURS VISIBLE */}
           <div className="booking-footer">
             <Button 
               onClick={handleBack}
@@ -855,7 +924,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                 >
                   {loading ? (
                     <>
-                      <div className="animate-spin rounded-full h-3 w-3 border-2 border-elegant-black border-t-transparent mr-1"></div>
+                      <div className="animate-spin rounded-full h-3 w-3 border-2 border-deep-black border-t-transparent mr-1"></div>
                       {t('common.loading')}
                     </>
                   ) : (
