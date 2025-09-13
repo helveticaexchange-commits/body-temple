@@ -125,17 +125,88 @@
   opacity: 0.9;
 }
 
-/* NAVIGATION RAFFINÉE */
+/* NAVIGATION RAFFINÉE AVEC SCRIM POUR LISIBILITÉ */
 .nav-luxury {
   background: linear-gradient(180deg, 
-    rgba(17, 17, 17, 0.98) 0%, 
+    rgba(17, 17, 17, 0.85) 0%, 
     rgba(4, 106, 56, 0.05) 40%, 
-    rgba(34, 34, 34, 0.98) 100%);
-  backdrop-filter: blur(25px);
+    rgba(34, 34, 34, 0.85) 100%);
+  backdrop-filter: blur(15px);
   border-bottom: 1px solid rgba(212, 175, 55, 0.15);
   position: sticky;
   top: 0;
   z-index: 50;
+  height: var(--header-h);
+}
+
+/* NAVIGATION AU SCROLL - FOND RENFORCÉ */
+.nav-luxury.scrolled {
+  background: linear-gradient(180deg, 
+    rgba(17, 17, 17, 0.95) 0%, 
+    rgba(4, 106, 56, 0.08) 40%, 
+    rgba(34, 34, 34, 0.95) 100%);
+  backdrop-filter: blur(20px);
+}
+
+/* DÉFILEMENT COHÉRENT POUR TOUTES LES ÉTAPES */
+.step-scroll {
+  min-height: calc(100dvh - var(--header-h) - var(--footer-h));
+  padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: calc(var(--footer-h) + 24px);
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .step-scroll {
+    padding: 1.2rem 1.5rem;
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 24px);
+  }
+}
+
+@media (max-width: 480px) {
+  .step-scroll {
+    padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 32px);
+  }
+}
+
+/* BARRE FIXE - HAUTEUR DÉFINIE */
+.footer-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--footer-h);
+  z-index: 50;
+  background: linear-gradient(135deg, 
+    var(--deep-black) 0%, 
+    var(--charcoal) 25%, 
+    var(--dark-texture) 75%,
+    var(--deep-black) 100%);
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  padding: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  backdrop-filter: blur(10px);
+}
+
+@media (min-width: 640px) {
+  .footer-actions {
+    padding: 1rem 1.5rem;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-actions {
+    flex-direction: column;
+    gap: 0.6rem;
+    height: auto;
+    min-height: var(--footer-h);
+  }
 }
 
 /* BOUTONS RAFFINÉS - LIGNES FINES, TYPO FINE */
