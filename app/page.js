@@ -596,15 +596,13 @@ export default function HomePage() {
               </CardContent>
             </Card>
 
-            {/* ADHÉSION OR */}
-            <Card className="card-luxury relative border-2 border-gold-prestige/50">
-              <div className="absolute top-4 right-4">
-                <Badge className="bg-gold-prestige text-deep-black font-medium text-xs">
-                  <Star className="h-3 w-3 mr-1" />
-                  POPULAIRE
-                </Badge>
+            {/* ADHÉSION OR - AVEC BADGE LISIBLE */}
+            <Card className="card-luxury card-aligned relative border-2 border-gold-prestige/50">
+              <div className="badge-populaire">
+                <Star className="h-3 w-3 mr-1 inline" />
+                POPULAIRE
               </div>
-              <CardContent className="p-6 text-center">
+              <CardContent className="p-6 text-center card-body">
                 <div className="mb-4">
                   <Star className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
                   <h3 className="text-xl heading-gold mb-2">Adhésion Or</h3>
@@ -618,9 +616,11 @@ export default function HomePage() {
                   <li>• Marketing Body Temple</li>
                   <li>• Réseau partenaires exclusif</li>
                 </ul>
-                <Button className="w-full btn-spa-refined text-xs">
-                  Rejoindre l'élite
-                </Button>
+                <div className="card-footer">
+                  <Button className="btn w-full btn-spa-refined text-xs">
+                    Rejoindre l'élite
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 
