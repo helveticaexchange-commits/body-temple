@@ -249,17 +249,17 @@ export default function HomePage() {
             </div>
 
             {/* CTA & Language Buttons */}
-            <div className="flex items-center space-x-2 md:space-x-4">
+            <div className="flex items-center space-x-2 md:space-x-3">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="text-ivory hover:text-gold transition-colors font-medium text-xs md:text-sm"
+                className="text-ivory hover:text-gold transition-colors font-medium text-xs md:text-sm px-2 py-1"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
               <Button 
-                className="btn-luxury-primary text-xs md:text-sm px-3 md:px-6 py-2 md:py-3"
+                className="btn-luxury-thin text-xs px-4 py-2"
                 onClick={() => openBookingModal('treatment')}
               >
                 {t('booking.cta')}
@@ -268,7 +268,7 @@ export default function HomePage() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden text-gold"
+                className="lg:hidden text-gold p-1"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </Button>
