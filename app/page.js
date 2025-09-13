@@ -322,11 +322,11 @@ export default function HomePage() {
             {t('hero.description')}
           </p>
           
-          {/* Boutons CTA - Refined & Smaller */}
+          {/* Boutons CTA - Raffinés et Plus Petits */}
           <div className="flex flex-col sm:flex-row gap-2 md:gap-3 justify-center items-center">
             <Button 
               size="lg" 
-              className="btn-spa-refined text-xs px-4 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
+              className="btn-spa-refined text-xs px-5 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('treatment')}
             >
               <CalendarDays className="mr-2 h-3 w-3" />
@@ -335,7 +335,7 @@ export default function HomePage() {
             
             <Button 
               size="lg" 
-              className="btn-spa-refined-outline text-xs px-4 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
+              className="btn-spa-refined-outline text-xs px-5 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
               onClick={() => openBookingModal('time')}
             >
               <Clock className="mr-2 h-3 w-3" />
@@ -344,7 +344,7 @@ export default function HomePage() {
             
             <Button 
               size="lg" 
-              className="btn-spa-refined-emerald text-xs px-4 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
+              className="btn-spa-refined-emerald text-xs px-5 py-2 w-full sm:w-auto shadow-lg transform hover:scale-105 transition-transform duration-300"
             >
               <Gift className="mr-2 h-3 w-3" />
               {t('booking.giftCard')}
