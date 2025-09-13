@@ -631,9 +631,6 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                           <div className="flex-1 pr-3">
                             <h4 className="text-sm md:text-base heading-gold mb-1">{treatment.name}</h4>
                             <p className="text-luxury leading-relaxed mb-2 text-xs">{treatment.description}</p>
-                            <Badge className="bg-emerald-rich text-ivory-warm px-2 py-0.5 text-xs">
-                              {treatment.category}
-                            </Badge>
                           </div>
                           {selectedTreatment?.id === treatment.id && (
                             <Check className="h-4 w-4 md:h-5 md:w-5 text-gold-prestige flex-shrink-0" />
