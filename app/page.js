@@ -378,13 +378,16 @@ export default function HomePage() {
     setBookingType(type)
     setBookingModalOpen(true)
     
-    // Présélectionner le soin ou rituel si un ID est fourni
+    // Présélectionner le soin avec PASSAGE DIRECT À L'ÉTAPE 2
     if (treatmentId && type === 'treatment') {
       const selectedTreat = [...classicTreatments, ...expressTreatments].find(t => t.id === treatmentId)
       if (selectedTreat) {
         setTimeout(() => {
           window.dispatchEvent(new CustomEvent('preselectTreatment', { 
-            detail: { treatment: selectedTreat } 
+            detail: { 
+              treatment: selectedTreat,
+              skipToStep2: true // PASSAGE DIRECT COMME LES RITUELS
+            } 
           }))
         }, 100)
       }
