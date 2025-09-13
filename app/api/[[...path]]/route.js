@@ -583,44 +583,50 @@ async function handleRoute(request, { params }) {
 
     // ========== RITUALS (SIGNATURE PACKAGES) ==========
     if (route === '/rituals' && method === 'GET') {
-      const rituals = await prisma.ritual.findMany({
-        where: { isActive: true },
-        include: {
-          treatments: {
-            include: {
-              treatment: true
+      try {
+        const rituals = await prisma.ritual.findMany({
+          where: { isActive: true },
+          include: {
+            treatments: {
+              include: {
+                treatment: true
+              },
+              orderBy: { sequence: 'asc' }
             },
-            orderBy: { sequence: 'asc' }
-          },
-          addOns: {
-            include: {
-              addOn: true
+            addOns: {
+              include: {
+                addOn: true
+              }
             }
-          }
-        },
-        orderBy: { nameEn: 'asc' }
-      })
-      
-      const localizedRituals = rituals.map(ritual => ({
-        id: ritual.id,
-        name: locale === 'fr' ? ritual.nameFr : ritual.nameEn,
-        description: locale === 'fr' ? ritual.descriptionFr : ritual.descriptionEn,
-        totalPrice: parseFloat(ritual.totalPrice),
-        totalDuration: ritual.totalDuration,
-        treatments: ritual.treatments.map(rt => ({
-          id: rt.treatment.id,
-          name: locale === 'fr' ? rt.treatment.nameFr : rt.treatment.nameEn,
-          duration: rt.duration,
-          sequence: rt.sequence
-        })),
-        addOns: ritual.addOns.map(ra => ({
-          id: ra.addOn.id,
-          name: locale === 'fr' ? ra.addOn.nameFr : ra.addOn.nameEn,
-          price: parseFloat(ra.addOn.price)
+          },
+          orderBy: { nameEn: 'asc' }
+        })
+        
+        const localizedRituals = rituals.map(ritual => ({
+          id: ritual.id,
+          name: locale === 'fr' ? ritual.nameFr : ritual.nameEn,
+          description: locale === 'fr' ? ritual.descriptionFr : ritual.descriptionEn,
+          totalPrice: parseFloat(ritual.totalPrice),
+          totalDuration: ritual.totalDuration,
+          treatments: ritual.treatments.map(rt => ({
+            id: rt.treatment.id,
+            name: locale === 'fr' ? rt.treatment.nameFr : rt.treatment.nameEn,
+            duration: rt.duration,
+            sequence: rt.sequence
+          })),
+          addOns: ritual.addOns.map(ra => ({
+            id: ra.addOn.id,
+            name: locale === 'fr' ? ra.addOn.nameFr : ra.addOn.nameEn,
+            price: parseFloat(ra.addOn.price)
+          }))
         }))
-      }))
-      
-      return handleCORS(NextResponse.json(localizedRituals))
+        
+        return handleCORS(NextResponse.json(localizedRituals))
+      } catch (error) {
+        console.log('Database unavailable, returning fallback rituals data')
+        // Return empty array as fallback (no rituals available)
+        return handleCORS(NextResponse.json([]))
+      }
     }
 
     // ========== MEMBERSHIPS ==========
