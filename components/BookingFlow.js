@@ -568,23 +568,23 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
-      // CRÉER RÉSERVATION EN BASE AVEC VRAIES DONNÉES
+      // CRÉER RÉSERVATION EN BASE AVEC FORMAT CORRECT
       const bookingRequest = {
-        customerId: customerInfo.email, // Temporaire - utiliser email
-        treatmentId: selectedTreatment?.id,
-        duration: selectedDuration?.duration,
+        customerId: customerInfo.email, // Temporaire - utiliser email comme ID
         startTime: selectedSlot?.startTime,
         endTime: new Date(new Date(selectedSlot?.startTime).getTime() + totalDuration * 60000).toISOString(),
         therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
         totalAmount: totalAmount,
         status: 'PENDING',
         notes: customerInfo.notes,
-        customerInfo: customerInfo,
+        // FORMAT ATTENDU PAR L'API
+        treatments: [{
+          treatmentId: selectedTreatment?.id,
+          duration: selectedDuration?.duration
+        }],
+        // ADD-ONS DANS LE FORMAT ATTENDU
         addOns: selectedAddons.map(addon => ({
-          id: addon.id,
-          name: addon.name,
-          duration: addon.duration,
-          price: addon.price
+          addOnId: addon.id
         }))
       }
       
