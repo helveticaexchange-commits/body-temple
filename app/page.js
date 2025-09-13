@@ -46,7 +46,7 @@ export default function HomePage() {
         'hero.description': 'Découvrez nos soins luxueux dans un cadre de 157 m² dédié au bien-être et à la sérénité.',
         'booking.cta': 'Réserver Maintenant',
         'booking.byTreatment': 'Réserver par Soin',
-        'booking.byTime': 'Réserver par Horaire',
+        'booking.byTime': 'Réserver par Créneau',
         'booking.giftCard': 'Carte Cadeau',
         'treatments.title': 'Nos Soins',
         'treatments.massage': 'Massages',
