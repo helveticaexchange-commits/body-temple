@@ -632,20 +632,48 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
-      // Simulation booking
-      await new Promise(resolve => setTimeout(resolve, 2000))
+      // Préparer les données de réservation
+      const bookingData = {
+        treatmentId: selectedTreatment?.id,
+        ritualId: selectedTreatment?.category === 'ritual-vip' ? selectedTreatment.id : null,
+        duration: selectedDuration?.duration,
+        treatmentDate: selectedSlot?.startTime,
+        therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
+        addOnIds: selectedAddons.map(a => a.id),
+        customerId: customerInfo.email, // Temporaire
+        customerInfo: customerInfo
+      }
       
-      alert(locale === 'fr' ? 
-        '✨ Réservation confirmée! Nous avons hâte de vous accueillir au Body Temple.' : 
-        '✨ Booking confirmed! We look forward to welcoming you to Body Temple.'
-      )
+      // Déterminer le type de package
+      let packageId = 'treatment'
+      if (selectedTreatment?.category === 'ritual-vip') {
+        packageId = 'ritual'
+      }
       
-      resetFlow()
-      onClose()
+      // Créer la session de paiement Stripe
+      const response = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          packageId: packageId,
+          bookingData: bookingData,
+          originUrl: window.location.origin
+        })
+      })
+      
+      if (!response.ok) {
+        throw new Error('Erreur lors de la création du paiement')
+      }
+      
+      const data = await response.json()
+      
+      // Rediriger vers Stripe (ou page de test)
+      window.location.href = data.url
       
     } catch (err) {
-      setError('Erreur lors de la réservation')
-    } finally {
+      setError('Erreur lors du paiement: ' + err.message)
       setLoading(false)
     }
   }
