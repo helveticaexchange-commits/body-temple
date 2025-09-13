@@ -283,7 +283,8 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         name: locale === 'fr' ? 'Massage Relaxation' : 'Relaxation Massage',
         description: locale === 'fr' ? 'Massage complet du corps pour une détente profonde et durable' : 'Full body massage for deep and lasting relaxation',
         durations: [
-          { duration: 60, price: 120 }
+          { duration: 60, price: 120 },
+          { duration: 90, price: 160 }
         ],
         category: 'classique'
       },
