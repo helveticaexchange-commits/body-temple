@@ -1,0 +1,59 @@
+<analysis>
+The previous AI engineer initiated a comprehensive luxury spa application build (Web + PWA + Admin). The trajectory reveals an iterative development process, starting with core infrastructure setup, moving to key feature implementation, and undergoing multiple rounds of UI/UX refinement based on detailed user feedback. A critical early decision was switching from a default MongoDB setup to PostgreSQL + Prisma, which involved dependency installation and schema definition. The primary focus has been on the dual booking system and achieving the specified 5-star spa aesthetic, a task that has proven challenging, requiring repeated adjustments to colors, layout, and booking flow logic. Persistent issues included database connectivity (leading to a static data workaround) and repeated UI/UX misinterpretations, despite the AI's efforts to incorporate feedback. The work is currently in a state of re-alignment, addressing the user's strong dissatisfaction with the design and booking flow.
+</analysis>
+
+<product_requirements>
+The goal is to build a production-ready, bilingual (FR/EN) luxury spa Website, PWA, and Admin Dashboard. Key features include a full dual booking system (by treatment or time slot), online payments (Stripe, Apple Pay, TWINT placeholder), memberships, gift cards, loyalty, and a professional module for cabin rentals. The Admin panel will manage treatments, schedules, bookings, professionals, and finances. The brand vision is minimal, elegant, and prestigious (5-star spa), using a palette of deep Persian blue/green, elegant gold, soft white/dark navy (later refined to gold, emerald green, deep black, soft ivory, with a dark, textured background). The tone is chic, intimate, and spiritual, with a slogan A sanctuary. An experience. An art. The technical stack uses Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL + Prisma, i18n, and adapters for email (SendGrid/Resend) and SMS (Twilio). The booking flow is critical: select treatment → duration → auto-display availability → therapist/cabin → pay. Progress steps must be visible, the Next button always accessible, and the flow resettable.
+</product_requirements>
+
+<key_technical_concepts>
+- Next.js (App Router) for frontend and API routes
+- TypeScript for type safety
+- Tailwind CSS and shadcn/ui for styling and components
+- PostgreSQL + Prisma for database management
+- i18n for bilingual support (FR/EN)
+- Stripe for payment integration (placeholder)
+- SendGrid/Resend (email) and Twilio (SMS) for notifications (adapters)
+- PWA (manifest + service worker)
+</key_technical_concepts>
+
+<code_architecture>
+The application utilizes a standard Next.js project structure with the App Router.
+
+
+
+- : This file handles all backend API endpoints for treatments, bookings, and other spa-related data. It was initially a MongoDB template, then completely rewritten to use Prisma and PostgreSQL for data operations.
+- : The main landing page of the application. It has undergone extensive modifications to integrate the booking modal, implement various design iterations (colors, slogan, logo), and serve as the primary user interface. It also contains the static data fallback due to the current PostgreSQL connection issue.
+- : Defines the global layout and structure for the Next.js application, including internationalization (i18n) setup.
+- : This global CSS file, primarily using Tailwind, has been frequently updated to apply the brand's specific color palette (initially Persian blue/green/gold, later strict hex values for Persian green and Imperial golden yellow), background styles, and general aesthetic rules to achieve the luxury spa look.
+- : The core database schema defining all data models for the spa system (e.g., User, Treatment, Booking, Therapist, Membership). It was developed and refined to support complex spa operations and corrected for missing relations.
+- : This file initializes and exports the Prisma client, enabling database interactions from the Next.js API routes.
+- : A script created to populate the PostgreSQL database with initial data like treatments and schedules, crucial for demonstrating functionality and resolving data-related API errors.
+- : Configures Tailwind CSS, defining custom color variables and themes to match the brand's luxury palette. It has been updated multiple times to reflect precise color hex codes.
+- : A client-side React component responsible for the dual booking system's user interface. It has been heavily iterated upon to address layout issues, refine the booking flow logic (e.g., showing durations, auto-displaying availability), and incorporate the specified luxury design elements, including step progression and button visibility.
+</code_architecture>
+
+<pending_tasks>
+- Fully implement payment integrations (Stripe, Apple Pay, TWINT).
+- Develop the comprehensive Admin dashboard and Professional module.
+- Implement email (SendGrid/Resend) and SMS (Twilio) services.
+- Resolve the PostgreSQL database connectivity issue and ensure full data persistence.
+- Complete the PWA enhancements and user authentication (magic link/passwordless).
+- Address all pending UI/UX feedback for the booking flow and overall aesthetics as per the latest user instructions (e.g., dark textured background, precise color harmony, button visibility).
+- Implement SEO best practices and add necessary tests.
+</pending_tasks>
+
+<current_work>
+The AI engineer is currently addressing critical feedback regarding the application's design and booking flow logic. The user expressed strong dissatisfaction, highlighting that previous instructions on visual harmony, color palette, and booking flow user experience were not followed accurately.
+
+The immediate work involves a significant overhaul to align the UI perfectly with the user's vision of a 5-star spa. This includes:
+1.  **Refining Booking Flow (UX)**: Ensuring treatments immediately show durations, availability times automatically display upon date selection, numbered progress steps remain visible and change color, and the Next button is consistently visible and styled appropriately. The modal should also reset correctly.
+2.  **Implementing Strict Visual Charter**: Adhering to a specific color palette of elegant soft gold, emerald green, deep black, and soft ivory. The background must be dark and potentially textured, eliminating the current white background. Buttons need to be clearly visible from the start, using the specified luxury colors.
+3.  **Aesthetic Generalization**: Harmonizing spacing, text sizes, and margins for a professional feel, inspired directly by 5-star spa imagery.
+
+Files actively being modified include  and  for the initial styling and booking modal fixes. The PostgreSQL database is currently inaccessible, forcing the booking system to use static data as a temporary workaround for displaying treatments.
+</current_work>
+
+<optional_next_step>
+Update  to implement the dark, textured background and the exact color palette (gold, emerald green, deep black, soft ivory) as specified by the user's latest design instructions.
+</optional_next_step>

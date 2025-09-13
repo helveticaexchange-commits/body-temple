@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 import uuid
 
 # Get the base URL from environment
-BASE_URL = "https://massage-bookings-2.preview.emergentagent.com/api"
+BASE_URL = "https://emerald-spa.preview.emergentagent.com/api"
 
 class BodyTempleSpaAPITester:
     def __init__(self):
