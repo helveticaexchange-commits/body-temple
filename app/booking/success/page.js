@@ -12,20 +12,35 @@ export default function BookingSuccessPage() {
   const [bookingDetails, setBookingDetails] = useState(null)
   
   useEffect(() => {
-    // Simuler la récupération des détails de réservation
+    // Récupérer les vraies données de réservation
     if (sessionId) {
-      setTimeout(() => {
+      const lastBookingData = sessionStorage.getItem('lastBooking')
+      if (lastBookingData) {
+        const booking = JSON.parse(lastBookingData)
         setBookingDetails({
           bookingId: `BT-${Date.now().toString().slice(-6)}`,
-          treatment: 'Massage Relaxation',
-          duration: '60 min',
-          date: 'Vendredi 15 Mars 2024',
-          time: '14:30',
-          therapist: 'Sarah Martinez',
-          total: '120 CHF',
+          treatment: booking.treatment,
+          duration: booking.duration + 'min',
+          addons: booking.addons,
+          date: booking.date ? new Intl.DateTimeFormat('fr-FR', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+          }).format(new Date(booking.date)) : '',
+          time: booking.slot ? new Date(booking.slot.startTime).toLocaleTimeString('fr-FR', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+          }) : '',
+          therapist: booking.therapist?.name || 'À confirmer',
+          total: booking.total + ' CHF',
+          totalDuration: booking.totalDuration,
           status: 'Confirmée'
         })
-      }, 1000)
+        
+        // Nettoyer le sessionStorage
+        sessionStorage.removeItem('lastBooking')
+      }
     }
   }, [sessionId])
   
