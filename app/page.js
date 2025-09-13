@@ -532,7 +532,7 @@ export default function HomePage() {
                     <p className="contact-text text-sm md:text-base">
                       Lun-Ven: 9h00-19h00<br />
                       Sam: 9h00-17h00<br />
-                      Dim: Fermé
+                      Dim: Fermé ou uniquement sous réservation
                     </p>
                   </div>
                 </div>
