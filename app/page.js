@@ -275,15 +275,15 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Mobile Menu */}
+          {/* Mobile Menu - Lisibilité Améliorée */}
           {mobileMenuOpen && (
-            <div className="lg:hidden mt-4 pb-4 border-t border-gold/20 pt-4">
+            <div className="lg:hidden mt-4 pb-4 border-t border-gold-prestige/20 pt-4">
               <div className="flex flex-col space-y-3">
-                <a href="#treatments" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.treatments')}</a>
-                <a href="#rituals" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.rituals')}</a>
-                <a href="#memberships" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.memberships')}</a>
-                <a href="#professionals" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.professionals')}</a>
-                <a href="#contact" className="text-ivory hover:text-gold transition-colors font-medium text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.contact')}</a>
+                <a href="#treatments" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium text-sm py-2 opacity-90 hover:opacity-100" onClick={() => setMobileMenuOpen(false)}>{t('nav.treatments')}</a>
+                <a href="#rituals" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium text-sm py-2 opacity-90 hover:opacity-100" onClick={() => setMobileMenuOpen(false)}>{t('nav.rituals')}</a>
+                <a href="#memberships" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium text-sm py-2 opacity-90 hover:opacity-100" onClick={() => setMobileMenuOpen(false)}>{t('nav.memberships')}</a>
+                <a href="#professionals" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium text-sm py-2 opacity-90 hover:opacity-100" onClick={() => setMobileMenuOpen(false)}>{t('nav.professionals')}</a>
+                <a href="#contact" className="text-ivory-warm hover:text-gold-prestige transition-colors font-medium text-sm py-2 opacity-90 hover:opacity-100" onClick={() => setMobileMenuOpen(false)}>{t('nav.contact')}</a>
               </div>
             </div>
           )}
