@@ -240,16 +240,21 @@ export default function HomePage() {
       <nav className="nav-luxury">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            {/* Logo avec Body Temple lisible */}
+            {/* Logo avec slogan */}
             <div className="flex items-center space-x-2 md:space-x-4">
               <img 
                 src={images.logo} 
                 alt="Body Temple Logo" 
                 className="h-12 w-12 md:h-16 md:w-16 object-contain"
               />
-              <span className="logo-luxury text-xl md:text-2xl tracking-wide">
-                {t('hero.title')}
-              </span>
+              <div className="flex flex-col">
+                <span className="logo-luxury text-xl md:text-2xl tracking-wide">
+                  {t('hero.title')}
+                </span>
+                <span className="text-gold-prestige text-xs md:text-sm font-prestige tracking-wide opacity-90">
+                  {t('hero.subtitle')}
+                </span>
+              </div>
             </div>
             
             {/* Desktop Navigation - Lisibilité avec soulignement */}
