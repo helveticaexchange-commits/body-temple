@@ -318,15 +318,17 @@ export default function HomePage() {
         />
         
         <div className="relative z-20 text-center text-white max-w-6xl mx-auto px-4 py-8">
-          {/* Titre principal responsive */}
-          <h1 className="text-4xl md:text-7xl lg:text-9xl font-luxury font-light mb-4 md:mb-6 tracking-wider hero-text-shadow">
-            {t('hero.title')}
-          </h1>
-          
-          {/* Sous-titre doré élégant */}
-          <p className="text-xl md:text-3xl lg:text-4xl font-luxury font-light mb-2 md:mb-4 text-gold-prestige hero-text-shadow">
-            {t('hero.subtitle')}
-          </p>
+          {/* Titre principal + sous-titre proches */}
+          <div className="mb-6 md:mb-8">
+            <h1 className="text-4xl md:text-7xl lg:text-9xl font-luxury font-light mb-2 md:mb-3 tracking-wider hero-text-shadow">
+              {t('hero.title')}
+            </h1>
+            
+            {/* Sous-titre proche avec même couleur or */}
+            <p className="text-xl md:text-3xl lg:text-4xl font-luxury font-light text-gold-prestige hero-text-shadow">
+              {t('hero.subtitle')}
+            </p>
+          </div>
           
           {/* Slogan avec style arabesque */}
           <div className="arabesque-border mb-6 md:mb-8">
