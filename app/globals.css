@@ -470,19 +470,25 @@
   opacity: 0.85;
 }
 
-/* CONTENU AVEC PADDING-BOTTOM POUR ÉVITER CHEVAUCHEMENT */
+/* CONTENU AVEC PADDING-BOTTOM PLUS IMPORTANT POUR ÉVITER CHEVAUCHEMENT */
 .booking-content {
   flex: 1;
   padding: 1rem;
   overflow-y: auto;
   max-height: calc(95vh - 160px);
-  padding-bottom: 96px; /* CRITIQUE: évite que le contenu passe sous la barre fixe */
+  padding-bottom: 120px; /* AUGMENTÉ: évite que le contenu passe sous la barre fixe */
 }
 
 @media (min-width: 640px) {
   .booking-content {
     padding: 1.2rem 1.5rem;
-    padding-bottom: 96px;
+    padding-bottom: 120px; /* AUGMENTÉ pour desktop aussi */
+  }
+}
+
+@media (max-width: 480px) {
+  .booking-content {
+    padding-bottom: 140px; /* ENCORE PLUS d'espace sur mobile */
   }
 }
 
