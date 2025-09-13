@@ -892,14 +892,14 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                   </div>
                 </div>
 
-                {/* FORMULAIRE - PRÉREMPLI POUR MEMBRES */}
+                {/* FORMULAIRE - VALIDATION VISUELLE AVEC CONTOURS COLORÉS */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   <div>
                     <Label className="text-luxury mb-1 block text-xs">{t('form.firstName')} *</Label>
                     <Input
                       value={customerInfo.firstName}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
-                      className="form-field-spa"
+                      className={getFieldClass('firstName', customerInfo.firstName)}
                       required
                     />
                   </div>
@@ -908,7 +908,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     <Input
                       value={customerInfo.lastName}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
-                      className="form-field-spa"
+                      className={getFieldClass('lastName', customerInfo.lastName)}
                       required
                     />
                   </div>
@@ -918,7 +918,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                       type="email"
                       value={customerInfo.email}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
-                      className="form-field-spa"
+                      className={getFieldClass('email', customerInfo.email)}
                       required
                     />
                   </div>
@@ -927,7 +927,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     <Input
                       value={customerInfo.phone}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
-                      className="form-field-spa"
+                      className={getFieldClass('phone', customerInfo.phone)}
                     />
                   </div>
                   <div className="md:col-span-2">
