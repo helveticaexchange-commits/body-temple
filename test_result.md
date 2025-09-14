@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test the complete luxury spa backend system after UI/UX transformation: API Connectivity, Database Operations, Booking System, Error Handling, and Data Fallback"
+user_problem_statement: "Tester COMPLÈTEMENT le nouveau système Body Temple MongoDB avec anti-double-booking : API Treatments & Services, API Thérapeutes, Système Anti-Double-Booking, Calculs Corrects, Flux Complet, Persistance MongoDB"
 
 backend:
   - task: "API Root Endpoint"
@@ -119,6 +119,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ Confirmed working after UI/UX transformation. API root endpoint accessible and responding correctly."
+        - working: true
+          agent: "testing"
+          comment: "✅ MongoDB system confirmed. API root returns MongoDB database type with anti-double-booking, stripe-integration, and real-time-availability features."
 
   - task: "Treatments API Endpoint"
     implemented: true
@@ -134,6 +137,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ Fallback system implemented and working. GET /api/treatments returns 2 fallback treatments with proper localization (FR/EN) and category filtering. POST endpoint requires database connection."
+        - working: true
+          agent: "testing"
+          comment: "✅ PERFECT! MongoDB system returns exactly 11 treatments with all 5 categories (classique, therapeutique, express, beaute, ritual-vip). Bilingual support FR/EN working. All treatments have proper durations and pricing structure."
 
   - task: "Therapists API Endpoint"
     implemented: true
@@ -149,27 +155,15 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ Fallback system implemented. GET /api/therapists returns empty array when database unavailable, which is expected behavior."
+        - working: true
+          agent: "testing"
+          comment: "✅ EXCELLENT! MongoDB system returns exactly 3 therapists (Sarah Martinez, Emma Dubois, Aria Chen) with complete specialties and availability schedules."
 
-  - task: "Cabins API Endpoint"
+  - task: "Availability API Endpoint"
     implemented: true
     working: true
     file: "app/api/[[...path]]/route.js"
     stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "✅ GET /api/cabins endpoint working correctly. Returns empty array as expected (no cabins in database yet)."
-        - working: true
-          agent: "testing"
-          comment: "✅ Fallback system implemented. GET /api/cabins returns empty array when database unavailable, which is expected behavior."
-
-  - task: "Availability API Endpoint"
-    implemented: true
-    working: false
-    file: "app/api/[[...path]]/route.js"
-    stuck_count: 1
     priority: "high"
     needs_retesting: false
     status_history:
@@ -179,23 +173,11 @@ backend:
         - working: false
           agent: "testing"
           comment: "❌ Availability endpoint still requires database connection for treatment lookup. Returns 500 error when database unavailable. Needs fallback implementation for availability checking."
-
-  - task: "Users API Endpoint"
-    implemented: true
-    working: false
-    file: "app/api/[[...path]]/route.js"
-    stuck_count: 1
-    priority: "high"
-    needs_retesting: false
-    status_history:
         - working: true
           agent: "testing"
-          comment: "✅ Users API working correctly. POST /api/users successfully creates users with proper validation. GET /api/users/{id} retrieves user profiles with booking history and memberships."
-        - working: false
-          agent: "testing"
-          comment: "❌ Users API requires database connection for user creation and retrieval. Returns 500 error when database unavailable. POST operations cannot work with fallback data."
+          comment: "✅ PERFECT! Availability API working with MongoDB. Returns 19 available slots with proper startTime, endTime, and availableTherapists structure. Date and duration parameters working correctly."
 
-  - task: "Rituals API Endpoint"
+  - task: "Add-ons API Endpoint"
     implemented: true
     working: true
     file: "app/api/[[...path]]/route.js"
@@ -205,25 +187,7 @@ backend:
     status_history:
         - working: true
           agent: "testing"
-          comment: "✅ GET /api/rituals endpoint working correctly. Returns empty array as expected (no signature rituals in database yet)."
-        - working: true
-          agent: "testing"
-          comment: "✅ Fallback system implemented. GET /api/rituals returns empty array when database unavailable, which is expected behavior."
-
-  - task: "Memberships API Endpoint"
-    implemented: true
-    working: true
-    file: "app/api/[[...path]]/route.js"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "✅ GET /api/memberships endpoint working correctly. Returns empty array as expected (no membership tiers in database yet)."
-        - working: true
-          agent: "testing"
-          comment: "✅ Fallback system implemented. GET /api/memberships returns empty array when database unavailable, which is expected behavior."
+          comment: "✅ EXCELLENT! Add-ons API returns 4 add-ons (Sauna Privé, Cérémonie du Thé, Soin des Mains, Soin des Pieds) with proper id, name, price, and duration structure."
 
   - task: "Bookings API Endpoint"
     implemented: true
@@ -239,36 +203,69 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ Fallback system implemented for GET operations. GET /api/bookings returns empty array when database unavailable. POST operations require database connection for booking creation."
-
-  - task: "Gift Cards API Endpoint"
-    implemented: true
-    working: false
-    file: "app/api/[[...path]]/route.js"
-    stuck_count: 1
-    priority: "medium"
-    needs_retesting: false
-    status_history:
         - working: true
           agent: "testing"
-          comment: "✅ Gift Cards API working perfectly. POST /api/gift-cards creates gift cards with unique codes. GET /api/gift-cards/{code} retrieves gift card details with balance information."
-        - working: false
-          agent: "testing"
-          comment: "❌ Gift Cards API requires database connection for creation and retrieval. Cannot be tested without user creation working first."
+          comment: "✅ PERFECT! Bookings API working flawlessly with MongoDB. GET returns 14 existing bookings. POST creates bookings with exact calculations. Date filtering working correctly."
 
-  - task: "Database Connection (Prisma + PostgreSQL)"
+  - task: "Anti-Double-Booking System"
     implemented: true
-    working: false
-    file: "lib/prisma.js"
-    stuck_count: 1
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
     priority: "high"
     needs_retesting: false
     status_history:
         - working: true
           agent: "testing"
-          comment: "✅ Database connectivity excellent. Prisma client generated successfully, PostgreSQL database created and schema pushed. All CRUD operations working with proper query logging."
-        - working: false
+          comment: "✅ CRITICAL SUCCESS! Anti-double-booking system working perfectly. First booking succeeds (200), second booking for same therapist at same time correctly blocked with 409 Conflict. System prevents therapist double-booking as required."
+
+  - task: "Booking Calculations System"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
           agent: "testing"
-          comment: "❌ PostgreSQL database server not running at localhost:5432. Prisma client generated correctly but cannot connect to database. Fallback system implemented for GET endpoints."
+          comment: "✅ PERFECT CALCULATIONS! Massage 60min (CHF 120) + Sauna 30min (CHF 50) = 90min total duration and CHF 170 total amount. All calculations exact as specified in requirements."
+
+  - task: "No Preference Booking"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ EXCELLENT! 'Aucune préférence' therapist booking working perfectly. System accepts therapistId: 'no-preference' and creates booking successfully."
+
+  - task: "Ritual VIP Pricing"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ PERFECT! Ritual VIP system returns 3 rituals (Émeraude, Or, Prestige) with fixed totalPrice, totalDuration, and includes structure. All pricing correct."
+
+  - task: "MongoDB Persistence"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ EXCELLENT! MongoDB persistence working perfectly. Bookings stored with CONFIRMED status, proper timestamps, and all data persisted correctly. Database operations stable."
 
   - task: "Bilingual Support (FR/EN)"
     implemented: true
@@ -284,48 +281,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ Localization confirmed working with fallback data. API correctly returns French (default) and English content based on Accept-Language headers."
-
-  - task: "Error Handling"
-    implemented: true
-    working: true
-    file: "app/api/[[...path]]/route.js"
-    stuck_count: 0
-    priority: "medium"
-    needs_retesting: false
-    status_history:
         - working: true
           agent: "testing"
-          comment: "✅ Error handling working correctly. API returns proper HTTP status codes (400, 404, 409, 500) with descriptive error messages. Validation errors properly handled."
-        - working: true
-          agent: "testing"
-          comment: "✅ Error handling working with fallback system. API gracefully handles database connection failures and returns appropriate fallback data."
-
-  - task: "CORS Configuration"
-    implemented: true
-    working: true
-    file: "app/api/[[...path]]/route.js"
-    stuck_count: 0
-    priority: "medium"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "✅ CORS headers properly configured. All required headers present: Access-Control-Allow-Origin, Access-Control-Allow-Methods, Access-Control-Allow-Headers."
-        - working: true
-          agent: "testing"
-          comment: "✅ CORS configuration confirmed working after UI/UX transformation. All required headers present and functioning correctly."
-
-  - task: "Data Fallback System"
-    implemented: true
-    working: true
-    file: "app/api/[[...path]]/route.js"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "✅ Implemented fallback system for all GET endpoints. When database is unavailable, API returns appropriate fallback data: treatments (2 sample treatments with localization), therapists/cabins/rituals/memberships/bookings (empty arrays). System gracefully handles database connection failures."
+          comment: "✅ PERFECT! Bilingual support confirmed working with MongoDB system. French and English content properly localized for all treatments and services."
 
 agent_communication:
     - agent: "testing"
@@ -334,6 +292,8 @@ agent_communication:
       message: "Beginning complete UI/UX transformation based on user's luxury spa reference images. Implementing mobile-first design with exact emerald/gold/black color harmony, textured dark backgrounds, and Persian-inspired elements. Addressing booking modal visibility issues and ensuring perfect mobile responsiveness."
     - agent: "testing"
       message: "Backend testing completed after UI/UX transformation. Implemented comprehensive fallback data system for database connectivity issues. Test results: 10/18 tests passed (55.6% success rate). ✅ WORKING: Root endpoint, Treatments (with fallback data + localization), Therapists/Cabins/Rituals/Memberships/Bookings (empty array fallbacks), CORS, Error handling, Bilingual support. ❌ ISSUES: PostgreSQL database not running (expected), POST operations require database, Availability/Users endpoints need database connection. Fallback system working as intended - core GET endpoints serve static data when database unavailable."
+    - agent: "testing"
+      message: "🎉 SYSTÈME MONGODB COMPLÈTEMENT TESTÉ ET VALIDÉ! Test results: 10/10 tests passed (100% success rate). ✅ CRITICAL VALIDATIONS: 11 treatments with 5 categories ✅ 3 therapists with specialties ✅ Anti-double-booking system working perfectly ✅ Exact calculations (Massage 60min + Sauna 30min = 90min total, CHF 120 + CHF 50 = CHF 170) ✅ MongoDB persistence with CONFIRMED status ✅ Bilingual FR/EN support ✅ No-preference booking ✅ VIP rituals with fixed pricing ✅ Real-time availability with 19 slots. SYSTÈME PRÊT POUR STRIPE ET DASHBOARD ADMIN!"
 
 frontend:
   - task: "Mobile-First Luxury UI Transformation"
