@@ -448,7 +448,7 @@ export default function HomePage() {
               <a href="#contact" className="nav-link tracking-wide text-sm">{t('nav.contact')}</a>
             </div>
 
-            {/* CTA & Language Buttons */}
+            {/* CTA & Language Buttons + Admin Access */}
             <div className="flex items-center space-x-2 md:space-x-3">
               <Button 
                 variant="ghost" 
@@ -463,6 +463,12 @@ export default function HomePage() {
                 onClick={() => openBookingModal('treatment')}
               >
                 {t('booking.cta')}
+              </Button>
+              <Button 
+                onClick={() => window.location.href = '/admin'}
+                className="btn-spa-refined-emerald text-xs px-3 py-1.5"
+              >
+                Admin
               </Button>
               <Button 
                 variant="ghost"
