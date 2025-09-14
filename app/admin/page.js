@@ -138,7 +138,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen luxury-spa-bg">
-      {/* HEADER ADMIN - CONTRASTE AMÉLIORÉ */}
+      {/* HEADER ADMIN */}
       <div className="bg-gray-900 backdrop-blur-sm border-b border-gold-prestige/30 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
@@ -170,7 +170,7 @@ export default function AdminDashboard() {
 
       <div className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          {/* NAVIGATION ADMIN - CONTRASTE AMÉLIORÉ */}
+          {/* NAVIGATION ADMIN */}
           <TabsList className="grid w-full grid-cols-6 mb-8 bg-gray-800 border border-gold-prestige/20">
             <TabsTrigger value="overview" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-gray-900 text-gray-100">
               <TrendingUp className="h-4 w-4 mr-2" />
@@ -198,10 +198,10 @@ export default function AdminDashboard() {
             </TabsTrigger>
           </TabsList>
 
-          {/* VUE D'ENSEMBLE AVEC STATS CLIQUABLES */}
+          {/* VUE D'ENSEMBLE */}
           <TabsContent value="overview" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <Card className="card-luxury cursor-pointer hover:scale-105 transition-transform" onClick={() => setShowDetailedStats(true)}>
+              <Card className="card-luxury cursor-pointer hover:scale-105 transition-transform">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
@@ -213,7 +213,7 @@ export default function AdminDashboard() {
                 </CardContent>
               </Card>
 
-              <Card className="card-luxury cursor-pointer hover:scale-105 transition-transform" onClick={() => setShowDetailedStats(true)}>
+              <Card className="card-luxury cursor-pointer hover:scale-105 transition-transform">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
@@ -225,7 +225,7 @@ export default function AdminDashboard() {
                 </CardContent>
               </Card>
 
-              <Card className="card-luxury cursor-pointer hover:scale-105 transition-transform" onClick={() => setShowDetailedStats(true)}>
+              <Card className="card-luxury cursor-pointer hover:scale-105 transition-transform">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
@@ -237,7 +237,7 @@ export default function AdminDashboard() {
                 </CardContent>
               </Card>
 
-              <Card className="card-luxury cursor-pointer hover:scale-105 transition-transform" onClick={() => setShowDetailedStats(true)}>
+              <Card className="card-luxury cursor-pointer hover:scale-105 transition-transform">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
@@ -261,16 +261,16 @@ export default function AdminDashboard() {
               <CardContent>
                 <div className="space-y-4">
                   {bookings.slice(0, 5).map((booking) => (
-                    <div key={booking.id} className="flex items-center justify-between p-4 bg-gray-800 rounded-lg border border-gray-700 hover:border-gold-prestige/30 transition-colors">
+                    <div key={booking.id} className="flex items-center justify-between p-4 bg-gray-800 rounded-lg border border-gray-700">
                       <div className="flex items-center space-x-4">
                         <div className="flex-shrink-0">
                           <Calendar className="h-5 w-5 text-gold-prestige" />
                         </div>
                         <div>
                           <p className="text-sm font-medium text-gray-100">{booking.treatmentName}</p>
-                          <p className="text-xs text-gray-400">{booking.customerName} • {booking.therapistName}</p>
+                          <p className="text-xs text-gray-400">{booking.customerName}</p>
                           <p className="text-xs text-emerald-400">
-                            {new Date(booking.startTime).toLocaleDateString('fr-FR')} à {new Date(booking.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                            {new Date(booking.startTime).toLocaleDateString('fr-FR')}
                           </p>
                         </div>
                       </div>
