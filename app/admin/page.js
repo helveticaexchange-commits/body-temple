@@ -34,16 +34,6 @@ export default function AdminDashboard() {
   const [addons, setAddons] = useState([])
   const [stats, setStats] = useState({})
 
-  // États des modals
-  const [editingTreatment, setEditingTreatment] = useState(null)
-  const [editingBooking, setEditingBooking] = useState(null)
-  const [editingTherapist, setEditingTherapist] = useState(null)
-  const [showNewTreatment, setShowNewTreatment] = useState(false)
-  const [showNewBooking, setShowNewBooking] = useState(false)
-  const [showNewTherapist, setShowNewTherapist] = useState(false)
-  const [showDetailedStats, setShowDetailedStats] = useState(false)
-  const [viewingBooking, setViewingBooking] = useState(null)
-
   useEffect(() => {
     loadDashboardData()
   }, [])
@@ -51,7 +41,6 @@ export default function AdminDashboard() {
   const loadDashboardData = async () => {
     setLoading(true)
     try {
-      // Charger toutes les données
       const [treatmentsRes, bookingsRes, therapistsRes, addonsRes] = await Promise.all([
         fetch('/api/treatments'),
         fetch('/api/bookings'),
@@ -93,65 +82,6 @@ export default function AdminDashboard() {
     })
   }
 
-  // CRÉER NOUVELLE RÉSERVATION MANUELLE
-  const handleCreateBooking = async (bookingData) => {
-    try {
-      const response = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookingData)
-      })
-      
-      if (response.ok) {
-        alert('✅ Réservation créée avec succès!')
-        loadDashboardData()
-        setShowNewBooking(false)
-      } else {
-        alert('❌ Erreur création réservation')
-      }
-    } catch (error) {
-      alert('❌ Erreur: ' + error.message)
-    }
-  }
-
-  // EXPORTER CSV
-  const exportBookingsCSV = () => {
-    const csvData = bookings.map(booking => ({
-      booking_id: booking.id,
-      created_at: new Date(booking.createdAt).toISOString().split('T')[0],
-      client_name: booking.customerName,
-      client_email: booking.customerEmail,
-      client_phone: booking.customerPhone || '',
-      service_name: booking.treatmentName,
-      addons: booking.addOns?.map(a => a.name).join('; ') || '',
-      therapist_name: booking.therapistName || 'Aucune préférence',
-      date_start: new Date(booking.startTime).toISOString(),
-      date_end: new Date(booking.endTime).toISOString(),
-      duration_min: booking.totalDuration,
-      total_chf: booking.totalAmount,
-      status: booking.status
-    }))
-
-    const csvContent = [
-      // En-têtes
-      'booking_id,created_at,client_name,client_email,client_phone,service_name,addons,therapist_name,date_start,date_end,duration_min,total_chf,status',
-      // Données
-      ...csvData.map(row => 
-        Object.values(row).map(value => 
-          typeof value === 'string' && value.includes(',') ? `"${value}"` : value
-        ).join(',')
-      )
-    ].join('\n')
-
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `body-temple-reservations-${new Date().toISOString().split('T')[0]}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   // FORMAT STATUT AVEC COULEURS
   const getStatusBadge = (status) => {
     const statusConfig = {
@@ -169,6 +99,41 @@ export default function AdminDashboard() {
         {config.label}
       </span>
     )
+  }
+
+  // EXPORTER CSV
+  const exportBookingsCSV = () => {
+    const csvData = bookings.map(booking => [
+      booking.id,
+      new Date(booking.createdAt).toISOString().split('T')[0],
+      booking.customerName,
+      booking.customerEmail,
+      booking.customerPhone || '',
+      booking.treatmentName,
+      booking.addOns?.map(a => a.name).join('; ') || '',
+      booking.therapistName || 'Aucune préférence',
+      new Date(booking.startTime).toISOString(),
+      new Date(booking.endTime).toISOString(),
+      booking.totalDuration,
+      booking.totalAmount,
+      booking.status
+    ])
+
+    const csvContent = [
+      'booking_id,created_at,client_name,client_email,client_phone,service_name,addons,therapist_name,date_start,date_end,duration_min,total_chf,status',
+      ...csvData.map(row => row.map(value => 
+        typeof value === 'string' && value.includes(',') ? `"${value}"` : value
+      ).join(','))
+    ].join('\n')
+
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `body-temple-reservations-${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+    alert('✅ Export CSV téléchargé avec succès!')
   }
 
   return (
