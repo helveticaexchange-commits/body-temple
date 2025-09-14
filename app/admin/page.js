@@ -503,14 +503,13 @@ export default function AdminDashboard() {
                       <Button 
                         size="sm"
                         className="btn-spa-refined-outline text-xs p-2"
-                        title="Modifier add-on"
                       >
                         <Edit className="h-3 w-3 text-gray-200" />
                       </Button>
                     </div>
                     
                     <h3 className="text-base font-semibold text-gray-100 mb-2">{addon.name}</h3>
-                    <p className="text-gray-400 text-xs mb-3 line-clamp-2">{addon.description}</p>
+                    <p className="text-gray-400 text-xs mb-3">{addon.description}</p>
                     
                     <div className="flex justify-between items-center">
                       <span className="text-xs text-emerald-400 font-medium">{addon.duration}min</span>
@@ -541,28 +540,12 @@ export default function AdminDashboard() {
                   </div>
                   <div>
                     <Label className="text-gray-300 text-sm font-medium">Adresse</Label>
-                    <Textarea 
-                      defaultValue="Chemin Louis-Hébert 2&#10;1213 Petit-Lancy&#10;4ème étage"
-                      className="bg-gray-800 border-gray-600 text-gray-100"
-                      rows={3}
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-gray-300 text-sm font-medium">Téléphone</Label>
                     <Input 
-                      defaultValue="+41 XX XXX XX XX"
-                      className="bg-gray-800 border-gray-600 text-gray-100"
-                    />
-                  </div>
-                  <div>
-                    <Label className="text-gray-300 text-sm font-medium">Email</Label>
-                    <Input 
-                      defaultValue="info@bodytemple.com"
+                      defaultValue="Chemin Louis-Hébert 2, 1213 Petit-Lancy, 4ème étage"
                       className="bg-gray-800 border-gray-600 text-gray-100"
                     />
                   </div>
                   <Button className="w-full btn-spa-refined-emerald text-xs">
-                    <Save className="h-4 w-4 mr-2" />
                     Sauvegarder
                   </Button>
                 </CardContent>
@@ -570,35 +553,17 @@ export default function AdminDashboard() {
 
               <Card className="card-luxury border border-gray-700">
                 <CardHeader>
-                  <CardTitle className="text-gray-100">Horaires d'Ouverture</CardTitle>
+                  <CardTitle className="text-gray-100">Horaires</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label className="text-gray-300 text-sm font-medium">Lundi - Vendredi</Label>
-                      <Input 
-                        defaultValue="09:00 - 19:00"
-                        className="bg-gray-800 border-gray-600 text-gray-100"
-                      />
-                    </div>
-                    <div>
-                      <Label className="text-gray-300 text-sm font-medium">Samedi</Label>
-                      <Input 
-                        defaultValue="09:00 - 17:00"
-                        className="bg-gray-800 border-gray-600 text-gray-100"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <Label className="text-gray-300 text-sm font-medium">Dimanche</Label>
-                      <Input 
-                        defaultValue="Fermé ou sur réservation"
-                        className="bg-gray-800 border-gray-600 text-gray-100"
-                      />
-                    </div>
+                  <div>
+                    <Label className="text-gray-300 text-sm">Lundi - Vendredi</Label>
+                    <Input 
+                      defaultValue="09:00 - 19:00"
+                      className="bg-gray-800 border-gray-600 text-gray-100"
+                    />
                   </div>
-                  
                   <Button className="w-full btn-spa-refined-emerald text-xs">
-                    <Save className="h-4 w-4 mr-2" />
                     Sauvegarder Horaires
                   </Button>
                 </CardContent>
@@ -607,275 +572,6 @@ export default function AdminDashboard() {
           </TabsContent>
         </Tabs>
       </div>
-
-      {/* MODAL DÉTAIL RÉSERVATION */}
-      <Dialog open={!!viewingBooking} onOpenChange={() => setViewingBooking(null)}>
-        <DialogContent className="modal-luxury max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="heading-gold">Détail Réservation #{viewingBooking?.id}</DialogTitle>
-          </DialogHeader>
-          {viewingBooking && (
-            <div className="space-y-6">
-              {/* INFOS CLIENT */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-gray-300 font-medium">Client</Label>
-                  <p className="text-gray-100">{viewingBooking.customerName}</p>
-                  <p className="text-gray-400 text-sm">{viewingBooking.customerEmail}</p>
-                  <p className="text-gray-400 text-sm">{viewingBooking.customerPhone}</p>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-gray-300 font-medium">Service</Label>
-                  <p className="text-gray-100">{viewingBooking.treatmentName}</p>
-                  <p className="text-emerald-400 text-sm">Durée: {viewingBooking.totalDuration}min</p>
-                  <p className="text-gold-prestige font-semibold">Total: CHF {viewingBooking.totalAmount}</p>
-                </div>
-              </div>
-
-              {/* PLANNING */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-gray-300 font-medium">Planning</Label>
-                  <p className="text-gray-100">
-                    {new Date(viewingBooking.startTime).toLocaleDateString('fr-FR', { 
-                      weekday: 'long', 
-                      day: 'numeric', 
-                      month: 'long', 
-                      year: 'numeric' 
-                    })}
-                  </p>
-                  <p className="text-emerald-400">
-                    {new Date(viewingBooking.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} - {new Date(viewingBooking.endTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-gray-300 font-medium">Thérapeute</Label>
-                  <p className="text-gray-100">{viewingBooking.therapistName || 'Aucune préférence'}</p>
-                  <div className="mt-2">
-                    {getStatusBadge(viewingBooking.status)}
-                  </div>
-                </div>
-              </div>
-
-              {/* NOTES */}
-              {viewingBooking.notes && (
-                <div>
-                  <Label className="text-gray-300 font-medium">Notes</Label>
-                  <p className="text-gray-400 text-sm mt-1">{viewingBooking.notes}</p>
-                </div>
-              )}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* MODAL NOUVELLE RÉSERVATION MANUELLE */}
-      <Dialog open={showNewBooking} onOpenChange={setShowNewBooking}>
-        <DialogContent className="modal-luxury max-w-3xl">
-          <DialogHeader>
-            <DialogTitle className="heading-gold">Nouvelle Réservation Manuelle</DialogTitle>
-            <DialogDescription className="text-gray-400">
-              Créer une réservation pour un client (téléphone, accueil)
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-6">
-            {/* FORMULAIRE RÉSERVATION MANUELLE */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label className="text-gray-300 font-medium">Prénom *</Label>
-                <Input className="bg-gray-800 border-gray-600 text-gray-100" placeholder="Marie" />
-              </div>
-              <div>
-                <Label className="text-gray-300 font-medium">Nom *</Label>
-                <Input className="bg-gray-800 border-gray-600 text-gray-100" placeholder="Dubois" />
-              </div>
-              <div>
-                <Label className="text-gray-300 font-medium">Email *</Label>
-                <Input type="email" className="bg-gray-800 border-gray-600 text-gray-100" placeholder="marie@email.com" />
-              </div>
-              <div>
-                <Label className="text-gray-300 font-medium">Téléphone</Label>
-                <Input className="bg-gray-800 border-gray-600 text-gray-100" placeholder="+41 79 123 45 67" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <Label className="text-gray-300 font-medium">Service *</Label>
-                <select className="w-full bg-gray-800 border border-gray-600 text-gray-100 rounded-md p-2">
-                  <option value="">Choisir un service</option>
-                  {treatments.map(t => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label className="text-gray-300 font-medium">Thérapeute</Label>
-                <select className="w-full bg-gray-800 border border-gray-600 text-gray-100 rounded-md p-2">
-                  <option value="no-preference">Aucune préférence</option>
-                  {therapists.map(t => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label className="text-gray-300 font-medium">Date & Heure *</Label>
-                <Input 
-                  type="datetime-local" 
-                  className="bg-gray-800 border-gray-600 text-gray-100"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-gray-300 font-medium">Notes</Label>
-              <Textarea 
-                className="bg-gray-800 border-gray-600 text-gray-100" 
-                placeholder="Notes spéciales..."
-                rows={3}
-              />
-            </div>
-
-            <div className="flex justify-end space-x-4">
-              <Button 
-                onClick={() => setShowNewBooking(false)}
-                className="btn-spa-refined-outline text-xs"
-              >
-                Annuler
-              </Button>
-              <Button 
-                onClick={() => {
-                  // Logique création réservation
-                  alert('Réservation créée (simulation)')
-                  setShowNewBooking(false)
-                }}
-                className="btn-spa-refined text-xs"
-              >
-                <Save className="h-4 w-4 mr-2" />
-                Créer Réservation
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* MODAL STATISTIQUES DÉTAILLÉES */}
-      <Dialog open={showDetailedStats} onOpenChange={setShowDetailedStats}>
-        <DialogContent className="modal-luxury max-w-6xl">
-          <DialogHeader>
-            <DialogTitle className="heading-gold">Statistiques Détaillées Body Temple</DialogTitle>
-            <DialogDescription className="text-gray-400">
-              Analytics complètes par période, thérapeute et service
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-6">
-            {/* FILTRES DE PÉRIODE */}
-            <div className="flex items-center space-x-4 p-4 bg-gray-800 rounded-lg">
-              <div>
-                <Label className="text-gray-300 text-sm">De</Label>
-                <Input type="date" className="bg-gray-700 border-gray-600 text-gray-100" />
-              </div>
-              <div>
-                <Label className="text-gray-300 text-sm">À</Label>
-                <Input type="date" className="bg-gray-700 border-gray-600 text-gray-100" />
-              </div>
-              <Button className="btn-spa-refined-outline text-xs mt-6">
-                <Filter className="h-4 w-4 mr-2" />
-                Filtrer
-              </Button>
-            </div>
-
-            {/* STATS PAR THÉRAPEUTE */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="card-luxury border border-gray-700">
-                <CardHeader>
-                  <CardTitle className="text-gray-100 text-base">Performance Thérapeutes</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {therapists.map(therapist => (
-                      <div key={therapist.id} className="flex justify-between items-center">
-                        <div>
-                          <p className="text-sm text-gray-100 font-medium">{therapist.name}</p>
-                          <p className="text-xs text-gray-400">12 réservations • 18h travaillées</p>
-                        </div>
-                        <p className="text-sm text-gold-prestige font-semibold">CHF 1,860</p>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="card-luxury border border-gray-700">
-                <CardHeader>
-                  <CardTitle className="text-gray-100 text-base">Services Populaires</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-100">Massage Relaxation</span>
-                      <span className="text-xs text-emerald-400">24 réservations</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-100">Rituel Émeraude</span>
-                      <span className="text-xs text-emerald-400">8 réservations</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-100">Massage Oriental</span>
-                      <span className="text-xs text-emerald-400">6 réservations</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="card-luxury border border-gray-700">
-                <CardHeader>
-                  <CardTitle className="text-gray-100 text-base">Clients Fidèles</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-100">Marie Dubois</span>
-                      <span className="text-xs text-gold-prestige">5 réservations</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-100">Jean Martin</span>
-                      <span className="text-xs text-gold-prestige">3 réservations</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-100">Sophie Laurent</span>
-                      <span className="text-xs text-gold-prestige">3 réservations</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* GRAPHIQUE 7 DERNIERS JOURS */}
-            <Card className="card-luxury border border-gray-700">
-              <CardHeader>
-                <CardTitle className="text-gray-100">Évolution 7 derniers jours</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="h-64 flex items-end justify-between space-x-2">
-                  {[3, 5, 2, 8, 6, 4, 7].map((value, idx) => (
-                    <div key={idx} className="flex flex-col items-center space-y-2">
-                      <div 
-                        className="bg-gold-prestige rounded-t"
-                        style={{ height: `${value * 20}px`, width: '30px' }}
-                      ></div>
-                      <span className="text-xs text-gray-400">
-                        {new Date(Date.now() - (6-idx) * 24*60*60*1000).toLocaleDateString('fr-FR', { weekday: 'short' })}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-center text-gray-400 text-xs mt-4">Réservations par jour</p>
-              </CardContent>
-            </Card>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }
