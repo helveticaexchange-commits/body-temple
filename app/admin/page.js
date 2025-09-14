@@ -437,15 +437,12 @@ export default function AdminDashboard() {
             </div>
           </TabsContent>
 
-          {/* GESTION THÉRAPEUTES AVEC AUTORISATIONS */}
+          {/* GESTION THÉRAPEUTES */}
           <TabsContent value="therapists" className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-gray-100">Gestion des Thérapeutes</h2>
-              <Button 
-                onClick={() => setShowNewTherapist(true)}
-                className="btn-spa-refined text-xs"
-              >
-                <UserPlus className="h-4 w-4 mr-2" />
+              <Button className="btn-spa-refined text-xs">
+                <Plus className="h-4 w-4 mr-2" />
                 Nouveau Thérapeute
               </Button>
             </div>
@@ -461,31 +458,24 @@ export default function AdminDashboard() {
                       </div>
                       <Button 
                         size="sm"
-                        onClick={() => setEditingTherapist(therapist)}
                         className="btn-spa-refined-outline text-xs p-2"
-                        title="Modifier thérapeute"
                       >
                         <Edit className="h-3 w-3 text-gray-200" />
                       </Button>
                     </div>
                     
                     <h3 className="text-lg font-semibold text-gray-100 mb-2">{therapist.name}</h3>
-                    <p className="text-gray-400 text-sm mb-3 line-clamp-2">{therapist.bio}</p>
+                    <p className="text-gray-400 text-sm mb-3">{therapist.bio}</p>
                     <p className="text-xs text-emerald-400 font-medium mb-3">{therapist.experience}</p>
                     
                     <div>
-                      <p className="text-xs text-gold-prestige font-semibold mb-2">Spécialités autorisées :</p>
+                      <p className="text-xs text-gold-prestige font-semibold mb-2">Spécialités :</p>
                       <div className="flex flex-wrap gap-1">
                         {therapist.specialties.slice(0, 3).map((specialty, idx) => (
-                          <Badge key={idx} className="bg-gray-700 text-gray-200 text-xs border border-gray-600">
+                          <Badge key={idx} className="bg-gray-700 text-gray-200 text-xs">
                             {specialty}
                           </Badge>
                         ))}
-                        {therapist.specialties.length > 3 && (
-                          <Badge className="bg-gray-600 text-gray-200 text-xs">
-                            +{therapist.specialties.length - 3}
-                          </Badge>
-                        )}
                       </div>
                     </div>
                   </CardContent>
