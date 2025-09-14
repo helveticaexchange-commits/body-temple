@@ -403,7 +403,8 @@ def run_all_tests():
     results.append(addons_success)
     
     # Tests réservations
-    results.append(test_booking_creation())
+    booking_success, booking_result = test_booking_creation()
+    results.append(booking_success)
     results.append(test_anti_double_booking())
     results.append(test_booking_no_preference())
     results.append(test_ritual_vip_pricing())
