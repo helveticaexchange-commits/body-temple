@@ -476,11 +476,75 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(rituals))
     }
 
-    // ========== ROUTE NON TROUVÉE ==========
-    return handleCORS(NextResponse.json(
-      { error: 'Route non trouvée', path: route },
-      { status: 404 }
-    ))
+    // ========== ADMIN CRUD TREATMENTS ==========
+    if (route === '/admin/treatments' && method === 'PUT') {
+      const body = await request.json()
+      const { id, name, description, category, durations } = body
+      
+      // Simuler mise à jour (en production, update MongoDB)
+      console.log('MISE À JOUR SERVICE:', { id, name, category, durations })
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Service mis à jour avec succès'
+      }))
+    }
+    
+    if (route === '/admin/treatments' && method === 'POST') {
+      const body = await request.json()
+      
+      // Simuler création nouveau service
+      const newTreatment = {
+        id: `treatment-${Date.now()}`,
+        ...body,
+        createdAt: new Date(),
+        isActive: true
+      }
+      
+      console.log('NOUVEAU SERVICE CRÉÉ:', newTreatment)
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        id: newTreatment.id,
+        message: 'Service créé avec succès'
+      }))
+    }
+
+    // ========== ADMIN STATISTIQUES ==========
+    if (route === '/admin/stats' && method === 'GET') {
+      const bookingsCollection = database.collection('bookings')
+      
+      // Récupérer stats réelles
+      const today = new Date()
+      const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1)
+      
+      const allBookings = await bookingsCollection.find().toArray()
+      const thisMonthBookings = await bookingsCollection.find({
+        createdAt: { $gte: thisMonth },
+        status: 'CONFIRMED'
+      }).toArray()
+      
+      const revenue = thisMonthBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
+      
+      const stats = {
+        totalBookings: allBookings.length,
+        thisMonthBookings: thisMonthBookings.length,
+        revenue: revenue,
+        averageBookingValue: thisMonthBookings.length > 0 ? Math.round(revenue / thisMonthBookings.length) : 0,
+        topServices: allBookings.reduce((acc, booking) => {
+          const serviceName = booking.treatmentName || 'Inconnu'
+          acc[serviceName] = (acc[serviceName] || 0) + 1
+          return acc
+        }, {}),
+        therapistBookings: allBookings.reduce((acc, booking) => {
+          const therapistName = booking.therapistName || 'Aucune préférence'
+          acc[therapistName] = (acc[therapistName] || 0) + 1
+          return acc
+        }, {})
+      }
+      
+      return handleCORS(NextResponse.json(stats))
+    }
 
   } catch (error) {
     console.error('Erreur API:', error)
