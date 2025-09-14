@@ -760,7 +760,7 @@ export default function AdminDashboard() {
                 </div>
               )}
             </div>
-          </DialogHeader>
+          )}
         </DialogContent>
       </Dialog>
 
