@@ -285,7 +285,7 @@ export default function AdminDashboard() {
             </Card>
           </TabsContent>
 
-          {/* GESTION RÉSERVATIONS AVEC CRUD COMPLET */}
+          {/* GESTION RÉSERVATIONS */}
           <TabsContent value="bookings" className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-gray-100">Gestion des Réservations</h2>
@@ -293,44 +293,37 @@ export default function AdminDashboard() {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <Input
-                    placeholder="Rechercher une réservation..."
+                    placeholder="Rechercher..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-gray-800 border-gray-600 text-gray-100 placeholder-gray-400"
+                    className="pl-10 bg-gray-800 border-gray-600 text-gray-100"
                   />
                 </div>
-                <Button 
-                  onClick={() => setShowNewBooking(true)}
-                  className="btn-spa-refined text-xs"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nouvelle Réservation
-                </Button>
                 <Button 
                   onClick={exportBookingsCSV}
                   className="btn-spa-refined-outline text-xs"
                 >
                   <Download className="h-4 w-4 mr-2" />
-                  Exporter CSV
+                  Export CSV
                 </Button>
               </div>
             </div>
 
-            {/* TABLEAU RÉSERVATIONS - LISIBILITÉ AMÉLIORÉE */}
+            {/* TABLEAU RÉSERVATIONS */}
             <Card className="card-luxury">
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead className="sticky top-0 bg-gray-900 z-10 border-b border-gray-700">
                       <tr>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100 uppercase tracking-wider">Client</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100 uppercase tracking-wider">Service</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100 uppercase tracking-wider">Date & Heure</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100 uppercase tracking-wider">Thérapeute</th>
-                        <th className="px-6 py-4 text-right text-sm font-semibold text-gray-100 uppercase tracking-wider">Durée</th>
-                        <th className="px-6 py-4 text-right text-sm font-semibold text-gray-100 uppercase tracking-wider">Montant</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100 uppercase tracking-wider">Statut</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100 uppercase tracking-wider">Actions</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100">Client</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100">Service</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100">Date & Heure</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100">Thérapeute</th>
+                        <th className="px-6 py-4 text-right text-sm font-semibold text-gray-100">Durée</th>
+                        <th className="px-6 py-4 text-right text-sm font-semibold text-gray-100">Montant</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100">Statut</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-gray-100">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-700">
@@ -341,62 +334,50 @@ export default function AdminDashboard() {
                           booking.treatmentName?.toLowerCase().includes(searchTerm.toLowerCase())
                         )
                         .map((booking, index) => (
-                        <tr key={booking.id} className={`${index % 2 === 0 ? 'bg-gray-800' : 'bg-gray-850'} hover:bg-gray-750 transition-colors`}>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                        <tr key={booking.id} className={`${index % 2 === 0 ? 'bg-gray-800' : 'bg-gray-850'} hover:bg-gray-750`}>
+                          <td className="px-6 py-4">
                             <div>
                               <p className="text-sm font-medium text-gray-100">{booking.customerName}</p>
                               <p className="text-xs text-gray-400">{booking.customerEmail}</p>
                             </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div>
-                              <p className="text-sm text-gray-100">{booking.treatmentName}</p>
-                              {booking.addOns && booking.addOns.length > 0 && (
-                                <p className="text-xs text-emerald-400">+{booking.addOns.length} option(s)</p>
-                              )}
-                            </div>
+                          <td className="px-6 py-4">
+                            <p className="text-sm text-gray-100">{booking.treatmentName}</p>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4">
                             <div>
                               <p className="text-sm text-gray-100">
-                                {new Date(booking.startTime).toLocaleDateString('fr-FR', { 
-                                  weekday: 'short', 
-                                  day: 'numeric', 
-                                  month: 'short', 
-                                  year: 'numeric' 
-                                })}
+                                {new Date(booking.startTime).toLocaleDateString('fr-FR')}
                               </p>
                               <p className="text-xs text-emerald-400">
-                                {new Date(booking.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}–{new Date(booking.endTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                                {new Date(booking.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                               </p>
                             </div>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4">
                             <p className="text-sm text-gray-100">{booking.therapistName || 'Aucune préférence'}</p>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right">
+                          <td className="px-6 py-4 text-right">
                             <p className="text-sm text-gray-100 font-medium">{booking.totalDuration}min</p>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right">
+                          <td className="px-6 py-4 text-right">
                             <p className="text-sm font-semibold text-gold-prestige">CHF {booking.totalAmount}</p>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4">
                             {getStatusBadge(booking.status)}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4">
                             <div className="flex items-center space-x-2">
                               <Button 
                                 size="sm" 
-                                onClick={() => setViewingBooking(booking)}
-                                className="btn-spa-refined-outline text-xs p-2 hover:bg-gold-prestige/10"
+                                className="btn-spa-refined-outline text-xs p-2"
                                 title="Voir détails"
                               >
                                 <Eye className="h-3 w-3 text-gray-200" />
                               </Button>
                               <Button 
                                 size="sm" 
-                                onClick={() => setEditingBooking(booking)}
-                                className="btn-spa-refined-outline text-xs p-2 hover:bg-emerald-600/10"
+                                className="btn-spa-refined-outline text-xs p-2"
                                 title="Modifier"
                               >
                                 <Edit className="h-3 w-3 text-gray-200" />
