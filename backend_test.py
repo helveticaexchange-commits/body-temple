@@ -163,8 +163,9 @@ def test_addons_api():
 def test_booking_creation():
     """Test création de réservation avec calculs corrects"""
     try:
-        tomorrow = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
-        start_time = f"{tomorrow}T10:00:00.000Z"
+        # Use a date further in the future to avoid conflicts
+        future_date = (datetime.now() + timedelta(days=7)).strftime('%Y-%m-%d')
+        start_time = f"{future_date}T08:00:00.000Z"  # Early morning to avoid conflicts
         
         booking_data = {
             "customerEmail": "marie.dubois@email.com",
@@ -175,8 +176,8 @@ def test_booking_creation():
             "treatmentName": "Massage Relaxation",
             "duration": 60,
             "treatmentPrice": 120,
-            "therapistId": "therapist-sarah",
-            "therapistName": "Sarah Martinez",
+            "therapistId": "therapist-aria",  # Use Aria instead of Sarah
+            "therapistName": "Aria Chen",
             "startTime": start_time,
             "addOns": [
                 {
