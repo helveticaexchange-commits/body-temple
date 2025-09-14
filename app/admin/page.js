@@ -724,8 +724,7 @@ export default function AdminDashboard() {
                     })}
                   </p>
                   <p className="text-emerald-400">
-                    {new Date(viewingBooking.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} - 
-                    {new Date(viewingBooking.endTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                    {new Date(viewingBooking.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} - {new Date(viewingBooking.endTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
                 <div className="space-y-2">
@@ -736,21 +735,6 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               </div>
-
-              {/* ADD-ONS */}
-              {viewingBooking.addOns && viewingBooking.addOns.length > 0 && (
-                <div>
-                  <Label className="text-gray-300 font-medium">Options incluses</Label>
-                  <div className="mt-2 space-y-2">
-                    {viewingBooking.addOns.map((addon, idx) => (
-                      <div key={idx} className="flex justify-between items-center bg-gray-800 p-2 rounded">
-                        <span className="text-gray-200 text-sm">{addon.name} ({addon.duration}min)</span>
-                        <span className="text-gold-prestige text-sm font-medium">CHF {addon.price}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* NOTES */}
               {viewingBooking.notes && (
