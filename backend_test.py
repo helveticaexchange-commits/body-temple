@@ -220,8 +220,9 @@ def test_booking_creation():
 def test_anti_double_booking():
     """Test système anti-double-booking"""
     try:
-        tomorrow = (datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d')
-        start_time = f"{tomorrow}T14:00:00.000Z"
+        # Use a date further in the future to avoid conflicts
+        future_date = (datetime.now() + timedelta(days=10)).strftime('%Y-%m-%d')
+        start_time = f"{future_date}T09:00:00.000Z"  # Early morning
         
         # Première réservation
         booking1_data = {
@@ -233,8 +234,8 @@ def test_anti_double_booking():
             "treatmentName": "Massage Relaxation",
             "duration": 60,
             "treatmentPrice": 120,
-            "therapistId": "therapist-emma",
-            "therapistName": "Emma Dubois",
+            "therapistId": "therapist-aria",  # Use Aria
+            "therapistName": "Aria Chen",
             "startTime": start_time
         }
         
@@ -260,8 +261,8 @@ def test_anti_double_booking():
             "treatmentName": "Massage Balinais",
             "duration": 60,
             "treatmentPrice": 140,
-            "therapistId": "therapist-emma",  # Même thérapeute
-            "therapistName": "Emma Dubois",
+            "therapistId": "therapist-aria",  # Même thérapeute
+            "therapistName": "Aria Chen",
             "startTime": start_time  # Même heure
         }
         
