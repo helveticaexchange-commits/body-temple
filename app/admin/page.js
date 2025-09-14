@@ -6,9 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { 
   Calendar, 
   Clock, 
@@ -16,20 +14,12 @@ import {
   Settings, 
   TrendingUp, 
   Plus, 
-  Edit, 
-  Trash2, 
+  Edit,
   Search,
   DollarSign,
   Star,
-  CheckCircle,
-  XCircle,
   Eye,
-  Download,
-  Filter,
-  BarChart3,
-  UserPlus,
-  Save,
-  X
+  Download
 } from 'lucide-react'
 
 export default function AdminDashboard() {
