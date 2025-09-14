@@ -397,10 +397,7 @@ export default function AdminDashboard() {
           <TabsContent value="treatments" className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-gray-100">Gestion des Services</h2>
-              <Button 
-                onClick={() => setShowNewTreatment(true)}
-                className="btn-spa-refined text-xs"
-              >
+              <Button className="btn-spa-refined text-xs">
                 <Plus className="h-4 w-4 mr-2" />
                 Nouveau Service
               </Button>
@@ -411,21 +408,19 @@ export default function AdminDashboard() {
                 <Card key={treatment.id} className="card-luxury border border-gray-700">
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between mb-4">
-                      <Badge className="bg-emerald-700 text-gray-100 text-xs font-medium">
+                      <Badge className="bg-emerald-700 text-gray-100 text-xs">
                         {treatment.category}
                       </Badge>
                       <Button 
                         size="sm"
-                        onClick={() => setEditingTreatment(treatment)}
                         className="btn-spa-refined-outline text-xs p-2"
-                        title="Modifier service"
                       >
                         <Edit className="h-3 w-3 text-gray-200" />
                       </Button>
                     </div>
                     
                     <h3 className="text-lg font-semibold text-gray-100 mb-2">{treatment.name}</h3>
-                    <p className="text-gray-400 text-sm mb-4 line-clamp-2">{treatment.description}</p>
+                    <p className="text-gray-400 text-sm mb-4">{treatment.description}</p>
                     
                     <div className="space-y-2">
                       <p className="text-xs text-emerald-400 font-semibold">Durées & Prix :</p>
