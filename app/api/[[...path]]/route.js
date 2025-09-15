@@ -356,7 +356,7 @@ async function handleRoute(request, { params }) {
         }
       }
       
-      // CRÉER LA RÉSERVATION
+      // CRÉER LA RÉSERVATION AVEC VRAIES DONNÉES
       const bookingId = `BT-${Date.now().toString().slice(-6)}`
       const newBooking = {
         _id: bookingId,
@@ -364,11 +364,13 @@ async function handleRoute(request, { params }) {
         customerEmail: body.customerEmail,
         customerName: `${body.firstName} ${body.lastName}`,
         customerPhone: body.phone || '',
+        // VRAIES DONNÉES PAS DE STATIQUE
         treatmentId: body.treatmentId,
         treatmentName: body.treatmentName,
         duration: body.duration,
         therapistId: body.therapistId,
         therapistName: body.therapistName,
+        // VRAIES HEURES
         startTime: startTime,
         endTime: endTime,
         totalDuration: totalDuration,
@@ -380,8 +382,18 @@ async function handleRoute(request, { params }) {
         updatedAt: new Date()
       }
       
+      console.log('CRÉATION RÉSERVATION:', {
+        id: bookingId,
+        treatment: body.treatmentName,
+        therapist: body.therapistName,
+        start: startTime.toISOString(),
+        end: endTime.toISOString(),
+        duration: totalDuration,
+        amount: totalAmount
+      })
+      
       const result = await bookingsCollection.insertOne(newBooking)
-      console.log('RÉSERVATION CRÉÉE:', result.insertedId)
+      console.log('RÉSERVATION SAUVÉE EN BASE:', result.insertedId)
       
       return handleCORS(NextResponse.json({
         id: bookingId,
