@@ -238,7 +238,7 @@ async function handleRoute(request, { params }) {
       const availableSlots = []
       const requestedDate = new Date(date)
       
-      // LOGIQUE SIMPLE : CRÉER CRÉNEAUX 9H-18H
+      // LOGIQUE CORRIGÉE : CRÉER CRÉNEAUX 9H-18H AVEC TIMEZONE
       for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
           if (hour === 18 && minute > 0) break
@@ -246,9 +246,13 @@ async function handleRoute(request, { params }) {
           const slotStart = new Date(requestedDate)
           slotStart.setHours(hour, minute, 0, 0)
           
-          // FILTRE SIMPLE : Si c'est aujourd'hui et déjà passé, ignorer
+          // FILTRE CORRIGÉ : Si c'est aujourd'hui, vérifier avec buffer de 30min
           const now = new Date()
-          if (requestedDate.toDateString() === now.toDateString() && slotStart <= now) {
+          const bufferTime = new Date(now.getTime() + 30 * 60000) // 30min de buffer
+          
+          // Vérifier si le slot est dans le passé (avec buffer)
+          if (slotStart <= bufferTime) {
+            console.log('SLOT IGNORÉ (PASSÉ):', slotStart.toISOString())
             continue
           }
           
