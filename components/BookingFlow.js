@@ -511,7 +511,15 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
             <div className="step-indicators">
               {[1, 2, 3, 4, 5].map((step, index) => (
                 <div key={step} className="flex items-center">
-                  <div className={`step-luxury ${getStepClass(step)}`}>
+                  <div 
+                    className={`step-luxury ${getStepClass(step)} cursor-pointer`}
+                    onClick={() => {
+                      // ÉTAPES CLIQUABLES
+                      if (step <= getMaxAllowedStep()) {
+                        setCurrentStep(step)
+                      }
+                    }}
+                  >
                     {step < currentStep ? <Check className="h-3 w-3" /> : step}
                   </div>
                   {index < 4 && (
