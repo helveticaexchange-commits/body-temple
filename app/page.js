@@ -753,10 +753,10 @@ export default function HomePage() {
                     <div className="mb-2">
                       <div className="text-2xl heading-gold font-bold">CHF {offer.price.toLocaleString()}</div>
                       {offer.originalPrice && (
-                        <div className="text-sm text-luxury opacity-60 line-through">CHF {offer.originalPrice.toLocaleString()}</div>
+                        <div className="text-sm text-luxury opacity-75 line-through">CHF {offer.originalPrice.toLocaleString()}</div>
                       )}
                       {offer.savings && (
-                        <div className="text-sm text-emerald-light font-medium">Économie CHF {offer.savings}</div>
+                        <div className="text-sm text-emerald-light font-bold bg-emerald-rich/20 px-3 py-1 rounded-full">Économie CHF {offer.savings}</div>
                       )}
                     </div>
                     <ul className="space-y-1 text-luxury text-xs mb-6">
