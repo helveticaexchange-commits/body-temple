@@ -20,6 +20,8 @@ const images = {
 
 export default function HomePage() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false)
+  const [membershipModalOpen, setMembershipModalOpen] = useState(false)
+  const [giftCardModalOpen, setGiftCardModalOpen] = useState(false)
   const [bookingType, setBookingType] = useState('treatment')
   const [currentLanguage, setCurrentLanguage] = useState('fr')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
