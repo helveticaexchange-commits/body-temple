@@ -433,6 +433,23 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       } else {
         console.warn('Erreur sauvegarde base, mais on continue')
       }
+      // PRÉPARER DONNÉES POUR PAGE DE SUCCÈS
+      const confirmationData = {
+        bookingId: bookingResult?.id || `BT-${Date.now().toString().slice(-6)}`,
+        treatment: selectedTreatment?.name,
+        treatmentDuration: selectedDuration?.duration,
+        treatmentPrice: selectedDuration?.price,
+        addons: selectedAddons,
+        date: selectedDate,
+        slot: selectedSlot,
+        therapist: selectedTherapist,
+        total: totalAmount,
+        totalDuration: totalDuration,
+        customer: customerInfo,
+        timestamp: new Date().toISOString()
+      }
+      
+      localStorage.setItem('bodyTempleBooking', JSON.stringify(confirmationData))
       
       // SIMULATION PAIEMENT
       await new Promise(resolve => setTimeout(resolve, 1500))
