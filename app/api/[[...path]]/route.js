@@ -225,7 +225,7 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(therapists))
     }
 
-    // ========== DISPONIBILITÉS SIMPLES QUI MARCHENT ==========
+    // ========== DISPONIBILITÉS AMÉLIORÉES AVEC ANTI-DOUBLE BOOKING ==========
     if (route === '/availability' && method === 'GET') {
       const { searchParams } = url
       const date = searchParams.get('date')
@@ -235,8 +235,22 @@ async function handleRoute(request, { params }) {
         return handleCORS(NextResponse.json({ error: 'Date requise' }, { status: 400 }))
       }
       
+      const bookingsCollection = database.collection('bookings')
       const availableSlots = []
       const requestedDate = new Date(date)
+      
+      // RÉCUPÉRER RÉSERVATIONS EXISTANTES POUR CETTE DATE
+      const startOfDay = new Date(requestedDate)
+      startOfDay.setHours(0, 0, 0, 0)
+      const endOfDay = new Date(requestedDate)
+      endOfDay.setHours(23, 59, 59, 999)
+      
+      const existingBookings = await bookingsCollection.find({
+        status: { $in: ['CONFIRMED', 'PENDING'] },
+        startTime: { $gte: startOfDay, $lte: endOfDay }
+      }).toArray()
+      
+      console.log('RÉSERVATIONS EXISTANTES:', existingBookings.length, 'pour', date)
       
       // LOGIQUE CORRIGÉE : CRÉER CRÉNEAUX 9H-18H AVEC TIMEZONE
       for (let hour = 9; hour <= 18; hour++) {
@@ -256,16 +270,40 @@ async function handleRoute(request, { params }) {
             continue
           }
           
-          availableSlots.push({
-            id: `slot-${hour}-${minute}`,
-            startTime: slotStart.toISOString(),
-            endTime: new Date(slotStart.getTime() + duration * 60000).toISOString(),
-            availableTherapists: ['therapist-sarah', 'therapist-emma', 'therapist-aria']
+          const slotEnd = new Date(slotStart.getTime() + duration * 60000)
+          
+          // FILTRER LES THÉRAPEUTES DISPONIBLES POUR CE CRÉNEAU
+          const allTherapists = ['therapist-sarah', 'therapist-emma', 'therapist-aria']
+          const availableTherapists = allTherapists.filter(therapistId => {
+            // Vérifier conflit avec réservations existantes
+            const hasConflict = existingBookings.some(booking => {
+              if (booking.therapistId !== therapistId) return false
+              
+              const bookingStart = new Date(booking.startTime)
+              const bookingEnd = new Date(booking.endTime)
+              
+              // Vérifier chevauchement
+              return (slotStart < bookingEnd && slotEnd > bookingStart)
+            })
+            
+            return !hasConflict
           })
+          
+          // N'AJOUTER LE CRÉNEAU QUE S'IL Y A AU MOINS UN THÉRAPEUTE LIBRE
+          if (availableTherapists.length > 0) {
+            availableSlots.push({
+              id: `slot-${hour}-${minute}`,
+              startTime: slotStart.toISOString(),
+              endTime: slotEnd.toISOString(),
+              availableTherapists: availableTherapists
+            })
+          } else {
+            console.log('SLOT COMPLET (TOUS THÉRAPEUTES OCCUPÉS):', slotStart.toISOString())
+          }
         }
       }
       
-      console.log('CRÉNEAUX SIMPLES GÉNÉRÉS:', availableSlots.length, 'pour', date)
+      console.log('CRÉNEAUX DISPONIBLES APRÈS FILTRAGE:', availableSlots.length, 'pour', date)
       return handleCORS(NextResponse.json(availableSlots))
     }
 
