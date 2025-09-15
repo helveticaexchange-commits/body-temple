@@ -105,7 +105,7 @@ export default function MembershipSuccessPage() {
                       {isGiftCard ? 'Bénéficiaire:' : 'Titulaire:'}
                     </span>
                     <span className="text-ivory-warm font-semibold">
-                      {membershipDetails.customer.firstName} {membershipDetails.customer.lastName}
+                      {membershipDetails?.customer?.firstName || 'Client'} {membershipDetails?.customer?.lastName || 'Body Temple'}
                     </span>
                   </div>
                   
