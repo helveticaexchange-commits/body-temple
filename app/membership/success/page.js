@@ -111,7 +111,7 @@ export default function MembershipSuccessPage() {
                   
                   <div className="flex items-center justify-between py-2 border-b border-gold-prestige/10">
                     <span className="text-luxury font-medium">Email:</span>
-                    <span className="text-ivory-warm">{membershipDetails.customer.email}</span>
+                    <span className="text-ivory-warm">{membershipDetails?.customer?.email || 'client@bodytemple.com'}</span>
                   </div>
                   
                   <div className="flex items-center justify-between py-2">
