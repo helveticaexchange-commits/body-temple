@@ -352,17 +352,18 @@ def test_a7_confirmation_receipt_data():
         success = response.status_code == 200
         result = response.json() if success else {}
         
-        # Verify all required receipt data
-        has_service_name = result.get('treatmentName') == 'Massage Oriental'
-        has_therapist_name = result.get('therapistName') == 'Emma Dubois'
-        has_date_time = 'startTime' in result and 'endTime' in result
-        has_total_duration = result.get('totalDuration') == 110  # 60+20+30
-        has_total_amount = result.get('totalAmount') == 210  # 130+35+45
-        has_booking_id = 'id' in result and result['id'].startswith('BT-')
-        
-        # Test data persistence - retrieve the booking
+        # Get booking ID from response
         booking_id = result.get('id')
+        has_booking_id = booking_id is not None and booking_id.startswith('BT-')
+        
+        # Test data persistence - retrieve the booking to verify complete data
         persistence_verified = False
+        has_service_name = False
+        has_therapist_name = False
+        has_date_time = False
+        has_total_duration = False
+        has_total_amount = False
+        has_addons_data = False
         
         if booking_id:
             time.sleep(1)  # Wait for database write
@@ -377,10 +378,17 @@ def test_a7_confirmation_receipt_data():
                 for booking in all_bookings:
                     if booking.get('id') == booking_id:
                         persistence_verified = True
+                        # Verify all required receipt data in persisted booking
+                        has_service_name = booking.get('treatmentName') == 'Massage Oriental'
+                        has_therapist_name = booking.get('therapistName') == 'Emma Dubois'
+                        has_date_time = 'startTime' in booking and 'endTime' in booking
+                        has_total_duration = booking.get('totalDuration') == 110  # 60+20+30
+                        has_total_amount = booking.get('totalAmount') == 210  # 130+35+45
+                        has_addons_data = 'addOns' in booking and len(booking['addOns']) == 2
                         break
         
         receipt_complete = (has_service_name and has_therapist_name and has_date_time and 
-                           has_total_duration and has_total_amount and has_booking_id)
+                           has_total_duration and has_total_amount and has_booking_id and has_addons_data)
         
         success = success and receipt_complete and persistence_verified
         
