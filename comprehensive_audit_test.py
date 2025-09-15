@@ -414,8 +414,8 @@ def test_a8_stripe_integration_readiness():
     
     try:
         # Test complex booking with multiple add-ons
-        future_date = (datetime.now() + timedelta(days=9)).strftime('%Y-%m-%d')
-        start_time = f"{future_date}T15:00:00.000Z"
+        future_date = (datetime.now() + timedelta(days=50)).strftime('%Y-%m-%d')
+        start_time = f"{future_date}T07:30:00.000Z"  # Very early morning
         
         booking_data = {
             "customerEmail": "stripe.test@bodytemple.com",
