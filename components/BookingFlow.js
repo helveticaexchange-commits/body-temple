@@ -435,6 +435,11 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       
       localStorage.setItem('bodyTempleBooking', JSON.stringify(bookingData))
       
+      // SIMULATION PAIEMENT
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
+      alert(`✨ Réservation confirmée!\n${selectedTreatment?.name} avec ${selectedTherapist?.name}\n${formatDate(selectedDate)} à ${formatTime(selectedSlot?.startTime)}\nDurée totale: ${formatDuration(totalDuration)}\nTotal: CHF ${totalAmount}`)
+      
       // ALLER DIRECT AU SUCCÈS
       window.location.href = '/booking/success'
       
