@@ -784,7 +784,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     <Input
                       value={customerInfo.firstName}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
-                      className="form-field-spa"
+                      className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
                       required
                     />
                   </div>
@@ -793,7 +793,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     <Input
                       value={customerInfo.lastName}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
-                      className="form-field-spa"
+                      className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
                       required
                     />
                   </div>
@@ -803,7 +803,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                       type="email"
                       value={customerInfo.email}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
-                      className="form-field-spa"
+                      className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
                       required
                     />
                   </div>
@@ -812,7 +812,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
                     <Input
                       value={customerInfo.phone}
                       onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
-                      className="form-field-spa"
+                      className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
                     />
                   </div>
                   <div className="md:col-span-2">
