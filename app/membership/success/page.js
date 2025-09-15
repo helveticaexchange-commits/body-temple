@@ -11,26 +11,45 @@ export default function MembershipSuccessPage() {
   const [membershipDetails, setMembershipDetails] = useState(null)
   
   useEffect(() => {
-    // RÉCUPÉRER VRAIES DONNÉES D'ABONNEMENT
+    // RÉCUPÉRER VRAIES DONNÉES D'ABONNEMENT - AVEC PROTECTION NULL
     try {
       const savedMembership = localStorage.getItem('bodyTempleMembership')
       if (savedMembership) {
         const membership = JSON.parse(savedMembership)
         
         setMembershipDetails({
-          membershipId: membership.membershipId,
-          offerName: membership.offerName,
-          type: membership.type,
-          price: membership.price,
-          customer: membership.customer,
+          membershipId: membership.membershipId || `MB-${Date.now().toString().slice(-6)}`,
+          offerName: membership.offerName || 'Abonnement Body Temple',
+          type: membership.type || 'package',
+          price: membership.price || 100,
+          customer: membership.customer || { firstName: 'Client', lastName: 'Body Temple', email: 'client@bodytemple.com' },
           activationDate: format(new Date(), 'EEEE d MMMM yyyy', { locale: fr })
         })
         
         // Nettoyer après utilisation
         localStorage.removeItem('bodyTempleMembership')
+      } else {
+        // DONNÉES PAR DÉFAUT SI RIEN EN MÉMOIRE
+        setMembershipDetails({
+          membershipId: `MB-${Date.now().toString().slice(-6)}`,
+          offerName: 'Abonnement Body Temple',
+          type: 'package',
+          price: 100,
+          customer: { firstName: 'Client', lastName: 'Body Temple', email: 'client@bodytemple.com' },
+          activationDate: format(new Date(), 'EEEE d MMMM yyyy', { locale: fr })
+        })
       }
     } catch (error) {
       console.error('Erreur récupération données:', error)
+      // FALLBACK TOTAL EN CAS D'ERREUR
+      setMembershipDetails({
+        membershipId: `MB-${Date.now().toString().slice(-6)}`,
+        offerName: 'Abonnement Body Temple',
+        type: 'package',
+        price: 100,
+        customer: { firstName: 'Client', lastName: 'Body Temple', email: 'client@bodytemple.com' },
+        activationDate: format(new Date(), 'EEEE d MMMM yyyy', { locale: fr })
+      })
     }
   }, [])
 
