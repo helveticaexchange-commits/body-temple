@@ -120,6 +120,8 @@ export default function AdminDashboard() {
       if (therapistsRes.ok) setTherapists(await therapistsRes.json())
       if (addonsRes.ok) setAddons(await addonsRes.json())
 
+      // CHARGER LES OFFERS POUR L'ADMIN
+      loadOffers()
       calculateStats()
       
     } catch (error) {
@@ -127,6 +129,50 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const loadOffers = () => {
+    // DONNÉES OFFERS POUR L'ADMIN
+    const offersData = [
+      {
+        id: 1,
+        type: 'seances',
+        name: 'Pack Sérénité',
+        description: '10 séances massage relaxation',
+        price: 1100,
+        originalPrice: 1200,
+        savings: 100,
+        benefits: ['10 massages relaxation 60min', 'Validité 12 mois', 'Réservation prioritaire']
+      },
+      {
+        id: 2,
+        type: 'seances',
+        name: 'Pack Vitalité',
+        description: '20 séances massage mixte',
+        price: 2000,
+        originalPrice: 2400,
+        savings: 400,
+        benefits: ['20 massages au choix', 'Validité 18 mois', 'Accès rituels réduits']
+      },
+      {
+        id: 3,
+        type: 'monthly',
+        name: 'Duo Détente',
+        description: '1 massage couple par mois',
+        price: 200,
+        benefits: ['1 massage duo/mois', 'Salle double premium', 'Réservation flexible']
+      },
+      {
+        id: 4,
+        type: 'gift',
+        name: 'Carte Premium Or',
+        description: 'Carte cadeau prestige',
+        price: 500,
+        benefits: ['CHF 500 de crédit', 'Coffret luxury', 'Livraison offerte']
+      }
+    ]
+    
+    setOffers(offersData)
   }
 
   const calculateStats = () => {
