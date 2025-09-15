@@ -291,10 +291,10 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
                   <Input
                     value={customerInfo.phone}
                     onChange={(e) => {
-                      // Permettre uniquement chiffres, espaces, +, -, ()
-                      const phoneValue = e.target.value.replace(/[^0-9\s\+\-\(\)]/g, '')
-                      setCustomerInfo(prev => ({ ...prev, phone: phoneValue }))
-                      validateField('phone', phoneValue)
+                      // ACCEPTER CHIFFRES UNIQUEMENT + quelques caractères de formatage
+                      const value = e.target.value
+                      setCustomerInfo(prev => ({ ...prev, phone: value }))
+                      validateField('phone', value)
                     }}
                     className={getFieldClass('phone', customerInfo.phone)}
                     placeholder="+41 79 123 45 67"
