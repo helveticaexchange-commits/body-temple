@@ -207,6 +207,18 @@ backend:
           agent: "testing"
           comment: "✅ PERFECT! Bookings API working flawlessly with MongoDB. GET returns 14 existing bookings. POST creates bookings with exact calculations. Date filtering working correctly."
 
+  - task: "Timezone & Past Time Filtering"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ CRITICAL FIX VERIFIED! Timezone filtering working perfectly with 30-minute buffer. Today returned 0 slots (all past), tomorrow returned 19 slots. Past time filtering prevents booking in past slots as required."
+
   - task: "Anti-Double-Booking System"
     implemented: true
     working: true
@@ -218,6 +230,9 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ CRITICAL SUCCESS! Anti-double-booking system working perfectly. First booking succeeds (200), second booking for same therapist at same time correctly blocked with 409 Conflict. System prevents therapist double-booking as required."
+        - working: true
+          agent: "testing"
+          comment: "✅ CRITICAL FIX RE-VERIFIED! Anti-double-booking system working flawlessly. First booking created successfully, second booking with same therapist at same time correctly blocked with 409 Conflict. Availability updated correctly - booked therapist removed from available list."
 
   - task: "Booking Calculations System"
     implemented: true
@@ -230,6 +245,33 @@ backend:
         - working: true
           agent: "testing"
           comment: "✅ PERFECT CALCULATIONS! Massage 60min (CHF 120) + Sauna 30min (CHF 50) = 90min total duration and CHF 170 total amount. All calculations exact as specified in requirements."
+        - working: true
+          agent: "testing"
+          comment: "✅ CRITICAL FIX RE-VERIFIED! Calculations with add-ons working perfectly. Massage 60min (CHF 120) + Sauna 30min (CHF 50) = 90min total duration and CHF 170 total amount. All calculations exact as specified."
+
+  - task: "Service Name Persistence"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ CRITICAL FIX VERIFIED! Service name persistence working perfectly. Created booking with 'Massage Oriental' service name, retrieved from database shows exact match 'Massage Oriental' (not default 'Relaxing Massage'). Service names stored correctly in MongoDB."
+
+  - task: "Step-by-step Flow Simulation"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ COMPLETE FLOW VERIFIED! Step 1: GET /api/treatments returns 11 treatments with names. Step 2: GET /api/availability returns 14 available slots with correct data format. Step 3: POST /api/bookings creates booking successfully with all required fields. Full booking flow working perfectly."
 
   - task: "No Preference Booking"
     implemented: true
