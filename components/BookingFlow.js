@@ -379,6 +379,10 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
+      // CALCULS CORRECTS
+      const totalAmount = calculateTotal()
+      const totalDuration = calculateTotalDuration()
+      
       // ENREGISTRER EN BASE MONGODB POUR BLOQUER THÉRAPEUTES
       const bookingData = {
         customerEmail: customerInfo.email,
@@ -417,18 +421,19 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       } else {
         console.warn('Erreur sauvegarde base, mais on continue')
       }
-      // PRÉPARER DONNÉES POUR PAGE DE SUCCÈS
+      
+      // PRÉPARER DONNÉES CORRECTES POUR PAGE DE SUCCÈS
       const confirmationData = {
         bookingId: bookingResult?.id || `BT-${Date.now().toString().slice(-6)}`,
-        treatment: selectedTreatment?.name,
+        treatment: selectedTreatment?.name, // NOM EXACT DU TRAITEMENT
         treatmentDuration: selectedDuration?.duration,
         treatmentPrice: selectedDuration?.price,
         addons: selectedAddons,
         date: selectedDate,
         slot: selectedSlot,
         therapist: selectedTherapist,
-        total: totalAmount,
-        totalDuration: totalDuration,
+        total: totalAmount, // TOTAL CORRECT AVEC ADD-ONS
+        totalDuration: totalDuration, // DURÉE CORRECTE AVEC ADD-ONS
         customer: customerInfo,
         timestamp: new Date().toISOString()
       }
