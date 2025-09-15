@@ -395,45 +395,44 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         return
       }
       
-      const totalAmount = calculateTotal()
-      const totalDuration = calculateTotalDuration()
-      
-      // SAUVEGARDER LES VRAIES DONNÉES SÉLECTIONNÉES
+      // ENREGISTRER EN BASE MONGODB POUR BLOQUER THÉRAPEUTES
       const bookingData = {
-        bookingId: `BT-${Date.now().toString().slice(-6)}`,
-        // VRAIES DONNÉES DU CLIENT - PAS DE STATIQUE
-        treatment: selectedTreatment?.name,
-        treatmentId: selectedTreatment?.id, 
-        treatmentDuration: selectedDuration?.duration,
+        customerEmail: customerInfo.email,
+        firstName: customerInfo.firstName,
+        lastName: customerInfo.lastName,
+        phone: customerInfo.phone,
+        treatmentId: selectedTreatment?.id,
+        treatmentName: selectedTreatment?.name,
+        duration: selectedDuration?.duration,
         treatmentPrice: selectedDuration?.price,
-        // VRAIE DATE/HEURE CHOISIE
-        date: selectedDate,
-        slot: selectedSlot,
-        realDateTime: new Date(selectedSlot?.startTime),
-        // VRAI THÉRAPEUTE CHOISI
-        therapist: selectedTherapist,
-        therapistId: selectedTherapist?.id,
+        startTime: selectedSlot?.startTime,
+        therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
         therapistName: selectedTherapist?.name,
-        // VRAIS ADD-ONS
-        addons: selectedAddons,
-        // TOTAUX CALCULÉS
-        total: totalAmount,
-        totalDuration: totalDuration,
-        // CLIENT
-        customer: customerInfo,
-        timestamp: new Date().toISOString()
+        addOns: selectedAddons.map(addon => ({
+          id: addon.id,
+          name: addon.name,
+          duration: addon.duration,
+          price: addon.price
+        })),
+        notes: customerInfo.notes
       }
-      
-      console.log('VRAIES DONNÉES SAUVÉES:', {
-        treatment: bookingData.treatment,
-        therapist: bookingData.therapistName,
-        date: bookingData.date,
-        time: bookingData.slot?.startTime,
-        total: bookingData.total,
-        duration: bookingData.totalDuration
+
+      console.log('ENVOI RÉSERVATION EN BASE:', bookingData)
+
+      // CRÉER EN BASE POUR BLOQUER THÉRAPEUTE
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bookingData)
       })
-      
-      localStorage.setItem('bodyTempleBooking', JSON.stringify(bookingData))
+
+      let bookingResult = null
+      if (response.ok) {
+        bookingResult = await response.json()
+        console.log('RÉSERVATION EN BASE:', bookingResult)
+      } else {
+        console.warn('Erreur sauvegarde base, mais on continue')
+      }
       
       // SIMULATION PAIEMENT
       await new Promise(resolve => setTimeout(resolve, 1500))
