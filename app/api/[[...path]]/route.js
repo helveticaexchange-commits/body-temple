@@ -1,5 +1,5 @@
 // Body Temple Massage & Spa - API MongoDB COMPLETE & STABLE
-// Solution anti-double-booking + calculs exacts
+// Solution anti-double-booking + calculs exacts + MEMBERSHIPS
 
 import { NextResponse } from 'next/server'
 import { MongoClient } from 'mongodb'
@@ -46,7 +46,7 @@ async function handleRoute(request, { params }) {
         name: 'Body Temple Massage & Spa API',
         version: '2.0.0',
         database: 'MongoDB',
-        features: ['anti-double-booking', 'stripe-integration', 'real-time-availability']
+        features: ['anti-double-booking', 'stripe-integration', 'real-time-availability', 'memberships', 'gift-cards']
       }))
     }
 
@@ -100,62 +100,60 @@ async function handleRoute(request, { params }) {
             { duration: 60, price: 150 }
           ]
         },
-        // MASSAGES EXPRESS
         {
-          id: 'express-epaules',
-          name: locale === 'fr' ? 'Massage Express Épaules' : 'Express Shoulder Massage',
-          description: locale === 'fr' ? 'Détente ciblée pour soulager tensions du quotidien' : 'Targeted relaxation to relieve daily tension',
+          id: 'massage-express',
+          name: locale === 'fr' ? 'Massage Express' : 'Express Massage',
+          description: locale === 'fr' ? 'Massage ciblé pour soulager rapidement les tensions' : 'Targeted massage for quick tension relief',
           category: 'express',
           durations: [
-            { duration: 20, price: 60 },
-            { duration: 30, price: 80 }
+            { duration: 30, price: 80 },
+            { duration: 45, price: 100 }
           ]
         },
         {
-          id: 'express-dos',
-          name: locale === 'fr' ? 'Massage Express Dos' : 'Express Back Massage',
-          description: locale === 'fr' ? 'Soin rapide et efficace pour détendre le dos' : 'Quick and effective treatment to relax back',
-          category: 'express',
+          id: 'massage-sportif',
+          name: locale === 'fr' ? 'Massage Sportif' : 'Sports Massage',
+          description: locale === 'fr' ? 'Massage thérapeutique pour récupération musculaire optimale' : 'Therapeutic massage for optimal muscle recovery',
+          category: 'therapeutique',
           durations: [
-            { duration: 30, price: 80 }
+            { duration: 60, price: 140 },
+            { duration: 90, price: 190 }
           ]
         },
-        // SOINS BEAUTÉ
         {
-          id: 'soin-mains',
-          name: locale === 'fr' ? 'Soin des Mains' : 'Hand Care',
-          description: locale === 'fr' ? 'Manucure express et soin hydratant' : 'Express manicure and moisturizing treatment',
+          id: 'soin-visage-anti-age',
+          name: locale === 'fr' ? 'Soin Visage Anti-Âge' : 'Anti-Aging Facial',
+          description: locale === 'fr' ? 'Soin complet du visage avec techniques de rajeunissement' : 'Complete facial treatment with rejuvenation techniques',
           category: 'beaute',
           durations: [
-            { duration: 30, price: 70 }
+            { duration: 75, price: 180 }
           ]
         },
         {
-          id: 'soin-pieds',
-          name: locale === 'fr' ? 'Soin des Pieds' : 'Foot Care',
-          description: locale === 'fr' ? 'Pédicure express et soin réparateur' : 'Express pedicure and restorative treatment',
+          id: 'soin-visage-purifiant',
+          name: locale === 'fr' ? 'Soin Visage Purifiant' : 'Purifying Facial',
+          description: locale === 'fr' ? 'Nettoyage profond et purification de la peau' : 'Deep cleansing and skin purification',
           category: 'beaute',
           durations: [
-            { duration: 30, price: 80 }
-          ]
-        },
-        // RITUELS VIP
-        {
-          id: 'ritual-emeraude',
-          name: locale === 'fr' ? 'Rituel Émeraude' : 'Emerald Ritual',
-          description: locale === 'fr' ? 'Expérience VIP complète avec sauna bio et massage exclusif' : 'Complete VIP experience with bio sauna and exclusive massage',
-          category: 'ritual-vip',
-          durations: [
-            { duration: 120, price: 350 }
+            { duration: 60, price: 140 }
           ]
         },
         {
-          id: 'ritual-or',
-          name: locale === 'fr' ? 'Rituel Or' : 'Gold Ritual',
-          description: locale === 'fr' ? 'Forfait prestige combinant sauna bio et massage oriental' : 'Prestige package combining bio sauna and oriental massage',
-          category: 'ritual-vip',
+          id: 'gommage-corps',
+          name: locale === 'fr' ? 'Gommage Corps Complet' : 'Full Body Exfoliation',
+          description: locale === 'fr' ? 'Exfoliation douce pour une peau soyeuse et régénérée' : 'Gentle exfoliation for silky and regenerated skin',
+          category: 'beaute',
           durations: [
-            { duration: 90, price: 280 }
+            { duration: 45, price: 120 }
+          ]
+        },
+        {
+          id: 'enveloppement-algues',
+          name: locale === 'fr' ? 'Enveloppement aux Algues' : 'Seaweed Body Wrap',
+          description: locale === 'fr' ? 'Enveloppement reminéralisant aux algues marines' : 'Remineralizing seaweed body wrap',
+          category: 'beaute',
+          durations: [
+            { duration: 60, price: 160 }
           ]
         }
       ]
@@ -163,7 +161,7 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(treatments))
     }
 
-    // ========== THERAPISTS ==========
+    // ========== THÉRAPEUTES ==========
     if (route === '/therapists' && method === 'GET') {
       const therapists = [
         {
@@ -171,17 +169,17 @@ async function handleRoute(request, { params }) {
           name: 'Sarah Martinez',
           firstName: 'Sarah',
           lastName: 'Martinez',
-          bio: locale === 'fr' ? 'Spécialiste en massages relaxants et thérapeutiques, 8 ans d\'expérience' : 'Specialist in relaxing and therapeutic massages, 8 years experience',
+          bio: locale === 'fr' ? 'Experte en massages relaxants et techniques orientales depuis 8 ans' : 'Expert in relaxation massage and oriental techniques for 8 years',
           specialties: ['massage-relaxation', 'massage-oriental', 'massage-balinais'],
           rating: 4.9,
           experience: '8 ans',
           availabilities: [
-            { dayOfWeek: 1, startTime: '09:00', endTime: '19:00' }, // Lundi
-            { dayOfWeek: 2, startTime: '09:00', endTime: '19:00' }, // Mardi
-            { dayOfWeek: 3, startTime: '09:00', endTime: '19:00' }, // Mercredi
-            { dayOfWeek: 4, startTime: '09:00', endTime: '19:00' }, // Jeudi
-            { dayOfWeek: 5, startTime: '09:00', endTime: '19:00' }, // Vendredi
-            { dayOfWeek: 6, startTime: '09:00', endTime: '17:00' }  // Samedi
+            { dayOfWeek: 1, startTime: '09:00', endTime: '19:00' },
+            { dayOfWeek: 2, startTime: '09:00', endTime: '19:00' },
+            { dayOfWeek: 3, startTime: '09:00', endTime: '19:00' },
+            { dayOfWeek: 4, startTime: '09:00', endTime: '19:00' },
+            { dayOfWeek: 5, startTime: '09:00', endTime: '19:00' },
+            { dayOfWeek: 6, startTime: '09:00', endTime: '17:00' }
           ]
         },
         {
@@ -189,8 +187,8 @@ async function handleRoute(request, { params }) {
           name: 'Emma Dubois',
           firstName: 'Emma',
           lastName: 'Dubois',
-          bio: locale === 'fr' ? 'Experte en soins du visage et beauté, formation internationale' : 'Expert in facial and beauty treatments, international training',
-          specialties: ['soin-visage', 'soin-mains', 'soin-pieds', 'massage-express'],
+          bio: locale === 'fr' ? 'Spécialiste des soins de beauté et massages thérapeutiques' : 'Specialist in beauty treatments and therapeutic massages',
+          specialties: ['soin-visage-anti-age', 'massage-sportif', 'gommage-corps'],
           rating: 4.8,
           experience: '6 ans',
           availabilities: [
@@ -505,6 +503,71 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(rituals))
     }
 
+    // ========== MEMBERSHIPS API - NOUVELLES ROUTES ==========
+    if (route === '/memberships' && method === 'GET') {
+      const membershipsCollection = database.collection('memberships')
+      const memberships = await membershipsCollection.find().toArray()
+      return handleCORS(NextResponse.json(memberships))
+    }
+
+    if (route === '/memberships' && method === 'POST') {
+      const body = await request.json()
+      console.log('NOUVEAU MEMBERSHIP:', body)
+      
+      // Validation
+      if (!body.customerEmail || !body.membershipId) {
+        return handleCORS(NextResponse.json(
+          { error: 'Email et ID membership requis' },
+          { status: 400 }
+        ))
+      }
+      
+      const membershipsCollection = database.collection('memberships')
+      
+      // CRÉER LE MEMBERSHIP
+      const membershipId = `MT-${Date.now().toString().slice(-6)}`
+      const newMembership = {
+        _id: membershipId,
+        id: membershipId,
+        customerEmail: body.customerEmail,
+        customerName: `${body.firstName} ${body.lastName}`,
+        customerPhone: body.phone || '',
+        membershipId: body.membershipId,
+        membershipName: body.membershipName,
+        membershipType: body.membershipType,
+        price: body.price,
+        sessionsIncluded: body.sessionsIncluded,
+        sessionsUsed: 0,
+        validityMonths: body.validityMonths,
+        startDate: new Date(body.startDate),
+        endDate: new Date(new Date(body.startDate).getTime() + body.validityMonths * 30 * 24 * 60 * 60 * 1000),
+        status: body.status || 'ACTIVE',
+        notes: body.notes || '',
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+      
+      console.log('CRÉATION MEMBERSHIP:', {
+        id: membershipId,
+        type: body.membershipName,
+        customer: body.customerEmail,
+        sessions: body.sessionsIncluded,
+        validity: body.validityMonths
+      })
+      
+      const result = await membershipsCollection.insertOne(newMembership)
+      console.log('MEMBERSHIP SAUVÉ EN BASE:', result.insertedId)
+      
+      return handleCORS(NextResponse.json({
+        id: membershipId,
+        status: newMembership.status,
+        membershipName: body.membershipName,
+        validUntil: newMembership.endDate,
+        sessionsRemaining: body.sessionsIncluded,
+        message: 'Membership créé avec succès'
+      }))
+    }
+
     // ========== ADMIN CRUD TREATMENTS ==========
     if (route === '/admin/treatments' && method === 'PUT') {
       const body = await request.json()
@@ -539,9 +602,33 @@ async function handleRoute(request, { params }) {
       }))
     }
 
+    // ========== ADMIN MEMBERSHIPS ==========
+    if (route === '/admin/memberships' && method === 'GET') {
+      const membershipsCollection = database.collection('memberships')
+      const memberships = await membershipsCollection.find().sort({ createdAt: -1 }).toArray()
+      
+      // Calculer statistiques
+      const stats = {
+        totalMemberships: memberships.length,
+        activeMemberships: memberships.filter(m => m.status === 'ACTIVE').length,
+        totalRevenue: memberships.reduce((sum, m) => sum + (m.price || 0), 0),
+        membershipTypes: memberships.reduce((acc, membership) => {
+          const type = membership.membershipName || 'Inconnu'
+          acc[type] = (acc[type] || 0) + 1
+          return acc
+        }, {})
+      }
+      
+      return handleCORS(NextResponse.json({
+        memberships: memberships,
+        stats: stats
+      }))
+    }
+
     // ========== ADMIN STATISTIQUES ==========
     if (route === '/admin/stats' && method === 'GET') {
       const bookingsCollection = database.collection('bookings')
+      const membershipsCollection = database.collection('memberships')
       
       // Récupérer stats réelles
       const today = new Date()
@@ -553,13 +640,24 @@ async function handleRoute(request, { params }) {
         status: 'CONFIRMED'
       }).toArray()
       
-      const revenue = thisMonthBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
+      const allMemberships = await membershipsCollection.find().toArray()
+      const thisMonthMemberships = await membershipsCollection.find({
+        createdAt: { $gte: thisMonth },
+        status: 'ACTIVE'
+      }).toArray()
+      
+      const bookingsRevenue = thisMonthBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
+      const membershipsRevenue = thisMonthMemberships.reduce((sum, m) => sum + (m.price || 0), 0)
       
       const stats = {
         totalBookings: allBookings.length,
         thisMonthBookings: thisMonthBookings.length,
-        revenue: revenue,
-        averageBookingValue: thisMonthBookings.length > 0 ? Math.round(revenue / thisMonthBookings.length) : 0,
+        totalMemberships: allMemberships.length,
+        thisMonthMemberships: thisMonthMemberships.length,
+        bookingsRevenue: bookingsRevenue,
+        membershipsRevenue: membershipsRevenue,
+        totalRevenue: bookingsRevenue + membershipsRevenue,
+        averageBookingValue: thisMonthBookings.length > 0 ? Math.round(bookingsRevenue / thisMonthBookings.length) : 0,
         topServices: allBookings.reduce((acc, booking) => {
           const serviceName = booking.treatmentName || 'Inconnu'
           acc[serviceName] = (acc[serviceName] || 0) + 1
@@ -569,11 +667,22 @@ async function handleRoute(request, { params }) {
           const therapistName = booking.therapistName || 'Aucune préférence'
           acc[therapistName] = (acc[therapistName] || 0) + 1
           return acc
+        }, {}),
+        membershipTypes: allMemberships.reduce((acc, membership) => {
+          const type = membership.membershipName || 'Inconnu'
+          acc[type] = (acc[type] || 0) + 1
+          return acc
         }, {})
       }
       
       return handleCORS(NextResponse.json(stats))
     }
+
+    // Route non trouvée
+    return handleCORS(NextResponse.json(
+      { error: 'Route non trouvée', route: route },
+      { status: 404 }
+    ))
 
   } catch (error) {
     console.error('Erreur API:', error)

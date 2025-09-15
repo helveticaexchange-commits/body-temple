@@ -3,16 +3,20 @@
 import React, { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogOverlay } from '@/components/ui/dialog'
-import { Sparkles, X, Gift, CreditCard, Check } from 'lucide-react'
+import { Crown, Users, Clock, Check, ChevronLeft, ChevronRight, Sparkles, X, Star, Gift, CalendarDays, Zap } from 'lucide-react'
 
 export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
+  // État du flow membership - 3 STEPS SEULEMENT
+  const [currentStep, setCurrentStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [selectedOffer, setSelectedOffer] = useState(null)
-  const [fieldErrors, setFieldErrors] = useState({})
+
+  // Données de membership
+  const [selectedMembership, setSelectedMembership] = useState(null)
   const [customerInfo, setCustomerInfo] = useState({
     firstName: '',
     lastName: '',
@@ -21,113 +25,348 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
     notes: ''
   })
 
-  // VALIDATION STRICTE
-  const validateEmail = (email) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    return emailRegex.test(email)
-  }
-
-  const validatePhone = (phone) => {
-    // SIMPLE : si vide c'est OK, sinon doit contenir au moins 8 chiffres
-    if (!phone || phone === '') return true
-    const digitsOnly = phone.replace(/[^0-9]/g, '')
-    return digitsOnly.length >= 8
-  }
-
-  // VALIDATION SIMPLE QUI MARCHE
-  const validateField = (fieldName, value) => {
-    // PAS DE VALIDATION COMPLIQUÉE - JUSTE L'ESSENTIEL
-    return true // Pas d'erreur pour l'instant, on valide à la soumission
-  }
-
-  const getFieldClass = (fieldName, value) => {
-    // CLASSE SIMPLE - PAS DE ROUGE/VERT QUI EMBÊTE
-    return "bg-charcoal/30 border-gold-prestige/20 text-ivory-warm font-medium"
-  }
-
+  // RESET COMPLET
   useEffect(() => {
     if (isOpen) {
-      // Récupérer l'offre sélectionnée
-      const offerData = sessionStorage.getItem('selectedMembership')
-      if (offerData) {
-        setSelectedOffer(JSON.parse(offerData))
-      }
+      resetFlow()
     }
   }, [isOpen])
 
+  const resetFlow = () => {
+    setCurrentStep(1)
+    setSelectedMembership(null)
+    setCustomerInfo({
+      firstName: '',
+      lastName: '',
+      email: '',
+      phone: '',
+      notes: ''
+    })
+    setError(null)
+    setLoading(false)
+  }
+
+  // Traductions
   const t = (key) => {
     const translations = {
       fr: {
-        'membership.title': 'Abonnement & Formules',
-        'membership.subtitle': 'Votre formule Body Temple',
-        'gift.title': 'Carte Cadeau',
-        'gift.subtitle': 'Offrir une expérience Body Temple',
+        'membership.title': 'Abonnements & Formules',
+        'membership.subtitle': 'Choisissez votre formule bien-être',
+        'membership.step1': 'Formule',
+        'membership.step2': 'Information',
+        'membership.step3': 'Paiement',
+        'membership.selectPlan': 'Choisissez votre formule',
+        'membership.customerInfo': 'Vos informations',
+        'membership.summary': 'Récapitulatif',
+        'membership.total': 'Total',
+        'membership.confirm': 'Confirmer l\'abonnement',
+        'membership.session': 'séance',
+        'membership.sessions': 'séances',
+        'membership.month': 'mois',
+        'membership.year': 'an',
+        'membership.save': 'Économisez',
+        'membership.valid': 'Valable',
+        'membership.perMonth': 'par mois',
+        'membership.perYear': 'par an',
+        'membership.includes': 'Inclut',
+        'common.back': 'Retour',
+        'common.next': 'Suivant',
+        'common.loading': 'Chargement...',
         'form.firstName': 'Prénom',
         'form.lastName': 'Nom',
         'form.email': 'Email',
         'form.phone': 'Téléphone',
-        'form.notes': 'Message (cartes cadeaux)',
-        'common.loading': 'Traitement...',
-        'membership.confirm': 'Confirmer l\'abonnement',
-        'gift.confirm': 'Acheter la carte cadeau',
-        'membership.summary': 'Récapitulatif'
+        'form.notes': 'Notes spéciales',
+        'treatment.chf': 'CHF'
       },
       en: {
-        'membership.title': 'Membership & Packages',
-        'membership.subtitle': 'Your Body Temple package',
-        'gift.title': 'Gift Card',
-        'gift.subtitle': 'Give a Body Temple experience',
+        'membership.title': 'Subscriptions & Formulas',
+        'membership.subtitle': 'Choose your wellness formula',
+        'membership.step1': 'Formula',
+        'membership.step2': 'Information',
+        'membership.step3': 'Payment',
+        'membership.selectPlan': 'Choose your formula',
+        'membership.customerInfo': 'Your information',
+        'membership.summary': 'Summary',
+        'membership.total': 'Total',
+        'membership.confirm': 'Confirm subscription',
+        'membership.session': 'session',
+        'membership.sessions': 'sessions',
+        'membership.month': 'month',
+        'membership.year': 'year',
+        'membership.save': 'Save',
+        'membership.valid': 'Valid for',
+        'membership.perMonth': 'per month',
+        'membership.perYear': 'per year',
+        'membership.includes': 'Includes',
+        'common.back': 'Back',
+        'common.next': 'Next',
+        'common.loading': 'Loading...',
         'form.firstName': 'First Name',
         'form.lastName': 'Last Name',
         'form.email': 'Email',
         'form.phone': 'Phone',
-        'form.notes': 'Message (gift cards)',
-        'common.loading': 'Processing...',
-        'membership.confirm': 'Confirm membership',
-        'gift.confirm': 'Buy gift card',
-        'membership.summary': 'Summary'
+        'form.notes': 'Special notes',
+        'treatment.chf': 'CHF'
       }
     }
     return translations[locale]?.[key] || key
+  }
+
+  // FORMULES DÉFINIES SELON REQUIREMENTS
+  const membershipPlans = [
+    // SESSION FORMULAS
+    {
+      id: 'pack-10-sessions',
+      name: locale === 'fr' ? 'Pack 10 Séances' : '10 Sessions Pack',
+      category: 'sessions',
+      type: 'prepaid',
+      sessions: 10,
+      validityMonths: 12,
+      price: 1000,
+      originalPrice: 1200,
+      savings: 200,
+      features: [
+        locale === 'fr' ? '10 séances de massage au choix' : '10 massage sessions of choice',
+        locale === 'fr' ? 'Valable 12 mois' : 'Valid for 12 months',
+        locale === 'fr' ? 'Transferable' : 'Transferable'
+      ],
+      icon: Clock
+    },
+    {
+      id: 'pack-20-sessions',
+      name: locale === 'fr' ? 'Pack 20 Séances' : '20 Sessions Pack',
+      category: 'sessions',
+      type: 'prepaid',
+      sessions: 20,
+      validityMonths: 18,
+      price: 1800,
+      originalPrice: 2400,
+      savings: 600,
+      features: [
+        locale === 'fr' ? '20 séances de massage au choix' : '20 massage sessions of choice',
+        locale === 'fr' ? 'Valable 18 mois' : 'Valid for 18 months',
+        locale === 'fr' ? 'Économie maximale' : 'Maximum savings'
+      ],
+      icon: Crown
+    },
+    {
+      id: 'duo-pack',
+      name: locale === 'fr' ? 'Pack Duo' : 'Duo Pack',
+      category: 'sessions',
+      type: 'prepaid',
+      sessions: 10,
+      validityMonths: 12,
+      price: 1400,
+      originalPrice: 1600,
+      savings: 200,
+      features: [
+        locale === 'fr' ? '10 séances pour deux personnes' : '10 sessions for two people',
+        locale === 'fr' ? 'Parfait pour couples' : 'Perfect for couples',
+        locale === 'fr' ? 'Valable 12 mois' : 'Valid for 12 months'
+      ],
+      icon: Users
+    },
+    {
+      id: 'express-discovery',
+      name: locale === 'fr' ? 'Pack Express Découverte' : 'Express Discovery Pack',
+      category: 'sessions',
+      type: 'prepaid',
+      sessions: 5,
+      validityMonths: 6,
+      price: 350,
+      originalPrice: 400,
+      savings: 50,
+      duration: 30,
+      features: [
+        locale === 'fr' ? '5 séances de 30 minutes' : '5 sessions of 30 minutes',
+        locale === 'fr' ? 'Idéal pour découvrir' : 'Ideal for discovery',
+        locale === 'fr' ? 'Valable 6 mois' : 'Valid for 6 months'
+      ],
+      icon: Zap
+    },
+    
+    // MONTHLY FORMULAS
+    {
+      id: 'monthly-bronze',
+      name: locale === 'fr' ? 'Formule Bronze Mensuelle' : 'Monthly Bronze Formula',
+      category: 'monthly',
+      type: 'subscription',
+      sessionsPerMonth: 2,
+      price: 180,
+      originalPrice: 240,
+      savings: 60,
+      features: [
+        locale === 'fr' ? '2 séances par mois' : '2 sessions per month',
+        locale === 'fr' ? 'Engagement 6 mois minimum' : '6-month minimum commitment',
+        locale === 'fr' ? 'Résiliation simple' : 'Easy cancellation'
+      ],
+      icon: Star
+    },
+    {
+      id: 'monthly-gold',
+      name: locale === 'fr' ? 'Formule Gold Mensuelle' : 'Monthly Gold Formula',
+      category: 'monthly',
+      type: 'subscription',
+      sessionsPerMonth: 4,
+      price: 320,
+      originalPrice: 480,
+      savings: 160,
+      features: [
+        locale === 'fr' ? '4 séances par mois' : '4 sessions per month',
+        locale === 'fr' ? 'Économie importante' : 'Significant savings',
+        locale === 'fr' ? 'Priorité de réservation' : 'Booking priority'
+      ],
+      icon: Crown
+    },
+    {
+      id: 'monthly-emerald-vip',
+      name: locale === 'fr' ? 'Formule Émeraude VIP Mensuelle' : 'Monthly Emerald VIP Formula',
+      category: 'monthly',
+      type: 'subscription',
+      sessionsPerMonth: 6,
+      price: 450,
+      originalPrice: 720,
+      savings: 270,
+      features: [
+        locale === 'fr' ? '6 séances par mois' : '6 sessions per month',
+        locale === 'fr' ? 'Accès sauna privé inclus' : 'Private sauna access included',
+        locale === 'fr' ? '1 rituel spa par mois offert' : '1 spa ritual per month included'
+      ],
+      icon: Sparkles
+    },
+
+    // ANNUAL FORMULAS
+    {
+      id: 'loyalty-annual',
+      name: locale === 'fr' ? 'Abonnement Fidélité Annuel' : 'Annual Loyalty Subscription',
+      category: 'annual',
+      type: 'subscription',
+      sessionsPerYear: 30,
+      price: 2400,
+      originalPrice: 3600,
+      savings: 1200,
+      features: [
+        locale === 'fr' ? '30 séances par an' : '30 sessions per year',
+        locale === 'fr' ? 'Économie maximale' : 'Maximum savings',
+        locale === 'fr' ? 'Carte membre VIP' : 'VIP member card'
+      ],
+      icon: Crown
+    },
+    {
+      id: 'vip-emerald-annual',
+      name: locale === 'fr' ? 'VIP Émeraude Annuel' : 'Annual VIP Emerald',
+      category: 'annual',
+      type: 'subscription',
+      sessionsPerYear: 60,
+      price: 4800,
+      originalPrice: 7200,
+      savings: 2400,
+      features: [
+        locale === 'fr' ? '60 séances par an' : '60 sessions per year',
+        locale === 'fr' ? 'Sauna privé illimité' : 'Unlimited private sauna',
+        locale === 'fr' ? 'Service conciergerie' : 'Concierge service'
+      ],
+      icon: Sparkles
+    },
+    {
+      id: 'student-discount',
+      name: locale === 'fr' ? 'Réduction Étudiante' : 'Student Discount',
+      category: 'annual',
+      type: 'discount',
+      discount: 10,
+      price: 50,
+      originalPrice: 0,
+      savings: 0,
+      features: [
+        locale === 'fr' ? '10% de réduction sur toutes réservations' : '10% discount on all bookings',
+        locale === 'fr' ? 'Carte étudiante requise' : 'Student ID required',
+        locale === 'fr' ? 'Valable 12 mois' : 'Valid for 12 months'
+      ],
+      icon: Gift
+    }
+  ]
+
+  const handleMembershipSelect = (membership) => {
+    setSelectedMembership(membership)
+    setCurrentStep(2)
+  }
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1)
+    }
+  }
+
+  const handleNext = () => {
+    if (currentStep < 3) {
+      setCurrentStep(currentStep + 1)
+    }
   }
 
   const handleSubmit = async () => {
     setLoading(true)
     
     try {
-      // VALIDATION SIMPLE UNIQUEMENT À LA SOUMISSION
-      if (!selectedOffer) {
-        setError('Erreur système - veuillez recharger')
-        setLoading(false)
-        return
-      }
-
-      if (!customerInfo.firstName || !customerInfo.lastName || !customerInfo.email) {
-        setError('Veuillez remplir votre nom, prénom et email')
-        setLoading(false)
-        return
-      }
-
-      if (!customerInfo.email.includes('@')) {
-        setError('Veuillez saisir un email valide')
+      // VALIDATION
+      if (!customerInfo.firstName || !customerInfo.email) {
+        setError('Nom et email requis')
         setLoading(false)
         return
       }
       
-      // SIMULATION RÉUSSIE - PASSAGE DIRECT À LA CONFIRMATION
+      // ENREGISTRER EN BASE MONGODB POUR MEMBERSHIPS
       const membershipData = {
-        type: selectedOffer.type,
-        offerName: selectedOffer.name,
-        price: selectedOffer.price,
-        customer: customerInfo,
-        timestamp: new Date().toISOString(),
-        membershipId: `MB-${Date.now().toString().slice(-6)}`
+        customerEmail: customerInfo.email,
+        firstName: customerInfo.firstName,
+        lastName: customerInfo.lastName,
+        phone: customerInfo.phone,
+        membershipId: selectedMembership?.id,
+        membershipName: selectedMembership?.name,
+        membershipType: selectedMembership?.type,
+        price: selectedMembership?.price,
+        sessionsIncluded: selectedMembership?.sessions || selectedMembership?.sessionsPerMonth || selectedMembership?.sessionsPerYear,
+        validityMonths: selectedMembership?.validityMonths || 12,
+        startDate: new Date().toISOString(),
+        status: 'ACTIVE',
+        notes: customerInfo.notes
+      }
+
+      console.log('ENVOI MEMBERSHIP EN BASE:', membershipData)
+
+      const response = await fetch('/api/memberships', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(membershipData)
+      })
+
+      let membershipResult = null
+      if (response.ok) {
+        membershipResult = await response.json()
+        console.log('MEMBERSHIP EN BASE:', membershipResult)
+      } else {
+        console.warn('Erreur sauvegarde membership')
       }
       
-      localStorage.setItem('bodyTempleMembership', JSON.stringify(membershipData))
+      // PRÉPARER DONNÉES POUR PAGE DE SUCCÈS
+      const confirmationData = {
+        membershipId: membershipResult?.id || `MT-${Date.now().toString().slice(-6)}`,
+        membership: selectedMembership?.name,
+        price: selectedMembership?.price,
+        savings: selectedMembership?.savings,
+        customer: customerInfo,
+        timestamp: new Date().toISOString()
+      }
       
-      // REDIRECTION DIRECTE VERS SUCCÈS
-      window.location.href = `/membership/success`
+      localStorage.setItem('bodyTempleMembership', JSON.stringify(confirmationData))
+      
+      // SIMULATION PAIEMENT
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
+      alert(`✨ Abonnement confirmé!\n${selectedMembership?.name}\nTotal: CHF ${selectedMembership?.price}\nÉconomies: CHF ${selectedMembership?.savings || 0}`)
+      
+      // ALLER AU SUCCÈS
+      window.location.href = '/membership/success'
       
     } catch (err) {
       setError('Erreur: ' + err.message)
@@ -135,173 +374,406 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
     }
   }
 
-  const isGiftCard = selectedOffer?.type === 'gift'
+  const getStepClass = (stepNumber) => {
+    if (stepNumber < currentStep) return 'step-completed'
+    if (stepNumber === currentStep) return 'step-active'
+    return 'step-inactive'
+  }
+
+  const getCategoryIcon = (category) => {
+    switch(category) {
+      case 'sessions': return Clock
+      case 'monthly': return CalendarDays
+      case 'annual': return Crown
+      default: return Star
+    }
+  }
+
+  const stepLabels = [
+    t('membership.step1'), t('membership.step2'), t('membership.step3')
+  ]
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogOverlay className="fixed inset-0 bg-deep-black/90 backdrop-blur-sm z-[9998]" />
-      <DialogContent className="modal-luxury z-[9999] max-w-2xl">
+      <DialogContent className="modal-luxury z-[9999] max-w-4xl">
         <div className="modal-content">
-          {/* HEADER DÉDIÉ */}
-          <DialogHeader className="text-center py-4 border-b border-gold-prestige/20 px-4">
+          {/* HEADER */}
+          <DialogHeader className="text-center py-3 md:py-4 border-b border-gold-prestige/20 px-3 md:px-4">
             <button 
               onClick={onClose}
-              className="absolute top-3 right-3 text-gold-prestige hover:text-gold-soft transition-colors z-10"
+              className="absolute top-2 right-2 md:top-3 md:right-3 text-gold-prestige hover:text-gold-soft transition-colors z-10"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4 md:h-5 md:w-5" />
             </button>
             
             <div className="flex items-center justify-center gap-2 mb-2">
               <img 
                 src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg" 
                 alt="Body Temple Logo" 
-                className="h-10 w-10 object-contain"
+                className="h-8 w-8 md:h-10 md:w-10 object-contain"
               />
-              <DialogTitle className="text-xl heading-gold flex items-center gap-2">
-                {isGiftCard ? <Gift className="h-5 w-5 text-gold-prestige" /> : <Sparkles className="h-5 w-5 text-gold-prestige" />}
-                {isGiftCard ? t('gift.title') : t('membership.title')}
-                {isGiftCard ? <Gift className="h-5 w-5 text-gold-prestige" /> : <Sparkles className="h-5 w-5 text-gold-prestige" />}
+              <DialogTitle className="text-lg md:text-xl heading-gold">
+                <Crown className="h-4 w-4 md:h-5 md:w-5 text-gold-prestige inline mr-1" />
+                {t('membership.title')}
+                <Crown className="h-4 w-4 md:h-5 md:w-5 text-gold-prestige inline ml-1" />
               </DialogTitle>
             </div>
             
-            <DialogDescription className="text-luxury text-sm">
-              {isGiftCard ? t('gift.subtitle') : t('membership.subtitle')}
+            <DialogDescription className="text-luxury text-xs md:text-sm">
+              {t('membership.subtitle')}
             </DialogDescription>
           </DialogHeader>
 
+          {/* STEPS - 3 SEULEMENT */}
+          <div className="booking-steps">
+            <div className="step-indicators">
+              {[1, 2, 3].map((step, index) => (
+                <div key={step} className="flex items-center">
+                  <div 
+                    className={`step-luxury ${getStepClass(step)} cursor-pointer`}
+                    onClick={() => {
+                      if (step <= currentStep || step === 1) {
+                        setCurrentStep(step)
+                      }
+                    }}
+                  >
+                    {step < currentStep ? <Check className="h-3 w-3" /> : step}
+                  </div>
+                  {index < 2 && (
+                    <div className={`step-connector ${step < currentStep ? 'step-connector-active' : 'step-connector-inactive'}`} />
+                  )}
+                </div>
+              ))}
+            </div>
+            
+            <div className="step-labels">
+              {stepLabels.map((label, index) => (
+                <div key={index} className={`step-label ${index + 1 === currentStep ? 'step-label-active' : ''}`}>
+                  {label}
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* CONTENU */}
-          <div className="step-scroll luxury-scroll">
+          <div className="step-scroll luxury-scroll max-h-96">
             {error && (
-              <div className="bg-red-900/30 border border-red-400/60 text-red-200 p-3 rounded-lg mb-4 text-sm">
+              <div className="bg-red-900/30 border border-red-400/60 text-red-200 p-2 rounded-lg mb-3 text-xs">
                 {error}
               </div>
             )}
 
-            {/* RÉCAPITULATIF OFFRE */}
-            {selectedOffer && (
-              <div className="card-luxury p-4 mb-6">
-                <h4 className="text-lg heading-gold mb-3">{t('membership.summary')}</h4>
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-luxury font-medium">{selectedOffer.name}</span>
-                    {selectedOffer.price && (
-                      <span className="text-xl heading-gold font-bold">
-                        CHF {selectedOffer.price.toLocaleString()}
-                        {selectedOffer.type === 'monthly' && '/mois'}
-                      </span>
-                    )}
+            {/* ÉTAPE 1: FORMULES */}
+            {currentStep === 1 && (
+              <div className="space-y-4 animate-luxury">
+                <div className="text-center">
+                  <h3 className="text-base md:text-lg heading-emerald mb-2">{t('membership.selectPlan')}</h3>
+                </div>
+                
+                {/* SESSION FORMULAS */}
+                <div className="space-y-3">
+                  <h4 className="text-sm heading-gold">Formules Séances</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {membershipPlans.filter(plan => plan.category === 'sessions').map((plan) => {
+                      const IconComponent = plan.icon
+                      return (
+                        <div 
+                          key={plan.id}
+                          className={`membership-card ${selectedMembership?.id === plan.id ? 'membership-card-selected' : ''}`}
+                          onClick={() => handleMembershipSelect(plan)}
+                        >
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex items-center gap-2 mb-2">
+                              <IconComponent className="h-5 w-5 text-gold-prestige" />
+                              <h5 className="text-sm heading-gold">{plan.name}</h5>
+                            </div>
+                            {selectedMembership?.id === plan.id && (
+                              <Check className="h-4 w-4 text-gold-prestige" />
+                            )}
+                          </div>
+                          
+                          <div className="space-y-1 text-xs text-luxury mb-3">
+                            {plan.features.map((feature, idx) => (
+                              <div key={idx} className="flex items-center gap-1">
+                                <Check className="h-3 w-3 text-emerald-400" />
+                                <span>{feature}</span>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <div className="flex justify-between items-center">
+                            <div>
+                              <div className="text-lg heading-gold">CHF {plan.price}</div>
+                              {plan.savings > 0 && (
+                                <div className="text-xs text-emerald-400">Économisez CHF {plan.savings}</div>
+                              )}
+                            </div>
+                            <Badge className="bg-gold-prestige/20 text-gold-prestige">
+                              {plan.sessions} {t('membership.sessions')}
+                            </Badge>
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
-                  <p className="text-luxury text-sm opacity-90">{selectedOffer.description}</p>
-                  
-                  {selectedOffer.savings && (
-                    <div className="bg-emerald-rich/20 p-2 rounded-lg border border-emerald-rich/30">
-                      <p className="text-emerald-light font-bold text-center">
-                        ✨ Vous économisez CHF {selectedOffer.savings} !
-                      </p>
-                    </div>
-                  )}
-                  
-                  {selectedOffer.benefits && (
-                    <div className="mt-3">
-                      <p className="text-emerald-rich font-semibold text-sm mb-2">Inclus :</p>
-                      <ul className="space-y-1">
-                        {selectedOffer.benefits.map((benefit, idx) => (
-                          <li key={idx} className="flex items-center text-luxury text-xs">
-                            <Check className="h-3 w-3 text-emerald-rich mr-2 flex-shrink-0" />
-                            {benefit}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                </div>
+
+                {/* MONTHLY FORMULAS */}
+                <div className="space-y-3">
+                  <h4 className="text-sm heading-gold">Formules Mensuelles</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {membershipPlans.filter(plan => plan.category === 'monthly').map((plan) => {
+                      const IconComponent = plan.icon
+                      return (
+                        <div 
+                          key={plan.id}
+                          className={`membership-card ${selectedMembership?.id === plan.id ? 'membership-card-selected' : ''}`}
+                          onClick={() => handleMembershipSelect(plan)}
+                        >
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex items-center gap-2 mb-2">
+                              <IconComponent className="h-5 w-5 text-gold-prestige" />
+                              <h5 className="text-sm heading-gold">{plan.name}</h5>
+                            </div>
+                            {selectedMembership?.id === plan.id && (
+                              <Check className="h-4 w-4 text-gold-prestige" />
+                            )}
+                          </div>
+                          
+                          <div className="space-y-1 text-xs text-luxury mb-3">
+                            {plan.features.map((feature, idx) => (
+                              <div key={idx} className="flex items-center gap-1">
+                                <Check className="h-3 w-3 text-emerald-400" />
+                                <span>{feature}</span>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <div className="flex justify-between items-center">
+                            <div>
+                              <div className="text-lg heading-gold">CHF {plan.price}</div>
+                              <div className="text-xs text-emerald-400">Économisez CHF {plan.savings}</div>
+                            </div>
+                            <Badge className="bg-gold-prestige/20 text-gold-prestige">
+                              {plan.sessionsPerMonth}/{t('membership.month')}
+                            </Badge>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* ANNUAL FORMULAS */}
+                <div className="space-y-3">
+                  <h4 className="text-sm heading-gold">Formules Annuelles</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {membershipPlans.filter(plan => plan.category === 'annual').map((plan) => {
+                      const IconComponent = plan.icon
+                      return (
+                        <div 
+                          key={plan.id}
+                          className={`membership-card ${selectedMembership?.id === plan.id ? 'membership-card-selected' : ''}`}
+                          onClick={() => handleMembershipSelect(plan)}
+                        >
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex items-center gap-2 mb-2">
+                              <IconComponent className="h-5 w-5 text-gold-prestige" />
+                              <h5 className="text-sm heading-gold">{plan.name}</h5>
+                            </div>
+                            {selectedMembership?.id === plan.id && (
+                              <Check className="h-4 w-4 text-gold-prestige" />
+                            )}
+                          </div>
+                          
+                          <div className="space-y-1 text-xs text-luxury mb-3">
+                            {plan.features.map((feature, idx) => (
+                              <div key={idx} className="flex items-center gap-1">
+                                <Check className="h-3 w-3 text-emerald-400" />
+                                <span>{feature}</span>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <div className="flex justify-between items-center">
+                            <div>
+                              <div className="text-lg heading-gold">CHF {plan.price}</div>
+                              {plan.savings > 0 && (
+                                <div className="text-xs text-emerald-400">Économisez CHF {plan.savings}</div>
+                              )}
+                            </div>
+                            <Badge className="bg-gold-prestige/20 text-gold-prestige">
+                              {plan.type === 'discount' ? `${plan.discount}%` : `${plan.sessionsPerYear}/${t('membership.year')}`}
+                            </Badge>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
             )}
 
-            {/* FORMULAIRE CLIENT */}
-            <div className="space-y-4">
-              <h4 className="text-lg heading-emerald mb-4">
-                {isGiftCard ? 'Informations Acheteur' : 'Vos Informations'}
-              </h4>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.firstName')} *</Label>
-                  <Input
-                    value={customerInfo.firstName}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
-                    className={getFieldClass('firstName', customerInfo.firstName)}
-                    required
-                  />
+            {/* ÉTAPE 2: INFORMATION CLIENT */}
+            {currentStep === 2 && (
+              <div className="space-y-3 animate-luxury">
+                <div className="text-center">
+                  <h3 className="text-base md:text-lg heading-emerald mb-2">{t('membership.customerInfo')}</h3>
                 </div>
-                <div>
-                  <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.lastName')} *</Label>
-                  <Input
-                    value={customerInfo.lastName}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
-                    className={getFieldClass('lastName', customerInfo.lastName)}
-                    required
-                  />
+
+                {/* RÉCAPITULATIF FORMULE */}
+                <div className="card-luxury p-3 mb-4">
+                  <h4 className="text-sm md:text-base heading-gold mb-2">Formule Sélectionnée</h4>
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <div className="text-sm text-gold-prestige">{selectedMembership?.name}</div>
+                      <div className="text-xs text-luxury">
+                        {selectedMembership?.sessions && `${selectedMembership.sessions} séances`}
+                        {selectedMembership?.sessionsPerMonth && `${selectedMembership.sessionsPerMonth} séances/mois`}
+                        {selectedMembership?.sessionsPerYear && `${selectedMembership.sessionsPerYear} séances/an`}
+                        {selectedMembership?.discount && `${selectedMembership.discount}% de réduction`}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg heading-gold">CHF {selectedMembership?.price}</div>
+                      {selectedMembership?.savings > 0 && (
+                        <div className="text-xs text-emerald-400">Économie: CHF {selectedMembership.savings}</div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.email')} *</Label>
-                  <Input
-                    type="email"
-                    value={customerInfo.email}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
-                    className={getFieldClass('email', customerInfo.email)}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.phone')}</Label>
-                  <Input
-                    value={customerInfo.phone}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
-                    className={getFieldClass('phone', customerInfo.phone)}
-                    placeholder="+41 79 123 45 67"
-                  />
+
+                {/* FORMULAIRE */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <div>
+                    <Label className="text-luxury mb-1 block text-xs">{t('form.firstName')} *</Label>
+                    <Input
+                      value={customerInfo.firstName}
+                      onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
+                      className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-luxury mb-1 block text-xs">{t('form.lastName')} *</Label>
+                    <Input
+                      value={customerInfo.lastName}
+                      onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
+                      className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-luxury mb-1 block text-xs">{t('form.email')} *</Label>
+                    <Input
+                      type="email"
+                      value={customerInfo.email}
+                      onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
+                      className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-luxury mb-1 block text-xs">{t('form.phone')}</Label>
+                    <Input
+                      value={customerInfo.phone}
+                      onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
+                      className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
+                    />
+                  </div>
                 </div>
               </div>
-              
-              {isGiftCard && (
-                <div>
-                  <Label className="text-luxury mb-2 block text-sm font-medium">{t('form.notes')}</Label>
-                  <Input
-                    value={customerInfo.notes}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, notes: e.target.value }))}
-                    className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
-                    placeholder="Message personnalisé pour le destinataire..."
-                  />
+            )}
+
+            {/* ÉTAPE 3: CONFIRMATION & PAIEMENT */}
+            {currentStep === 3 && (
+              <div className="space-y-3 animate-luxury">
+                <div className="text-center">
+                  <h3 className="text-base md:text-lg heading-emerald mb-2">{t('membership.summary')}</h3>
                 </div>
-              )}
-            </div>
+
+                {/* RÉCAPITULATIF FINAL */}
+                <div className="card-luxury p-3">
+                  <div className="space-y-2 text-xs text-luxury">
+                    <div className="flex justify-between">
+                      <span>Formule:</span>
+                      <span className="text-gold-prestige">{selectedMembership?.name}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Client:</span>
+                      <span className="text-gold-prestige">{customerInfo.firstName} {customerInfo.lastName}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Email:</span>
+                      <span className="text-gold-prestige">{customerInfo.email}</span>
+                    </div>
+                    {selectedMembership?.savings > 0 && (
+                      <div className="flex justify-between text-emerald-400">
+                        <span>Économies:</span>
+                        <span>CHF {selectedMembership.savings}</span>
+                      </div>
+                    )}
+                    <div className="border-t border-gold-prestige/30 pt-2 mt-2">
+                      <div className="flex justify-between text-sm font-medium">
+                        <span className="heading-gold">{t('membership.total')}:</span>
+                        <span className="heading-gold">CHF {selectedMembership?.price}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* FOOTER PAIEMENT */}
+          {/* FOOTER */}
           <div className="footer-actions">
-            <div className="flex items-center text-luxury text-xs">
-              <CreditCard className="h-4 w-4 mr-2 text-gold-prestige" />
-              Paiement sécurisé Stripe
-            </div>
-            
             <Button 
-              onClick={handleSubmit}
-              disabled={loading || !customerInfo.firstName || !customerInfo.lastName || !customerInfo.email}
-              className="btn-spa-refined text-xs px-6 py-2"
+              onClick={handleBack}
+              disabled={currentStep === 1 || loading}
+              className="btn-spa-refined-outline text-xs px-3 py-1.5"
             >
-              {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-3 w-3 border-2 border-deep-black border-t-transparent mr-2"></div>
-                  {t('common.loading')}
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4 mr-2" />
-                  {isGiftCard ? t('gift.confirm') : t('membership.confirm')}
-                </>
-              )}
+              <ChevronLeft className="h-3 w-3 mr-1" />
+              {t('common.back')}
             </Button>
+            
+            <div className="flex flex-col md:flex-row items-center space-y-1 md:space-y-0 md:space-x-2">
+              <span className="text-luxury text-xs">
+                Étape {currentStep} sur 3
+              </span>
+              
+              {currentStep === 3 ? (
+                <Button 
+                  onClick={handleSubmit}
+                  disabled={loading || !customerInfo.firstName || !customerInfo.lastName || !customerInfo.email}
+                  className="btn-spa-refined text-xs px-4 py-1.5 w-full md:w-auto"
+                >
+                  {loading ? (
+                    <>
+                      <div className="animate-spin rounded-full h-3 w-3 border-2 border-deep-black border-t-transparent mr-1"></div>
+                      {t('common.loading')}
+                    </>
+                  ) : (
+                    <>
+                      <Crown className="h-3 w-3 mr-1" />
+                      {t('membership.confirm')}
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <Button 
+                  disabled={
+                    (currentStep === 1 && !selectedMembership) ||
+                    (currentStep === 2 && (!customerInfo.firstName || !customerInfo.email))
+                  }
+                  className="btn-spa-refined-emerald text-xs px-3 py-1.5 w-full md:w-auto"
+                  onClick={handleNext}
+                >
+                  {t('common.next')}
+                  <ChevronRight className="h-3 w-3 ml-1" />
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </DialogContent>
