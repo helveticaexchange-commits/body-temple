@@ -12,6 +12,7 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [selectedOffer, setSelectedOffer] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
   const [customerInfo, setCustomerInfo] = useState({
     firstName: '',
     lastName: '',
@@ -19,6 +20,54 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
     phone: '',
     notes: ''
   })
+
+  // VALIDATION STRICTE
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    return emailRegex.test(email)
+  }
+
+  const validatePhone = (phone) => {
+    const phoneRegex = /^[\+]?[0-9\s\-\(\)]{8,}$/
+    return phone === '' || phoneRegex.test(phone) // Optionnel mais doit être valide si rempli
+  }
+
+  const validateField = (fieldName, value) => {
+    const errors = {}
+    
+    switch (fieldName) {
+      case 'firstName':
+        if (!value) errors.firstName = 'Prénom requis'
+        else if (value.length < 2) errors.firstName = 'Prénom trop court'
+        break
+      case 'lastName':
+        if (!value) errors.lastName = 'Nom requis'
+        else if (value.length < 2) errors.lastName = 'Nom trop court'
+        break
+      case 'email':
+        if (!value) errors.email = 'Email requis'
+        else if (!validateEmail(value)) errors.email = 'Email invalide'
+        break
+      case 'phone':
+        if (value && !validatePhone(value)) errors.phone = 'Format téléphone invalide'
+        break
+    }
+    
+    setFieldErrors(prev => ({ ...prev, ...errors }))
+    return Object.keys(errors).length === 0
+  }
+
+  const getFieldClass = (fieldName, value) => {
+    let baseClass = "bg-charcoal/30 border-gold-prestige/20 text-ivory-warm font-medium"
+    
+    if (fieldErrors[fieldName]) {
+      return `${baseClass} form-field-invalid`
+    } else if (value && (fieldName === 'firstName' || fieldName === 'lastName' || fieldName === 'email')) {
+      return `${baseClass} form-field-valid`
+    }
+    
+    return `${baseClass} form-field-spa`
+  }
 
   useEffect(() => {
     if (isOpen) {
