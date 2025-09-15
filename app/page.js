@@ -377,12 +377,9 @@ export default function HomePage() {
   }
 
   const openMembershipFlow = (offer) => {
-    // Stocker l'offre sélectionnée
+    // Ouvrir le modal d'abonnement dédié
     sessionStorage.setItem('selectedMembership', JSON.stringify(offer))
-    
-    // Ouvrir le modal d'abonnement
-    setBookingType('membership')
-    setBookingModalOpen(true)
+    setMembershipModalOpen(true)
   }
 
   const openBookingModal = (type, treatmentId = null, ritualId = null) => {
