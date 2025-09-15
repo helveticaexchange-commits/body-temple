@@ -378,6 +378,168 @@ def test_bookings_retrieval():
         log_test("Bookings Retrieval", False, f"Error: {str(e)}")
         return False
 
+def test_memberships_get():
+    """Test GET /api/memberships - should return array (empty initially)"""
+    try:
+        response = requests.get(f"{BASE_URL}/memberships", headers=HEADERS_FR, timeout=10)
+        success = response.status_code == 200
+        memberships = response.json() if success else []
+        
+        details = f"Status: {response.status_code} | Count: {len(memberships)}"
+        log_test("GET /api/memberships", success, details)
+        return success, memberships
+    except Exception as e:
+        log_test("GET /api/memberships", False, f"Error: {str(e)}")
+        return False, []
+
+def test_memberships_post():
+    """Test POST /api/memberships with sample subscription data"""
+    try:
+        # Sample membership data as provided in the request
+        membership_data = {
+            "customerEmail": "test@bodytemple.com",
+            "firstName": "Test",
+            "lastName": "User",
+            "phone": "+41791234567",
+            "membershipId": "pack-10-sessions",
+            "membershipName": "Pack 10 Séances",
+            "membershipType": "prepaid",
+            "price": 1000,
+            "sessionsIncluded": 10,
+            "validityMonths": 12,
+            "startDate": "2025-01-15T10:00:00.000Z",
+            "status": "ACTIVE",
+            "notes": "Test subscription"
+        }
+        
+        response = requests.post(f"{BASE_URL}/memberships", 
+                               headers=HEADERS_FR, 
+                               json=membership_data, 
+                               timeout=10)
+        success = response.status_code == 200
+        result = response.json() if success else {}
+        
+        details = f"Status: {response.status_code}"
+        if success:
+            details += f" | ID: {result.get('id', 'N/A')} | Status: {result.get('status', 'N/A')}"
+        
+        log_test("POST /api/memberships (Pack 10 Sessions)", success, details)
+        return success, result
+    except Exception as e:
+        log_test("POST /api/memberships (Pack 10 Sessions)", False, f"Error: {str(e)}")
+        return False, {}
+
+def test_memberships_post_monthly():
+    """Test POST /api/memberships with monthly subscription"""
+    try:
+        membership_data = {
+            "customerEmail": "monthly@bodytemple.com",
+            "firstName": "Monthly",
+            "lastName": "Bronze",
+            "phone": "+41791234568",
+            "membershipId": "monthly-bronze-formula",
+            "membershipName": "Monthly Bronze Formula",
+            "membershipType": "recurring",
+            "price": 150,
+            "sessionsIncluded": 4,
+            "validityMonths": 1,
+            "startDate": "2025-01-15T10:00:00.000Z",
+            "status": "ACTIVE",
+            "notes": "Monthly recurring subscription"
+        }
+        
+        response = requests.post(f"{BASE_URL}/memberships", 
+                               headers=HEADERS_FR, 
+                               json=membership_data, 
+                               timeout=10)
+        success = response.status_code == 200
+        result = response.json() if success else {}
+        
+        details = f"Status: {response.status_code}"
+        if success:
+            details += f" | ID: {result.get('id', 'N/A')} | Type: Monthly Bronze"
+        
+        log_test("POST /api/memberships (Monthly Bronze)", success, details)
+        return success, result
+    except Exception as e:
+        log_test("POST /api/memberships (Monthly Bronze)", False, f"Error: {str(e)}")
+        return False, {}
+
+def test_memberships_post_annual():
+    """Test POST /api/memberships with annual subscription"""
+    try:
+        membership_data = {
+            "customerEmail": "annual@bodytemple.com",
+            "firstName": "Annual",
+            "lastName": "VIP",
+            "phone": "+41791234569",
+            "membershipId": "annual-vip-emerald",
+            "membershipName": "Annual VIP Emerald",
+            "membershipType": "annual",
+            "price": 2500,
+            "sessionsIncluded": 24,
+            "validityMonths": 12,
+            "startDate": "2025-01-15T10:00:00.000Z",
+            "status": "ACTIVE",
+            "notes": "Annual VIP subscription"
+        }
+        
+        response = requests.post(f"{BASE_URL}/memberships", 
+                               headers=HEADERS_FR, 
+                               json=membership_data, 
+                               timeout=10)
+        success = response.status_code == 200
+        result = response.json() if success else {}
+        
+        details = f"Status: {response.status_code}"
+        if success:
+            details += f" | ID: {result.get('id', 'N/A')} | Type: Annual VIP"
+        
+        log_test("POST /api/memberships (Annual VIP)", success, details)
+        return success, result
+    except Exception as e:
+        log_test("POST /api/memberships (Annual VIP)", False, f"Error: {str(e)}")
+        return False, {}
+
+def test_admin_memberships():
+    """Test GET /api/admin/memberships - should return memberships with statistics"""
+    try:
+        response = requests.get(f"{BASE_URL}/admin/memberships", headers=HEADERS_FR, timeout=10)
+        success = response.status_code == 200
+        data = response.json() if success else {}
+        
+        details = f"Status: {response.status_code}"
+        if success:
+            memberships = data.get('memberships', [])
+            stats = data.get('stats', {})
+            details += f" | Memberships: {len(memberships)} | Active: {stats.get('activeMemberships', 0)} | Revenue: CHF {stats.get('totalRevenue', 0)}"
+        
+        log_test("GET /api/admin/memberships", success, details)
+        return success, data
+    except Exception as e:
+        log_test("GET /api/admin/memberships", False, f"Error: {str(e)}")
+        return False, {}
+
+def test_admin_stats():
+    """Test GET /api/admin/stats - should include membership data"""
+    try:
+        response = requests.get(f"{BASE_URL}/admin/stats", headers=HEADERS_FR, timeout=10)
+        success = response.status_code == 200
+        stats = response.json() if success else {}
+        
+        details = f"Status: {response.status_code}"
+        if success:
+            booking_revenue = stats.get('bookingsRevenue', 0)
+            membership_revenue = stats.get('membershipsRevenue', 0)
+            total_revenue = stats.get('totalRevenue', 0)
+            details += f" | Bookings Revenue: CHF {booking_revenue} | Memberships Revenue: CHF {membership_revenue} | Total: CHF {total_revenue}"
+        
+        log_test("GET /api/admin/stats (with memberships)", success, details)
+        return success, stats
+    except Exception as e:
+        log_test("GET /api/admin/stats (with memberships)", False, f"Error: {str(e)}")
+        return False, {}
+
 def run_all_tests():
     """Exécuter tous les tests critiques"""
     print("=" * 80)
