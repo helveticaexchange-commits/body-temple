@@ -715,7 +715,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* OFFRES & ABONNEMENTS - NOUVELLE PAGE */}
+      {/* OFFRES & ABONNEMENTS - FLUX COMPLET */}
       <section id="offers" className="py-12 md:py-20 bg-gradient-to-br from-charcoal/50 to-deep-black">
         <div className="container mx-auto px-4">
           <div className="text-center mb-8 md:mb-16">
@@ -757,7 +757,10 @@ export default function HomePage() {
                       ))}
                     </ul>
                     <div className="card-footer">
-                      <Button className={`btn w-full text-xs ${index === 1 ? 'btn-spa-refined' : 'btn-spa-refined-emerald'}`}>
+                      <Button 
+                        className={`btn w-full text-xs ${index === 1 ? 'btn-spa-refined' : 'btn-spa-refined-emerald'}`}
+                        onClick={() => openMembershipFlow(offer)}
+                      >
                         Souscrire
                       </Button>
                     </div>
@@ -767,7 +770,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* OFFRES MENSUELLES */}
+          {/* FORMULES MENSUELLES */}
           <div className="mb-16">
             <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-8 text-center">Formules Mensuelles</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
@@ -786,7 +789,10 @@ export default function HomePage() {
                       ))}
                     </ul>
                     <div className="card-footer">
-                      <Button className="btn w-full btn-spa-refined-outline text-xs">
+                      <Button 
+                        className="btn w-full btn-spa-refined-outline text-xs"
+                        onClick={() => openMembershipFlow(offer)}
+                      >
                         S'abonner
                       </Button>
                     </div>
@@ -820,7 +826,10 @@ export default function HomePage() {
                       ))}
                     </ul>
                     <div className="card-footer">
-                      <Button className="btn w-full btn-spa-refined text-xs">
+                      <Button 
+                        className="btn w-full btn-spa-refined text-xs"
+                        onClick={() => openMembershipFlow(offer)}
+                      >
                         Acheter
                       </Button>
                     </div>
