@@ -236,41 +236,21 @@ async function handleRoute(request, { params }) {
         return handleCORS(NextResponse.json({ error: 'Date requise' }, { status: 400 }))
       }
       
-      // HEURE ACTUELLE SUISSE
+      // HEURE ACTUELLE EUROPE/ZURICH
       const now = new Date()
-      const swissTime = new Intl.DateTimeFormat('fr-CH', {
-        timeZone: 'Europe/Zurich',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-      }).formatToParts(now)
+      const swissNow = new Date(now.toLocaleString("en-US", {timeZone: "Europe/Zurich"}))
+      const currentHour = swissNow.getHours()
+      const currentMinute = swissNow.getMinutes()
+      const currentMinutes = currentHour * 60 + currentMinute
       
-      const currentSwissHour = parseInt(swissTime.find(part => part.type === 'hour').value)
-      const currentSwissMinute = parseInt(swissTime.find(part => part.type === 'minute').value)
-      const currentSwissMinutes = currentSwissHour * 60 + currentSwissMinute
+      console.log('HEURE SUISSE ACTUELLE:', currentHour + ':' + currentMinute.toString().padStart(2, '0'), '=', currentMinutes, 'minutes')
       
-      console.log('HEURE SUISSE ACTUELLE:', currentSwissHour + ':' + currentSwissMinute.toString().padStart(2, '0'))
+      // Vérifier si c'est aujourd'hui
+      const requestedDateStr = requestedDate.toISOString().split('T')[0]
+      const todayStr = swissNow.toISOString().split('T')[0]
+      const isToday = requestedDateStr === todayStr
       
-      // Récupérer réservations existantes
-      const bookingsCollection = database.collection('bookings')
-      const startOfDay = new Date(date)
-      startOfDay.setHours(0, 0, 0, 0)
-      const endOfDay = new Date(date)
-      endOfDay.setHours(23, 59, 59, 999)
-      
-      const existingBookings = await bookingsCollection.find({
-        startTime: { $gte: startOfDay, $lte: endOfDay },
-        status: { $in: ['CONFIRMED', 'PENDING'] }
-      }).toArray()
-      
-      console.log('RÉSERVATIONS EXISTANTES:', existingBookings.length)
-      
-      // Générer créneaux libres avec filtre temps passé
-      const availableSlots = []
-      const requestedDate = new Date(date)
-      const isToday = requestedDate.toDateString() === new Date().toDateString()
+      console.log('EST AUJOURD\'HUI?', isToday, 'Demandé:', requestedDateStr, 'Aujourd\'hui:', todayStr)
       
       for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
@@ -278,9 +258,10 @@ async function handleRoute(request, { params }) {
           
           const slotMinutes = hour * 60 + minute
           
-          // FILTRER CRÉNEAUX PASSÉS SI C'EST AUJOURD'HUI
-          if (isToday && slotMinutes <= currentSwissMinutes + 30) {
-            continue // Ignorer créneaux dans le passé + 30min buffer
+          // FILTRER CRÉNEAUX PASSÉS STRICTEMENT
+          if (isToday && slotMinutes <= currentMinutes + 30) {
+            console.log('CRÉNEAU IGNORÉ (passé):', hour + ':' + minute.toString().padStart(2, '0'), '<=', currentMinutes + 30)
+            continue
           }
           
           const slotStart = new Date(requestedDate)
