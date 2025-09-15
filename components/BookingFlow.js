@@ -353,26 +353,10 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       const totalAmount = calculateTotal()
       const totalDuration = calculateTotalDuration()
       
-      // SAUVER LES DONNÉES POUR LA CONFIRMATION
-      const bookingData = {
-        bookingId: `BT-${Date.now().toString().slice(-6)}`,
-        treatment: selectedTreatment?.name,
-        treatmentDuration: selectedDuration?.duration,
-        treatmentPrice: selectedDuration?.price,
-        addons: selectedAddons,
-        date: selectedDate,
-        slot: selectedSlot,
-        therapist: selectedTherapist,
-        total: totalAmount,
-        totalDuration: totalDuration,
-        customer: customerInfo,
-        timestamp: new Date().toISOString()
-      }
+      // SIMULATION SIMPLE QUI MARCHE
+      await new Promise(resolve => setTimeout(resolve, 1500))
       
-      localStorage.setItem('bodyTempleBooking', JSON.stringify(bookingData))
-      
-      // SIMULATION PAIEMENT RÉUSSI
-      alert(`✨ Paiement simulé: CHF ${totalAmount} confirmé!\nRedirection...`)
+      alert(`✨ Réservation confirmée!\n${selectedTreatment?.name} - ${totalDuration}min\nTotal: CHF ${totalAmount}\nRedirection...`)
       
       // ALLER DIRECT AU SUCCÈS
       window.location.href = '/booking/success'
