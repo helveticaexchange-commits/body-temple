@@ -706,7 +706,119 @@ export default function AdminDashboard() {
             </div>
           </TabsContent>
 
-          {/* GESTION ADD-ONS */}
+          {/* GESTION ABONNEMENTS - NOUVELLE SECTION */}
+          <TabsContent value="memberships" className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-bold heading-gold">Gestion des Abonnements</h2>
+              <Button className="btn-spa-refined text-xs">
+                <Plus className="h-4 w-4 mr-2" />
+                Nouvel Abonnement
+              </Button>
+            </div>
+
+            {/* ABONNEMENTS ACTIFS */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {offers.filter(offer => offer.type === 'seances' || offer.type === 'monthly').map((offer) => (
+                <Card key={offer.id} className="card-luxury border border-gold-prestige/20 hover:border-gold-prestige/40 transition-colors">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <Badge className="bg-emerald-rich text-ivory-warm text-xs font-semibold px-3 py-1">
+                        {offer.type === 'seances' ? 'Pack Séances' : 'Mensuel'}
+                      </Badge>
+                      <Button 
+                        size="sm"
+                        className="btn-spa-refined-outline text-xs p-2"
+                        title="Modifier abonnement"
+                      >
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                    </div>
+                    
+                    <h3 className="text-lg font-bold heading-gold mb-2">{offer.name}</h3>
+                    <p className="text-luxury text-sm mb-4 leading-relaxed opacity-90">{offer.description}</p>
+                    
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-luxury font-medium">Prix:</span>
+                        <span className="text-gold-prestige font-bold">
+                          CHF {offer.price.toLocaleString()}
+                          {offer.type === 'monthly' && '/mois'}
+                        </span>
+                      </div>
+                      {offer.originalPrice && (
+                        <div className="flex justify-between items-center">
+                          <span className="text-luxury font-medium">Prix normal:</span>
+                          <span className="text-luxury opacity-60 line-through">CHF {offer.originalPrice.toLocaleString()}</span>
+                        </div>
+                      )}
+                      {offer.savings && (
+                        <div className="flex justify-between items-center">
+                          <span className="text-luxury font-medium">Économie:</span>
+                          <span className="text-emerald-light font-bold">CHF {offer.savings}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="mt-4 pt-4 border-t border-gold-prestige/20">
+                      <p className="text-xs text-emerald-rich font-semibold mb-2">Avantages :</p>
+                      <ul className="space-y-1">
+                        {offer.benefits?.slice(0, 3).map((benefit, idx) => (
+                          <li key={idx} className="text-xs text-luxury flex items-center">
+                            <div className="w-1.5 h-1.5 bg-emerald-rich rounded-full mr-2 flex-shrink-0"></div>
+                            {benefit}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* CARTES CADEAUX */}
+            <div className="mt-12">
+              <h3 className="text-xl font-bold heading-emerald mb-6">Cartes Cadeaux</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {offers.filter(offer => offer.type === 'gift').map((offer) => (
+                  <Card key={offer.id} className="card-luxury border border-gold-prestige/20 hover:border-gold-prestige/40 transition-colors">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <Gift className="h-6 w-6 text-gold-prestige" />
+                        <Button 
+                          size="sm"
+                          className="btn-spa-refined-outline text-xs p-2"
+                          title="Modifier carte cadeau"
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                      </div>
+                      
+                      <h3 className="text-lg font-bold heading-gold mb-2">{offer.name}</h3>
+                      <p className="text-luxury text-sm mb-4 leading-relaxed opacity-90">{offer.description}</p>
+                      
+                      {offer.price && (
+                        <div className="text-center">
+                          <p className="text-2xl font-bold heading-gold">CHF {offer.price.toLocaleString()}</p>
+                        </div>
+                      )}
+                      
+                      <div className="mt-4 pt-4 border-t border-gold-prestige/20">
+                        <p className="text-xs text-emerald-rich font-semibold mb-2">Inclus :</p>
+                        <ul className="space-y-1">
+                          {offer.benefits?.slice(0, 3).map((benefit, idx) => (
+                            <li key={idx} className="text-xs text-luxury flex items-center">
+                              <div className="w-1.5 h-1.5 bg-gold-prestige rounded-full mr-2 flex-shrink-0"></div>
+                              {benefit}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </TabsContent>
           <TabsContent value="addons" className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold heading-gold">Gestion des Add-ons</h2>
