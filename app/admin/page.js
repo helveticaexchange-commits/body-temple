@@ -41,6 +41,7 @@ export default function AdminDashboard() {
   const [bookings, setBookings] = useState([])
   const [therapists, setTherapists] = useState([])
   const [addons, setAddons] = useState([])
+  const [offers, setOffers] = useState([]) // VARIABLE MANQUANTE
   const [stats, setStats] = useState({})
 
   // États des modals
