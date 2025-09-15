@@ -824,9 +824,9 @@
   display: none;
 }
 
-/* CALENDRIER AVEC DATES LISIBLES - SUGGESTIONS BONUS */
+/* CALENDRIER LISIBLE - PALETTE COHÉRENTE */
 .rdp {
-  --rdp-cell-size: 2.5rem;
+  --rdp-cell-size: 2.8rem;
   --rdp-accent-color: var(--gold-prestige);
   --rdp-background-color: var(--emerald-rich);
   color: var(--ivory-warm);
@@ -836,11 +836,12 @@
   color: var(--ivory-warm) !important;
   background: transparent !important;
   border: none !important;
-  font-weight: 500;
+  font-weight: 600 !important;
+  font-size: 0.9rem !important;
 }
 
 .rdp-button:hover {
-  background: rgba(212, 175, 55, 0.15) !important;
+  background: rgba(212, 175, 55, 0.2) !important;
   color: var(--gold-prestige) !important;
 }
 
@@ -848,17 +849,24 @@
   background: var(--emerald-rich) !important;
   color: var(--ivory-warm) !important;
   border: 2px solid var(--gold-prestige) !important;
+  font-weight: 700 !important;
 }
 
 .rdp-button:disabled {
-  color: #555555 !important;
+  color: #666666 !important;
   background: transparent !important;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 
 .rdp-day_today {
   color: var(--gold-prestige) !important;
-  font-weight: 600;
+  font-weight: 700 !important;
+}
+
+.rdp-caption_label {
+  color: var(--gold-prestige) !important;
+  font-weight: 600 !important;
+  font-size: 1.1rem !important;
 }
 
 /* CONTACT SECTION - PALETTE APPLIQUÉE */
