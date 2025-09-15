@@ -310,8 +310,8 @@ def test_a7_confirmation_receipt_data():
     
     try:
         # Create booking with complete data
-        future_date = (datetime.now() + timedelta(days=6)).strftime('%Y-%m-%d')
-        start_time = f"{future_date}T14:00:00.000Z"
+        future_date = (datetime.now() + timedelta(days=35)).strftime('%Y-%m-%d')
+        start_time = f"{future_date}T08:00:00.000Z"  # Early morning
         
         booking_data = {
             "customerEmail": "receipt.test@bodytemple.com",
