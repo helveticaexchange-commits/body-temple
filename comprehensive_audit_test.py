@@ -456,7 +456,7 @@ def test_a8_stripe_integration_readiness():
         success = response.status_code == 200
         result = response.json() if success else {}
         
-        # Verify Stripe-ready calculations
+        # Verify Stripe-ready calculations in response
         expected_stripe_amount = 140 + 50 + 55  # CHF 245 total
         stripe_amount_correct = result.get('totalAmount') == expected_stripe_amount
         
@@ -464,13 +464,32 @@ def test_a8_stripe_integration_readiness():
         booking_status = result.get('status')
         status_ready_for_stripe = booking_status in ['CONFIRMED', 'PENDING']
         
-        # Verify all required fields for Stripe are present
-        has_customer_email = 'customerEmail' in str(result)
-        has_amount = result.get('totalAmount') is not None
-        has_booking_id = result.get('id') is not None
+        # Get booking ID and verify persistence with complete data
+        booking_id = result.get('id')
+        has_booking_id = booking_id is not None
+        has_customer_email = False
+        has_amount = False
+        complete_data_persisted = False
+        
+        if booking_id:
+            time.sleep(1)  # Wait for database write
+            retrieve_response = requests.get(
+                f"{BASE_URL}/bookings",
+                headers=HEADERS_FR,
+                timeout=10
+            )
+            
+            if retrieve_response.status_code == 200:
+                all_bookings = retrieve_response.json()
+                for booking in all_bookings:
+                    if booking.get('id') == booking_id:
+                        complete_data_persisted = True
+                        has_customer_email = booking.get('customerEmail') == 'stripe.test@bodytemple.com'
+                        has_amount = booking.get('totalAmount') == expected_stripe_amount
+                        break
         
         stripe_ready = (stripe_amount_correct and status_ready_for_stripe and 
-                       has_customer_email and has_amount and has_booking_id)
+                       has_customer_email and has_amount and has_booking_id and complete_data_persisted)
         
         success = success and stripe_ready
         
