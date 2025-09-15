@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Calendar, CalendarDays, Clock, Star, Gift, Users, MapPin, Phone, Mail, Menu, X } from 'lucide-react'
 import BookingFlow from '@/components/BookingFlow'
+import MembershipFlow from '@/components/MembershipFlow'
 
 // Luxury spa images - Using reference aesthetics
 const images = {
