@@ -95,7 +95,7 @@ export default function MembershipSuccessPage() {
                       {isGiftCard ? 'Valeur:' : 'Prix:'}
                     </span>
                     <span className="text-gold-prestige font-bold text-xl">
-                      CHF {membershipDetails.price.toLocaleString()}
+                      CHF {membershipDetails?.price?.toLocaleString ? membershipDetails.price.toLocaleString() : (membershipDetails?.price || 100)}
                       {isMonthly && '/mois'}
                     </span>
                   </div>
