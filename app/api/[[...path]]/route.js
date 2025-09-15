@@ -243,14 +243,13 @@ async function handleRoute(request, { params }) {
       const currentMinute = swissNow.getMinutes()
       const currentMinutes = currentHour * 60 + currentMinute
       
-      console.log('HEURE SUISSE ACTUELLE:', currentHour + ':' + currentMinute.toString().padStart(2, '0'), '=', currentMinutes, 'minutes')
-      
-      // Vérifier si c'est aujourd'hui
-      const requestedDateStr = requestedDate.toISOString().split('T')[0]
-      const todayStr = swissNow.toISOString().split('T')[0]
-      const isToday = requestedDateStr === todayStr
-      
-      console.log('EST AUJOURD\'HUI?', isToday, 'Demandé:', requestedDateStr, 'Aujourd\'hui:', todayStr)
+      // Récupérer réservations existantes
+      const bookingsCollection = database.collection('bookings')
+      const requestedDate = new Date(date) // VARIABLE MANQUANTE !
+      const startOfDay = new Date(date)
+      startOfDay.setHours(0, 0, 0, 0)
+      const endOfDay = new Date(date)
+      endOfDay.setHours(23, 59, 59, 999)
       
       for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
