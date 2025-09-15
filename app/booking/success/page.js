@@ -68,12 +68,15 @@ export default function BookingSuccessPage() {
     }
   }, [])
 
-  // GÉNÉRATION ICS CORRIGÉE - EUROPE/ZURICH
+  // GÉNÉRATION ICS FONCTIONNELLE
   const generateCalendarFile = () => {
-    if (!bookingDetails) return
+    if (!bookingDetails) {
+      alert('Erreur: données de réservation manquantes')
+      return
+    }
     
     try {
-      // Date de début correcte
+      // Date de début correcte avec timezone
       const startDate = bookingDetails.appointmentDateTime || new Date()
       // Date de fin = début + durée totale
       const endDate = new Date(startDate.getTime() + (bookingDetails.totalDuration || 60) * 60000)
@@ -82,21 +85,22 @@ export default function BookingSuccessPage() {
         return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
       }
       
-      // Construire description avec add-ons
-      let description = `Réservation Body Temple\\n\\n`
+      // Description complète
+      let description = `Réservation Body Temple Massage & Spa\\n\\n`
       description += `Service: ${bookingDetails.treatment}\\n`
-      description += `Durée: ${bookingDetails.treatmentDuration || bookingDetails.totalDuration}min\\n`
+      description += `Thérapeute: ${bookingDetails.therapist}\\n`
+      description += `Durée: ${bookingDetails.totalDuration}min\\n`
       
       if (bookingDetails.addons && bookingDetails.addons.length > 0) {
         description += `\\nOptions incluses:\\n`
         bookingDetails.addons.forEach(addon => {
-          description += `- ${addon.name} (${addon.duration}min)\\n`
+          description += `- ${addon.name} (${addon.duration}min) - CHF ${addon.price}\\n`
         })
       }
       
-      description += `\\nThérapeute: ${bookingDetails.therapist}\\n`
-      description += `Total: CHF ${bookingDetails.total}\\n`
-      description += `\\nMerci d'arriver 10 minutes avant votre rendez-vous.`
+      description += `\\nTotal payé: CHF ${bookingDetails.total}\\n`
+      description += `\\nAdresse: Chemin Louis-Hébert 2, 1213 Petit-Lancy, 4ème étage\\n`
+      description += `Merci d'arriver 10 minutes avant votre rendez-vous.`
       
       const icsContent = [
         'BEGIN:VCALENDAR',
@@ -125,7 +129,7 @@ export default function BookingSuccessPage() {
         `UID:${bookingDetails.bookingId}@bodytemple.com`,
         `DTSTART;TZID=Europe/Zurich:${formatICSDate(startDate).slice(0, -1)}`,
         `DTEND;TZID=Europe/Zurich:${formatICSDate(endDate).slice(0, -1)}`,
-        `SUMMARY:${bookingDetails.treatment} - Body Temple`,
+        `SUMMARY:${bookingDetails.treatment} avec ${bookingDetails.therapist} - Body Temple`,
         `DESCRIPTION:${description}`,
         'LOCATION:Chemin Louis-Hébert 2\\, 1213 Petit-Lancy\\, 4ème étage\\, Suisse',
         'STATUS:CONFIRMED',
@@ -143,10 +147,13 @@ export default function BookingSuccessPage() {
       const a = document.createElement('a')
       a.href = url
       a.download = `body-temple-${bookingDetails.bookingId}.ics`
+      a.style.display = 'none'
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
+      
+      alert('📅 Fichier calendrier téléchargé! Vous pouvez l\'ouvrir avec Google Calendar, Apple Calendar ou Outlook.')
       
     } catch (error) {
       console.error('Erreur génération ICS:', error)
