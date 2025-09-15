@@ -239,40 +239,67 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-luxury mb-2 block text-sm font-medium">{t('form.firstName')} *</Label>
+                  <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.firstName')} *</Label>
                   <Input
                     value={customerInfo.firstName}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
-                    className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
+                    onChange={(e) => {
+                      setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))
+                      validateField('firstName', e.target.value)
+                    }}
+                    className={getFieldClass('firstName', customerInfo.firstName)}
                     required
                   />
+                  {fieldErrors.firstName && (
+                    <p className="field-error">{fieldErrors.firstName}</p>
+                  )}
                 </div>
                 <div>
-                  <Label className="text-luxury mb-2 block text-sm font-medium">{t('form.lastName')} *</Label>
+                  <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.lastName')} *</Label>
                   <Input
                     value={customerInfo.lastName}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
-                    className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
+                    onChange={(e) => {
+                      setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))
+                      validateField('lastName', e.target.value)
+                    }}
+                    className={getFieldClass('lastName', customerInfo.lastName)}
                     required
                   />
+                  {fieldErrors.lastName && (
+                    <p className="field-error">{fieldErrors.lastName}</p>
+                  )}
                 </div>
                 <div>
-                  <Label className="text-luxury mb-2 block text-sm font-medium">{t('form.email')} *</Label>
+                  <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.email')} *</Label>
                   <Input
                     type="email"
                     value={customerInfo.email}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
-                    className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
+                    onChange={(e) => {
+                      setCustomerInfo(prev => ({ ...prev, email: e.target.value }))
+                      validateField('email', e.target.value)
+                    }}
+                    className={getFieldClass('email', customerInfo.email)}
                     required
                   />
+                  {fieldErrors.email && (
+                    <p className="field-error">{fieldErrors.email}</p>
+                  )}
                 </div>
                 <div>
-                  <Label className="text-luxury mb-2 block text-sm font-medium">{t('form.phone')}</Label>
+                  <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.phone')}</Label>
                   <Input
                     value={customerInfo.phone}
-                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
-                    className="bg-charcoal/30 border-gold-prestige/20 text-ivory-warm"
+                    onChange={(e) => {
+                      // Permettre uniquement chiffres, espaces, +, -, ()
+                      const phoneValue = e.target.value.replace(/[^0-9\s\+\-\(\)]/g, '')
+                      setCustomerInfo(prev => ({ ...prev, phone: phoneValue }))
+                      validateField('phone', phoneValue)
+                    }}
+                    className={getFieldClass('phone', customerInfo.phone)}
+                    placeholder="+41 79 123 45 67"
                   />
+                  {fieldErrors.phone && (
+                    <p className="field-error">{fieldErrors.phone}</p>
+                  )}
                 </div>
               </div>
               
