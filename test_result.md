@@ -321,6 +321,54 @@ backend:
           agent: "testing"
           comment: "✅ EXCELLENT! MongoDB persistence working perfectly. Bookings stored with CONFIRMED status, proper timestamps, and all data persisted correctly. Database operations stable."
 
+  - task: "Memberships API Endpoint"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ PERFECT! Memberships API fully functional. GET /api/memberships returns empty array initially. POST /api/memberships successfully creates memberships with proper validation, ID generation, and MongoDB persistence. Tested 3 subscription types: Pack 10 Sessions (CHF 1000), Monthly Bronze (CHF 150), Annual VIP (CHF 2500). All memberships created with ACTIVE status and proper data structure."
+
+  - task: "Admin Memberships API Endpoint"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ EXCELLENT! Admin memberships endpoint working perfectly. GET /api/admin/memberships returns memberships with comprehensive statistics: totalMemberships: 3, activeMemberships: 3, totalRevenue: CHF 3650, membershipTypes breakdown. Statistics calculated correctly from MongoDB data."
+
+  - task: "Admin Stats with Memberships"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ PERFECT! Admin stats endpoint updated with membership data. Returns combined revenue: Bookings Revenue: CHF 8610, Memberships Revenue: CHF 3650, Total Revenue: CHF 12260. Membership statistics integrated correctly with existing booking statistics."
+
+  - task: "Membership Data Persistence"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ CRITICAL SUCCESS! MongoDB persistence working perfectly for memberships. All membership data stored correctly with proper structure: customerEmail, membershipName, membershipType, price, sessionsIncluded, validityMonths, startDate, endDate, status. Auto-generated IDs (MT-XXXXXX format) and timestamps working correctly."
+
   - task: "Bilingual Support (FR/EN)"
     implemented: true
     working: true
