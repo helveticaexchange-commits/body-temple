@@ -374,6 +374,15 @@ export default function HomePage() {
     ])
   }
 
+  const openMembershipFlow = (offer) => {
+    // Stocker l'offre sélectionnée
+    sessionStorage.setItem('selectedMembership', JSON.stringify(offer))
+    
+    // Ouvrir le modal d'abonnement
+    setBookingType('membership')
+    setBookingModalOpen(true)
+  }
+
   const openBookingModal = (type, treatmentId = null, ritualId = null) => {
     setBookingType(type)
     setBookingModalOpen(true)
