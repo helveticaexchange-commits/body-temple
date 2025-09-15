@@ -319,8 +319,8 @@ export default function AdminDashboard() {
 
       <div className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          {/* NAVIGATION ADMIN - DESIGN COHÉRENT */}
-          <TabsList className="grid w-full grid-cols-6 mb-8 bg-charcoal/70 border border-gold-prestige/20">
+          {/* NAVIGATION ADMIN */}
+          <TabsList className="grid w-full grid-cols-7 mb-8 bg-charcoal/70 border border-gold-prestige/20">
             <TabsTrigger value="overview" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-deep-black text-ivory-warm font-medium">
               <TrendingUp className="h-4 w-4 mr-2" />
               Vue d'ensemble
@@ -336,6 +336,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="therapists" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-deep-black text-ivory-warm font-medium">
               <Users className="h-4 w-4 mr-2" />
               Thérapeutes
+            </TabsTrigger>
+            <TabsTrigger value="memberships" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-deep-black text-ivory-warm font-medium">
+              <Gift className="h-4 w-4 mr-2" />
+              Abonnements
             </TabsTrigger>
             <TabsTrigger value="addons" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-deep-black text-ivory-warm font-medium">
               <Plus className="h-4 w-4 mr-2" />
