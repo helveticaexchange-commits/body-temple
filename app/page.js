@@ -1132,6 +1132,13 @@ export default function HomePage() {
         initialType={bookingType}
         locale={currentLanguage}
       />
+
+      {/* MEMBERSHIP MODAL SÉPARÉ */}
+      <MembershipFlow 
+        isOpen={membershipModalOpen}
+        onClose={() => setMembershipModalOpen(false)}
+        locale={currentLanguage}
+      />
     </div>
   )
 }
