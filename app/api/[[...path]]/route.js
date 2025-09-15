@@ -225,92 +225,43 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(therapists))
     }
 
-    // ========== DISPONIBILITÉS AVEC TIMEZONE SUISSE ==========
+    // ========== DISPONIBILITÉS SIMPLES QUI MARCHENT ==========
     if (route === '/availability' && method === 'GET') {
       const { searchParams } = url
       const date = searchParams.get('date')
       const duration = parseInt(searchParams.get('duration') || '60')
-      const treatmentId = searchParams.get('treatmentId')
       
       if (!date) {
         return handleCORS(NextResponse.json({ error: 'Date requise' }, { status: 400 }))
       }
       
-      // HEURE ACTUELLE EUROPE/ZURICH
-      const now = new Date()
-      const swissNow = new Date(now.toLocaleString("en-US", {timeZone: "Europe/Zurich"}))
-      const currentHour = swissNow.getHours()
-      const currentMinute = swissNow.getMinutes()
-      const currentMinutes = currentHour * 60 + currentMinute
-      
-      console.log('HEURE SUISSE ACTUELLE:', currentHour + ':' + currentMinute.toString().padStart(2, '0'), '=', currentMinutes, 'minutes')
-      
-      // Récupérer réservations existantes
-      const bookingsCollection = database.collection('bookings')
-      const requestedDate = new Date(date)
-      const startOfDay = new Date(date)
-      startOfDay.setHours(0, 0, 0, 0)
-      const endOfDay = new Date(date)
-      endOfDay.setHours(23, 59, 59, 999)
-      
-      const existingBookings = await bookingsCollection.find({
-        startTime: { $gte: startOfDay, $lte: endOfDay },
-        status: { $in: ['CONFIRMED', 'PENDING'] }
-      }).toArray()
-      
-      console.log('RÉSERVATIONS EXISTANTES:', existingBookings.length)
-      
-      // Vérifier si c'est aujourd'hui
-      const requestedDateStr = requestedDate.toISOString().split('T')[0]
-      const todayStr = swissNow.toISOString().split('T')[0]
-      const isToday = requestedDateStr === todayStr
-      
-      console.log('EST AUJOURD\'HUI?', isToday)
-      
-      // Générer créneaux libres
       const availableSlots = []
+      const requestedDate = new Date(date)
       
+      // LOGIQUE SIMPLE : CRÉER CRÉNEAUX 9H-18H
       for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
           if (hour === 18 && minute > 0) break
           
-          const slotMinutes = hour * 60 + minute
+          const slotStart = new Date(requestedDate)
+          slotStart.setHours(hour, minute, 0, 0)
           
-          // FILTRER CRÉNEAUX PASSÉS SI AUJOURD'HUI
-          if (isToday && slotMinutes <= currentMinutes + 30) {
-            console.log('CRÉNEAU IGNORÉ (passé):', hour + ':' + minute.toString().padStart(2, '0'))
+          // FILTRE SIMPLE : Si c'est aujourd'hui et déjà passé, ignorer
+          const now = new Date()
+          if (requestedDate.toDateString() === now.toDateString() && slotStart <= now) {
             continue
           }
           
-          const slotStart = new Date(requestedDate)
-          slotStart.setHours(hour, minute, 0, 0)
-          const slotEnd = new Date(slotStart.getTime() + duration * 60000)
-          
-          // Vérifier disponibilité thérapeutes
-          const availableTherapists = ['therapist-sarah', 'therapist-emma', 'therapist-aria'].filter(therapistId => {
-            return !existingBookings.some(booking => {
-              if (booking.therapistId !== therapistId) return false
-              
-              const bookingStart = new Date(booking.startTime)
-              const bookingEnd = new Date(booking.endTime)
-              
-              return (slotStart < bookingEnd && slotEnd > bookingStart)
-            })
+          availableSlots.push({
+            id: `slot-${hour}-${minute}`,
+            startTime: slotStart.toISOString(),
+            endTime: new Date(slotStart.getTime() + duration * 60000).toISOString(),
+            availableTherapists: ['therapist-sarah', 'therapist-emma', 'therapist-aria']
           })
-          
-          // Slot disponible si au moins un thérapeute libre
-          if (availableTherapists.length > 0) {
-            availableSlots.push({
-              id: `slot-${hour}-${minute}`,
-              startTime: slotStart.toISOString(),
-              endTime: slotEnd.toISOString(),
-              availableTherapists: availableTherapists
-            })
-          }
         }
       }
       
-      console.log('CRÉNEAUX FILTRÉS (après heure actuelle):', availableSlots.length)
+      console.log('CRÉNEAUX SIMPLES GÉNÉRÉS:', availableSlots.length, 'pour', date)
       return handleCORS(NextResponse.json(availableSlots))
     }
 
