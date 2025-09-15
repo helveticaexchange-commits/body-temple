@@ -27,7 +27,8 @@ import {
   X,
   CheckSquare,
   Square,
-  UserPlus
+  UserPlus,
+  Gift
 } from 'lucide-react'
 
 export default function AdminDashboard() {
