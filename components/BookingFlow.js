@@ -343,9 +343,9 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     setLoading(true)
     
     try {
-      // VALIDATION SIMPLE - PAS DE COMPLICATIONS
-      if (!customerInfo.firstName || !customerInfo.lastName || !customerInfo.email) {
-        setError('Veuillez remplir les champs obligatoires')
+      // VALIDATION ULTRA SIMPLE
+      if (!customerInfo.firstName || !customerInfo.email) {
+        setError('Nom et email requis')
         setLoading(false)
         return
       }
@@ -353,53 +353,31 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       const totalAmount = calculateTotal()
       const totalDuration = calculateTotalDuration()
       
-      console.log('DONNÉES ENVOYÉES:', {
-        treatment: selectedTreatment?.name,
-        duration: selectedDuration?.duration,
-        price: selectedDuration?.price,
-        addons: selectedAddons,
-        total: totalAmount,
-        totalDuration: totalDuration
-      })
-      
-      // PASSER DIRECTEMENT AU PAIEMENT STRIPE
+      // SAUVER LES DONNÉES POUR LA CONFIRMATION
       const bookingData = {
-        customerEmail: customerInfo.email,
-        firstName: customerInfo.firstName,
-        lastName: customerInfo.lastName,
-        phone: customerInfo.phone,
-        treatmentId: selectedTreatment?.id,
-        treatmentName: selectedTreatment?.name,
-        duration: selectedDuration?.duration,
+        bookingId: `BT-${Date.now().toString().slice(-6)}`,
+        treatment: selectedTreatment?.name,
+        treatmentDuration: selectedDuration?.duration,
         treatmentPrice: selectedDuration?.price,
-        startTime: selectedSlot?.startTime,
-        therapistId: selectedTherapist?.id !== 'no-preference' ? selectedTherapist?.id : null,
-        therapistName: selectedTherapist?.name,
-        addOns: selectedAddons,
-        notes: customerInfo.notes
+        addons: selectedAddons,
+        date: selectedDate,
+        slot: selectedSlot,
+        therapist: selectedTherapist,
+        total: totalAmount,
+        totalDuration: totalDuration,
+        customer: customerInfo,
+        timestamp: new Date().toISOString()
       }
-
-      // CRÉER SESSION STRIPE
-      const response = await fetch('/api/stripe/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          packageId: 'treatment',
-          bookingData: bookingData,
-          originUrl: window.location.origin
-        })
-      })
-
-      if (response.ok) {
-        const data = await response.json()
-        // REDIRECTION DIRECTE VERS PAIEMENT
-        window.location.href = data.url
-      } else {
-        throw new Error('Erreur création paiement')
-      }
+      
+      localStorage.setItem('bodyTempleBooking', JSON.stringify(bookingData))
+      
+      // SIMULATION PAIEMENT RÉUSSI
+      alert(`✨ Paiement simulé: CHF ${totalAmount} confirmé!\nRedirection...`)
+      
+      // ALLER DIRECT AU SUCCÈS
+      window.location.href = '/booking/success'
       
     } catch (err) {
-      console.error('ERREUR:', err)
       setError('Erreur: ' + err.message)
       setLoading(false)
     }
