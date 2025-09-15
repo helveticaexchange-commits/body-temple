@@ -77,23 +77,21 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
         return
       }
       
-      // Simuler traitement abonnement/carte cadeau
-      await new Promise(resolve => setTimeout(resolve, 2000))
+      // Préparer données pour la confirmation
+      const membershipData = {
+        type: selectedOffer?.type,
+        offerName: selectedOffer?.name,
+        price: selectedOffer?.price,
+        customer: customerInfo,
+        timestamp: new Date().toISOString(),
+        membershipId: `MB-${Date.now().toString().slice(-6)}`
+      }
       
-      const isGiftCard = selectedOffer?.type === 'gift'
+      // Stocker pour la page de succès
+      localStorage.setItem('bodyTempleMembership', JSON.stringify(membershipData))
       
-      alert(isGiftCard ? 
-        '✨ Carte cadeau créée! Un email avec le code vous sera envoyé.' : 
-        '✨ Abonnement confirmé! Bienvenue dans la famille Body Temple.'
-      )
-      
-      // Reset et fermeture
-      setCustomerInfo({
-        firstName: '', lastName: '', email: '', phone: '', notes: ''
-      })
-      setSelectedOffer(null)
-      setError(null)
-      onClose()
+      // REDIRECTION VERS CONFIRMATION COMME POUR LES RÉSERVATIONS
+      window.location.href = `/membership/success?membership_id=${membershipData.membershipId}&amount=${selectedOffer?.price || 0}`
       
     } catch (err) {
       setError('Erreur lors du traitement: ' + err.message)
