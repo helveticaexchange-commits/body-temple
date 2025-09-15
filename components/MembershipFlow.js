@@ -229,64 +229,38 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
                   <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.firstName')} *</Label>
                   <Input
                     value={customerInfo.firstName}
-                    onChange={(e) => {
-                      setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))
-                      validateField('firstName', e.target.value)
-                    }}
+                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, firstName: e.target.value }))}
                     className={getFieldClass('firstName', customerInfo.firstName)}
                     required
                   />
-                  {fieldErrors.firstName && (
-                    <p className="field-error">{fieldErrors.firstName}</p>
-                  )}
                 </div>
                 <div>
                   <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.lastName')} *</Label>
                   <Input
                     value={customerInfo.lastName}
-                    onChange={(e) => {
-                      setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))
-                      validateField('lastName', e.target.value)
-                    }}
+                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, lastName: e.target.value }))}
                     className={getFieldClass('lastName', customerInfo.lastName)}
                     required
                   />
-                  {fieldErrors.lastName && (
-                    <p className="field-error">{fieldErrors.lastName}</p>
-                  )}
                 </div>
                 <div>
                   <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.email')} *</Label>
                   <Input
                     type="email"
                     value={customerInfo.email}
-                    onChange={(e) => {
-                      setCustomerInfo(prev => ({ ...prev, email: e.target.value }))
-                      validateField('email', e.target.value)
-                    }}
+                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, email: e.target.value }))}
                     className={getFieldClass('email', customerInfo.email)}
                     required
                   />
-                  {fieldErrors.email && (
-                    <p className="field-error">{fieldErrors.email}</p>
-                  )}
                 </div>
                 <div>
                   <Label className="text-visible mb-2 block text-sm font-semibold">{t('form.phone')}</Label>
                   <Input
                     value={customerInfo.phone}
-                    onChange={(e) => {
-                      // ACCEPTER CHIFFRES UNIQUEMENT + quelques caractères de formatage
-                      const value = e.target.value
-                      setCustomerInfo(prev => ({ ...prev, phone: value }))
-                      validateField('phone', value)
-                    }}
+                    onChange={(e) => setCustomerInfo(prev => ({ ...prev, phone: e.target.value }))}
                     className={getFieldClass('phone', customerInfo.phone)}
                     placeholder="+41 79 123 45 67"
                   />
-                  {fieldErrors.phone && (
-                    <p className="field-error">{fieldErrors.phone}</p>
-                  )}
                 </div>
               </div>
               
