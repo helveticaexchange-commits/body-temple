@@ -541,10 +541,10 @@ def test_admin_stats():
         return False, {}
 
 def run_all_tests():
-    """Exécuter tous les tests critiques"""
+    """Exécuter tous les tests critiques + MEMBERSHIPS"""
     print("=" * 80)
-    print("BODY TEMPLE MONGODB - TESTS CRITIQUES")
-    print("Système anti-double-booking + calculs exacts")
+    print("BODY TEMPLE MONGODB - TESTS CRITIQUES + MEMBERSHIPS")
+    print("Système anti-double-booking + calculs exacts + MEMBERSHIPS")
     print("=" * 80)
     print()
     
@@ -575,6 +575,31 @@ def run_all_tests():
     results.append(test_booking_no_preference())
     results.append(test_ritual_vip_pricing())
     results.append(test_bookings_retrieval())
+    
+    # ========== NOUVEAUX TESTS MEMBERSHIPS ==========
+    print("\n🎯 TESTING NEW MEMBERSHIP SYSTEM")
+    print("-" * 50)
+    
+    # Test GET memberships (initially empty)
+    memberships_get_success, initial_memberships = test_memberships_get()
+    results.append(memberships_get_success)
+    
+    # Test POST memberships with different subscription types
+    pack_success, pack_result = test_memberships_post()
+    results.append(pack_success)
+    
+    monthly_success, monthly_result = test_memberships_post_monthly()
+    results.append(monthly_success)
+    
+    annual_success, annual_result = test_memberships_post_annual()
+    results.append(annual_success)
+    
+    # Test admin endpoints
+    admin_memberships_success, admin_data = test_admin_memberships()
+    results.append(admin_memberships_success)
+    
+    admin_stats_success, stats_data = test_admin_stats()
+    results.append(admin_stats_success)
     
     # Résumé
     passed = sum(results)
