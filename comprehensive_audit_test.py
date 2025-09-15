@@ -200,8 +200,8 @@ def test_a4_therapists_anti_double_booking():
     print("-" * 60)
     
     try:
-        # Use future date to avoid conflicts
-        future_date = (datetime.now() + timedelta(days=8)).strftime('%Y-%m-%d')
+        # Use future date to avoid conflicts with existing bookings
+        future_date = (datetime.now() + timedelta(days=45)).strftime('%Y-%m-%d')
         
         # First booking: Sarah 09:00-11:00 (120min)
         booking1_data = {
