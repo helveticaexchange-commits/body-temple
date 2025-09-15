@@ -202,7 +202,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     }
   }
 
-  // CHARGER CRÉNEAUX DISPONIBLES AVEC ANTI-DOUBLE-BOOKING
+  // CHARGER CRÉNEAUX DISPONIBLES AVEC ANTI-DOUBLE-BOOKING + FILTRE TEMPS PASSÉ
   const loadAvailableSlots = async () => {
     setLoading(true)
     
@@ -210,12 +210,33 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       const totalDuration = calculateTotalDuration()
       const dateStr = selectedDate.toISOString().split('T')[0]
       
+      // RÉCUPÉRER CRÉNEAUX LIBRES DEPUIS L'API
       const response = await fetch(`/api/availability?date=${dateStr}&duration=${totalDuration}&treatmentId=${selectedTreatment?.id}`)
       
       if (response.ok) {
         const slots = await response.json()
-        setAvailableSlots(slots)
-        console.log('CRÉNEAUX LIBRES:', slots.length)
+        
+        // FILTRER LES CRÉNEAUX PASSÉS
+        const now = new Date()
+        const today = now.toISOString().split('T')[0]
+        const currentTime = now.getHours() * 60 + now.getMinutes() // Minutes depuis minuit
+        
+        const filteredSlots = slots.filter(slot => {
+          const slotDate = new Date(slot.startTime).toISOString().split('T')[0]
+          
+          // Si c'est aujourd'hui, vérifier que l'heure n'est pas passée
+          if (slotDate === today) {
+            const slotTime = new Date(slot.startTime)
+            const slotMinutes = slotTime.getHours() * 60 + slotTime.getMinutes()
+            return slotMinutes > currentTime + 30 // 30min de buffer
+          }
+          
+          // Si c'est dans le futur, c'est OK
+          return true
+        })
+        
+        setAvailableSlots(filteredSlots)
+        console.log('CRÉNEAUX DISPONIBLES FILTRÉS:', filteredSlots.length, 'sur', slots.length)
       } else {
         setAvailableSlots([])
       }
@@ -227,21 +248,45 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     }
   }
 
-  // CHARGER THÉRAPEUTES DISPONIBLES
+  // CHARGER THÉRAPEUTES DISPONIBLES SELON CRÉNEAUX LIBRES
   const loadAvailableTherapists = async () => {
     try {
       const response = await fetch('/api/therapists')
       if (response.ok) {
         const allTherapists = await response.json()
         
-        // Filtrer selon disponibilité du slot sélectionné
+        // RÉCUPÉRER RÉSERVATIONS EXISTANTES POUR CE CRÉNEAU
+        const dateStr = selectedDate.toISOString().split('T')[0]
+        const bookingsResponse = await fetch(`/api/bookings?date=${dateStr}`)
+        let existingBookings = []
+        
+        if (bookingsResponse.ok) {
+          existingBookings = await bookingsResponse.json()
+        }
+        
+        // FILTRER THÉRAPEUTES SELON DISPONIBILITÉ
         if (selectedSlot) {
-          const availableTherapistIds = selectedSlot.availableTherapists || []
-          const filteredTherapists = allTherapists.filter(t => 
-            availableTherapistIds.includes(t.id)
-          )
-          setTherapists(filteredTherapists)
-          console.log('THÉRAPEUTES DISPONIBLES POUR CE CRÉNEAU:', filteredTherapists.map(t => t.name))
+          const slotStart = new Date(selectedSlot.startTime)
+          const totalDuration = calculateTotalDuration()
+          const slotEnd = new Date(slotStart.getTime() + totalDuration * 60000)
+          
+          const availableTherapists = allTherapists.filter(therapist => {
+            // Vérifier conflit avec réservations existantes
+            const hasConflict = existingBookings.some(booking => {
+              if (booking.therapistId !== therapist.id) return false
+              
+              const bookingStart = new Date(booking.startTime)
+              const bookingEnd = new Date(booking.endTime)
+              
+              // Vérifier chevauchement
+              return (slotStart < bookingEnd && slotEnd > bookingStart)
+            })
+            
+            return !hasConflict
+          })
+          
+          setTherapists(availableTherapists)
+          console.log('THÉRAPEUTES LIBRES POUR CE CRÉNEAU:', availableTherapists.map(t => t.name))
         } else {
           setTherapists(allTherapists)
         }
