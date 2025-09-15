@@ -34,41 +34,15 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
     return digitsOnly.length >= 8
   }
 
+  // VALIDATION SIMPLE QUI MARCHE
   const validateField = (fieldName, value) => {
-    const errors = {}
-    
-    switch (fieldName) {
-      case 'firstName':
-        if (!value) errors.firstName = 'Prénom requis'
-        else if (value.length < 2) errors.firstName = 'Prénom trop court'
-        break
-      case 'lastName':
-        if (!value) errors.lastName = 'Nom requis'
-        else if (value.length < 2) errors.lastName = 'Nom trop court'
-        break
-      case 'email':
-        if (!value) errors.email = 'Email requis'
-        else if (!validateEmail(value)) errors.email = 'Email invalide'
-        break
-      case 'phone':
-        if (value && !validatePhone(value)) errors.phone = 'Format téléphone invalide'
-        break
-    }
-    
-    setFieldErrors(prev => ({ ...prev, ...errors }))
-    return Object.keys(errors).length === 0
+    // PAS DE VALIDATION COMPLIQUÉE - JUSTE L'ESSENTIEL
+    return true // Pas d'erreur pour l'instant, on valide à la soumission
   }
 
   const getFieldClass = (fieldName, value) => {
-    let baseClass = "bg-charcoal/30 border-gold-prestige/20 text-ivory-warm font-medium"
-    
-    if (fieldErrors[fieldName]) {
-      return `${baseClass} form-field-invalid`
-    } else if (value && (fieldName === 'firstName' || fieldName === 'lastName' || fieldName === 'email')) {
-      return `${baseClass} form-field-valid`
-    }
-    
-    return `${baseClass} form-field-spa`
+    // CLASSE SIMPLE - PAS DE ROUGE/VERT QUI EMBÊTE
+    return "bg-charcoal/30 border-gold-prestige/20 text-ivory-warm font-medium"
   }
 
   useEffect(() => {
@@ -121,31 +95,42 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
     setLoading(true)
     
     try {
-      // Validation
+      // VALIDATION SIMPLE UNIQUEMENT À LA SOUMISSION
+      if (!selectedOffer) {
+        setError('Erreur système - veuillez recharger')
+        setLoading(false)
+        return
+      }
+
       if (!customerInfo.firstName || !customerInfo.lastName || !customerInfo.email) {
-        setError('Veuillez remplir tous les champs obligatoires')
+        setError('Veuillez remplir votre nom, prénom et email')
+        setLoading(false)
+        return
+      }
+
+      if (!customerInfo.email.includes('@')) {
+        setError('Veuillez saisir un email valide')
         setLoading(false)
         return
       }
       
-      // Préparer données pour la confirmation
+      // SIMULATION RÉUSSIE - PASSAGE DIRECT À LA CONFIRMATION
       const membershipData = {
-        type: selectedOffer?.type,
-        offerName: selectedOffer?.name,
-        price: selectedOffer?.price,
+        type: selectedOffer.type,
+        offerName: selectedOffer.name,
+        price: selectedOffer.price,
         customer: customerInfo,
         timestamp: new Date().toISOString(),
         membershipId: `MB-${Date.now().toString().slice(-6)}`
       }
       
-      // Stocker pour la page de succès
       localStorage.setItem('bodyTempleMembership', JSON.stringify(membershipData))
       
-      // REDIRECTION VERS CONFIRMATION COMME POUR LES RÉSERVATIONS
-      window.location.href = `/membership/success?membership_id=${membershipData.membershipId}&amount=${selectedOffer?.price || 0}`
+      // REDIRECTION DIRECTE VERS SUCCÈS
+      window.location.href = `/membership/success`
       
     } catch (err) {
-      setError('Erreur lors du traitement: ' + err.message)
+      setError('Erreur: ' + err.message)
       setLoading(false)
     }
   }
