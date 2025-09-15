@@ -398,10 +398,42 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       const totalAmount = calculateTotal()
       const totalDuration = calculateTotalDuration()
       
-      // SIMULATION SIMPLE QUI MARCHE
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      // SAUVEGARDER LES VRAIES DONNÉES SÉLECTIONNÉES
+      const bookingData = {
+        bookingId: `BT-${Date.now().toString().slice(-6)}`,
+        // VRAIES DONNÉES DU CLIENT - PAS DE STATIQUE
+        treatment: selectedTreatment?.name,
+        treatmentId: selectedTreatment?.id, 
+        treatmentDuration: selectedDuration?.duration,
+        treatmentPrice: selectedDuration?.price,
+        // VRAIE DATE/HEURE CHOISIE
+        date: selectedDate,
+        slot: selectedSlot,
+        realDateTime: new Date(selectedSlot?.startTime),
+        // VRAI THÉRAPEUTE CHOISI
+        therapist: selectedTherapist,
+        therapistId: selectedTherapist?.id,
+        therapistName: selectedTherapist?.name,
+        // VRAIS ADD-ONS
+        addons: selectedAddons,
+        // TOTAUX CALCULÉS
+        total: totalAmount,
+        totalDuration: totalDuration,
+        // CLIENT
+        customer: customerInfo,
+        timestamp: new Date().toISOString()
+      }
       
-      alert(`✨ Réservation confirmée!\n${selectedTreatment?.name} - ${totalDuration}min\nTotal: CHF ${totalAmount}\nRedirection...`)
+      console.log('VRAIES DONNÉES SAUVÉES:', {
+        treatment: bookingData.treatment,
+        therapist: bookingData.therapistName,
+        date: bookingData.date,
+        time: bookingData.slot?.startTime,
+        total: bookingData.total,
+        duration: bookingData.totalDuration
+      })
+      
+      localStorage.setItem('bodyTempleBooking', JSON.stringify(bookingData))
       
       // ALLER DIRECT AU SUCCÈS
       window.location.href = '/booking/success'
