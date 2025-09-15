@@ -202,7 +202,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     }
   }
 
-  // CHARGER CRÉNEAUX DISPONIBLES AVEC ANTI-DOUBLE-BOOKING + FILTRE TEMPS PASSÉ
+  // CHARGER CRÉNEAUX DEPUIS API - PAS DE DOUBLE FILTRAGE
   const loadAvailableSlots = async () => {
     setLoading(true)
     
@@ -210,34 +210,18 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       const totalDuration = calculateTotalDuration()
       const dateStr = selectedDate.toISOString().split('T')[0]
       
-      // RÉCUPÉRER CRÉNEAUX LIBRES DEPUIS L'API
+      console.log('DEMANDE CRÉNEAUX:', dateStr, 'durée:', totalDuration)
+      
       const response = await fetch(`/api/availability?date=${dateStr}&duration=${totalDuration}&treatmentId=${selectedTreatment?.id}`)
       
       if (response.ok) {
         const slots = await response.json()
+        console.log('CRÉNEAUX REÇUS:', slots.length)
         
-        // FILTRER LES CRÉNEAUX PASSÉS
-        const now = new Date()
-        const today = now.toISOString().split('T')[0]
-        const currentTime = now.getHours() * 60 + now.getMinutes() // Minutes depuis minuit
-        
-        const filteredSlots = slots.filter(slot => {
-          const slotDate = new Date(slot.startTime).toISOString().split('T')[0]
-          
-          // Si c'est aujourd'hui, vérifier que l'heure n'est pas passée
-          if (slotDate === today) {
-            const slotTime = new Date(slot.startTime)
-            const slotMinutes = slotTime.getHours() * 60 + slotTime.getMinutes()
-            return slotMinutes > currentTime + 30 // 30min de buffer
-          }
-          
-          // Si c'est dans le futur, c'est OK
-          return true
-        })
-        
-        setAvailableSlots(filteredSlots)
-        console.log('CRÉNEAUX DISPONIBLES FILTRÉS:', filteredSlots.length, 'sur', slots.length)
+        // UTILISER DIRECTEMENT LES CRÉNEAUX DE L'API
+        setAvailableSlots(slots)
       } else {
+        console.error('Erreur API availability:', response.status)
         setAvailableSlots([])
       }
     } catch (err) {
