@@ -225,7 +225,7 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(therapists))
     }
 
-    // ========== DISPONIBILITÉS THÉRAPEUTES AVEC ANTI-DOUBLE-BOOKING ==========
+    // ========== DISPONIBILITÉS AVEC TIMEZONE SUISSE ==========
     if (route === '/availability' && method === 'GET') {
       const { searchParams } = url
       const date = searchParams.get('date')
@@ -236,7 +236,24 @@ async function handleRoute(request, { params }) {
         return handleCORS(NextResponse.json({ error: 'Date requise' }, { status: 400 }))
       }
       
-      // Récupérer toutes les réservations pour cette date
+      // HEURE ACTUELLE SUISSE
+      const now = new Date()
+      const swissTime = new Intl.DateTimeFormat('fr-CH', {
+        timeZone: 'Europe/Zurich',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).formatToParts(now)
+      
+      const currentSwissHour = parseInt(swissTime.find(part => part.type === 'hour').value)
+      const currentSwissMinute = parseInt(swissTime.find(part => part.type === 'minute').value)
+      const currentSwissMinutes = currentSwissHour * 60 + currentSwissMinute
+      
+      console.log('HEURE SUISSE ACTUELLE:', currentSwissHour + ':' + currentSwissMinute.toString().padStart(2, '0'))
+      
+      // Récupérer réservations existantes
       const bookingsCollection = database.collection('bookings')
       const startOfDay = new Date(date)
       startOfDay.setHours(0, 0, 0, 0)
@@ -250,19 +267,27 @@ async function handleRoute(request, { params }) {
       
       console.log('RÉSERVATIONS EXISTANTES:', existingBookings.length)
       
-      // Générer créneaux libres
+      // Générer créneaux libres avec filtre temps passé
       const availableSlots = []
       const requestedDate = new Date(date)
+      const isToday = requestedDate.toDateString() === new Date().toDateString()
       
       for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
           if (hour === 18 && minute > 0) break
           
+          const slotMinutes = hour * 60 + minute
+          
+          // FILTRER CRÉNEAUX PASSÉS SI C'EST AUJOURD'HUI
+          if (isToday && slotMinutes <= currentSwissMinutes + 30) {
+            continue // Ignorer créneaux dans le passé + 30min buffer
+          }
+          
           const slotStart = new Date(requestedDate)
           slotStart.setHours(hour, minute, 0, 0)
           const slotEnd = new Date(slotStart.getTime() + duration * 60000)
           
-          // Vérifier disponibilité de chaque thérapeute
+          // Vérifier disponibilité thérapeutes
           const availableTherapists = ['therapist-sarah', 'therapist-emma', 'therapist-aria'].filter(therapistId => {
             return !existingBookings.some(booking => {
               if (booking.therapistId !== therapistId) return false
@@ -287,6 +312,7 @@ async function handleRoute(request, { params }) {
         }
       }
       
+      console.log('CRÉNEAUX FILTRÉS (après heure actuelle):', availableSlots.length)
       return handleCORS(NextResponse.json(availableSlots))
     }
 
