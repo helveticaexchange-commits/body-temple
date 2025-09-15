@@ -243,13 +243,32 @@ async function handleRoute(request, { params }) {
       const currentMinute = swissNow.getMinutes()
       const currentMinutes = currentHour * 60 + currentMinute
       
+      console.log('HEURE SUISSE ACTUELLE:', currentHour + ':' + currentMinute.toString().padStart(2, '0'), '=', currentMinutes, 'minutes')
+      
       // Récupérer réservations existantes
       const bookingsCollection = database.collection('bookings')
-      const requestedDate = new Date(date) // VARIABLE MANQUANTE !
+      const requestedDate = new Date(date)
       const startOfDay = new Date(date)
       startOfDay.setHours(0, 0, 0, 0)
       const endOfDay = new Date(date)
       endOfDay.setHours(23, 59, 59, 999)
+      
+      const existingBookings = await bookingsCollection.find({
+        startTime: { $gte: startOfDay, $lte: endOfDay },
+        status: { $in: ['CONFIRMED', 'PENDING'] }
+      }).toArray()
+      
+      console.log('RÉSERVATIONS EXISTANTES:', existingBookings.length)
+      
+      // Vérifier si c'est aujourd'hui
+      const requestedDateStr = requestedDate.toISOString().split('T')[0]
+      const todayStr = swissNow.toISOString().split('T')[0]
+      const isToday = requestedDateStr === todayStr
+      
+      console.log('EST AUJOURD\'HUI?', isToday)
+      
+      // Générer créneaux libres
+      const availableSlots = []
       
       for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
@@ -257,9 +276,9 @@ async function handleRoute(request, { params }) {
           
           const slotMinutes = hour * 60 + minute
           
-          // FILTRER CRÉNEAUX PASSÉS STRICTEMENT
+          // FILTRER CRÉNEAUX PASSÉS SI AUJOURD'HUI
           if (isToday && slotMinutes <= currentMinutes + 30) {
-            console.log('CRÉNEAU IGNORÉ (passé):', hour + ':' + minute.toString().padStart(2, '0'), '<=', currentMinutes + 30)
+            console.log('CRÉNEAU IGNORÉ (passé):', hour + ':' + minute.toString().padStart(2, '0'))
             continue
           }
           
@@ -275,7 +294,6 @@ async function handleRoute(request, { params }) {
               const bookingStart = new Date(booking.startTime)
               const bookingEnd = new Date(booking.endTime)
               
-              // Vérifier chevauchement
               return (slotStart < bookingEnd && slotEnd > bookingStart)
             })
           })
