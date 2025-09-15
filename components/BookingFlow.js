@@ -460,7 +460,12 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   }
 
   const formatDate = (date) => {
-    return format(date, 'EEEE d MMMM yyyy', { locale: locale === 'fr' ? fr : enUS })
+    // ASSURER 2025 ET PAS 2024
+    const correctedDate = new Date(date)
+    if (correctedDate.getFullYear() < 2025) {
+      correctedDate.setFullYear(2025)
+    }
+    return format(correctedDate, 'EEEE d MMMM yyyy', { locale: locale === 'fr' ? fr : enUS })
   }
 
   const isDateDisabled = (date) => {
