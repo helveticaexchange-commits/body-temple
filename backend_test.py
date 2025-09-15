@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import time
 
 # Configuration
-BASE_URL = "https://emerald-spa.preview.emergentagent.com/api"
+BASE_URL = "https://luxspa-booking.preview.emergentagent.com/api"
 HEADERS_FR = {"Accept-Language": "fr", "Content-Type": "application/json"}
 HEADERS_EN = {"Accept-Language": "en", "Content-Type": "application/json"}
 

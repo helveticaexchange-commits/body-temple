@@ -1,59 +1,57 @@
 <analysis>
-The previous AI engineer initiated a comprehensive luxury spa application build (Web + PWA + Admin). The trajectory reveals an iterative development process, starting with core infrastructure setup, moving to key feature implementation, and undergoing multiple rounds of UI/UX refinement based on detailed user feedback. A critical early decision was switching from a default MongoDB setup to PostgreSQL + Prisma, which involved dependency installation and schema definition. The primary focus has been on the dual booking system and achieving the specified 5-star spa aesthetic, a task that has proven challenging, requiring repeated adjustments to colors, layout, and booking flow logic. Persistent issues included database connectivity (leading to a static data workaround) and repeated UI/UX misinterpretations, despite the AI's efforts to incorporate feedback. The work is currently in a state of re-alignment, addressing the user's strong dissatisfaction with the design and booking flow.
+The previous AI engineer managed the iterative development of a luxury spa application (Web + PWA + Admin). Initial efforts included a critical switch from MongoDB to PostgreSQL + Prisma, which later reverted to MongoDB due to persistent connectivity and complexity issues. The core focus has been on achieving a 5-star Persian-inspired aesthetic and a sophisticated dual booking system. The development trajectory is characterized by detailed user feedback on UI/UX (color palette, fonts, layouts, responsiveness), booking flow logic (step progression, dynamic availability, add-ons), and continuous bug fixing. Significant challenges included database stability, correct implementation of booking logic (e.g., anti-double booking, dynamic pricing, ICS generation), and maintaining visual consistency across the application. The work has progressed through multiple cycles of refinement, addressing critical user dissatisfaction with visual design and functional accuracy, particularly in the booking flow and admin dashboard. The immediate past actions involved resolving critical bugs in the booking process to achieve stability.
 </analysis>
 
 <product_requirements>
-The goal is to build a production-ready, bilingual (FR/EN) luxury spa Website, PWA, and Admin Dashboard. Key features include a full dual booking system (by treatment or time slot), online payments (Stripe, Apple Pay, TWINT placeholder), memberships, gift cards, loyalty, and a professional module for cabin rentals. The Admin panel will manage treatments, schedules, bookings, professionals, and finances. The brand vision is minimal, elegant, and prestigious (5-star spa), using a palette of deep Persian blue/green, elegant gold, soft white/dark navy (later refined to gold, emerald green, deep black, soft ivory, with a dark, textured background). The tone is chic, intimate, and spiritual, with a slogan A sanctuary. An experience. An art. The technical stack uses Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL + Prisma, i18n, and adapters for email (SendGrid/Resend) and SMS (Twilio). The booking flow is critical: select treatment → duration → auto-display availability → therapist/cabin → pay. Progress steps must be visible, the Next button always accessible, and the flow resettable.
+The goal is to deliver a production-ready, bilingual (FR/EN) luxury spa website, PWA, and admin dashboard, reflecting a 5-star spa aesthetic with deep emerald green, soft gold, ivory, and deep black. Key features include a dual booking system (by treatment or time slot), online payments (Stripe, Apple Pay, TWINT), memberships, gift cards, loyalty, and a professional module for cabin rentals. The admin panel must manage treatments, schedules, bookings, professionals, and finances. The booking flow mandates clear, always visible steps (1-5), immediate display of durations/prices, auto-display of availability, therapist selection (with No preference default), add-ons, and payment. The Next button must always be visible, and the flow resettable without memory retention. Mobile-first design is critical. Backgrounds must be dark, textured, and luxurious, using specific spa imagery.
 </product_requirements>
 
 <key_technical_concepts>
-- Next.js (App Router) for frontend and API routes
+- Next.js (App Router) for full-stack development
 - TypeScript for type safety
-- Tailwind CSS and shadcn/ui for styling and components
-- PostgreSQL + Prisma for database management
+- Tailwind CSS and shadcn/ui for styling
+- MongoDB for database management (shifted from PostgreSQL + Prisma)
 - i18n for bilingual support (FR/EN)
-- Stripe for payment integration (placeholder)
-- SendGrid/Resend (email) and Twilio (SMS) for notifications (adapters)
-- PWA (manifest + service worker)
+- Stripe for payment integration (planned)
+- PWA features for mobile experience
 </key_technical_concepts>
 
 <code_architecture>
-The application utilizes a standard Next.js project structure with the App Router.
+The application uses a standard Next.js App Router structure.
 
 
 
-- : This file handles all backend API endpoints for treatments, bookings, and other spa-related data. It was initially a MongoDB template, then completely rewritten to use Prisma and PostgreSQL for data operations.
-- : The main landing page of the application. It has undergone extensive modifications to integrate the booking modal, implement various design iterations (colors, slogan, logo), and serve as the primary user interface. It also contains the static data fallback due to the current PostgreSQL connection issue.
-- : Defines the global layout and structure for the Next.js application, including internationalization (i18n) setup.
-- : This global CSS file, primarily using Tailwind, has been frequently updated to apply the brand's specific color palette (initially Persian blue/green/gold, later strict hex values for Persian green and Imperial golden yellow), background styles, and general aesthetic rules to achieve the luxury spa look.
-- : The core database schema defining all data models for the spa system (e.g., User, Treatment, Booking, Therapist, Membership). It was developed and refined to support complex spa operations and corrected for missing relations.
-- : This file initializes and exports the Prisma client, enabling database interactions from the Next.js API routes.
-- : A script created to populate the PostgreSQL database with initial data like treatments and schedules, crucial for demonstrating functionality and resolving data-related API errors.
-- : Configures Tailwind CSS, defining custom color variables and themes to match the brand's luxury palette. It has been updated multiple times to reflect precise color hex codes.
-- : A client-side React component responsible for the dual booking system's user interface. It has been heavily iterated upon to address layout issues, refine the booking flow logic (e.g., showing durations, auto-displaying availability), and incorporate the specified luxury design elements, including step progression and button visibility.
+-   : Handles all backend API endpoints. Initially PostgreSQL/Prisma, completely rewritten for MongoDB to manage treatments, bookings, therapists, and availability. Critical for data persistence and business logic.
+-   : Created for Stripe payment processing, handling checkout sessions and payment intents.
+-   : The main landing page. Underwent extensive modifications for luxury UI, booking modal integration, static data fallback, and dynamic content display, including transport links and professional section.
+-   : Defines global layout and i18n setup.
+-   : Global Tailwind CSS for the luxury spa aesthetic, refined multiple times for precise color palette (emerald, gold, black, ivory) and dark textured backgrounds.
+-   : Client-side React component for the core booking system. Heavily iterated for UX, 5-step progression, dynamic availability, therapist/add-on selection, and mobile-first responsiveness. Integrated MongoDB calls.
+-   : New client-side component for handling memberships and gift card purchases, separate from general booking flow.
+-   : Initializes and exports the MongoDB client, replacing  for database interactions.
+-    & : Dashboard interface for managing the spa (bookings, services, therapists, configurations, statistics). Under continuous development for UI/UX and CRUD functionality.
+-   , : Confirmation pages post-booking/membership purchase.
 </code_architecture>
 
 <pending_tasks>
-- Fully implement payment integrations (Stripe, Apple Pay, TWINT).
-- Develop the comprehensive Admin dashboard and Professional module.
-- Implement email (SendGrid/Resend) and SMS (Twilio) services.
-- Resolve the PostgreSQL database connectivity issue and ensure full data persistence.
-- Complete the PWA enhancements and user authentication (magic link/passwordless).
-- Address all pending UI/UX feedback for the booking flow and overall aesthetics as per the latest user instructions (e.g., dark textured background, precise color harmony, button visibility).
-- Implement SEO best practices and add necessary tests.
+-   Full integration of Stripe (currently bypassed or simplified, needs robust production setup).
+-   Comprehensive Admin Dashboard functionality (CRUD for all entities, detailed analytics, photo upload for services/therapists, gift card management).
+-   Implement PWA enhancements and user authentication (magic link/passwordless).
+-   Implement email (SendGrid/Resend) and SMS (Twilio) services.
+-   Refine UI/UX for specific Admin dashboard elements (e.g., photo upload, gift card management, detailed statistics views, full CRUD modals).
 </pending_tasks>
 
 <current_work>
-The AI engineer is currently addressing critical feedback regarding the application's design and booking flow logic. The user expressed strong dissatisfaction, highlighting that previous instructions on visual harmony, color palette, and booking flow user experience were not followed accurately.
+Immediately before this summary, the AI engineer was focused on resolving critical bugs within the core booking flow, which had caused significant user frustration and system instability. The specific issues addressed were:
 
-The immediate work involves a significant overhaul to align the UI perfectly with the user's vision of a 5-star spa. This includes:
-1.  **Refining Booking Flow (UX)**: Ensuring treatments immediately show durations, availability times automatically display upon date selection, numbered progress steps remain visible and change color, and the Next button is consistently visible and styled appropriately. The modal should also reset correctly.
-2.  **Implementing Strict Visual Charter**: Adhering to a specific color palette of elegant soft gold, emerald green, deep black, and soft ivory. The background must be dark and potentially textured, eliminating the current white background. Buttons need to be clearly visible from the start, using the specified luxury colors.
-3.  **Aesthetic Generalization**: Harmonizing spacing, text sizes, and margins for a professional feel, inspired directly by 5-star spa imagery.
+1.  **Incorrect Time Slots**: Fixing the logic to filter out past time slots based on the client's local timezone (Europe/Zurich) with a 30-minute buffer.
+2.  **Double Booking**: Re-implementing robust anti-double booking mechanisms by ensuring real reservation data (therapist, start time, end time) is stored in MongoDB and used to filter therapist availability.
+3.  **ICS Export**: Correcting the generation and download of ICS calendar files for bookings, including accurate event details, durations, and timezone.
+4.  **Database Persistence**: Ensuring the API  correctly saves the chosen service, therapist, date, time, duration, and price into MongoDB.
 
-Files actively being modified include  and  for the initial styling and booking modal fixes. The PostgreSQL database is currently inaccessible, forcing the booking system to use static data as a temporary workaround for displaying treatments.
+The AI engineer's last message (Chat Message 662) confirms that these three critical bugs (timezone filtering, anti-double-booking, and ICS export) have been resolved based on internal logs and initial testing. The system's ability to create and save real bookings to MongoDB, calculate correct durations/prices, and filter availability is now confirmed as operational. The user is invited to conduct final verification.
 </current_work>
 
 <optional_next_step>
-Update  to implement the dark, textured background and the exact color palette (gold, emerald green, deep black, soft ivory) as specified by the user's latest design instructions.
+Address outstanding Admin Dashboard enhancements, particularly visibility, photo upload features for services/therapists, and dedicated gift card management.
 </optional_next_step>
