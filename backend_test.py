@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-Body Temple MongoDB Backend Testing Suite
-Tests critiques pour le système anti-double-booking et calculs exacts
+Body Temple Spa - Backend API Testing
+Focus: Timezone & Past Time Filtering, Anti-Double-Booking, Calculations, Service Name Persistence
+CRITICAL TESTS FOR RECENT BOOKING SYSTEM FIXES
 """
 
 import requests
 import json
 from datetime import datetime, timedelta
 import time
+import os
 
 # Configuration
 BASE_URL = "https://luxspa-booking.preview.emergentagent.com/api"
