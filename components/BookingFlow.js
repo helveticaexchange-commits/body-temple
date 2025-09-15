@@ -470,6 +470,14 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
     return 'step-inactive'
   }
 
+  // FONCTION POUR NAVIGATION CLIQUABLE
+  const getMaxAllowedStep = () => {
+    if (!selectedTreatment || !selectedDuration) return 1
+    if (!selectedDate || !selectedSlot) return 2
+    if (!selectedTherapist) return 3
+    return 5  // Toutes les étapes sont accessibles
+  }
+
   const stepLabels = [
     t('booking.step1'), t('booking.step2'), t('booking.step3'), t('booking.step4'), t('booking.step5')
   ]
