@@ -124,9 +124,9 @@ def test_a3_total_duration_price_with_addons():
     print("-" * 60)
     
     try:
-        # Use future date to avoid conflicts
-        future_date = (datetime.now() + timedelta(days=5)).strftime('%Y-%m-%d')
-        start_time = f"{future_date}T10:00:00.000Z"
+        # Use future date to avoid conflicts with existing bookings
+        future_date = (datetime.now() + timedelta(days=30)).strftime('%Y-%m-%d')
+        start_time = f"{future_date}T07:00:00.000Z"  # Early morning to avoid conflicts
         
         # Test with Massage Relaxation 90min + Sauna 30min
         booking_data = {
