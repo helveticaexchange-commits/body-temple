@@ -28,8 +28,10 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
   }
 
   const validatePhone = (phone) => {
-    const phoneRegex = /^[\+]?[0-9\s\-\(\)]{8,}$/
-    return phone === '' || phoneRegex.test(phone) // Optionnel mais doit être valide si rempli
+    // SIMPLE : si vide c'est OK, sinon doit contenir au moins 8 chiffres
+    if (!phone || phone === '') return true
+    const digitsOnly = phone.replace(/[^0-9]/g, '')
+    return digitsOnly.length >= 8
   }
 
   const validateField = (fieldName, value) => {
