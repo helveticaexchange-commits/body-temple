@@ -907,8 +907,8 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
           {/* FOOTER */}
           <div className="footer-actions">
             <Button 
-              onClick={handleBack}
-              disabled={currentStep === 1 || loading}
+              onClick={currentStep === 1 && isPreselected ? () => { setIsPreselected(false); setSelectedTreatment(null); } : handleBack}
+              disabled={(currentStep === 1 && !isPreselected) || loading}
               className="btn-spa-refined-outline text-xs px-3 py-1.5"
             >
               <ChevronLeft className="h-3 w-3 mr-1" />
