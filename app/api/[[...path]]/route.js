@@ -1327,38 +1327,110 @@ async function handleRoute(request, { params }) {
       }
     }
 
-    // ADMIN THERAPISTS - CRUD OPERATIONS
+    // ADMIN THERAPISTS - COMPREHENSIVE CRUD OPERATIONS
     if (route.startsWith('/admin/therapists')) {
       const therapistsCollection = database.collection('therapists')
       
       if (method === 'GET') {
-        const therapists = await therapistsCollection.find({ isActive: true }).toArray()
+        // Get all therapists (both active and inactive for admin)
+        const therapists = await therapistsCollection.find({}).sort({ createdAt: -1 }).toArray()
         return handleCORS(NextResponse.json(therapists))
       }
       
       if (method === 'POST') {
         const body = await request.json()
+        
+        // Validate required fields
+        if (!body.firstName || !body.lastName) {
+          return handleCORS(NextResponse.json(
+            { error: 'First name and last name are required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Create new therapist with comprehensive structure
         const newTherapist = {
-          ...body,
-          id: 'therapist-' + Date.now(),
+          id: 'therapist-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          firstName: body.firstName.trim(),
+          lastName: body.lastName.trim(),
+          name: `${body.firstName.trim()} ${body.lastName.trim()}`,
+          email: body.email || '',
+          phone: body.phone || '',
+          bio: body.bio || '',
+          photo: body.photo || '',
+          specialties: body.expertises || body.specialties || [],
+          expertises: body.expertises || body.specialties || [],
+          isActive: body.isActive !== undefined ? body.isActive : true,
+          isVisible: body.isVisible !== undefined ? body.isVisible : true,
+          colorLabel: body.colorLabel || '#046A38',
+          experience: body.experience || '2+ years',
+          rating: body.rating || 4.8,
+          availabilities: body.availabilities || [],
           createdAt: new Date(),
-          isActive: true
+          updatedAt: new Date()
         }
         
         await therapistsCollection.insertOne(newTherapist)
+        
+        console.log('✅ NEW THERAPIST CREATED:', newTherapist.name, 'with expertises:', newTherapist.expertises)
+        
         return handleCORS(NextResponse.json(newTherapist))
       }
       
       if (method === 'PUT') {
-        const therapistId = route.split('/').pop()
+        const pathParts = route.split('/')
+        const therapistId = pathParts[pathParts.length - 1]
         const body = await request.json()
         
-        await therapistsCollection.updateOne(
+        // Validate required fields for updates
+        if (body.firstName && body.lastName) {
+          body.name = `${body.firstName.trim()} ${body.lastName.trim()}`
+        }
+        
+        // Ensure expertises sync
+        if (body.expertises) {
+          body.specialties = body.expertises
+        }
+        
+        const updateData = {
+          ...body,
+          updatedAt: new Date()
+        }
+        
+        const result = await therapistsCollection.updateOne(
           { id: therapistId },
-          { $set: { ...body, updatedAt: new Date() } }
+          { $set: updateData }
         )
         
-        return handleCORS(NextResponse.json({ success: true }))
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Therapist not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('✅ THERAPIST UPDATED:', therapistId, 'with expertises:', body.expertises)
+        
+        return handleCORS(NextResponse.json({ success: true, id: therapistId }))
+      }
+      
+      if (method === 'DELETE') {
+        const pathParts = route.split('/')
+        const therapistId = pathParts[pathParts.length - 1]
+        
+        // Hard delete as requested
+        const result = await therapistsCollection.deleteOne({ id: therapistId })
+        
+        if (result.deletedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Therapist not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('🗑️ THERAPIST DELETED:', therapistId)
+        
+        return handleCORS(NextResponse.json({ success: true, deleted: true }))
       }
     }
 
