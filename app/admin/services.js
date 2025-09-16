@@ -457,7 +457,6 @@ export default function ServicesModule() {
                         {dur.duration}min
                       </span>
                       <span className="flex items-center font-medium">
-                        <DollarSign className="h-3 w-3 mr-1" />
                         CHF {dur.price}
                       </span>
                     </div>
