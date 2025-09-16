@@ -1306,77 +1306,199 @@ async function handleRoute(request, { params }) {
       }
     }
 
-    // ADMIN SUBSCRIPTIONS - CRUD OPERATIONS
+    // ADMIN SUBSCRIPTIONS - COMPREHENSIVE CRUD OPERATIONS
     if (route.startsWith('/admin/subscriptions')) {
       const subscriptionsCollection = database.collection('subscriptions')
       
       if (method === 'GET') {
-        const subscriptions = await subscriptionsCollection.find({ isActive: true }).toArray()
+        // Get all subscriptions (both active and inactive for admin)
+        const subscriptions = await subscriptionsCollection.find({}).sort({ createdAt: -1 }).toArray()
         return handleCORS(NextResponse.json(subscriptions))
       }
       
       if (method === 'POST') {
         const body = await request.json()
+        
+        // Validate required fields
+        if (!body.title) {
+          return handleCORS(NextResponse.json(
+            { error: 'Subscription title is required' },
+            { status: 400 }
+          ))
+        }
+        
+        if (!body.priceOptions || body.priceOptions.length === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'At least one price option is required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Create new subscription with comprehensive structure
         const newSubscription = {
-          ...body,
-          id: 'subscription-' + Date.now(),
+          id: 'subscription-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          title: body.title.trim(),
+          description: body.description?.trim() || '',
+          category: body.category || 'pack',
+          sessions: body.sessions || 10,
+          validityMonths: body.validityMonths || 12,
+          priceOptions: body.priceOptions,
+          image: body.image || '',
+          isActive: body.isActive !== undefined ? body.isActive : true,
+          isPopular: body.isPopular || false,
+          displayOrder: body.displayOrder || 0,
           createdAt: new Date(),
-          isActive: true
+          updatedAt: new Date()
         }
         
         await subscriptionsCollection.insertOne(newSubscription)
         
         // Also add to offers collection for frontend display
         const offersCollection = database.collection('offers')
-        const offerData = {
-          id: newSubscription.id,
-          title: newSubscription.title,
-          description: newSubscription.description,
-          category: 'formule_mensuelle',
-          type: 'monthly',
-          price: newSubscription.price,
-          originalPrice: newSubscription.originalPrice,
-          savings: newSubscription.originalPrice - newSubscription.price,
-          sessions: newSubscription.sessions,
-          validityMonths: newSubscription.validityMonths,
-          is_active: true,
-          featured_home: true,
-          order_index: await offersCollection.countDocuments() + 1
+        
+        // Create offers for each price option
+        for (const option of body.priceOptions) {
+          const offerData = {
+            id: newSubscription.id + '-' + option.sessions,
+            title: newSubscription.title,
+            description: newSubscription.description,
+            category: body.category === 'monthly' ? 'formule_mensuelle' : body.category === 'annual' ? 'formule_annuelle' : 'pack_seances',
+            type: body.category,
+            price: option.price,
+            originalPrice: option.originalPrice,
+            savings: option.savings,
+            sessions: option.sessions,
+            validityMonths: newSubscription.validityMonths,
+            is_active: newSubscription.isActive,
+            featured_home: newSubscription.isPopular,
+            order_index: await offersCollection.countDocuments() + 1,
+            createdAt: new Date()
+          }
+          
+          await offersCollection.insertOne(offerData)
         }
         
-        await offersCollection.insertOne(offerData)
+        console.log('✅ NEW SUBSCRIPTION CREATED:', newSubscription.title, 'category:', newSubscription.category)
         
         return handleCORS(NextResponse.json(newSubscription))
       }
       
       if (method === 'PUT') {
-        const subscriptionId = route.split('/').pop()
+        const pathParts = route.split('/')
+        const subscriptionId = pathParts[pathParts.length - 1]
         const body = await request.json()
         
-        await subscriptionsCollection.updateOne(
+        // Remove MongoDB internal fields to prevent immutable field errors
+        const { _id, id, createdAt, ...cleanBody } = body
+        
+        const updateData = {
+          ...cleanBody,
+          updatedAt: new Date()
+        }
+        
+        const result = await subscriptionsCollection.updateOne(
           { id: subscriptionId },
-          { $set: { ...body, updatedAt: new Date() } }
+          { $set: updateData }
         )
+        
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Subscription not found' },
+            { status: 404 }
+          ))
+        }
         
         // Update in offers collection too
         const offersCollection = database.collection('offers')
-        await offersCollection.updateOne(
-          { id: subscriptionId },
+        await offersCollection.updateMany(
+          { id: { $regex: `^${subscriptionId}` } },
           { 
             $set: { 
-              title: body.title,
-              description: body.description,
-              price: body.price,
-              originalPrice: body.originalPrice,
-              savings: body.originalPrice - body.price,
-              sessions: body.sessions,
-              validityMonths: body.validityMonths,
+              title: cleanBody.title,
+              description: cleanBody.description,
+              is_active: cleanBody.isActive,
+              featured_home: cleanBody.isPopular,
               updatedAt: new Date()
             } 
           }
         )
         
-        return handleCORS(NextResponse.json({ success: true }))
+        console.log('✅ SUBSCRIPTION UPDATED:', subscriptionId, 'category:', cleanBody.category)
+        
+        return handleCORS(NextResponse.json({ success: true, id: subscriptionId }))
+      }
+      
+      if (method === 'DELETE') {
+        const pathParts = route.split('/')
+        const subscriptionId = pathParts[pathParts.length - 1]
+        
+        // Hard delete as requested
+        const result = await subscriptionsCollection.deleteOne({ id: subscriptionId })
+        
+        if (result.deletedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Subscription not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Delete from offers collection too
+        const offersCollection = database.collection('offers')
+        await offersCollection.deleteMany({ id: { $regex: `^${subscriptionId}` } })
+        
+        console.log('🗑️ SUBSCRIPTION DELETED:', subscriptionId)
+        
+        return handleCORS(NextResponse.json({ success: true, deleted: true }))
+      }
+    }
+
+    // ADMIN SUBSCRIPTION CATEGORIES - CRUD OPERATIONS
+    if (route.startsWith('/admin/subscription-categories')) {
+      const categoriesCollection = database.collection('subscription_categories')
+      
+      if (method === 'GET') {
+        const categories = await categoriesCollection.find({}).sort({ name: 1 }).toArray()
+        return handleCORS(NextResponse.json(categories))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        
+        if (!body.name) {
+          return handleCORS(NextResponse.json(
+            { error: 'Category name is required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Check if category already exists
+        const existingCategory = await categoriesCollection.findOne({ 
+          $or: [
+            { name: body.name },
+            { slug: body.slug || body.id }
+          ]
+        })
+        
+        if (existingCategory) {
+          return handleCORS(NextResponse.json(
+            { error: 'Category already exists' },
+            { status: 400 }
+          ))
+        }
+        
+        const newCategory = {
+          id: body.id || body.slug,
+          name: body.name.trim(),
+          slug: body.slug || body.id,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await categoriesCollection.insertOne(newCategory)
+        
+        console.log('✅ NEW SUBSCRIPTION CATEGORY CREATED:', newCategory.name, 'slug:', newCategory.slug)
+        
+        return handleCORS(NextResponse.json(newCategory))
       }
     }
 
