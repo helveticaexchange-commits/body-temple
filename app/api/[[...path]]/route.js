@@ -1,5 +1,5 @@
 // Body Temple Massage & Spa - API MongoDB COMPLETE & STABLE
-// Solution anti-double-booking + calculs exacts + MEMBERSHIPS
+// Solution anti-double-booking + calculs exacts + MEMBERSHIPS + SYNCHRONISATION ADMIN
 
 import { NextResponse } from 'next/server'
 import { MongoClient } from 'mongodb'
@@ -44,10 +44,268 @@ async function handleRoute(request, { params }) {
     if (route === '/' || route === '') {
       return handleCORS(NextResponse.json({
         name: 'Body Temple Massage & Spa API',
-        version: '2.0.0',
+        version: '3.0.0',
         database: 'MongoDB',
-        features: ['anti-double-booking', 'stripe-integration', 'real-time-availability', 'memberships', 'gift-cards']
+        features: ['anti-double-booking', 'stripe-integration', 'real-time-availability', 'memberships', 'gift-cards', 'admin-sync']
       }))
+    }
+
+    // ========== NOUVELLES ROUTES SYNCHRONISATION ADMIN ==========
+    
+    // OFFRES DYNAMIQUES DEPUIS LA DB
+    if (route === '/offers' && method === 'GET') {
+      const offersCollection = database.collection('offers')
+      
+      // Récupérer toutes les offres actives, triées par order_index
+      const offers = await offersCollection.find({ 
+        is_active: true 
+      }).sort({ order_index: 1 }).toArray()
+      
+      // Si pas d'offres en DB, utiliser les données par défaut
+      if (offers.length === 0) {
+        // Initialiser avec les offres par défaut
+        const defaultOffers = [
+          {
+            id: 'pack-serenite-10',
+            title: locale === 'fr' ? 'Pack Sérénité' : 'Serenity Pack',
+            category: 'pack_seances',
+            type: 'seances',
+            sessions: 10,
+            price: 1100,
+            originalPrice: 1200,
+            savings: 100,
+            validityMonths: 12,
+            is_active: true,
+            featured_home: true,
+            order_index: 1,
+            slug: 'pack-serenite-10',
+            description: locale === 'fr' ? '10 séances massage mixte' : '10 mixed massage sessions',
+            benefits: locale === 'fr' ? 
+              ['10 massages relaxation 60min', 'Validité 12 mois', 'Réservation prioritaire', 'Économie CHF 100'] : 
+              ['10 relaxation massages 60min', 'Valid 12 months', 'Priority booking', 'Save CHF 100']
+          },
+          {
+            id: 'pack-vitalite-20',
+            title: locale === 'fr' ? 'Pack Vitalité' : 'Vitality Pack',
+            category: 'pack_seances',
+            type: 'seances',
+            sessions: 20,
+            price: 2000,
+            originalPrice: 2400,
+            savings: 400,
+            validityMonths: 18,
+            is_active: true,
+            featured_home: true,
+            order_index: 2,
+            slug: 'pack-vitalite-20',
+            description: locale === 'fr' ? '20 séances massage mixte' : '20 mixed massage sessions',
+            benefits: locale === 'fr' ? 
+              ['20 massages au choix', 'Validité 18 mois', 'Accès rituels réduits', 'Économie CHF 400'] : 
+              ['20 massages of choice', 'Valid 18 months', 'Reduced ritual access', 'Save CHF 400']
+          },
+          {
+            id: 'pack-evasion-30',
+            title: locale === 'fr' ? 'Pack Évasion' : 'Escape Pack',
+            category: 'pack_seances',
+            type: 'seances',
+            sessions: 30,
+            price: 2800,
+            originalPrice: 3600,
+            savings: 800,
+            validityMonths: 24,
+            is_active: true,
+            featured_home: true,
+            order_index: 3,
+            slug: 'pack-evasion-30',
+            description: locale === 'fr' ? '30 séances tous services' : '30 sessions all services',
+            benefits: locale === 'fr' ? 
+              ['30 séances tous soins', 'Validité 24 mois', 'Rituels inclus', 'Économie CHF 800'] : 
+              ['30 sessions all treatments', 'Valid 24 months', 'Rituals included', 'Save CHF 800']
+          },
+          // FORMULES MENSUELLES CORRIGÉES
+          {
+            id: 'formule-bronze-mensuelle',
+            title: locale === 'fr' ? 'Formule Bronze Mensuelle' : 'Monthly Bronze Formula',
+            category: 'formule_mensuelle',
+            type: 'monthly',
+            sessionsPerMonth: 2,
+            price: 180,
+            originalPrice: 240,
+            savings: 60,
+            is_active: true,
+            featured_home: true,
+            order_index: 4,
+            slug: 'formule-bronze-mensuelle',
+            description: locale === 'fr' ? '2 séances par mois' : '2 sessions per month',
+            benefits: locale === 'fr' ? 
+              ['2 séances par mois', 'Engagement 6 mois minimum', 'Résiliation simple', 'Économie CHF 60'] : 
+              ['2 sessions per month', '6-month minimum commitment', 'Easy cancellation', 'Save CHF 60']
+          },
+          {
+            id: 'formule-gold-mensuelle',
+            title: locale === 'fr' ? 'Formule Gold Mensuelle' : 'Monthly Gold Formula',
+            category: 'formule_mensuelle',
+            type: 'monthly',
+            sessionsPerMonth: 4,
+            price: 320,
+            originalPrice: 480,
+            savings: 160,
+            is_active: true,
+            featured_home: true,
+            order_index: 5,
+            slug: 'formule-gold-mensuelle',
+            description: locale === 'fr' ? '4 séances par mois' : '4 sessions per month',
+            benefits: locale === 'fr' ? 
+              ['4 séances par mois', 'Économie importante', 'Priorité de réservation', 'Économie CHF 160'] : 
+              ['4 sessions per month', 'Significant savings', 'Booking priority', 'Save CHF 160']
+          },
+          {
+            id: 'formule-emeraude-vip-mensuelle',
+            title: locale === 'fr' ? 'Formule Émeraude VIP Mensuelle' : 'Monthly Emerald VIP Formula',
+            category: 'formule_mensuelle',
+            type: 'monthly',
+            sessionsPerMonth: 6,
+            price: 450,
+            originalPrice: 720,
+            savings: 270,
+            is_active: true,
+            featured_home: true,
+            order_index: 6,
+            slug: 'formule-emeraude-vip-mensuelle',
+            description: locale === 'fr' ? '6 séances par mois + sauna privé inclus' : '6 sessions per month + private sauna included',
+            benefits: locale === 'fr' ? 
+              ['6 séances par mois', 'Accès sauna privé inclus', '1 rituel spa par mois offert', 'Économie CHF 270'] : 
+              ['6 sessions per month', 'Private sauna access included', '1 spa ritual per month included', 'Save CHF 270']
+          },
+          // CARTES CADEAUX MONTANTS FIXES
+          {
+            id: 'carte-cadeau-100',
+            title: locale === 'fr' ? 'Carte Cadeau CHF 100' : 'Gift Card CHF 100',
+            category: 'carte_cadeau',
+            type: 'gift',
+            price: 100,
+            validityMonths: 24,
+            is_active: true,
+            featured_home: true,
+            order_index: 7,
+            slug: 'carte-cadeau-100',
+            description: locale === 'fr' ? 'Montant fixe 100 CHF' : 'Fixed amount CHF 100',
+            benefits: locale === 'fr' ? 
+              ['Montant CHF 100', 'Validité 24 mois', 'Tous services inclus', 'Code unique + QR'] : 
+              ['Amount CHF 100', 'Valid 24 months', 'All services included', 'Unique code + QR']
+          },
+          {
+            id: 'carte-cadeau-200',
+            title: locale === 'fr' ? 'Carte Cadeau CHF 200' : 'Gift Card CHF 200',
+            category: 'carte_cadeau',
+            type: 'gift',
+            price: 200,
+            validityMonths: 24,
+            is_active: true,
+            featured_home: true,
+            order_index: 8,
+            slug: 'carte-cadeau-200',
+            description: locale === 'fr' ? 'Montant fixe 200 CHF' : 'Fixed amount CHF 200',
+            benefits: locale === 'fr' ? 
+              ['Montant CHF 200', 'Validité 24 mois', 'Tous services inclus', 'Code unique + QR'] : 
+              ['Amount CHF 200', 'Valid 24 months', 'All services included', 'Unique code + QR']
+          },
+          {
+            id: 'carte-cadeau-500',
+            title: locale === 'fr' ? 'Carte Cadeau CHF 500' : 'Gift Card CHF 500',
+            category: 'carte_cadeau',
+            type: 'gift',
+            price: 500,
+            validityMonths: 24,
+            is_active: true,
+            featured_home: true,
+            order_index: 9,
+            slug: 'carte-cadeau-500',
+            description: locale === 'fr' ? 'Montant fixe 500 CHF' : 'Fixed amount CHF 500',
+            benefits: locale === 'fr' ? 
+              ['Montant CHF 500', 'Validité 24 mois', 'Tous services inclus', 'Code unique + QR'] : 
+              ['Amount CHF 500', 'Valid 24 months', 'All services included', 'Unique code + QR']
+          },
+          // EXPÉRIENCES CADEAUX
+          {
+            id: 'experience-massage-relaxant-60',
+            title: locale === 'fr' ? 'Massage Relaxant (60 min)' : 'Relaxing Massage (60 min)',
+            category: 'carte_cadeau_experience',
+            type: 'gift-experience',
+            price: 120,
+            duration: 60,
+            validityMonths: 12,
+            is_active: true,
+            featured_home: true,
+            order_index: 10,
+            slug: 'experience-massage-relaxant-60',
+            description: locale === 'fr' ? 'Expérience massage relaxant' : 'Relaxing massage experience',
+            benefits: locale === 'fr' ? 
+              ['Massage relaxant 60 minutes', 'Thérapeute au choix', 'Validité 12 mois', 'Coffret premium'] : 
+              ['60-minute relaxing massage', 'Therapist of choice', 'Valid 12 months', 'Premium gift box']
+          },
+          {
+            id: 'experience-massage-relaxant-90',
+            title: locale === 'fr' ? 'Massage Relaxant (90 min)' : 'Relaxing Massage (90 min)',
+            category: 'carte_cadeau_experience',
+            type: 'gift-experience',
+            price: 160,
+            duration: 90,
+            validityMonths: 12,
+            is_active: true,
+            featured_home: true,
+            order_index: 11,
+            slug: 'experience-massage-relaxant-90',
+            description: locale === 'fr' ? 'Expérience massage relaxant prolongé' : 'Extended relaxing massage experience',
+            benefits: locale === 'fr' ? 
+              ['Massage relaxant 90 minutes', 'Thérapeute au choix', 'Validité 12 mois', 'Coffret premium'] : 
+              ['90-minute relaxing massage', 'Therapist of choice', 'Valid 12 months', 'Premium gift box']
+          },
+          {
+            id: 'experience-massage-therapeutique-90',
+            title: locale === 'fr' ? 'Massage Thérapeutique (90 min)' : 'Therapeutic Massage (90 min)',
+            category: 'carte_cadeau_experience',
+            type: 'gift-experience',
+            price: 180,
+            duration: 90,
+            validityMonths: 12,
+            is_active: true,
+            featured_home: true,
+            order_index: 12,
+            slug: 'experience-massage-therapeutique-90',
+            description: locale === 'fr' ? 'Expérience massage thérapeutique' : 'Therapeutic massage experience',
+            benefits: locale === 'fr' ? 
+              ['Massage thérapeutique 90 minutes', 'Techniques spécialisées', 'Validité 12 mois', 'Consultation incluse'] : 
+              ['90-minute therapeutic massage', 'Specialized techniques', 'Valid 12 months', 'Consultation included']
+          },
+          {
+            id: 'experience-rituel-emeraude-duo-120',
+            title: locale === 'fr' ? 'Rituel Émeraude Duo (120 min)' : 'Emerald Duo Ritual (120 min)',
+            category: 'carte_cadeau_experience',
+            type: 'gift-experience',
+            price: 350,
+            duration: 120,
+            validityMonths: 12,
+            is_active: true,
+            featured_home: true,
+            order_index: 13,
+            slug: 'experience-rituel-emeraude-duo-120',
+            description: locale === 'fr' ? 'Expérience VIP pour deux personnes' : 'VIP experience for two people',
+            benefits: locale === 'fr' ? 
+              ['Rituel duo 120 minutes', 'Sauna privé inclus', 'Cérémonie du thé', 'Salle VIP exclusive'] : 
+              ['120-minute duo ritual', 'Private sauna included', 'Tea ceremony', 'Exclusive VIP room']
+          }
+        ]
+        
+        // Insérer les offres par défaut
+        await offersCollection.insertMany(defaultOffers)
+        
+        console.log('OFFRES PAR DÉFAUT INITIALISÉES EN DB')
+        return handleCORS(NextResponse.json(defaultOffers))
+      }
+      
+      console.log('OFFRES RÉCUPÉRÉES DEPUIS DB:', offers.length)
+      return handleCORS(NextResponse.json(offers))
     }
 
     // ========== TREATMENTS ==========
@@ -223,7 +481,7 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(therapists))
     }
 
-    // ========== DISPONIBILITÉS AMÉLIORÉES AVEC ANTI-DOUBLE BOOKING ==========
+    // ========== DISPONIBILITÉS AVEC TIMEZONE EUROPE/ZURICH CORRIGÉE ==========
     if (route === '/availability' && method === 'GET') {
       const { searchParams } = url
       const date = searchParams.get('date')
@@ -250,7 +508,28 @@ async function handleRoute(request, { params }) {
       
       console.log('RÉSERVATIONS EXISTANTES:', existingBookings.length, 'pour', date)
       
-      // LOGIQUE CORRIGÉE : CRÉER CRÉNEAUX 9H-18H AVEC TIMEZONE EUROPE/ZURICH
+      // TIMEZONE EUROPE/ZURICH CORRIGÉE DÉFINITIVEMENT
+      const now = new Date()
+      
+      // Créer une date en timezone Europe/Zurich
+      const zurichTime = new Date(now.toLocaleString("en-US", {timeZone: "Europe/Zurich"}))
+      
+      // Ajouter buffer de 30 minutes
+      const bufferTime = new Date(zurichTime.getTime() + 30 * 60000)
+      
+      // Vérifier si c'est aujourd'hui en timezone Zurich
+      const todayZurich = zurichTime.toDateString()
+      const requestedDateString = requestedDate.toDateString()
+      const isToday = requestedDateString === todayZurich
+      
+      console.log('TIMEZONE CHECK:', {
+        nowZurich: zurichTime.toISOString(),
+        bufferTime: bufferTime.toISOString(),
+        requestedDate: requestedDate.toISOString(),
+        isToday: isToday
+      })
+      
+      // LOGIQUE CRÉNEAUX 9H-18H AVEC FILTRAGE CORRECT
       for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
           if (hour === 18 && minute > 0) break
@@ -258,18 +537,13 @@ async function handleRoute(request, { params }) {
           const slotStart = new Date(requestedDate)
           slotStart.setHours(hour, minute, 0, 0)
           
-          // CORRECTION TIMEZONE : Prendre l'heure locale Switzerland (Europe/Zurich)
-          const now = new Date()
-          // Ajouter offset pour Europe/Zurich (UTC+1 en hiver, UTC+2 en été)
-          const zurichOffset = -now.getTimezoneOffset() / 60
-          const nowZurich = new Date(now.getTime() + (zurichOffset * 60 * 60 * 1000))
-          const bufferTime = new Date(nowZurich.getTime() + 30 * 60000) // 30min de buffer
-          
-          // COMPARAISON CORRECTE : Si c'est aujourd'hui et le créneau est dans le passé
-          const isToday = requestedDate.toDateString() === nowZurich.toDateString()
-          if (isToday && slotStart <= bufferTime) {
-            console.log('SLOT IGNORÉ (PASSÉ - ZURICH):', slotStart.toISOString(), 'Heure actuelle:', nowZurich.toISOString())
-            continue
+          // FILTRAGE CRITIQUE: Si c'est aujourd'hui, ne montrer que les créneaux futurs
+          if (isToday) {
+            const slotZurichTime = new Date(slotStart.toLocaleString("en-US", {timeZone: "Europe/Zurich"}))
+            if (slotZurichTime <= bufferTime) {
+              console.log('SLOT PASSÉ IGNORÉ:', slotStart.toISOString(), 'vs buffer:', bufferTime.toISOString())
+              continue
+            }
           }
           
           const slotEnd = new Date(slotStart.getTime() + duration * 60000)
@@ -305,7 +579,7 @@ async function handleRoute(request, { params }) {
         }
       }
       
-      console.log('CRÉNEAUX DISPONIBLES APRÈS FILTRAGE:', availableSlots.length, 'pour', date)
+      console.log('CRÉNEAUX DISPONIBLES APRÈS FILTRAGE ZURICH:', availableSlots.length, 'pour', date)
       return handleCORS(NextResponse.json(availableSlots))
     }
 
@@ -376,13 +650,11 @@ async function handleRoute(request, { params }) {
         customerEmail: body.customerEmail,
         customerName: `${body.firstName} ${body.lastName}`,
         customerPhone: body.phone || '',
-        // VRAIES DONNÉES PAS DE STATIQUE
         treatmentId: body.treatmentId,
         treatmentName: body.treatmentName,
         duration: body.duration,
         therapistId: body.therapistId,
         therapistName: body.therapistName,
-        // VRAIES HEURES
         startTime: startTime,
         endTime: endTime,
         totalDuration: totalDuration,
@@ -507,7 +779,7 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(rituals))
     }
 
-    // ========== MEMBERSHIPS API - NOUVELLES ROUTES ==========
+    // ========== MEMBERSHIPS API ==========
     if (route === '/memberships' && method === 'GET') {
       const membershipsCollection = database.collection('memberships')
       const memberships = await membershipsCollection.find().toArray()
@@ -572,37 +844,98 @@ async function handleRoute(request, { params }) {
       }))
     }
 
-    // ========== ADMIN CRUD TREATMENTS ==========
-    if (route === '/admin/treatments' && method === 'PUT') {
-      const body = await request.json()
-      const { id, name, description, category, durations } = body
-      
-      // Simuler mise à jour (en production, update MongoDB)
-      console.log('MISE À JOUR SERVICE:', { id, name, category, durations })
-      
-      return handleCORS(NextResponse.json({
-        success: true,
-        message: 'Service mis à jour avec succès'
-      }))
-    }
+    // ========== ADMIN CRUD OPERATIONS ==========
     
-    if (route === '/admin/treatments' && method === 'POST') {
+    // ADMIN OFFERS CRUD
+    if (route === '/admin/offers' && method === 'GET') {
+      const offersCollection = database.collection('offers')
+      const offers = await offersCollection.find().sort({ order_index: 1 }).toArray()
+      return handleCORS(NextResponse.json(offers))
+    }
+
+    if (route === '/admin/offers' && method === 'POST') {
       const body = await request.json()
+      const offersCollection = database.collection('offers')
       
-      // Simuler création nouveau service
-      const newTreatment = {
-        id: `treatment-${Date.now()}`,
-        ...body,
+      const newOffer = {
+        id: body.id || `offer-${Date.now()}`,
+        title: body.title,
+        category: body.category,
+        type: body.type,
+        price: body.price,
+        originalPrice: body.originalPrice,
+        savings: body.savings,
+        duration: body.duration,
+        sessions: body.sessions,
+        sessionsPerMonth: body.sessionsPerMonth,
+        validityMonths: body.validityMonths,
+        is_active: body.is_active !== undefined ? body.is_active : true,
+        featured_home: body.featured_home !== undefined ? body.featured_home : true,
+        order_index: body.order_index || 999,
+        slug: body.slug || body.title?.toLowerCase().replace(/\s+/g, '-'),
+        description: body.description,
+        benefits: body.benefits || [],
         createdAt: new Date(),
-        isActive: true
+        updatedAt: new Date()
       }
       
-      console.log('NOUVEAU SERVICE CRÉÉ:', newTreatment)
+      const result = await offersCollection.insertOne(newOffer)
+      console.log('NOUVELLE OFFRE CRÉÉE:', result.insertedId)
       
       return handleCORS(NextResponse.json({
         success: true,
-        id: newTreatment.id,
-        message: 'Service créé avec succès'
+        id: newOffer.id,
+        message: 'Offre créée avec succès'
+      }))
+    }
+
+    if (route === '/admin/offers' && method === 'PUT') {
+      const body = await request.json()
+      const offersCollection = database.collection('offers')
+      
+      const updateData = {
+        title: body.title,
+        category: body.category,
+        type: body.type,
+        price: body.price,
+        originalPrice: body.originalPrice,
+        savings: body.savings,
+        duration: body.duration,
+        sessions: body.sessions,
+        sessionsPerMonth: body.sessionsPerMonth,
+        validityMonths: body.validityMonths,
+        is_active: body.is_active,
+        featured_home: body.featured_home,
+        order_index: body.order_index,
+        slug: body.slug,
+        description: body.description,
+        benefits: body.benefits,
+        updatedAt: new Date()
+      }
+      
+      const result = await offersCollection.updateOne(
+        { id: body.id },
+        { $set: updateData }
+      )
+      
+      console.log('OFFRE MISE À JOUR:', body.id)
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Offre mise à jour avec succès'
+      }))
+    }
+
+    if (route === '/admin/offers' && method === 'DELETE') {
+      const { searchParams } = url
+      const offerId = searchParams.get('id')
+      const offersCollection = database.collection('offers')
+      
+      const result = await offersCollection.deleteOne({ id: offerId })
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Offre supprimée avec succès'
       }))
     }
 
@@ -629,7 +962,7 @@ async function handleRoute(request, { params }) {
       }))
     }
 
-    // ========== ADMIN STATISTIQUES ==========
+    // ========== ADMIN STATISTIQUES DÉTAILLÉES ==========
     if (route === '/admin/stats' && method === 'GET') {
       const bookingsCollection = database.collection('bookings')
       const membershipsCollection = database.collection('memberships')
@@ -653,25 +986,72 @@ async function handleRoute(request, { params }) {
       const bookingsRevenue = thisMonthBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
       const membershipsRevenue = thisMonthMemberships.reduce((sum, m) => sum + (m.price || 0), 0)
       
+      // TOP SERVICES avec CA
+      const topServices = allBookings.reduce((acc, booking) => {
+        const serviceName = booking.treatmentName || 'Inconnu'
+        if (!acc[serviceName]) {
+          acc[serviceName] = { count: 0, revenue: 0 }
+        }
+        acc[serviceName].count += 1
+        acc[serviceName].revenue += booking.totalAmount || 0
+        return acc
+      }, {})
+      
+      // PERFORMANCE THÉRAPEUTES
+      const therapistPerformance = allBookings.reduce((acc, booking) => {
+        const therapistName = booking.therapistName || 'Aucune préférence'
+        if (!acc[therapistName]) {
+          acc[therapistName] = { sessions: 0, hours: 0, revenue: 0 }
+        }
+        acc[therapistName].sessions += 1
+        acc[therapistName].hours += (booking.totalDuration || 60) / 60
+        acc[therapistName].revenue += booking.totalAmount || 0
+        return acc
+      }, {})
+      
+      // CLIENTS FIDÈLES
+      const loyalClients = allBookings.reduce((acc, booking) => {
+        const clientEmail = booking.customerEmail
+        if (!acc[clientEmail]) {
+          acc[clientEmail] = { 
+            name: booking.customerName,
+            bookings: 0, 
+            totalSpent: 0 
+          }
+        }
+        acc[clientEmail].bookings += 1
+        acc[clientEmail].totalSpent += booking.totalAmount || 0
+        return acc
+      }, {})
+      
+      // Trier les clients par nombre de réservations
+      const sortedLoyalClients = Object.entries(loyalClients)
+        .sort(([,a], [,b]) => b.bookings - a.bookings)
+        .slice(0, 10) // Top 10
+        .reduce((acc, [email, data]) => {
+          acc[email] = data
+          return acc
+        }, {})
+      
       const stats = {
+        // Stats générales
         totalBookings: allBookings.length,
         thisMonthBookings: thisMonthBookings.length,
         totalMemberships: allMemberships.length,
         thisMonthMemberships: thisMonthMemberships.length,
+        
+        // Revenue
         bookingsRevenue: bookingsRevenue,
         membershipsRevenue: membershipsRevenue,
         totalRevenue: bookingsRevenue + membershipsRevenue,
         averageBookingValue: thisMonthBookings.length > 0 ? Math.round(bookingsRevenue / thisMonthBookings.length) : 0,
-        topServices: allBookings.reduce((acc, booking) => {
-          const serviceName = booking.treatmentName || 'Inconnu'
-          acc[serviceName] = (acc[serviceName] || 0) + 1
-          return acc
-        }, {}),
-        therapistBookings: allBookings.reduce((acc, booking) => {
-          const therapistName = booking.therapistName || 'Aucune préférence'
-          acc[therapistName] = (acc[therapistName] || 0) + 1
-          return acc
-        }, {}),
+        
+        // Détails enrichis
+        topServices: topServices,
+        therapistPerformance: therapistPerformance,
+        loyalClients: sortedLoyalClients,
+        
+        // Types de memberships
         membershipTypes: allMemberships.reduce((acc, membership) => {
           const type = membership.membershipName || 'Inconnu'
           acc[type] = (acc[type] || 0) + 1

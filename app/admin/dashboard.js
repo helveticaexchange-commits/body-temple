@@ -6,33 +6,41 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
   Calendar, 
-  Clock, 
   Users, 
-  Settings, 
   TrendingUp, 
-  Plus, 
+  DollarSign, 
+  Clock, 
+  Star, 
+  Gift,
+  Crown,
+  Settings,
+  BarChart3,
+  PlusCircle,
   Edit,
-  Search,
-  DollarSign,
-  Star,
+  Trash2,
   Eye,
-  Download
+  EyeOff
 } from 'lucide-react'
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState('overview')
-  const [loading, setLoading] = useState(false)
-  const [searchTerm, setSearchTerm] = useState('')
-  
-  // États des données
-  const [treatments, setTreatments] = useState([])
-  const [bookings, setBookings] = useState([])
-  const [therapists, setTherapists] = useState([])
-  const [addons, setAddons] = useState([])
   const [stats, setStats] = useState({})
+  const [bookings, setBookings] = useState([])
+  const [memberships, setMemberships] = useState([])
+  const [offers, setOffers] = useState([])
+  const [giftCards, setGiftCards] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [activeTab, setActiveTab] = useState('overview')
+
+  // Formulaires d'édition
+  const [editingOffer, setEditingOffer] = useState(null)
+  const [editingGiftCard, setEditingGiftCard] = useState(null)
+  const [showOfferForm, setShowOfferForm] = useState(false)
+  const [showGiftCardForm, setShowGiftCardForm] = useState(false)
 
   useEffect(() => {
     loadDashboardData()
@@ -41,338 +49,437 @@ export default function AdminDashboard() {
   const loadDashboardData = async () => {
     setLoading(true)
     try {
-      const [treatmentsRes, bookingsRes, therapistsRes, addonsRes] = await Promise.all([
-        fetch('/api/treatments'),
-        fetch('/api/bookings'),
-        fetch('/api/therapists'),
-        fetch('/api/addons')
-      ])
+      // Charger les stats détaillées
+      const statsResponse = await fetch('/api/admin/stats')
+      if (statsResponse.ok) {
+        const statsData = await statsResponse.json()
+        setStats(statsData)
+      }
 
-      if (treatmentsRes.ok) setTreatments(await treatmentsRes.json())
-      if (bookingsRes.ok) setBookings(await bookingsRes.json())
-      if (therapistsRes.ok) setTherapists(await therapistsRes.json())
-      if (addonsRes.ok) setAddons(await addonsRes.json())
+      // Charger les réservations
+      const bookingsResponse = await fetch('/api/bookings')
+      if (bookingsResponse.ok) {
+        const bookingsData = await bookingsResponse.json()
+        setBookings(bookingsData)
+      }
 
-      calculateStats()
-      
+      // Charger les memberships
+      const membershipsResponse = await fetch('/api/admin/memberships')
+      if (membershipsResponse.ok) {
+        const membershipsData = await membershipsResponse.json()
+        setMemberships(membershipsData.memberships || [])
+      }
+
+      // Charger les offres depuis la nouvelle API dynamique
+      const offersResponse = await fetch('/api/offers')
+      if (offersResponse.ok) {
+        const offersData = await offersResponse.json()
+        
+        // Séparer les offres et cartes cadeaux
+        const regularOffers = offersData.filter(offer => 
+          !offer.category?.includes('carte_cadeau')
+        )
+        const giftCardsData = offersData.filter(offer => 
+          offer.category?.includes('carte_cadeau')
+        )
+        
+        setOffers(regularOffers)
+        setGiftCards(giftCardsData)
+      }
+
     } catch (error) {
       console.error('Erreur chargement dashboard:', error)
-    } finally {
-      setLoading(false)
+    }
+    setLoading(false)
+  }
+
+  const getStatusColor = (status) => {
+    switch(status) {
+      case 'CONFIRMED':
+        return 'bg-emerald-600 text-white' // Vert émeraude
+      case 'PENDING':
+        return 'bg-amber-600 text-white' // Orange/ambre
+      case 'CANCELLED':
+        return 'bg-red-600 text-white' // Rouge
+      case 'ACTIVE':
+        return 'bg-emerald-600 text-white'
+      case 'SUSPENDED':
+        return 'bg-amber-600 text-white'
+      default:
+        return 'bg-gray-600 text-white'
     }
   }
 
-  const calculateStats = () => {
-    const today = new Date()
-    const thisMonth = new Date(today.getFullYear(), today.getMonth(), 1)
-    
-    const thisMonthBookings = bookings.filter(b => 
-      new Date(b.createdAt) >= thisMonth && b.status === 'CONFIRMED'
-    )
-    
-    const revenue = thisMonthBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
-    
-    setStats({
-      totalBookings: bookings.length,
-      thisMonthBookings: thisMonthBookings.length,
-      revenue: revenue,
-      averageBookingValue: thisMonthBookings.length > 0 ? Math.round(revenue / thisMonthBookings.length) : 0,
-      activeTherapists: therapists.filter(t => t.id !== 'no-preference').length,
-      activeServices: treatments.length
+  const getStatusLabel = (status) => {
+    const labels = {
+      'CONFIRMED': 'Confirmé',
+      'PENDING': 'En attente',
+      'CANCELLED': 'Annulé',
+      'ACTIVE': 'Actif',
+      'SUSPENDED': 'Suspendu'
+    }
+    return labels[status] || status
+  }
+
+  const formatCurrency = (amount) => {
+    return `CHF ${amount?.toLocaleString() || 0}`
+  }
+
+  const formatDate = (date) => {
+    return new Date(date).toLocaleDateString('fr-CH', {
+      day: '2-digit',
+      month: '2-digit', 
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
     })
   }
 
-  // BADGES STATUT COLORÉS
-  const getStatusBadge = (status) => {
-    const statusConfig = {
-      'CONFIRMED': { bg: 'bg-green-700', text: 'text-white', label: 'Confirmé' },
-      'PENDING': { bg: 'bg-orange-600', text: 'text-white', label: 'En attente' },
-      'CANCELLED': { bg: 'bg-red-600', text: 'text-white', label: 'Annulé' },
-      'REFUNDED': { bg: 'bg-blue-600', text: 'text-white', label: 'Remboursé' },
-      'SUSPENDED': { bg: 'bg-gray-600', text: 'text-white', label: 'Suspendu' }
+  const handleCreateOffer = async (offerData) => {
+    try {
+      const response = await fetch('/api/admin/offers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(offerData)
+      })
+      
+      if (response.ok) {
+        loadDashboardData()
+        setShowOfferForm(false)
+        setEditingOffer(null)
+      }
+    } catch (error) {
+      console.error('Erreur création offre:', error)
     }
-    
-    const config = statusConfig[status] || statusConfig['PENDING']
-    
+  }
+
+  const handleUpdateOffer = async (offerData) => {
+    try {
+      const response = await fetch('/api/admin/offers', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(offerData)
+      })
+      
+      if (response.ok) {
+        loadDashboardData()
+        setShowOfferForm(false)
+        setEditingOffer(null)
+      }
+    } catch (error) {
+      console.error('Erreur mise à jour offre:', error)
+    }
+  }
+
+  const handleDeleteOffer = async (offerId) => {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette offre ?')) {
+      try {
+        const response = await fetch(`/api/admin/offers?id=${offerId}`, {
+          method: 'DELETE'
+        })
+        
+        if (response.ok) {
+          loadDashboardData()
+        }
+      } catch (error) {
+        console.error('Erreur suppression offre:', error)
+      }
+    }
+  }
+
+  const toggleOfferStatus = async (offer) => {
+    const updatedOffer = { ...offer, is_active: !offer.is_active }
+    await handleUpdateOffer(updatedOffer)
+  }
+
+  if (loading) {
     return (
-      <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${config.bg} ${config.text}`}>
-        {config.label}
-      </span>
+      <div className="min-h-screen bg-gray-900 text-white p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-400 mx-auto mb-4"></div>
+          <p>Chargement du dashboard...</p>
+        </div>
+      </div>
     )
   }
 
-  // EXPORTER CSV
-  const exportBookingsCSV = () => {
-    const csvData = bookings.map(booking => [
-      booking.id,
-      new Date(booking.createdAt).toISOString().split('T')[0],
-      booking.customerName,
-      booking.customerEmail,
-      booking.customerPhone || '',
-      booking.treatmentName,
-      booking.addOns?.map(a => a.name).join('; ') || '',
-      booking.therapistName || 'Aucune préférence',
-      new Date(booking.startTime).toISOString(),
-      new Date(booking.endTime).toISOString(),
-      booking.totalDuration,
-      booking.totalAmount,
-      booking.status
-    ])
-
-    const csvContent = [
-      'booking_id,created_at,client_name,client_email,client_phone,service_name,addons,therapist_name,date_start,date_end,duration_min,total_chf,status',
-      ...csvData.map(row => row.join(','))
-    ].join('\n')
-
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `body-temple-reservations-${new Date().toISOString().split('T')[0]}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-    alert('✅ Export CSV téléchargé!')
-  }
-
   return (
-    <div className="min-h-screen luxury-spa-bg">
-      {/* HEADER ADMIN */}
-      <div className="bg-gray-900 backdrop-blur-sm border-b border-gold-prestige/30 sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <img 
-                src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg"
-                alt="Body Temple Logo"
-                className="h-12 w-12 object-contain"
-              />
-              <div>
-                <h1 className="text-xl font-bold text-gold-prestige">Body Temple</h1>
-                <p className="text-gold-prestige text-sm font-medium">Dashboard Admin</p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <Badge className="bg-green-700 text-white font-semibold">MongoDB Connecté</Badge>
-              <Button 
-                onClick={() => window.location.href = '/'}
-                className="bg-gray-700 hover:bg-gray-600 text-white text-xs px-4 py-2 font-medium"
-              >
-                Voir le Site
-              </Button>
-            </div>
-          </div>
+    <div className="min-h-screen bg-gray-900 text-white">
+      {/* Header */}
+      <div className="bg-gray-800 px-6 py-4">
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold text-yellow-400 flex items-center gap-2">
+            <Crown className="h-6 w-6" />
+            Admin Body Temple
+          </h1>
+          <Button 
+            onClick={() => window.location.href = '/'}
+            variant="outline"
+            className="border-yellow-400 text-yellow-400"
+          >
+            Retour au site
+          </Button>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-6">
+      {/* Main Content */}
+      <div className="p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          {/* NAVIGATION */}
-          <TabsList className="grid w-full grid-cols-6 mb-8 bg-gray-800">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-gray-900 text-white">
-              <TrendingUp className="h-4 w-4 mr-2" />
+          <TabsList className="grid w-full grid-cols-6 bg-gray-800">
+            <TabsTrigger value="overview" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
+              <BarChart3 className="h-4 w-4 mr-2" />
               Vue d'ensemble
             </TabsTrigger>
-            <TabsTrigger value="bookings" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-gray-900 text-white">
+            <TabsTrigger value="bookings" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
               <Calendar className="h-4 w-4 mr-2" />
               Réservations
             </TabsTrigger>
-            <TabsTrigger value="treatments" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-gray-900 text-white">
-              <Star className="h-4 w-4 mr-2" />
-              Services
+            <TabsTrigger value="offers" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
+              <Crown className="h-4 w-4 mr-2" />
+              Abonnements & Packs
             </TabsTrigger>
-            <TabsTrigger value="therapists" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-gray-900 text-white">
+            <TabsTrigger value="giftcards" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
+              <Gift className="h-4 w-4 mr-2" />
+              Cartes Cadeaux
+            </TabsTrigger>
+            <TabsTrigger value="memberships" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
               <Users className="h-4 w-4 mr-2" />
-              Thérapeutes
+              Memberships
             </TabsTrigger>
-            <TabsTrigger value="addons" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-gray-900 text-white">
-              <Plus className="h-4 w-4 mr-2" />
-              Add-ons
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="data-[state=active]:bg-gold-prestige data-[state=active]:text-gray-900 text-white">
+            <TabsTrigger value="settings" className="data-[state=active]:bg-yellow-400 data-[state=active]:text-black">
               <Settings className="h-4 w-4 mr-2" />
-              Configuration
+              Paramètres
             </TabsTrigger>
           </TabsList>
 
-          {/* VUE D'ENSEMBLE */}
+          {/* Vue d'ensemble */}
           <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <Card className="card-luxury border border-gray-700 cursor-pointer hover:scale-105 transition-transform">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-gray-300 font-semibold">Réservations ce mois</p>
-                      <p className="text-3xl font-bold text-gold-prestige">{stats.thisMonthBookings || 0}</p>
-                    </div>
-                    <Calendar className="h-8 w-8 text-green-400" />
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <Card className="bg-gray-800 border-gray-700">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-300">Total Réservations</CardTitle>
+                  <Calendar className="h-4 w-4 text-yellow-400" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-white">{stats.totalBookings || 0}</div>
+                  <p className="text-xs text-gray-400">Ce mois: {stats.thisMonthBookings || 0}</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gray-800 border-gray-700">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-300">Chiffre d'Affaires</CardTitle>
+                  <DollarSign className="h-4 w-4 text-emerald-400" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-white">{formatCurrency(stats.totalRevenue)}</div>
+                  <p className="text-xs text-gray-400">
+                    Réservations: {formatCurrency(stats.bookingsRevenue)} | 
+                    Memberships: {formatCurrency(stats.membershipsRevenue)}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gray-800 border-gray-700">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-300">Memberships Actifs</CardTitle>
+                  <Users className="h-4 w-4 text-blue-400" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-white">{stats.totalMemberships || 0}</div>
+                  <p className="text-xs text-gray-400">Ce mois: {stats.thisMonthMemberships || 0}</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-gray-800 border-gray-700">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-300">Panier Moyen</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-green-400" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-white">{formatCurrency(stats.averageBookingValue)}</div>
+                  <p className="text-xs text-gray-400">Par réservation</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Top Services & Performance */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Top Services */}
+              <Card className="bg-gray-800 border-gray-700">
+                <CardHeader>
+                  <CardTitle className="text-white">Top Services</CardTitle>
+                  <CardDescription className="text-gray-400">
+                    Services les plus réservés avec CA
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {Object.entries(stats.topServices || {})
+                      .sort(([,a], [,b]) => b.count - a.count)
+                      .slice(0, 5)
+                      .map(([service, data]) => (
+                        <div key={service} className="flex justify-between items-center">
+                          <div className="flex-1">
+                            <div className="text-sm font-medium text-white">{service}</div>
+                            <div className="text-xs text-gray-400">{data.count} réservations</div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm font-bold text-emerald-400">
+                              {formatCurrency(data.revenue)}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="card-luxury border border-gray-700 cursor-pointer hover:scale-105 transition-transform">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-gray-300 font-semibold">Chiffre d'affaires</p>
-                      <p className="text-3xl font-bold text-gold-prestige">CHF {stats.revenue || 0}</p>
-                    </div>
-                    <DollarSign className="h-8 w-8 text-gold-prestige" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="card-luxury border border-gray-700 cursor-pointer hover:scale-105 transition-transform">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-gray-300 font-semibold">Thérapeutes actifs</p>
-                      <p className="text-3xl font-bold text-gold-prestige">{stats.activeTherapists || 0}</p>
-                    </div>
-                    <Users className="h-8 w-8 text-green-400" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="card-luxury border border-gray-700 cursor-pointer hover:scale-105 transition-transform">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-gray-300 font-semibold">Services actifs</p>
-                      <p className="text-3xl font-bold text-gold-prestige">{stats.activeServices || 0}</p>
-                    </div>
-                    <Star className="h-8 w-8 text-gold-prestige" />
+              {/* Performance Thérapeutes */}
+              <Card className="bg-gray-800 border-gray-700">
+                <CardHeader>
+                  <CardTitle className="text-white">Performance Thérapeutes</CardTitle>
+                  <CardDescription className="text-gray-400">
+                    Heures facturées et CA par thérapeute
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {Object.entries(stats.therapistPerformance || {})
+                      .sort(([,a], [,b]) => b.revenue - a.revenue)
+                      .map(([therapist, data]) => (
+                        <div key={therapist} className="flex justify-between items-center">
+                          <div className="flex-1">
+                            <div className="text-sm font-medium text-white">{therapist}</div>
+                            <div className="text-xs text-gray-400">
+                              {data.sessions} séances • {Math.round(data.hours)}h
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm font-bold text-emerald-400">
+                              {formatCurrency(data.revenue)}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                   </div>
                 </CardContent>
               </Card>
             </div>
 
-            {/* RÉSERVATIONS RÉCENTES */}
-            <Card className="card-luxury border border-gray-700">
+            {/* Clients Fidèles */}
+            <Card className="bg-gray-800 border-gray-700">
               <CardHeader>
-                <CardTitle className="text-white font-bold text-lg">Réservations Récentes</CardTitle>
+                <CardTitle className="text-white">Clients Fidèles</CardTitle>
+                <CardDescription className="text-gray-400">
+                  Top clients par nombre de réservations
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {bookings.slice(0, 5).map((booking) => (
-                    <div key={booking.id} className="flex items-center justify-between p-4 bg-gray-800 rounded-lg border border-gray-700">
-                      <div className="flex items-center space-x-4">
-                        <Calendar className="h-5 w-5 text-gold-prestige" />
-                        <div>
-                          <p className="text-white font-semibold">{booking.treatmentName}</p>
-                          <p className="text-gray-300 text-sm">{booking.customerName}</p>
-                          <p className="text-green-400 text-sm">
-                            {new Date(booking.startTime).toLocaleDateString('fr-FR')}
-                          </p>
+                <div className="space-y-3">
+                  {Object.entries(stats.loyalClients || {})
+                    .slice(0, 8)
+                    .map(([email, data]) => (
+                      <div key={email} className="flex justify-between items-center">
+                        <div className="flex-1">
+                          <div className="text-sm font-medium text-white">
+                            {data.name || email.split('@')[0]}
+                          </div>
+                          <div className="text-xs text-gray-400">
+                            {data.bookings} réservations
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-sm font-bold text-emerald-400">
+                            {formatCurrency(data.totalSpent)}
+                          </div>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-gold-prestige font-bold">CHF {booking.totalAmount}</p>
-                        {getStatusBadge(booking.status)}
-                      </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </CardContent>
             </Card>
           </TabsContent>
 
-          {/* RÉSERVATIONS */}
-          <TabsContent value="bookings" className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-white">Gestion des Réservations</h2>
-              <div className="flex space-x-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <Input
-                    placeholder="Rechercher..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-gray-800 border-gray-600 text-white"
-                  />
-                </div>
-                <Button 
-                  onClick={exportBookingsCSV}
-                  className="bg-gray-700 hover:bg-gray-600 text-white text-xs px-4 py-2"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Export CSV
-                </Button>
-              </div>
+          {/* Réservations */}
+          <TabsContent value="bookings" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-semibold text-white">
+                Réservations ({bookings.length})
+              </h2>
             </div>
-
-            <Card className="card-luxury border border-gray-700">
+            
+            <Card className="bg-gray-800 border-gray-700">
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead className="sticky top-0 bg-gray-900 border-b border-gray-600">
+                    <thead className="bg-gray-700">
                       <tr>
-                        <th className="px-6 py-4 text-left font-bold text-white">Client</th>
-                        <th className="px-6 py-4 text-left font-bold text-white">Service</th>
-                        <th className="px-6 py-4 text-left font-bold text-white">Date</th>
-                        <th className="px-6 py-4 text-left font-bold text-white">Thérapeute</th>
-                        <th className="px-6 py-4 text-right font-bold text-white">Durée</th>
-                        <th className="px-6 py-4 text-right font-bold text-white">Montant</th>
-                        <th className="px-6 py-4 text-left font-bold text-white">Statut</th>
-                        <th className="px-6 py-4 text-left font-bold text-white">Actions</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Client
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Service
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Date & Heure
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Thérapeute
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Montant
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Statut
+                        </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-700">
+                    <tbody className="divide-y divide-gray-600">
                       {bookings
-                        .filter(booking => 
-                          !searchTerm || 
-                          booking.customerName?.toLowerCase().includes(searchTerm.toLowerCase())
-                        )
-                        .map((booking, index) => (
-                        <tr key={booking.id} className={`${index % 2 === 0 ? 'bg-gray-800' : 'bg-gray-850'} hover:bg-gray-750`}>
-                          <td className="px-6 py-4">
-                            <div>
-                              <p className="text-white font-semibold">{booking.customerName}</p>
-                              <p className="text-gray-400 text-sm">{booking.customerEmail}</p>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="text-white font-medium">{booking.treatmentName}</p>
-                          </td>
-                          <td className="px-6 py-4">
-                            <div>
-                              <p className="text-white font-medium">
-                                {new Date(booking.startTime).toLocaleDateString('fr-FR')}
-                              </p>
-                              <p className="text-green-400 text-sm font-medium">
-                                {new Date(booking.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
-                              </p>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <p className="text-white font-medium">{booking.therapistName || 'Aucune préférence'}</p>
-                          </td>
-                          <td className="px-6 py-4 text-right">
-                            <p className="text-white font-bold">{booking.totalDuration}min</p>
-                          </td>
-                          <td className="px-6 py-4 text-right">
-                            <p className="text-gold-prestige font-bold">CHF {booking.totalAmount}</p>
-                          </td>
-                          <td className="px-6 py-4">
-                            {getStatusBadge(booking.status)}
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="flex space-x-2">
-                              <Button 
-                                size="sm" 
-                                className="bg-gray-700 hover:bg-gray-600 text-white p-2"
-                              >
-                                <Eye className="h-3 w-3" />
-                              </Button>
-                              <Button 
-                                size="sm" 
-                                className="bg-green-700 hover:bg-green-600 text-white p-2"
-                              >
-                                <Edit className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                        .slice(0, 20)
+                        .map((booking) => (
+                          <tr key={booking.id} className="hover:bg-gray-700">
+                            <td className="px-4 py-4">
+                              <div>
+                                <div className="text-sm font-medium text-white">
+                                  {booking.customerName}
+                                </div>
+                                <div className="text-xs text-gray-400">
+                                  {booking.customerEmail}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="text-sm text-white">{booking.treatmentName}</div>
+                              <div className="text-xs text-gray-400">
+                                {booking.totalDuration}min
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="text-sm text-white">
+                                {formatDate(booking.startTime)}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="text-sm text-white">
+                                {booking.therapistName || 'Non assigné'}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="text-sm font-semibold text-emerald-400">
+                                {formatCurrency(booking.totalAmount)}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <Badge className={getStatusColor(booking.status)}>
+                                {getStatusLabel(booking.status)}
+                              </Badge>
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
                 </div>
@@ -380,48 +487,97 @@ export default function AdminDashboard() {
             </Card>
           </TabsContent>
 
-          {/* AUTRES TABS SIMPLIFIÉS */}
-          <TabsContent value="treatments">
-            <h2 className="text-2xl font-bold text-white mb-6">Gestion des Services</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {treatments.map((treatment) => (
-                <Card key={treatment.id} className="card-luxury border border-gray-700">
-                  <CardContent className="p-6">
-                    <h3 className="text-white font-bold mb-2">{treatment.name}</h3>
-                    <p className="text-gray-400 text-sm mb-4">{treatment.description}</p>
-                    <Badge className="bg-green-700 text-white">{treatment.category}</Badge>
-                  </CardContent>
-                </Card>
-              ))}
+          {/* Abonnements & Packs */}
+          <TabsContent value="offers" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-semibold text-white">
+                Gestion des Abonnements & Packs ({offers.length})
+              </h2>
+              <Button 
+                onClick={() => setShowOfferForm(true)}
+                className="bg-yellow-400 text-black hover:bg-yellow-300"
+              >
+                <PlusCircle className="h-4 w-4 mr-2" />
+                Ajouter Pack
+              </Button>
             </div>
-          </TabsContent>
 
-          <TabsContent value="therapists">
-            <h2 className="text-2xl font-bold text-white mb-6">Gestion des Thérapeutes</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {therapists.map((therapist) => (
-                <Card key={therapist.id} className="card-luxury border border-gray-700">
-                  <CardContent className="p-6">
-                    <h3 className="text-white font-bold mb-2">{therapist.name}</h3>
-                    <p className="text-gray-400 text-sm">{therapist.bio}</p>
-                    <p className="text-gold-prestige text-sm">★ {therapist.rating}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="addons">
-            <h2 className="text-2xl font-bold text-white mb-6">Gestion des Add-ons</h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              {addons.map((addon) => (
-                <Card key={addon.id} className="card-luxury border border-gray-700">
-                  <CardContent className="p-6">
-                    <h3 className="text-white font-bold mb-2">{addon.name}</h3>
-                    <p className="text-gray-400 text-sm mb-2">{addon.description}</p>
-                    <div className="flex justify-between">
-                      <span className="text-green-400">{addon.duration}min</span>
-                      <span className="text-gold-prestige font-bold">CHF {addon.price}</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {offers.map((offer) => (
+                <Card key={offer.id} className={`bg-gray-800 border-gray-700 ${!offer.is_active ? 'opacity-50' : ''}`}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <CardTitle className="text-white text-sm">{offer.title}</CardTitle>
+                        <CardDescription className="text-gray-400 text-xs">
+                          {offer.description}
+                        </CardDescription>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => toggleOfferStatus(offer)}
+                          className="p-2"
+                        >
+                          {offer.is_active ? (
+                            <Eye className="h-3 w-3" />
+                          ) : (
+                            <EyeOff className="h-3 w-3" />
+                          )}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingOffer(offer)
+                            setShowOfferForm(true)
+                          }}
+                          className="p-2"
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteOffer(offer.id)}
+                          className="p-2"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-gray-400 text-xs">Prix:</span>
+                        <span className="text-emerald-400 font-semibold text-sm">
+                          {formatCurrency(offer.price)}
+                        </span>
+                      </div>
+                      {offer.sessions && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-400 text-xs">Séances:</span>
+                          <span className="text-white text-sm">{offer.sessions}</span>
+                        </div>
+                      )}
+                      {offer.validityMonths && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-400 text-xs">Validité:</span>
+                          <span className="text-white text-sm">{offer.validityMonths} mois</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between">
+                        <span className="text-gray-400 text-xs">Statut:</span>
+                        <Badge className={offer.is_active ? 'bg-emerald-600' : 'bg-gray-600'}>
+                          {offer.is_active ? 'Actif' : 'Inactif'}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-400 text-xs">Ordre:</span>
+                        <span className="text-white text-sm">{offer.order_index}</span>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -429,18 +585,220 @@ export default function AdminDashboard() {
             </div>
           </TabsContent>
 
-          <TabsContent value="settings">
-            <h2 className="text-2xl font-bold text-white mb-6">Configuration</h2>
-            <Card className="card-luxury border border-gray-700">
-              <CardContent className="p-6 space-y-4">
+          {/* Cartes Cadeaux */}
+          <TabsContent value="giftcards" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-semibold text-white">
+                Gestion des Cartes Cadeaux ({giftCards.length})
+              </h2>
+              <Button 
+                onClick={() => setShowGiftCardForm(true)}
+                className="bg-yellow-400 text-black hover:bg-yellow-300"
+              >
+                <PlusCircle className="h-4 w-4 mr-2" />
+                Ajouter Carte Cadeau
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {giftCards.map((card) => (
+                <Card key={card.id} className={`bg-gray-800 border-gray-700 ${!card.is_active ? 'opacity-50' : ''}`}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <CardTitle className="text-white text-sm">{card.title}</CardTitle>
+                        <CardDescription className="text-gray-400 text-xs">
+                          {card.description}
+                        </CardDescription>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => toggleOfferStatus(card)}
+                          className="p-2"
+                        >
+                          {card.is_active ? (
+                            <Eye className="h-3 w-3" />
+                          ) : (
+                            <EyeOff className="h-3 w-3" />
+                          )}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingGiftCard(card)
+                            setShowGiftCardForm(true)
+                          }}
+                          className="p-2"
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteOffer(card.id)}
+                          className="p-2"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-gray-400 text-xs">Prix:</span>
+                        <span className="text-emerald-400 font-semibold text-sm">
+                          {formatCurrency(card.price)}
+                        </span>
+                      </div>
+                      {card.duration && (
+                        <div className="flex justify-between">
+                          <span className="text-gray-400 text-xs">Durée:</span>
+                          <span className="text-white text-sm">{card.duration} min</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between">
+                        <span className="text-gray-400 text-xs">Validité:</span>
+                        <span className="text-white text-sm">{card.validityMonths || 24} mois</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-400 text-xs">Type:</span>
+                        <Badge variant="outline" className="text-xs">
+                          {card.category?.includes('experience') ? 'Expérience' : 'Montant fixe'}
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          {/* Memberships */}
+          <TabsContent value="memberships" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-semibold text-white">
+                Memberships Actifs ({memberships.length})
+              </h2>
+            </div>
+            
+            <Card className="bg-gray-800 border-gray-700">
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-700">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Client
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Formule
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Date Début
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Séances
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Montant
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase">
+                          Statut
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-600">
+                      {memberships
+                        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                        .map((membership) => (
+                          <tr key={membership.id} className="hover:bg-gray-700">
+                            <td className="px-4 py-4">
+                              <div>
+                                <div className="text-sm font-medium text-white">
+                                  {membership.customerName}
+                                </div>
+                                <div className="text-xs text-gray-400">
+                                  {membership.customerEmail}
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="text-sm text-white">{membership.membershipName}</div>
+                              <div className="text-xs text-gray-400">
+                                {membership.membershipType}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="text-sm text-white">
+                                {formatDate(membership.startDate)}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="text-sm text-white">
+                                {membership.sessionsUsed || 0} / {membership.sessionsIncluded}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <div className="text-sm font-semibold text-emerald-400">
+                                {formatCurrency(membership.price)}
+                              </div>
+                            </td>
+                            <td className="px-4 py-4">
+                              <Badge className={getStatusColor(membership.status)}>
+                                {getStatusLabel(membership.status)}
+                              </Badge>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Paramètres */}
+          <TabsContent value="settings" className="space-y-4">
+            <h2 className="text-xl font-semibold text-white">Paramètres</h2>
+            
+            <Card className="bg-gray-800 border-gray-700">
+              <CardHeader>
+                <CardTitle className="text-white">Configuration Générale</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <div>
-                  <Label className="text-gray-300 font-semibold">Nom du Spa</Label>
+                  <Label className="text-gray-300">Nom du Spa</Label>
                   <Input 
                     defaultValue="Body Temple Massage & Spa"
-                    className="bg-gray-800 border-gray-600 text-white"
+                    className="bg-gray-700 border-gray-600 text-white"
                   />
                 </div>
-                <Button className="bg-green-700 hover:bg-green-600 text-white">
+                <div>
+                  <Label className="text-gray-300">Adresse Email</Label>
+                  <Input 
+                    defaultValue="info@bodytemple.com"
+                    className="bg-gray-700 border-gray-600 text-white"
+                  />
+                </div>
+                <div>
+                  <Label className="text-gray-300">Téléphone</Label>
+                  <Input 
+                    defaultValue="+41 XX XXX XX XX"
+                    className="bg-gray-700 border-gray-600 text-white"
+                  />
+                </div>
+                <div>
+                  <Label className="text-gray-300">Heures d'ouverture</Label>
+                  <Textarea 
+                    defaultValue="Lun-Ven: 9h00-19h00&#10;Sam: 9h00-17h00&#10;Dim: Sur rendez-vous"
+                    className="bg-gray-700 border-gray-600 text-white"
+                  />
+                </div>
+                <Button className="bg-yellow-400 text-black hover:bg-yellow-300">
                   Sauvegarder
                 </Button>
               </CardContent>
