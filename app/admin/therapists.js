@@ -25,15 +25,18 @@ import {
   Award,
   Eye,
   EyeOff,
-  User
+  User,
+  Loader2
 } from 'lucide-react'
 
 export default function TherapistsModule() {
   const [therapists, setTherapists] = useState([])
+  const [treatments, setTreatments] = useState([])
   const [loading, setLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [editingTherapist, setEditingTherapist] = useState(null)
   const [showForm, setShowForm] = useState(false)
+  const [statusUpdating, setStatusUpdating] = useState(null)
 
   // Form state
   const [therapistForm, setTherapistForm] = useState({
@@ -54,32 +57,16 @@ export default function TherapistsModule() {
     availabilities: []
   })
 
-  // Available expertises - dynamic list that can be expanded
-  const availableExpertises = [
-    'Relaxing Massage',
-    'Sport Massage', 
-    'Thai Massage',
-    'Facial Treatment',
-    'Beauty Care',
-    'Deep Tissue Massage',
-    'Hot Stone Massage',
-    'Aromatherapy',
-    'Swedish Massage',
-    'Therapeutic Massage',
-    'Anti-Stress Treatment',
-    'Body Scrub',
-    'Wellness Ritual'
-  ]
-
-  // Load therapists on component mount
+  // Load data on component mount
   useEffect(() => {
     loadTherapists()
+    loadTreatments()
   }, [])
 
   const loadTherapists = async () => {
     setLoading(true)
     try {
-      const response = await fetch('/api/therapists')
+      const response = await fetch('/api/admin/therapists')
       if (response.ok) {
         const data = await response.json()
         setTherapists(data)
@@ -89,6 +76,32 @@ export default function TherapistsModule() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const loadTreatments = async () => {
+    try {
+      const response = await fetch('/api/treatments')
+      if (response.ok) {
+        const data = await response.json()
+        setTreatments(data)
+      }
+    } catch (error) {
+      console.error('Error loading treatments:', error)
+    }
+  }
+
+  // Generate dynamic expertise options from treatments
+  const getAvailableExpertises = () => {
+    const expertises = new Set()
+    
+    treatments.forEach(treatment => {
+      if (treatment.name) {
+        expertises.add(treatment.name)
+      }
+    })
+
+    // Convert to sorted array
+    return Array.from(expertises).sort()
   }
 
   const resetForm = () => {
@@ -158,10 +171,20 @@ export default function TherapistsModule() {
         : '/api/admin/therapists'
       
       const therapistData = {
-        ...therapistForm,
-        name: `${therapistForm.firstName} ${therapistForm.lastName}`,
-        specialties: therapistForm.expertises, // Use expertises as specialties for compatibility
-        updatedAt: new Date().toISOString()
+        firstName: therapistForm.firstName.trim(),
+        lastName: therapistForm.lastName.trim(),
+        email: therapistForm.email.trim(),
+        phone: therapistForm.phone.trim(),
+        bio: therapistForm.bio.trim(),
+        photo: therapistForm.photo,
+        expertises: therapistForm.expertises,
+        specialties: therapistForm.expertises, // Keep in sync
+        isActive: therapistForm.isActive,
+        isVisible: therapistForm.isVisible,
+        colorLabel: therapistForm.colorLabel,
+        experience: therapistForm.experience,
+        rating: therapistForm.rating,
+        availabilities: therapistForm.availabilities
       }
 
       const response = await fetch(url, {
@@ -214,30 +237,44 @@ export default function TherapistsModule() {
   }
 
   const handleToggleStatus = async (therapist) => {
-    setLoading(true)
+    setStatusUpdating(therapist.id)
     try {
-      const updatedTherapist = {
-        ...therapist,
-        isActive: !therapist.isActive,
-        updatedAt: new Date().toISOString()
+      // Prepare only the necessary data for update, excluding MongoDB internal fields
+      const updateData = {
+        firstName: therapist.firstName,
+        lastName: therapist.lastName,
+        email: therapist.email || '',
+        phone: therapist.phone || '',
+        bio: therapist.bio || '',
+        photo: therapist.photo || '',
+        expertises: therapist.expertises || therapist.specialties || [],
+        specialties: therapist.expertises || therapist.specialties || [],
+        isActive: !therapist.isActive, // Toggle the status
+        isVisible: therapist.isVisible !== false,
+        colorLabel: therapist.colorLabel || '#046A38',
+        experience: therapist.experience || '2+ years',
+        rating: therapist.rating || 4.8,
+        availabilities: therapist.availabilities || []
       }
 
       const response = await fetch(`/api/admin/therapists/${therapist.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updatedTherapist)
+        body: JSON.stringify(updateData)
       })
       
       if (response.ok) {
         await loadTherapists()
       } else {
-        alert('Error updating therapist status. Please try again.')
+        const errorText = await response.text()
+        console.error('Error updating therapist status:', errorText)
+        alert(`Error updating therapist status: ${errorText}`)
       }
     } catch (error) {
       console.error('Error updating therapist status:', error)
       alert('Error updating therapist status. Please try again.')
     } finally {
-      setLoading(false)
+      setStatusUpdating(null)
     }
   }
 
@@ -254,8 +291,10 @@ export default function TherapistsModule() {
   const filteredTherapists = therapists.filter(therapist => 
     `${therapist.firstName} ${therapist.lastName}`.toLowerCase().includes(searchTerm.toLowerCase()) ||
     therapist.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    therapist.specialties?.some(s => s.toLowerCase().includes(searchTerm.toLowerCase()))
+    (therapist.expertises || therapist.specialties || []).some(s => s.toLowerCase().includes(searchTerm.toLowerCase()))
   )
+
+  const availableExpertises = getAvailableExpertises()
 
   return (
     <div className="space-y-6">
@@ -383,24 +422,29 @@ export default function TherapistsModule() {
                 </div>
               </div>
 
-              {/* Status Toggle and Actions */}
+              {/* Status Toggle and Actions - Fixed Alignment */}
               <div className="flex justify-between items-center pt-4 border-t">
                 <div className="flex items-center space-x-2">
-                  <Switch
-                    checked={therapist.isActive !== false}
-                    onCheckedChange={() => handleToggleStatus(therapist)}
-                    disabled={loading}
-                  />
+                  {statusUpdating === therapist.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Switch
+                      checked={therapist.isActive !== false}
+                      onCheckedChange={() => handleToggleStatus(therapist)}
+                      disabled={loading}
+                    />
+                  )}
                   <span className="text-sm text-gray-600">
                     {therapist.isActive !== false ? 'Active' : 'Inactive'}
                   </span>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex items-center space-x-2">
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => handleEdit(therapist)}
                     disabled={loading}
+                    className="h-8 w-8 p-0"
                   >
                     <Edit className="h-3 w-3" />
                   </Button>
@@ -409,7 +453,7 @@ export default function TherapistsModule() {
                     variant="outline"
                     onClick={() => handleDelete(therapist)}
                     disabled={loading}
-                    className="text-red-600 hover:text-red-700"
+                    className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
                   >
                     <Trash2 className="h-3 w-3" />
                   </Button>
@@ -536,25 +580,35 @@ export default function TherapistsModule() {
                 </div>
               </div>
 
-              {/* Expertises */}
+              {/* Expertises - Dynamic from Services */}
               <div>
-                <Label>Expertises / Specialties</Label>
-                <div className="grid grid-cols-2 gap-3 mt-2">
-                  {availableExpertises.map(expertise => (
-                    <div key={expertise} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`expertise-${expertise}`}
-                        checked={therapistForm.expertises.includes(expertise)}
-                        onCheckedChange={(checked) => handleExpertiseChange(expertise, checked)}
-                      />
-                      <Label 
-                        htmlFor={`expertise-${expertise}`} 
-                        className="text-sm cursor-pointer"
-                      >
-                        {expertise}
-                      </Label>
+                <Label>Expertises / Specialties (from Services)</Label>
+                <p className="text-sm text-gray-600 mb-3">
+                  Select the services this therapist can perform. Options are loaded from your Services section.
+                </p>
+                <div className="grid grid-cols-2 gap-3 mt-2 max-h-60 overflow-y-auto border rounded-lg p-4">
+                  {availableExpertises.length > 0 ? (
+                    availableExpertises.map(expertise => (
+                      <div key={expertise} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`expertise-${expertise}`}
+                          checked={therapistForm.expertises.includes(expertise)}
+                          onCheckedChange={(checked) => handleExpertiseChange(expertise, checked)}
+                        />
+                        <Label 
+                          htmlFor={`expertise-${expertise}`} 
+                          className="text-sm cursor-pointer"
+                        >
+                          {expertise}
+                        </Label>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="col-span-2 text-center text-gray-500 py-4">
+                      <p>No services available.</p>
+                      <p className="text-xs">Add services in the Services section first.</p>
                     </div>
-                  ))}
+                  )}
                 </div>
                 <div className="text-xs text-gray-500 mt-2">
                   Selected: {therapistForm.expertises.length} expertise{therapistForm.expertises.length !== 1 ? 's' : ''}
