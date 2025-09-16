@@ -747,6 +747,11 @@ export default function AdminPanel() {
             <AddonsModule />
           )}
 
+          {/* Subscriptions Section - Comprehensive Module */}
+          {activeSection === 'subscriptions' && (
+            <SubscriptionsModule />
+          )}
+
           {/* Configuration Section */}
           {activeSection === 'configuration' && (
             <div className="space-y-6">
