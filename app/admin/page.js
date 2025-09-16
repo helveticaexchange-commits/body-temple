@@ -529,6 +529,10 @@ export default function AdminPanel() {
                 {activeSection === 'addons' && 'Manage additional services'}
                 {activeSection === 'subscriptions' && 'Manage packs and memberships'}
                 {activeSection === 'giftcards' && 'Manage gift cards and experiences'}
+                {activeSection === 'professionals' && 'Professional room rental system overview'}
+                {activeSection === 'professionals-directory' && 'Manage professional directory and profiles'}
+                {activeSection === 'pro-packs' && 'Manage hour packs and subscriptions for professionals'}
+                {activeSection === 'pro-settings' && 'Configure professional booking rules and settings'}
                 {activeSection === 'configuration' && 'System settings and configuration'}
               </p>
             </div>
