@@ -1681,7 +1681,7 @@ async function handleRoute(request, { params }) {
           usedSessions: parseInt(body.usedSessions) || 0,
           remainingSessions: remainingSessions,
           giftCode: body.giftCode.toUpperCase(),
-          qrCode: body.qrCode || `https://spa.bodytemple.com/validate/${body.giftCode.toUpperCase()}`,
+          qrCode: body.qrCode || `${config?.giftCardSettings?.qrCodeBaseUrl || 'https://bodytempelgeneva.ch'}/giftcards/validate/${body.giftCode.toUpperCase()}`,
           expiryDate: expiryDate,
           holderName: body.holderName?.trim() || '',
           holderEmail: body.holderEmail?.trim() || '',
