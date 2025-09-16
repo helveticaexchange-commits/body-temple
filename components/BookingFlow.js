@@ -18,6 +18,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   const [currentStep, setCurrentStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [isPreselected, setIsPreselected] = useState(false)
 
   // Données de réservation
   const [selectedTreatment, setSelectedTreatment] = useState(null)
