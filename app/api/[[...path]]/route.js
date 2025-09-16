@@ -508,25 +508,34 @@ async function handleRoute(request, { params }) {
       
       console.log('RÉSERVATIONS EXISTANTES:', existingBookings.length, 'pour', date)
       
-      // TIMEZONE EUROPE/ZURICH CORRIGÉE DÉFINITIVEMENT
+      // TIMEZONE EUROPE/ZURICH CORRIGÉE DÉFINITIVEMENT - FIX CRITIQUE
       const now = new Date()
       
-      // Créer une date en timezone Europe/Zurich
+      // UTILISER L'HEURE LOCALE ZURICH CORRECTEMENT
       const zurichTime = new Date(now.toLocaleString("en-US", {timeZone: "Europe/Zurich"}))
       
-      // Ajouter buffer de 30 minutes
+      // Debug logging pour identifier le problème
+      console.log('TIMEZONE DEBUG:', {
+        serverUTC: now.toISOString(),
+        zurichLocal: zurichTime.toISOString(),
+        requestedDate: requestedDate.toISOString(),
+        dateOnly: date
+      })
+      
+      // Ajouter buffer de 30 minutes à l'heure locale Zurich
       const bufferTime = new Date(zurichTime.getTime() + 30 * 60000)
       
       // Vérifier si c'est aujourd'hui en timezone Zurich
-      const todayZurich = zurichTime.toDateString()
-      const requestedDateString = requestedDate.toDateString()
-      const isToday = requestedDateString === todayZurich
+      const todayZurich = zurichTime.toISOString().split('T')[0]
+      const requestedDateISO = requestedDate.toISOString().split('T')[0]
+      const isToday = requestedDateISO === todayZurich
       
-      console.log('TIMEZONE CHECK:', {
-        nowZurich: zurichTime.toISOString(),
-        bufferTime: bufferTime.toISOString(),
-        requestedDate: requestedDate.toISOString(),
-        isToday: isToday
+      console.log('TIMEZONE COMPARISON:', {
+        todayZurich: todayZurich,
+        requestedDateISO: requestedDateISO,
+        isToday: isToday,
+        zurichHour: zurichTime.getHours(),
+        zurichMinute: zurichTime.getMinutes()
       })
       
       // LOGIQUE CRÉNEAUX 9H-18H AVEC FILTRAGE CORRECT
