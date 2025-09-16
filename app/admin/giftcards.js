@@ -711,7 +711,7 @@ export default function GiftCardsModule() {
           <CardContent className="p-12 text-center">
             <Gift className="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all' ? 'No gift cards found' : 'No gift cards yet'}
+              {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all' || typeFilter !== 'all' ? 'No gift cards found' : 'No gift cards yet'}
             </h3>
             <p className="text-gray-600 mb-6">
               {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all'
