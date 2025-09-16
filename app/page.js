@@ -526,6 +526,32 @@ export default function HomePage() {
     setMembershipModalOpen(true)
   }
 
+  const openGiftCardFlow = (offer) => {
+    // Pre-select gift card in booking flow
+    setBookingType('gift')
+    setBookingModalOpen(true)
+    
+    setTimeout(() => {
+      // Transform gift card to treatment-like structure for booking flow
+      const giftCardAsTreatment = {
+        id: offer.id,
+        name: offer.name,
+        description: offer.description,
+        durations: [{ duration: offer.duration || 60, price: offer.price }],
+        category: 'gift-card',
+        isGiftCard: true
+      }
+      
+      window.dispatchEvent(new CustomEvent('preselectTreatment', { 
+        detail: { 
+          treatment: giftCardAsTreatment,
+          skipToStep2: false, // Stay at step 1 to show pre-selected choice
+          isGiftCard: true
+        } 
+      }))
+    }, 100)
+  }
+
   const openBookingModal = (type, treatmentId = null, ritualId = null) => {
     setBookingType(type)
     setBookingModalOpen(true)
