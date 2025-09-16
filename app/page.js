@@ -96,14 +96,39 @@ export default function HomePage() {
     return translations[currentLanguage]?.[key] || key
   }
 
-  // Load data on component mount
+  // CHARGER DONNÉES DYNAMIQUES DEPUIS API
   useEffect(() => {
-    loadClassicTreatments()
-    loadExpressTreatments()
-    loadRituals()
-    loadMemberships()
-    loadOffers()
+    loadData()
   }, [currentLanguage])
+
+  const loadData = async () => {
+    try {
+      // Charger offres dynamiques
+      const offersResponse = await fetch('/api/offers', {
+        headers: { 'Accept-Language': currentLanguage }
+      })
+      if (offersResponse.ok) {
+        const offersData = await offersResponse.json()
+        setOffers(offersData)
+        console.log('OFFRES CHARGÉES:', offersData.length)
+      }
+
+      // Charger traitements
+      loadClassicTreatments()
+      loadExpressTreatments()
+      loadRituals() 
+      loadMemberships()
+      loadOffers()
+    } catch (error) {
+      console.error('Erreur chargement données:', error)
+      // Fallback vers données statiques
+      loadClassicTreatments()
+      loadExpressTreatments()
+      loadRituals()
+      loadMemberships()
+      loadOffers()
+    }
+  }
 
   const loadClassicTreatments = () => {
     // MASSAGES CLASSIQUES & THÉRAPEUTIQUES
