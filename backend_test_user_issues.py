@@ -158,8 +158,8 @@ def test_gift_cards_integration():
         if response.status_code == 200:
             offers = response.json()
             
-            # Filter gift cards
-            gift_cards = [offer for offer in offers if offer.get('category') == 'gift_card']
+            # Filter gift cards (both standard and experience)
+            gift_cards = [offer for offer in offers if 'carte_cadeau' in offer.get('category', '')]
             print(f"✅ Gift cards found: {len(gift_cards)}")
             
             # Check for standard amounts
