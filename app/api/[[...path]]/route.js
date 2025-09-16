@@ -1507,7 +1507,8 @@ async function handleRoute(request, { params }) {
       const giftCardsCollection = database.collection('giftcards')
       
       if (method === 'GET') {
-        const giftCards = await giftCardsCollection.find({ isActive: true }).toArray()
+        // Get all gift cards for admin (both active and inactive)
+        const giftCards = await giftCardsCollection.find({}).sort({ createdAt: -1 }).toArray()
         return handleCORS(NextResponse.json(giftCards))
       }
       
