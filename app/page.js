@@ -593,6 +593,7 @@ export default function HomePage() {
             {/* Desktop Navigation - Luxury Menu with proper spacing */}
             <div className="hidden xl:flex items-center space-x-8">
               <a href="#treatments" className="nav-link tracking-wide text-sm">Nos soins</a>
+              <a href="#express" className="nav-link tracking-wide text-sm">Soins express</a>
               <a href="#rituals" className="nav-link tracking-wide text-sm">Nos rituels</a>
               <a href="#offers" className="nav-link tracking-wide text-sm">Nos offres & abonnements</a>
               <a href="#giftcards" className="nav-link tracking-wide text-sm">Cartes cadeaux</a>
