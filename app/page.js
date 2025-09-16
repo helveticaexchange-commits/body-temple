@@ -590,23 +590,22 @@ export default function HomePage() {
               </div>
             </div>
             
-            {/* Desktop Navigation - Menu Ultra-Compact */}
-            <div className="hidden xl:flex items-center space-x-3">
-              <a href="#treatments" className="nav-link tracking-wide text-xs">Soins</a>
-              <a href="#express" className="nav-link tracking-wide text-xs">Express</a>
-              <a href="#rituals" className="nav-link tracking-wide text-xs">Rituels</a>
-              <a href="#offers" className="nav-link tracking-wide text-xs">Offres</a>
-              <a href="/gift-cards" className="nav-link tracking-wide text-xs">Cadeaux</a>
-              <a href="#contact" className="nav-link tracking-wide text-xs">Contact</a>
+            {/* Desktop Navigation - Luxury Menu with proper spacing */}
+            <div className="hidden xl:flex items-center space-x-8">
+              <a href="#treatments" className="nav-link tracking-wide text-sm">Nos soins express</a>
+              <a href="#rituals" className="nav-link tracking-wide text-sm">Nos rituels</a>
+              <a href="#offers" className="nav-link tracking-wide text-sm">Nos offres & abonnements</a>
+              <a href="#giftcards" className="nav-link tracking-wide text-sm">Cartes cadeaux</a>
+              <a href="#contact" className="nav-link tracking-wide text-sm">Contact</a>
             </div>
 
-            {/* Navigation mobile/tablette pour écrans moyens */}
-            <div className="hidden lg:flex xl:hidden items-center space-x-2">
-              <a href="#treatments" className="nav-link text-xs">Soins</a>
-              <a href="#express" className="nav-link text-xs">Express</a>
-              <a href="#offers" className="nav-link text-xs">Offres</a>
-              <a href="/gift-cards" className="nav-link text-xs">Cadeaux</a>
-              <a href="#contact" className="nav-link text-xs">Contact</a>
+            {/* Navigation for medium screens */}
+            <div className="hidden lg:flex xl:hidden items-center space-x-4">
+              <a href="#treatments" className="nav-link text-sm">Soins</a>
+              <a href="#rituals" className="nav-link text-sm">Rituels</a>
+              <a href="#offers" className="nav-link text-sm">Offres</a>
+              <a href="#giftcards" className="nav-link text-sm">Cadeaux</a>
+              <a href="#contact" className="nav-link text-sm">Contact</a>
             </div>
 
             {/* CTA & Language Buttons + Admin Access */}
