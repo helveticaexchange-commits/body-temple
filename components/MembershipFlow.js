@@ -29,8 +29,58 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
   useEffect(() => {
     if (isOpen) {
       resetFlow()
+      
+      // VÉRIFIER PRÉ-SÉLECTION DEPUIS HOMEPAGE
+      const preselectedMembership = sessionStorage.getItem('selectedMembership')
+      if (preselectedMembership) {
+        try {
+          const membership = JSON.parse(preselectedMembership)
+          
+          // MAPPER L'OFFRE VERS UNE FORMULE MEMBERSHIP
+          const membershipId = mapOfferToMembershipId(membership)
+          const matchingPlan = membershipPlans.find(plan => plan.id === membershipId)
+          
+          if (matchingPlan) {
+            setSelectedMembership(matchingPlan)
+            setCurrentStep(2) // Aller directement à l'étape 2 (Information)
+            console.log('PRÉ-SÉLECTION MEMBERSHIP:', matchingPlan.name)
+          }
+          
+          // Nettoyer après utilisation
+          sessionStorage.removeItem('selectedMembership')
+        } catch (error) {
+          console.error('Erreur pré-sélection membership:', error)
+        }
+      }
     }
   }, [isOpen])
+
+  // FONCTION MAPPER OFFRE VERS MEMBERSHIP ID
+  const mapOfferToMembershipId = (offer) => {
+    // Pack Sérénité (10 séances) → pack-10-sessions
+    if (offer.id === 1 || offer.name?.includes('Sérénité')) return 'pack-10-sessions'
+    // Pack Vitalité (20 séances) → pack-20-sessions
+    if (offer.id === 2 || offer.name?.includes('Vitalité')) return 'pack-20-sessions'  
+    // Pack Évasion (30 séances) → pack-30-sessions
+    if (offer.id === 3 || offer.name?.includes('Évasion')) return 'pack-30-sessions'
+    // Formule Bronze → monthly-bronze
+    if (offer.id === 4 || offer.name?.includes('Bronze')) return 'monthly-bronze'
+    // Formule Gold → monthly-gold
+    if (offer.id === 5 || offer.name?.includes('Gold')) return 'monthly-gold'
+    // Formule Émeraude → monthly-emerald-vip
+    if (offer.id === 6 || offer.name?.includes('Émeraude')) return 'monthly-emerald-vip'
+    // Cartes cadeaux montants fixes
+    if (offer.id === 7 || (offer.type === 'gift' && offer.price === 100)) return 'gift-card-100'
+    if (offer.id === 8 || (offer.type === 'gift' && offer.price === 200)) return 'gift-card-200'
+    if (offer.id === 9 || (offer.type === 'gift' && offer.price === 500)) return 'gift-card-500'
+    // Expériences cadeaux
+    if (offer.id === 10) return 'gift-experience-massage-60'
+    if (offer.id === 11) return 'gift-experience-massage-90'
+    if (offer.id === 12) return 'gift-experience-therapeutic-90'
+    if (offer.id === 13) return 'gift-experience-emerald-duo'
+    
+    return null
+  }
 
   const resetFlow = () => {
     setCurrentStep(1)
