@@ -226,7 +226,8 @@ export default function AdminPanel() {
   }
 
   const formatTime = (time) => {
-    return time.substring(0, 5)
+    if (!time) return ''
+    return typeof time === 'string' ? time.substring(0, 5) : time
   }
 
   // CRUD Operations
