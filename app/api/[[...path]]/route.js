@@ -1985,10 +1985,18 @@ async function handleRoute(request, { params }) {
           // Generate QR Code
           const qrCodeDataURL = await QRCode.toDataURL(giftCard.qrCode || `https://spa.bodytemple.com/validate/${giftCard.giftCode}`)
           
-          // Add QR code to PDF (right side)
+          // Add QR code to PDF (right side) - clickable
+          const qrCodeUrl = giftCard.qrCode || `https://bodytempelgeneva.ch/giftcards/validate/${giftCard.giftCode}`
           doc.addImage(qrCodeDataURL, 'PNG', 150, 80, 40, 40)
+          
+          // Make QR code clickable by adding a link annotation
+          doc.link(150, 80, 40, 40, { url: qrCodeUrl })
+          
           doc.setFontSize(10)
           doc.text('Scannez pour valider', 155, 125)
+          doc.setFontSize(8)
+          doc.text('ou visitez:', 155, 130)
+          doc.text(qrCodeUrl, 155, 135)
           
           // Footer
           doc.setFillColor(4, 106, 56) // Emerald
