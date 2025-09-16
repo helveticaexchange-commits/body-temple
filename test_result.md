@@ -533,12 +533,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Admin Panel Backend Structure - 8 Sections - COMPLETED"
-    - "Admin Panel Data Structure Validation - COMPLETED"
-    - "Comprehensive Luxury Admin Panel Backend Testing - COMPLETED"
-    - "Comprehensive Therapists Module CRUD Testing - COMPLETED"
-    - "Therapists Module User Feedback Fixes - COMPLETED"
-    - "Comprehensive Services Module CRUD Testing - COMPLETED"
+    - "Services Module Fixes - Button Alignment & CHF Pricing - COMPLETED"
+    - "Comprehensive Add-ons Module Implementation - COMPLETED"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
