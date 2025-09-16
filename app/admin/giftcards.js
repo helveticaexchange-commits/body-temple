@@ -714,7 +714,7 @@ export default function GiftCardsModule() {
               {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all' || typeFilter !== 'all' ? 'No gift cards found' : 'No gift cards yet'}
             </h3>
             <p className="text-gray-600 mb-6">
-              {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all'
+              {searchTerm || selectedCategory !== 'all' || selectedStatus !== 'all' || typeFilter !== 'all'
                 ? 'Try adjusting your search or filters'
                 : 'Get started by creating your first gift card'
               }
