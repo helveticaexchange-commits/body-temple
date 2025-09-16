@@ -793,6 +793,91 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
                     })}
                   </div>
                 </div>
+
+                {/* CARTES CADEAUX MONTANTS FIXES */}
+                <div className="space-y-3">
+                  <h4 className="text-sm heading-gold">Cartes Cadeaux</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {membershipPlans.filter(plan => plan.category === 'gift').map((plan) => {
+                      const IconComponent = plan.icon
+                      return (
+                        <div 
+                          key={plan.id}
+                          className={`membership-card ${selectedMembership?.id === plan.id ? 'membership-card-selected' : ''}`}
+                          onClick={() => handleMembershipSelect(plan)}
+                        >
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex items-center gap-2 mb-2">
+                              <IconComponent className="h-5 w-5 text-gold-prestige" />
+                              <h5 className="text-sm heading-gold">{plan.name}</h5>
+                            </div>
+                            {selectedMembership?.id === plan.id && (
+                              <Check className="h-4 w-4 text-gold-prestige" />
+                            )}
+                          </div>
+                          
+                          <div className="space-y-1 text-xs text-luxury mb-3">
+                            {plan.features.map((feature, idx) => (
+                              <div key={idx} className="flex items-center gap-1">
+                                <Check className="h-3 w-3 text-emerald-400" />
+                                <span>{feature}</span>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <div className="text-center">
+                            <div className="text-lg heading-gold">CHF {plan.price}</div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* EXPÉRIENCES CADEAUX */}
+                <div className="space-y-3">
+                  <h4 className="text-sm heading-gold">Expériences Cadeaux</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {membershipPlans.filter(plan => plan.category === 'gift-experience').map((plan) => {
+                      const IconComponent = plan.icon
+                      return (
+                        <div 
+                          key={plan.id}
+                          className={`membership-card ${selectedMembership?.id === plan.id ? 'membership-card-selected' : ''}`}
+                          onClick={() => handleMembershipSelect(plan)}
+                        >
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex items-center gap-2 mb-2">
+                              <IconComponent className="h-5 w-5 text-gold-prestige" />
+                              <h5 className="text-sm heading-gold">{plan.name}</h5>
+                            </div>
+                            {selectedMembership?.id === plan.id && (
+                              <Check className="h-4 w-4 text-gold-prestige" />
+                            )}
+                          </div>
+                          
+                          <div className="space-y-1 text-xs text-luxury mb-3">
+                            {plan.features.map((feature, idx) => (
+                              <div key={idx} className="flex items-center gap-1">
+                                <Check className="h-3 w-3 text-emerald-400" />
+                                <span>{feature}</span>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <div className="flex justify-between items-center">
+                            <div>
+                              <div className="text-lg heading-gold">CHF {plan.price}</div>
+                            </div>
+                            <Badge className="bg-gold-prestige/20 text-gold-prestige">
+                              {plan.duration}min
+                            </Badge>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
               </div>
             )}
 
