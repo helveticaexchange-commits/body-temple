@@ -912,7 +912,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
               className="btn-spa-refined-outline text-xs px-3 py-1.5"
             >
               <ChevronLeft className="h-3 w-3 mr-1" />
-              {t('common.back')}
+              {currentStep === 1 && isPreselected ? 'Choix libre' : t('common.back')}
             </Button>
             
             <div className="flex flex-col md:flex-row items-center space-y-1 md:space-y-0 md:space-x-2">
