@@ -201,6 +201,24 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
       icon: Crown
     },
     {
+      id: 'pack-30-sessions',
+      name: locale === 'fr' ? 'Pack Évasion 30 Séances' : 'Escape Pack 30 Sessions',
+      category: 'sessions',
+      type: 'prepaid',
+      sessions: 30,
+      validityMonths: 24,
+      price: 2800,
+      originalPrice: 3600,
+      savings: 800,
+      features: [
+        locale === 'fr' ? '30 séances tous services' : '30 sessions all services',
+        locale === 'fr' ? 'Valable 24 mois' : 'Valid for 24 months',
+        locale === 'fr' ? 'Rituels inclus' : 'Rituals included',
+        locale === 'fr' ? 'Économie CHF 800' : 'Save CHF 800'
+      ],
+      icon: Sparkles
+    },
+    {
       id: 'duo-pack',
       name: locale === 'fr' ? 'Pack Duo' : 'Duo Pack',
       category: 'sessions',
