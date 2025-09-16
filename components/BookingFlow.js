@@ -74,6 +74,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
         }
         setSelectedTreatment(ritualAsTreatment)
         setSelectedDuration(ritualAsTreatment.durations[0])
+        setIsPreselected(true)
         setCurrentStep(2)
       }
       
