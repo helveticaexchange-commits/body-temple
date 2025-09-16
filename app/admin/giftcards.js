@@ -434,6 +434,14 @@ export default function GiftCardsModule() {
       matches = matches && giftCard.status === selectedStatus
     }
 
+    if (typeFilter !== 'all') {
+      if (typeFilter === 'gift') {
+        matches = matches && giftCard.category === 'fixed-amount'
+      } else if (typeFilter === 'gift-experience') {
+        matches = matches && giftCard.category === 'experience'
+      }
+    }
+
     return matches
   })
 
