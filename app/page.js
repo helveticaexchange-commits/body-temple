@@ -288,26 +288,42 @@ export default function HomePage() {
           ['30 séances tous soins', 'Validité 24 mois', 'Rituels inclus', 'Économie CHF 800'] : 
           ['30 sessions all treatments', 'Valid 24 months', 'Rituals included', 'Save CHF 800']
       },
-      // OFFRES MENSUELLES
+      // OFFRES MENSUELLES - CORRIGÉES SELON SPECS
       {
         id: 4,
         type: 'monthly',
-        name: currentLanguage === 'fr' ? 'Duo Détente' : 'Couples Relaxation',
-        description: currentLanguage === 'fr' ? '1 massage couple par mois' : '1 couples massage per month',
-        price: 200,
+        name: currentLanguage === 'fr' ? 'Formule Bronze Mensuelle' : 'Monthly Bronze Formula',
+        description: currentLanguage === 'fr' ? '2 séances par mois' : '2 sessions per month',
+        price: 180,
+        originalPrice: 240,
+        savings: 60,
         benefits: currentLanguage === 'fr' ? 
-          ['1 massage duo/mois', 'Salle double premium', 'Réservation flexible', 'Engagement 6 mois'] : 
-          ['1 couples massage/month', 'Premium double room', 'Flexible booking', '6 month commitment']
+          ['2 séances par mois', 'Engagement 6 mois minimum', 'Résiliation simple', 'Économie CHF 60'] : 
+          ['2 sessions per month', '6-month minimum commitment', 'Easy cancellation', 'Save CHF 60']
       },
       {
         id: 5,
         type: 'monthly',
-        name: currentLanguage === 'fr' ? 'Express Illimité' : 'Unlimited Express',
-        description: currentLanguage === 'fr' ? 'Massages express 20min illimités' : 'Unlimited 20min express massages',
-        price: 390,
+        name: currentLanguage === 'fr' ? 'Formule Gold Mensuelle' : 'Monthly Gold Formula',
+        description: currentLanguage === 'fr' ? '4 séances par mois' : '4 sessions per month',
+        price: 320,
+        originalPrice: 480,
+        savings: 160,
         benefits: currentLanguage === 'fr' ? 
-          ['Accès illimité 3x/semaine', 'Massages 20-30min', 'Parfait busy lifestyle', 'Engagement 3 mois'] : 
-          ['Unlimited access 3x/week', '20-30min massages', 'Perfect busy lifestyle', '3 month commitment']
+          ['4 séances par mois', 'Économie importante', 'Priorité de réservation', 'Économie CHF 160'] : 
+          ['4 sessions per month', 'Significant savings', 'Booking priority', 'Save CHF 160']
+      },
+      {
+        id: 6,
+        type: 'monthly',
+        name: currentLanguage === 'fr' ? 'Formule Émeraude VIP Mensuelle' : 'Monthly Emerald VIP Formula',
+        description: currentLanguage === 'fr' ? '6 séances par mois + sauna privé inclus' : '6 sessions per month + private sauna included',
+        price: 450,
+        originalPrice: 720,
+        savings: 270,
+        benefits: currentLanguage === 'fr' ? 
+          ['6 séances par mois', 'Accès sauna privé inclus', '1 rituel spa par mois offert', 'Économie CHF 270'] : 
+          ['6 sessions per month', 'Private sauna access included', '1 spa ritual per month included', 'Save CHF 270']
       },
       // CARTES & PROMOTIONS
       {
