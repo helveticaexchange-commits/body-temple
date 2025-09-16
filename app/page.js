@@ -590,15 +590,14 @@ export default function HomePage() {
               </div>
             </div>
             
-            {/* Desktop Navigation - Menu Clair */}
-            <div className="hidden lg:flex items-center space-x-6">
-              <a href="#treatments" className="nav-link tracking-wide text-sm">{t('nav.treatments')}</a>
-              <a href="#express" className="nav-link tracking-wide text-sm">{t('nav.express')}</a>
-              <a href="#rituals" className="nav-link tracking-wide text-sm">{t('nav.rituals')}</a>
-              <a href="#offers" className="nav-link tracking-wide text-sm">{t('nav.offers')}</a>
-              <a href="/gift-cards" className="nav-link tracking-wide text-sm">Cartes Cadeaux</a>
-              <a href="#professionals" className="nav-link tracking-wide text-sm">{t('nav.professionals')}</a>
-              <a href="#contact" className="nav-link tracking-wide text-sm">{t('nav.contact')}</a>
+            {/* Desktop Navigation - Menu Compact pour éviter 2 lignes */}
+            <div className="hidden lg:flex items-center space-x-4">
+              <a href="#treatments" className="nav-link tracking-wide text-xs">{t('nav.treatments')}</a>
+              <a href="#express" className="nav-link tracking-wide text-xs">Express</a>
+              <a href="#rituals" className="nav-link tracking-wide text-xs">Rituels</a>
+              <a href="#offers" className="nav-link tracking-wide text-xs">Offres</a>
+              <a href="/gift-cards" className="nav-link tracking-wide text-xs">Cadeaux</a>
+              <a href="#contact" className="nav-link tracking-wide text-xs">Contact</a>
             </div>
 
             {/* CTA & Language Buttons + Admin Access */}
