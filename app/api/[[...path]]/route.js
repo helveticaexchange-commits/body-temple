@@ -1970,6 +1970,20 @@ async function handleRoute(request, { params }) {
           doc.text(`Statut: ${statusText}`, 20, yPos)
           yPos += 15
           
+          // Usage instructions
+          doc.setFillColor(245, 245, 225) // Light ivory background
+          doc.rect(15, yPos - 5, 180, 25, 'F')
+          doc.setFontSize(11)
+          doc.setFont('helvetica', 'bold')
+          doc.setTextColor(4, 106, 56) // Emerald
+          doc.text('Instructions d\'utilisation:', 20, yPos + 5)
+          doc.setFontSize(10)
+          doc.setFont('helvetica', 'normal')
+          doc.setTextColor(17, 17, 17)
+          doc.text('1. Présentez cette carte lors de votre visite', 20, yPos + 12)
+          doc.text('2. Ou scannez le QR code pour valider', 20, yPos + 18)
+          yPos += 35
+
           // Personal message
           if (giftCard.personalMessage) {
             doc.setFontSize(11)
@@ -1981,6 +1995,14 @@ async function handleRoute(request, { params }) {
             doc.text(splitMessage, 20, yPos)
             yPos += splitMessage.length * 6 + 10
           }
+
+          // Ticket-style perforated line
+          doc.setDrawColor(180, 180, 180)
+          doc.setLineWidth(0.5)
+          for (let x = 10; x < 200; x += 5) {
+            doc.line(x, yPos + 10, x + 2, yPos + 10)
+          }
+          yPos += 20
           
           // Generate QR Code
           const qrCodeDataURL = await QRCode.toDataURL(giftCard.qrCode || `https://spa.bodytemple.com/validate/${giftCard.giftCode}`)
