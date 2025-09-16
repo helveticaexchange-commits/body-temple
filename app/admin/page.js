@@ -806,6 +806,54 @@ export default function AdminPanel() {
             <GiftCardsModule />
           )}
 
+          {/* Professionals Sections */}
+          {activeSection === 'professionals' && (
+            <div className="space-y-6">
+              <div className="text-center">
+                <h2 className="text-2xl font-bold text-gray-900 mb-4">Professional Module</h2>
+                <p className="text-gray-600 mb-6">Choose a section to manage your professional room rental system</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                  <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setActiveSection('professionals-directory')}>
+                    <CardContent className="p-6 text-center">
+                      <Users className="h-12 w-12 mx-auto mb-4" style={{ color: '#046A38' }} />
+                      <h3 className="font-semibold text-lg mb-2">Directory</h3>
+                      <p className="text-gray-600 text-sm">Manage professional profiles, schedules, and credentials</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setActiveSection('pro-packs')}>
+                    <CardContent className="p-6 text-center">
+                      <Package className="h-12 w-12 mx-auto mb-4" style={{ color: '#046A38' }} />
+                      <h3 className="font-semibold text-lg mb-2">Pro Packs</h3>
+                      <p className="text-gray-600 text-sm">Create and assign hour packs and subscriptions</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setActiveSection('pro-settings')}>
+                    <CardContent className="p-6 text-center">
+                      <Settings className="h-12 w-12 mx-auto mb-4" style={{ color: '#046A38' }} />
+                      <h3 className="font-semibold text-lg mb-2">Settings</h3>
+                      <p className="text-gray-600 text-sm">Configure rules, policies, and system settings</p>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Professionals Directory */}
+          {activeSection === 'professionals-directory' && (
+            <ProfessionalsDirectory />
+          )}
+
+          {/* Pro Packs & Subscriptions */}
+          {activeSection === 'pro-packs' && (
+            <ProPacksModule />
+          )}
+
+          {/* Pro Settings & Rules */}
+          {activeSection === 'pro-settings' && (
+            <ProSettingsModule />
+          )}
+
           {/* Configuration Section */}
           {activeSection === 'configuration' && (
             <div className="space-y-6">
