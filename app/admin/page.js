@@ -54,6 +54,7 @@ import TherapistsModule from './therapists'
 import ServicesModule from './services'
 import AddonsModule from './addons'
 import SubscriptionsModule from './subscriptions'
+import GiftCardsModule from './giftcards'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
