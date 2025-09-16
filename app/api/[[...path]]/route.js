@@ -2007,6 +2007,119 @@ async function handleRoute(request, { params }) {
       }
     }
 
+    // GIFT CARD EMAIL DELIVERY
+    if (route.startsWith('/giftcards/') && route.endsWith('/email')) {
+      const giftCardId = route.split('/')[2] // Extract gift card ID from path
+      const giftCardsCollection = database.collection('giftcards')
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const { recipientEmail, recipientName, senderName, customMessage } = body
+        
+        const giftCard = await giftCardsCollection.findOne({ id: giftCardId })
+        
+        if (!giftCard) {
+          return handleCORS(NextResponse.json(
+            { error: 'Gift card not found' },
+            { status: 404 }
+          ))
+        }
+        
+        if (!recipientEmail) {
+          return handleCORS(NextResponse.json(
+            { error: 'Recipient email is required' },
+            { status: 400 }
+          ))
+        }
+        
+        try {
+          // Note: This is a placeholder for email functionality
+          // To implement email delivery, you would need:
+          // 1. A Resend API key (https://resend.com)
+          // 2. Add the API key to your .env file as RESEND_API_KEY
+          // 3. Uncomment and configure the code below
+          
+          /*
+          const { Resend } = await import('resend')
+          const resend = new Resend(process.env.RESEND_API_KEY)
+          
+          // Generate PDF first
+          const pdfResponse = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/giftcards/${giftCardId}/pdf`)
+          const pdfBuffer = await pdfResponse.arrayBuffer()
+          
+          // Send email with PDF attachment
+          const emailResult = await resend.emails.send({
+            from: 'Body Temple Spa <noreply@bodytemple.com>',
+            to: [recipientEmail],
+            subject: `🎁 Votre carte cadeau Body Temple - ${giftCard.title}`,
+            html: `
+              <h2>🎁 Votre carte cadeau Body Temple</h2>
+              <p>Bonjour ${recipientName || 'cher(e) client(e)'},</p>
+              <p>${senderName ? `${senderName} vous` : 'Vous'} ${senderName ? 'a' : 'avez'} offert une magnifique carte cadeau Body Temple !</p>
+              
+              <div style="background: linear-gradient(135deg, #046A38 0%, #D4AF37 100%); color: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3>${giftCard.title}</h3>
+                <p><strong>Code:</strong> ${giftCard.giftCode}</p>
+                ${giftCard.category === 'fixed-amount' 
+                  ? `<p><strong>Valeur:</strong> CHF ${giftCard.amount}</p>`
+                  : `<p><strong>Expérience:</strong> ${giftCard.linkedService?.name}</p>`
+                }
+                ${giftCard.expiryDate ? `<p><strong>Valable jusqu'au:</strong> ${new Date(giftCard.expiryDate).toLocaleDateString('fr-FR')}</p>` : ''}
+              </div>
+              
+              ${customMessage ? `<p><em>"${customMessage}"</em></p>` : ''}
+              
+              <p>Vous trouverez votre carte cadeau en pièce jointe. Présentez-la lors de votre visite ou mentionnez simplement le code <strong>${giftCard.giftCode}</strong>.</p>
+              
+              <p>Pour réserver votre séance, contactez-nous :<br>
+              📞 +41 XX XXX XX XX<br>
+              ✉️ info@bodytemple.com<br>
+              📍 Chemin Louis-Hébert 2, 1213 Petit-Lancy, 4ème étage</p>
+              
+              <p>Merci de votre confiance,<br>
+              <strong>L'équipe Body Temple</strong></p>
+            `,
+            attachments: [
+              {
+                filename: `gift-card-${giftCard.giftCode}.pdf`,
+                content: Buffer.from(pdfBuffer).toString('base64'),
+                type: 'application/pdf',
+              },
+            ],
+          })
+          
+          return handleCORS(NextResponse.json({
+            success: true,
+            emailId: emailResult.id,
+            message: 'Gift card email sent successfully'
+          }))
+          */
+          
+          // Placeholder response for now
+          return handleCORS(NextResponse.json({
+            success: true,
+            message: 'Email functionality ready - configure Resend API key to enable',
+            giftCard: {
+              id: giftCard.id,
+              title: giftCard.title,
+              giftCode: giftCard.giftCode,
+              recipientEmail,
+              recipientName,
+              senderName,
+              customMessage
+            }
+          }))
+          
+        } catch (error) {
+          console.error('Email sending error:', error)
+          return handleCORS(NextResponse.json(
+            { error: 'Failed to send email', details: error.message },
+            { status: 500 }
+          ))
+        }
+      }
+    }
+
     // GIFT CARD CATEGORIES MANAGEMENT
     if (route.startsWith('/admin/giftcard-categories')) {
       const categoriesCollection = database.collection('giftcard_categories')
