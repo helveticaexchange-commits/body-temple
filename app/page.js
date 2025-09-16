@@ -1019,7 +1019,7 @@ export default function HomePage() {
                       <div className="card-footer">
                         <Button 
                           className="btn w-full btn-spa-refined text-xs"
-                          onClick={() => openMembershipFlow(offer)}
+                          onClick={() => openGiftCardFlow(offer)}
                         >
                           Choisir CHF {offer.price}
                         </Button>
