@@ -425,7 +425,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "7 Corrections Prioritaires - Validation Finale - COMPLETED"
+    - "User-Reported Issues Validation - COMPLETED"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
