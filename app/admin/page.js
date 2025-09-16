@@ -417,6 +417,13 @@ export default function AdminPanel() {
     { id: 'addons', label: 'Add-ons', icon: Plus },
     { id: 'subscriptions', label: 'Subscriptions & Packs', icon: Star },
     { id: 'giftcards', label: 'Gift Cards', icon: Gift },
+    { id: 'professionals', label: 'Professionals', icon: Users, 
+      subSections: [
+        { id: 'professionals-directory', label: 'Directory', icon: Users },
+        { id: 'pro-packs', label: 'Pro Packs & Subscriptions', icon: Package },
+        { id: 'pro-settings', label: 'Pro Settings & Rules', icon: Settings }
+      ]
+    },
     { id: 'configuration', label: 'Configuration', icon: Settings }
   ]
 
