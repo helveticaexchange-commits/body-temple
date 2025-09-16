@@ -52,6 +52,7 @@ import {
 } from 'lucide-react'
 import TherapistsModule from './therapists'
 import ServicesModule from './services'
+import AddonsModule from './addons'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
