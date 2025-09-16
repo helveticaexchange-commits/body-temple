@@ -1093,51 +1093,153 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(bookings))
     }
 
-    // ADMIN TREATMENTS - CRUD OPERATIONS
+    // ADMIN TREATMENTS/SERVICES - COMPREHENSIVE CRUD OPERATIONS
     if (route.startsWith('/admin/treatments')) {
       const treatmentsCollection = database.collection('treatments')
       
       if (method === 'GET') {
-        const treatments = await treatmentsCollection.find({ isActive: true }).toArray()
+        // Get all treatments (both active and inactive for admin)
+        const treatments = await treatmentsCollection.find({}).sort({ createdAt: -1 }).toArray()
         return handleCORS(NextResponse.json(treatments))
       }
       
       if (method === 'POST') {
         const body = await request.json()
+        
+        // Validate required fields
+        if (!body.name) {
+          return handleCORS(NextResponse.json(
+            { error: 'Service name is required' },
+            { status: 400 }
+          ))
+        }
+        
+        if (!body.durations || body.durations.length === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'At least one duration and price option is required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Create new treatment/service with comprehensive structure
         const newTreatment = {
-          ...body,
-          id: 'treatment-' + Date.now(),
+          id: 'treatment-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          name: body.name.trim(),
+          description: body.description?.trim() || '',
+          category: body.category || 'classique',
+          durations: body.durations,
+          image: body.image || '',
+          isActive: body.isActive !== undefined ? body.isActive : true,
+          isPopular: body.isPopular || false,
+          displayOrder: body.displayOrder || 0,
           createdAt: new Date(),
-          isActive: true
+          updatedAt: new Date()
         }
         
         await treatmentsCollection.insertOne(newTreatment)
+        
+        console.log('✅ NEW SERVICE CREATED:', newTreatment.name, 'category:', newTreatment.category)
+        
         return handleCORS(NextResponse.json(newTreatment))
       }
       
-      // Update treatment by ID
       if (method === 'PUT') {
-        const treatmentId = route.split('/').pop()
+        const pathParts = route.split('/')
+        const treatmentId = pathParts[pathParts.length - 1]
         const body = await request.json()
         
-        await treatmentsCollection.updateOne(
+        // Remove MongoDB internal fields to prevent immutable field errors
+        const { _id, id, createdAt, ...cleanBody } = body
+        
+        const updateData = {
+          ...cleanBody,
+          updatedAt: new Date()
+        }
+        
+        const result = await treatmentsCollection.updateOne(
           { id: treatmentId },
-          { $set: { ...body, updatedAt: new Date() } }
+          { $set: updateData }
         )
         
-        return handleCORS(NextResponse.json({ success: true }))
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Service not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('✅ SERVICE UPDATED:', treatmentId, 'category:', cleanBody.category)
+        
+        return handleCORS(NextResponse.json({ success: true, id: treatmentId }))
       }
       
-      // Delete treatment by ID
       if (method === 'DELETE') {
-        const treatmentId = route.split('/').pop()
+        const pathParts = route.split('/')
+        const treatmentId = pathParts[pathParts.length - 1]
         
-        await treatmentsCollection.updateOne(
-          { id: treatmentId },
-          { $set: { isActive: false, deletedAt: new Date() } }
-        )
+        // Hard delete as requested
+        const result = await treatmentsCollection.deleteOne({ id: treatmentId })
         
-        return handleCORS(NextResponse.json({ success: true }))
+        if (result.deletedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Service not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('🗑️ SERVICE DELETED:', treatmentId)
+        
+        return handleCORS(NextResponse.json({ success: true, deleted: true }))
+      }
+    }
+
+    // ADMIN CATEGORIES - CRUD OPERATIONS FOR SERVICE CATEGORIES
+    if (route.startsWith('/admin/categories')) {
+      const categoriesCollection = database.collection('categories')
+      
+      if (method === 'GET') {
+        const categories = await categoriesCollection.find({}).sort({ name: 1 }).toArray()
+        return handleCORS(NextResponse.json(categories))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        
+        if (!body.name) {
+          return handleCORS(NextResponse.json(
+            { error: 'Category name is required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Check if category already exists
+        const existingCategory = await categoriesCollection.findOne({ 
+          $or: [
+            { name: body.name },
+            { slug: body.slug || body.id }
+          ]
+        })
+        
+        if (existingCategory) {
+          return handleCORS(NextResponse.json(
+            { error: 'Category already exists' },
+            { status: 400 }
+          ))
+        }
+        
+        const newCategory = {
+          id: body.id || body.slug,
+          name: body.name.trim(),
+          slug: body.slug || body.id,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await categoriesCollection.insertOne(newCategory)
+        
+        console.log('✅ NEW CATEGORY CREATED:', newCategory.name, 'slug:', newCategory.slug)
+        
+        return handleCORS(NextResponse.json(newCategory))
       }
     }
 
