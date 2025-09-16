@@ -168,7 +168,7 @@ def test_gift_cards_integration():
             
             for offer in gift_cards:
                 price = offer.get('price')
-                if price in standard_amounts:
+                if price in standard_amounts and offer.get('category') == 'carte_cadeau':
                     found_amounts.append(price)
                     print(f"✅ Gift card CHF {price}: {offer.get('title')}")
             
