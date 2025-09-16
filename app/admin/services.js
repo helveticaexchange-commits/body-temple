@@ -464,7 +464,7 @@ export default function ServicesModule() {
                 </div>
               </div>
 
-              {/* Status and Actions - Consistent with Therapists */}
+              {/* Status and Actions - Fixed Alignment */}
               <div className="flex justify-between items-center pt-4 border-t">
                 <div className="flex items-center space-x-2">
                   {statusUpdating === service.id ? (
@@ -486,7 +486,7 @@ export default function ServicesModule() {
                     variant="outline"
                     onClick={() => handleEdit(service)}
                     disabled={loading}
-                    className="h-8 w-8 p-0"
+                    className="h-8 w-8 p-0 flex items-center justify-center"
                   >
                     <Edit className="h-3 w-3" />
                   </Button>
@@ -495,7 +495,7 @@ export default function ServicesModule() {
                     variant="outline"
                     onClick={() => handleDelete(service)}
                     disabled={loading}
-                    className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
+                    className="h-8 w-8 p-0 flex items-center justify-center text-red-600 hover:text-red-700"
                   >
                     <Trash2 className="h-3 w-3" />
                   </Button>
