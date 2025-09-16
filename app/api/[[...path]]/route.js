@@ -1553,8 +1553,13 @@ async function handleRoute(request, { params }) {
           ))
         }
         
+        // Get QR code base URL from configuration
+        const configCollection = database.collection('configuration')
+        const config = await configCollection.findOne({}) || {}
+        const baseUrl = config.giftCardSettings?.qrCodeBaseUrl || 'https://bodytempelgeneva.ch'
+        
         // Generate QR code URL if not provided
-        const qrCodeUrl = body.qrCode || `https://spa.bodytemple.com/validate/${body.giftCode.toUpperCase()}`
+        const qrCodeUrl = body.qrCode || `${baseUrl}/giftcards/validate/${body.giftCode.toUpperCase()}`
         
         // Calculate status based on sessions and expiry
         const now = new Date()
