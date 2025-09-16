@@ -1572,6 +1572,174 @@ async function handleRoute(request, { params }) {
         
         return handleCORS(NextResponse.json({ success: true }))
       }
+      
+      if (method === 'DELETE') {
+        const giftCardId = route.split('/').pop()
+        
+        // Delete from gift cards collection
+        await giftCardsCollection.deleteOne({ id: giftCardId })
+        
+        // Delete from offers collection too
+        const offersCollection = database.collection('offers')
+        await offersCollection.deleteOne({ id: giftCardId })
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // GIFT CARD VALIDATION AND REDEMPTION
+    if (route.startsWith('/giftcards/validate/')) {
+      const giftCardsCollection = database.collection('giftcards')
+      const giftCode = route.split('/').pop()
+      
+      if (method === 'GET') {
+        // Validate and get gift card details
+        const giftCard = await giftCardsCollection.findOne({ giftCode: giftCode.toUpperCase() })
+        
+        if (!giftCard) {
+          return handleCORS(NextResponse.json(
+            { error: 'Gift card not found', valid: false },
+            { status: 404 }
+          ))
+        }
+        
+        // Check if expired
+        const now = new Date()
+        const isExpired = giftCard.expiryDate && new Date(giftCard.expiryDate) < now
+        
+        // Check if used (no remaining sessions)
+        const isUsed = giftCard.remainingSessions <= 0
+        
+        const validationResult = {
+          valid: !isExpired && !isUsed && giftCard.isActive,
+          giftCard: {
+            id: giftCard.id,
+            title: giftCard.title,
+            description: giftCard.description,
+            category: giftCard.category,
+            amount: giftCard.amount,
+            totalSessions: giftCard.totalSessions,
+            usedSessions: giftCard.usedSessions,
+            remainingSessions: giftCard.remainingSessions,
+            giftCode: giftCard.giftCode,
+            expiryDate: giftCard.expiryDate,
+            holderName: giftCard.holderName,
+            status: isExpired ? 'expired' : isUsed ? 'used' : 'active',
+            linkedService: giftCard.linkedService
+          },
+          reasons: []
+        }
+        
+        if (isExpired) validationResult.reasons.push('Gift card has expired')
+        if (isUsed) validationResult.reasons.push('Gift card has been fully used')
+        if (!giftCard.isActive) validationResult.reasons.push('Gift card is inactive')
+        
+        return handleCORS(NextResponse.json(validationResult))
+      }
+      
+      if (method === 'POST') {
+        // Redeem gift card (deduct sessions or mark as used)
+        const body = await request.json()
+        const { sessionsToRedeem = 1 } = body
+        
+        const giftCard = await giftCardsCollection.findOne({ giftCode: giftCode.toUpperCase() })
+        
+        if (!giftCard) {
+          return handleCORS(NextResponse.json(
+            { error: 'Gift card not found', success: false },
+            { status: 404 }
+          ))
+        }
+        
+        // Check if can be redeemed
+        const now = new Date()
+        const isExpired = giftCard.expiryDate && new Date(giftCard.expiryDate) < now
+        const remainingSessions = giftCard.remainingSessions || 0
+        
+        if (isExpired || remainingSessions <= 0 || !giftCard.isActive) {
+          return handleCORS(NextResponse.json(
+            { error: 'Gift card cannot be redeemed', success: false },
+            { status: 400 }
+          ))
+        }
+        
+        // Update sessions
+        const newUsedSessions = (giftCard.usedSessions || 0) + sessionsToRedeem
+        const newRemainingSessions = Math.max(0, (giftCard.totalSessions || 1) - newUsedSessions)
+        const newStatus = newRemainingSessions <= 0 ? 'used' : 'active'
+        
+        await giftCardsCollection.updateOne(
+          { giftCode: giftCode.toUpperCase() },
+          { 
+            $set: { 
+              usedSessions: newUsedSessions,
+              remainingSessions: newRemainingSessions,
+              status: newStatus,
+              lastUsedAt: new Date(),
+              updatedAt: new Date()
+            } 
+          }
+        )
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          remainingSessions: newRemainingSessions,
+          status: newStatus
+        }))
+      }
+    }
+
+    // GIFT CARD PDF GENERATION
+    if (route.startsWith('/giftcards/') && route.endsWith('/pdf')) {
+      const giftCardId = route.split('/')[2] // Extract gift card ID from path
+      const giftCardsCollection = database.collection('giftcards')
+      
+      if (method === 'GET') {
+        const giftCard = await giftCardsCollection.findOne({ id: giftCardId })
+        
+        if (!giftCard) {
+          return handleCORS(NextResponse.json(
+            { error: 'Gift card not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // For now, return a placeholder response
+        // In production, you would generate an actual PDF using libraries like puppeteer or jsPDF
+        return handleCORS(NextResponse.json({
+          message: 'PDF generation endpoint - implement with puppeteer or jsPDF',
+          giftCard: {
+            id: giftCard.id,
+            title: giftCard.title,
+            giftCode: giftCard.giftCode,
+            amount: giftCard.amount,
+            holderName: giftCard.holderName,
+            expiryDate: giftCard.expiryDate
+          }
+        }))
+      }
+    }
+
+    // GIFT CARD CATEGORIES MANAGEMENT
+    if (route.startsWith('/admin/giftcard-categories')) {
+      const categoriesCollection = database.collection('giftcard_categories')
+      
+      if (method === 'GET') {
+        const categories = await categoriesCollection.find({}).toArray()
+        return handleCORS(NextResponse.json(categories))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const newCategory = {
+          ...body,
+          id: body.id || body.slug,
+          createdAt: new Date()
+        }
+        
+        await categoriesCollection.insertOne(newCategory)
+        return handleCORS(NextResponse.json(newCategory))
+      }
     }
 
     // ADMIN THERAPISTS - COMPREHENSIVE CRUD OPERATIONS
