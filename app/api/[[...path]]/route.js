@@ -1513,32 +1513,93 @@ async function handleRoute(request, { params }) {
       
       if (method === 'POST') {
         const body = await request.json()
+        
+        // Validate required fields
+        if (!body.title?.trim()) {
+          return handleCORS(NextResponse.json(
+            { error: 'Gift card title is required' },
+            { status: 400 }
+          ))
+        }
+        
+        if (!body.giftCode?.trim()) {
+          return handleCORS(NextResponse.json(
+            { error: 'Gift code is required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Check if gift code already exists
+        const existingCard = await giftCardsCollection.findOne({ giftCode: body.giftCode.toUpperCase() })
+        if (existingCard) {
+          return handleCORS(NextResponse.json(
+            { error: 'Gift code already exists. Please generate a new one.' },
+            { status: 400 }
+          ))
+        }
+        
+        // Generate QR code URL if not provided
+        const qrCodeUrl = body.qrCode || `https://spa.bodytemple.com/validate/${body.giftCode.toUpperCase()}`
+        
+        // Calculate status based on sessions and expiry
+        const now = new Date()
+        const expiryDate = body.expiryDate ? new Date(body.expiryDate) : null
+        const remainingSessions = Math.max(0, (body.totalSessions || 1) - (body.usedSessions || 0))
+        let status = 'active'
+        
+        if (expiryDate && expiryDate < now) {
+          status = 'expired'
+        } else if (remainingSessions <= 0) {
+          status = 'used'
+        }
+        
         const newGiftCard = {
-          ...body,
-          id: 'giftcard-' + Date.now(),
+          id: 'giftcard-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          title: body.title.trim(),
+          description: body.description?.trim() || '',
+          category: body.category || 'fixed-amount',
+          amount: body.category === 'fixed-amount' ? parseInt(body.amount) || 100 : 0,
+          linkedServiceId: body.linkedServiceId || null,
+          linkedService: body.linkedService || null,
+          totalSessions: parseInt(body.totalSessions) || 1,
+          usedSessions: parseInt(body.usedSessions) || 0,
+          remainingSessions: remainingSessions,
+          giftCode: body.giftCode.toUpperCase(),
+          qrCode: qrCodeUrl,
+          expiryDate: expiryDate,
+          holderName: body.holderName?.trim() || '',
+          holderEmail: body.holderEmail?.trim() || '',
+          personalMessage: body.personalMessage?.trim() || '',
+          status: status,
+          image: body.image || '',
+          isActive: body.isActive !== false,
+          displayOrder: parseInt(body.displayOrder) || 0,
           createdAt: new Date(),
-          isActive: true
+          updatedAt: new Date()
         }
         
         await giftCardsCollection.insertOne(newGiftCard)
         
-        // Also add to offers collection for frontend display
-        const offersCollection = database.collection('offers')
-        const category = body.type === 'fixed' ? 'carte_cadeau' : 'carte_cadeau_experience'
-        const offerData = {
-          id: newGiftCard.id,
-          title: newGiftCard.title,
-          description: newGiftCard.description,
-          category: category,
-          type: body.type === 'fixed' ? 'gift' : 'gift-experience',
-          price: newGiftCard.price,
-          duration: newGiftCard.duration,
-          is_active: true,
-          featured_home: true,
-          order_index: await offersCollection.countDocuments() + 1
+        // Also add to offers collection for frontend display if active
+        if (newGiftCard.isActive && newGiftCard.status === 'active') {
+          const offersCollection = database.collection('offers')
+          const category = body.category === 'fixed-amount' ? 'carte_cadeau' : 'carte_cadeau_experience'
+          const offerData = {
+            id: newGiftCard.id,
+            title: newGiftCard.title,
+            description: newGiftCard.description,
+            category: category,
+            type: body.category === 'fixed-amount' ? 'gift' : 'gift-experience',
+            price: newGiftCard.amount,
+            duration: newGiftCard.linkedService?.durations?.[0]?.duration || 60,
+            is_active: true,
+            featured_home: true,
+            order_index: await offersCollection.countDocuments() + 1,
+            createdAt: new Date()
+          }
+          
+          await offersCollection.insertOne(offerData)
         }
-        
-        await offersCollection.insertOne(offerData)
         
         return handleCORS(NextResponse.json(newGiftCard))
       }
