@@ -962,40 +962,89 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* CARTES CADEAUX */}
-          <div>
-            <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-8 text-center">Cartes Cadeaux</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto">
-              {offers.filter(offer => offer.type === 'gift').map(offer => (
-                <Card key={offer.id} className="card-luxury card-aligned">
-                  <CardContent className="p-6 text-center card-body">
-                    <div className="mb-4">
-                      <Gift className="h-8 w-8 text-gold-prestige mx-auto mb-2" />
-                      <CardTitle className="text-lg heading-gold mb-2">{offer.name}</CardTitle>
-                      <CardDescription className="text-luxury text-sm">{offer.description}</CardDescription>
-                    </div>
-                    {offer.price && (
-                      <div className="text-2xl heading-gold mb-4">CHF {offer.price.toLocaleString()}</div>
-                    )}
-                    <ul className="space-y-1 text-luxury text-xs mb-6">
-                      {offer.benefits?.map((benefit, idx) => (
-                        <li key={idx} className="flex items-center">
-                          <div className="w-1.5 h-1.5 bg-gold-prestige rounded-full mr-2 flex-shrink-0"></div>
-                          {benefit}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="card-footer">
-                      <Button 
-                        className="btn w-full btn-spa-refined text-xs"
-                        onClick={() => openMembershipFlow(offer)}
-                      >
-                        Acheter
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+          {/* CARTES CADEAUX - SECTION AMÉLIORÉE */}
+          <div id="giftcards">
+            <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-4 text-center">Choisissez votre carte cadeau</h3>
+            
+            {/* MONTANTS FIXES */}
+            <div className="mb-8">
+              <h4 className="text-lg heading-gold mb-6 text-center">Montants Fixes</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mb-8">
+                {offers.filter(offer => offer.type === 'gift' && [100, 200, 500].includes(offer.price)).map(offer => (
+                  <Card key={offer.id} className="card-luxury card-aligned hover:scale-105 transition-transform">
+                    <CardContent className="p-6 text-center card-body">
+                      <div className="mb-4">
+                        <Gift className="h-10 w-10 text-gold-prestige mx-auto mb-3" />
+                        <CardTitle className="text-xl heading-gold mb-2">CHF {offer.price}</CardTitle>
+                        <CardDescription className="text-luxury text-sm">{offer.description}</CardDescription>
+                      </div>
+                      
+                      <ul className="space-y-2 text-luxury text-xs mb-6 text-left">
+                        {offer.benefits?.map((benefit, idx) => (
+                          <li key={idx} className="flex items-center">
+                            <Check className="h-3 w-3 text-emerald-400 mr-2 flex-shrink-0" />
+                            <span>{benefit}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      
+                      <div className="card-footer">
+                        <Button 
+                          className="btn w-full btn-spa-refined text-xs"
+                          onClick={() => openMembershipFlow(offer)}
+                        >
+                          Choisir CHF {offer.price}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            {/* CARTES EXPÉRIENCES */}
+            <div>
+              <h4 className="text-lg heading-gold mb-6 text-center">Cartes Expériences</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+                {offers.filter(offer => offer.type === 'gift-experience').map(offer => (
+                  <Card key={offer.id} className="card-luxury card-aligned hover:scale-105 transition-transform">
+                    <CardContent className="p-6 card-body">
+                      <div className="flex items-start gap-4">
+                        <Gift className="h-8 w-8 text-gold-prestige flex-shrink-0 mt-2" />
+                        <div className="flex-1">
+                          <CardTitle className="text-lg heading-gold mb-2">{offer.name}</CardTitle>
+                          <CardDescription className="text-luxury text-sm mb-4">{offer.description}</CardDescription>
+                          
+                          <div className="flex justify-between items-center mb-4">
+                            <div className="text-xl heading-gold font-bold">CHF {offer.price}</div>
+                            {offer.duration && (
+                              <div className="text-sm text-gold-prestige">{offer.duration} min</div>
+                            )}
+                          </div>
+                          
+                          <ul className="space-y-1 text-luxury text-xs mb-6">
+                            {offer.benefits?.map((benefit, idx) => (
+                              <li key={idx} className="flex items-center">
+                                <Check className="h-3 w-3 text-emerald-400 mr-2 flex-shrink-0" />
+                                <span>{benefit}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          
+                          <div className="card-footer">
+                            <Button 
+                              className="btn w-full btn-spa-refined-emerald text-xs"
+                              onClick={() => openMembershipFlow(offer)}
+                            >
+                              Offrir cette expérience
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             </div>
           </div>
         </div>
