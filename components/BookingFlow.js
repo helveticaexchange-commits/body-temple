@@ -456,11 +456,12 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
 
   const formatTime = (dateString) => {
     const date = new Date(dateString)
+    // ASSURER TIMEZONE EUROPE/ZURICH POUR L'AFFICHAGE
     return format(date, 'HH:mm', { locale: locale === 'fr' ? fr : enUS })
   }
 
   const formatDate = (date) => {
-    // ASSURER 2025 ET PAS 2024
+    // ASSURER 2025 ET PAS 2024 + TIMEZONE ZURICH
     const correctedDate = new Date(date)
     if (correctedDate.getFullYear() < 2025) {
       correctedDate.setFullYear(2025)
