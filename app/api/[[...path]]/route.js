@@ -421,64 +421,24 @@ async function handleRoute(request, { params }) {
 
     // ========== THÉRAPEUTES ==========
     if (route === '/therapists' && method === 'GET') {
-      const therapists = [
-        {
-          id: 'therapist-sarah',
-          name: 'Sarah Martinez',
-          firstName: 'Sarah',
-          lastName: 'Martinez',
-          bio: locale === 'fr' ? 'Experte en massages relaxants et techniques orientales depuis 8 ans' : 'Expert in relaxation massage and oriental techniques for 8 years',
-          specialties: ['massage-relaxation', 'massage-oriental', 'massage-balinais'],
-          rating: 4.9,
-          experience: '8 ans',
-          availabilities: [
-            { dayOfWeek: 1, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 2, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 3, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 4, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 5, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 6, startTime: '09:00', endTime: '17:00' }
-          ]
-        },
-        {
-          id: 'therapist-emma',
-          name: 'Emma Dubois',
-          firstName: 'Emma',
-          lastName: 'Dubois',
-          bio: locale === 'fr' ? 'Spécialiste des soins de beauté et massages thérapeutiques' : 'Specialist in beauty treatments and therapeutic massages',
-          specialties: ['soin-visage-anti-age', 'massage-sportif', 'gommage-corps'],
-          rating: 4.8,
-          experience: '6 ans',
-          availabilities: [
-            { dayOfWeek: 1, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 2, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 3, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 4, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 5, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 6, startTime: '09:00', endTime: '17:00' }
-          ]
-        },
-        {
-          id: 'therapist-aria',
-          name: 'Aria Chen',
-          firstName: 'Aria',
-          lastName: 'Chen',
-          bio: locale === 'fr' ? 'Maître en techniques asiatiques traditionnelles et massage thérapeutique' : 'Master in traditional Asian techniques and therapeutic massage',
-          specialties: ['massage-thai', 'massage-shiatsu', 'massage-sportif'],
-          rating: 5.0,
-          experience: '10 ans',
-          availabilities: [
-            { dayOfWeek: 1, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 2, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 3, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 4, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 5, startTime: '09:00', endTime: '19:00' },
-            { dayOfWeek: 6, startTime: '09:00', endTime: '17:00' }
-          ]
-        }
-      ]
+      const therapistsCollection = database.collection('therapists')
       
-      return handleCORS(NextResponse.json(therapists))
+      // For public booking: only show active therapists
+      const therapists = await therapistsCollection.find({ 
+        isActive: { $ne: false },
+        isVisible: { $ne: false }
+      }).sort({ firstName: 1 }).toArray()
+      
+      console.log('🧑‍⚕️ THÉRAPEUTES ACTIFS RÉCUPÉRÉS:', therapists.length)
+      
+      // Return with expertise-based filtering for booking integration
+      const therapistsWithExpertises = therapists.map(therapist => ({
+        ...therapist,
+        specialties: therapist.expertises || therapist.specialties || [],
+        availableForBooking: true
+      }))
+      
+      return handleCORS(NextResponse.json(therapistsWithExpertises))
     }
 
     // ========== DISPONIBILITÉS AVEC TIMEZONE EUROPE/ZURICH CORRIGÉE ==========
