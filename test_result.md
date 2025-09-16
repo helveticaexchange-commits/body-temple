@@ -545,8 +545,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Services Module Fixes - Button Alignment & CHF Pricing - COMPLETED"
-    - "Comprehensive Add-ons Module Implementation - COMPLETED"
+    - "Comprehensive Gift Cards Management Module Implementation - NEEDS TESTING"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
