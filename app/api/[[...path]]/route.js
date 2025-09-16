@@ -1527,38 +1527,110 @@ async function handleRoute(request, { params }) {
       }
     }
 
-    // ADMIN ADD-ONS - CRUD OPERATIONS
+    // ADMIN ADD-ONS - COMPREHENSIVE CRUD OPERATIONS
     if (route.startsWith('/admin/addons')) {
       const addonsCollection = database.collection('addons')
       
       if (method === 'GET') {
-        const addons = await addonsCollection.find({ isActive: true }).toArray()
+        // Get all add-ons (both active and inactive for admin)
+        const addons = await addonsCollection.find({}).sort({ createdAt: -1 }).toArray()
         return handleCORS(NextResponse.json(addons))
       }
       
       if (method === 'POST') {
         const body = await request.json()
+        
+        // Validate required fields
+        if (!body.name) {
+          return handleCORS(NextResponse.json(
+            { error: 'Add-on name is required' },
+            { status: 400 }
+          ))
+        }
+        
+        if (!body.duration || body.duration <= 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Duration must be greater than 0' },
+            { status: 400 }
+          ))
+        }
+        
+        if (!body.price || body.price <= 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Price must be greater than 0' },
+            { status: 400 }
+          ))
+        }
+        
+        // Create new add-on with comprehensive structure
         const newAddon = {
-          ...body,
-          id: 'addon-' + Date.now(),
+          id: 'addon-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          name: body.name.trim(),
+          description: body.description?.trim() || '',
+          duration: parseInt(body.duration),
+          price: parseInt(body.price),
+          image: body.image || '',
+          isActive: body.isActive !== undefined ? body.isActive : true,
+          isPopular: body.isPopular || false,
+          displayOrder: body.displayOrder || 0,
           createdAt: new Date(),
-          isActive: true
+          updatedAt: new Date()
         }
         
         await addonsCollection.insertOne(newAddon)
+        
+        console.log('✅ NEW ADD-ON CREATED:', newAddon.name, 'duration:', newAddon.duration, 'price:', newAddon.price)
+        
         return handleCORS(NextResponse.json(newAddon))
       }
       
       if (method === 'PUT') {
-        const addonId = route.split('/').pop()
+        const pathParts = route.split('/')
+        const addonId = pathParts[pathParts.length - 1]
         const body = await request.json()
         
-        await addonsCollection.updateOne(
+        // Remove MongoDB internal fields to prevent immutable field errors
+        const { _id, id, createdAt, ...cleanBody } = body
+        
+        const updateData = {
+          ...cleanBody,
+          updatedAt: new Date()
+        }
+        
+        const result = await addonsCollection.updateOne(
           { id: addonId },
-          { $set: { ...body, updatedAt: new Date() } }
+          { $set: updateData }
         )
         
-        return handleCORS(NextResponse.json({ success: true }))
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Add-on not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('✅ ADD-ON UPDATED:', addonId, 'name:', cleanBody.name)
+        
+        return handleCORS(NextResponse.json({ success: true, id: addonId }))
+      }
+      
+      if (method === 'DELETE') {
+        const pathParts = route.split('/')
+        const addonId = pathParts[pathParts.length - 1]
+        
+        // Hard delete as requested
+        const result = await addonsCollection.deleteOne({ id: addonId })
+        
+        if (result.deletedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Add-on not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('🗑️ ADD-ON DELETED:', addonId)
+        
+        return handleCORS(NextResponse.json({ success: true, deleted: true }))
       }
     }
 
