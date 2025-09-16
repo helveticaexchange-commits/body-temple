@@ -636,14 +636,25 @@ export default function GiftCardsModule() {
                       variant="outline"
                       onClick={() => handleGeneratePDF(giftCard)}
                       className="h-8 px-2"
+                      title="Download PDF"
                     >
                       <Download className="h-3 w-3" />
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => alert(`QR Code: ${giftCard.qrCode}`)}
+                      onClick={() => handleSendEmail(giftCard)}
                       className="h-8 px-2"
+                      title="Send by Email"
+                    >
+                      <Mail className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => alert(`QR Code URL: ${giftCard.qrCode}\n\nScan this QR code to validate the gift card.`)}
+                      className="h-8 px-2"
+                      title="Show QR Code"
                     >
                       <QrCode className="h-3 w-3" />
                     </Button>
