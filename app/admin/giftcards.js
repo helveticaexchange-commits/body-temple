@@ -719,7 +719,7 @@ export default function GiftCardsModule() {
                 : 'Get started by creating your first gift card'
               }
             </p>
-            {!searchTerm && selectedCategory === 'all' && selectedStatus === 'all' && (
+            {!searchTerm && selectedCategory === 'all' && selectedStatus === 'all' && typeFilter === 'all' && (
               <Button 
                 className="text-white" 
                 style={{ backgroundColor: '#046A38' }}
