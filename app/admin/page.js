@@ -741,6 +741,11 @@ export default function AdminPanel() {
             <TherapistsModule />
           )}
 
+          {/* Add-ons Section - Comprehensive Module */}
+          {activeSection === 'addons' && (
+            <AddonsModule />
+          )}
+
           {/* Configuration Section */}
           {activeSection === 'configuration' && (
             <div className="space-y-6">
