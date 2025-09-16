@@ -437,7 +437,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "User-Reported Issues Validation - COMPLETED"
+    - "UX Refinements Backend Support - COMPLETED"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
