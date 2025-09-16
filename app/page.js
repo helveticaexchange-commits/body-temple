@@ -603,6 +603,7 @@ export default function HomePage() {
             {/* Navigation for medium screens */}
             <div className="hidden lg:flex xl:hidden items-center space-x-4">
               <a href="#treatments" className="nav-link text-sm">Soins</a>
+              <a href="#express" className="nav-link text-sm">Express</a>
               <a href="#rituals" className="nav-link text-sm">Rituels</a>
               <a href="#offers" className="nav-link text-sm">Offres</a>
               <a href="#giftcards" className="nav-link text-sm">Cadeaux</a>
