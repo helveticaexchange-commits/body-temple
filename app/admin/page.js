@@ -797,59 +797,9 @@ export default function AdminPanel() {
             </div>
           )}
 
-          {/* Other sections will be implemented similarly with proper luxury theme */}
+          {/* Therapists Section - Comprehensive Module */}
           {activeSection === 'therapists' && (
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-gray-900">Therapists Management</h3>
-                <Button 
-                  className="text-white" 
-                  style={{ backgroundColor: '#046A38' }}
-                  onClick={() => setEditingTherapist({})}
-                >
-                  <UserPlus className="h-4 w-4 mr-2" />
-                  Add New Therapist
-                </Button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {therapists.map(therapist => (
-                  <Card key={therapist.id} className="hover:shadow-lg transition-shadow">
-                    <CardContent className="p-6">
-                      <div className="flex items-center space-x-4 mb-4">
-                        <div className="w-12 h-12 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: therapist.colorLabel || '#046A38' }}>
-                          {therapist.firstName?.[0]}{therapist.lastName?.[0]}
-                        </div>
-                        <div>
-                          <h4 className="font-semibold">{therapist.firstName} {therapist.lastName}</h4>
-                          <p className="text-sm text-gray-600">{therapist.email}</p>
-                        </div>
-                      </div>
-                      <p className="text-sm text-gray-600 mb-4">{therapist.bio}</p>
-                      <div className="flex justify-between items-center">
-                        <div className="flex space-x-1">
-                          {therapist.specialties?.slice(0, 3).map((specialty, idx) => (
-                            <Badge key={idx} variant="secondary" className="text-xs">
-                              {specialty}
-                            </Badge>
-                          ))}
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setTherapistForm({...therapist})
-                            setEditingTherapist(therapist)
-                          }}
-                        >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
+            <TherapistsModule />
           )}
 
           {/* Configuration Section */}
