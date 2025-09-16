@@ -56,7 +56,7 @@ def test_dynamic_expertise_loading():
             
             found_expertises = total_mappable_services
                     
-            print(f"✅ Dynamic expertise mapping: {found_expertises}/{len(expected_expertises)} expertises mappable from services")
+            print(f"✅ Dynamic expertise mapping: {found_expertises} total services mappable as expertises")
             
             if found_expertises >= 5:
                 print("✅ DYNAMIC EXPERTISE LOADING: WORKING - Services API provides sufficient expertise options")
