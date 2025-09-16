@@ -395,7 +395,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Custom Luxury Visual Assets"
+    - "Critical Corrections Testing - Offers/Subscriptions/Gift Cards - COMPLETED"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
