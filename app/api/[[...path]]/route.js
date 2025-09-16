@@ -1840,19 +1840,170 @@ async function handleRoute(request, { params }) {
           ))
         }
         
-        // For now, return a placeholder response
-        // In production, you would generate an actual PDF using libraries like puppeteer or jsPDF
-        return handleCORS(NextResponse.json({
-          message: 'PDF generation endpoint - implement with puppeteer or jsPDF',
-          giftCard: {
-            id: giftCard.id,
-            title: giftCard.title,
-            giftCode: giftCard.giftCode,
-            amount: giftCard.amount,
-            holderName: giftCard.holderName,
-            expiryDate: giftCard.expiryDate
+        try {
+          // Import jsPDF and QRCode dynamically for server-side usage
+          const { jsPDF } = await import('jspdf')
+          const QRCode = await import('qrcode')
+          
+          // Create new PDF document (A4 size)
+          const doc = new jsPDF()
+          
+          // Set up luxury spa styling
+          const primaryColor = '#046A38' // Emerald
+          const goldColor = '#D4AF37' // Gold
+          const darkColor = '#111111' // Dark
+          
+          // Background and border
+          doc.setFillColor(245, 245, 225) // Ivory background
+          doc.rect(0, 0, 210, 297, 'F') // Full page background
+          
+          // Header section with emerald background
+          doc.setFillColor(4, 106, 56) // Emerald
+          doc.rect(0, 0, 210, 40, 'F')
+          
+          // Logo/Title area
+          doc.setTextColor(255, 255, 255) // White text
+          doc.setFontSize(24)
+          doc.setFont('helvetica', 'bold')
+          doc.text('BODY TEMPLE', 20, 20)
+          
+          doc.setFontSize(12)
+          doc.setFont('helvetica', 'normal')
+          doc.text('Massage & Spa', 20, 28)
+          doc.text('Carte Cadeau / Gift Card', 20, 35)
+          
+          // Gift card title
+          doc.setTextColor(17, 17, 17) // Dark text
+          doc.setFontSize(20)
+          doc.setFont('helvetica', 'bold')
+          doc.text(giftCard.title, 20, 60)
+          
+          // Card details section
+          doc.setFontSize(12)
+          doc.setFont('helvetica', 'normal')
+          
+          let yPos = 80
+          
+          // Gift card type and amount
+          if (giftCard.category === 'fixed-amount') {
+            doc.setFontSize(16)
+            doc.setFont('helvetica', 'bold')
+            doc.setTextColor(4, 106, 56) // Emerald
+            doc.text(`Valeur: CHF ${giftCard.amount}`, 20, yPos)
+            yPos += 15
+          } else {
+            doc.setFontSize(14)
+            doc.setFont('helvetica', 'bold')
+            doc.setTextColor(4, 106, 56) // Emerald
+            doc.text(`Expérience: ${giftCard.linkedService?.name || 'Service'}`, 20, yPos)
+            yPos += 10
+            doc.setFontSize(12)
+            doc.setFont('helvetica', 'normal')
+            doc.setTextColor(17, 17, 17)
+            if (giftCard.linkedService?.durations?.[0]) {
+              doc.text(`Durée: ${giftCard.linkedService.durations[0].duration} minutes`, 20, yPos)
+              yPos += 8
+            }
+            yPos += 5
           }
-        }))
+          
+          // Reset to normal styling
+          doc.setTextColor(17, 17, 17)
+          doc.setFontSize(12)
+          doc.setFont('helvetica', 'normal')
+          
+          // Holder information
+          if (giftCard.holderName) {
+            doc.text(`Destinataire: ${giftCard.holderName}`, 20, yPos)
+            yPos += 10
+          }
+          
+          // Gift code (prominent)
+          doc.setFillColor(212, 175, 55) // Gold background
+          doc.rect(15, yPos - 5, 180, 20, 'F')
+          doc.setFontSize(16)
+          doc.setFont('helvetica', 'bold')
+          doc.setTextColor(17, 17, 17)
+          doc.text(`Code: ${giftCard.giftCode}`, 20, yPos + 8)
+          yPos += 30
+          
+          // Sessions info (for experience cards)
+          if (giftCard.category === 'experience') {
+            doc.setFontSize(12)
+            doc.setFont('helvetica', 'normal')
+            doc.text(`Séances: ${giftCard.remainingSessions}/${giftCard.totalSessions} restantes`, 20, yPos)
+            yPos += 10
+          }
+          
+          // Expiry date
+          if (giftCard.expiryDate) {
+            const expiryDate = new Date(giftCard.expiryDate)
+            doc.text(`Valable jusqu'au: ${expiryDate.toLocaleDateString('fr-FR')}`, 20, yPos)
+            yPos += 15
+          }
+          
+          // Status
+          doc.setFontSize(10)
+          doc.setFont('helvetica', 'italic')
+          const statusText = giftCard.status === 'active' ? 'ACTIF' : 
+                           giftCard.status === 'used' ? 'UTILISÉ' : 
+                           giftCard.status === 'expired' ? 'EXPIRÉ' : 'INACTIF'
+          doc.text(`Statut: ${statusText}`, 20, yPos)
+          yPos += 15
+          
+          // Personal message
+          if (giftCard.personalMessage) {
+            doc.setFontSize(11)
+            doc.setFont('helvetica', 'italic')
+            doc.text('Message personnel:', 20, yPos)
+            yPos += 8
+            // Split long messages into multiple lines
+            const splitMessage = doc.splitTextToSize(giftCard.personalMessage, 170)
+            doc.text(splitMessage, 20, yPos)
+            yPos += splitMessage.length * 6 + 10
+          }
+          
+          // Generate QR Code
+          const qrCodeDataURL = await QRCode.toDataURL(giftCard.qrCode || `https://spa.bodytemple.com/validate/${giftCard.giftCode}`)
+          
+          // Add QR code to PDF (right side)
+          doc.addImage(qrCodeDataURL, 'PNG', 150, 80, 40, 40)
+          doc.setFontSize(10)
+          doc.text('Scannez pour valider', 155, 125)
+          
+          // Footer
+          doc.setFillColor(4, 106, 56) // Emerald
+          doc.rect(0, 250, 210, 47, 'F')
+          
+          doc.setTextColor(255, 255, 255)
+          doc.setFontSize(10)
+          doc.setFont('helvetica', 'normal')
+          doc.text('BODY TEMPLE MASSAGE & SPA', 20, 265)
+          doc.text('Chemin Louis-Hébert 2, 1213 Petit-Lancy, 4ème étage', 20, 275)
+          doc.text('Tél: +41 XX XXX XX XX | info@bodytemple.com', 20, 285)
+          
+          // Generate PDF buffer
+          const pdfBuffer = doc.output('arraybuffer')
+          
+          // Return PDF as response
+          return new NextResponse(pdfBuffer, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/pdf',
+              'Content-Disposition': `attachment; filename="gift-card-${giftCard.giftCode}.pdf"`,
+              'Access-Control-Allow-Origin': '*',
+              'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+              'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+            }
+          })
+          
+        } catch (error) {
+          console.error('PDF generation error:', error)
+          return handleCORS(NextResponse.json(
+            { error: 'Failed to generate PDF', details: error.message },
+            { status: 500 }
+          ))
+        }
       }
     }
 
