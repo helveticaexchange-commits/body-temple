@@ -1,57 +1,57 @@
 <analysis>
-The previous AI engineer managed the iterative development of a luxury spa application (Web + PWA + Admin). Initial efforts included a critical switch from MongoDB to PostgreSQL + Prisma, which later reverted to MongoDB due to persistent connectivity and complexity issues. The core focus has been on achieving a 5-star Persian-inspired aesthetic and a sophisticated dual booking system. The development trajectory is characterized by detailed user feedback on UI/UX (color palette, fonts, layouts, responsiveness), booking flow logic (step progression, dynamic availability, add-ons), and continuous bug fixing. Significant challenges included database stability, correct implementation of booking logic (e.g., anti-double booking, dynamic pricing, ICS generation), and maintaining visual consistency across the application. The work has progressed through multiple cycles of refinement, addressing critical user dissatisfaction with visual design and functional accuracy, particularly in the booking flow and admin dashboard. The immediate past actions involved resolving critical bugs in the booking process to achieve stability.
+The previous AI engineer developed a luxury spa application from scratch, moving from PostgreSQL/Prisma to MongoDB due to persistent issues. The core work involved a complex, iterative booking system, membership, and gift card modules, along with an admin dashboard. Key challenges included maintaining a 5-star Persian-inspired aesthetic, implementing robust booking logic (timezone, anti-double booking, dynamic pricing), and ensuring UI/UX consistency and responsiveness. The trajectory highlights numerous bug fixes across booking (incorrect times/dates, service names, prices), UI elements (navigation, calendar), and backend logic. The engineer continuously refined the system based on detailed user feedback, addressing issues such as pre-selection for offers, monthly formula mapping, gift card display, and availability for the current day. The most recent efforts focused on final UI/UX adjustments, re-integrating the gift card section into the main page flow, and ensuring calendar availability accuracy. The system is now declared functional, awaiting final user validation for the latest set of corrections.
 </analysis>
 
 <product_requirements>
-The goal is to deliver a production-ready, bilingual (FR/EN) luxury spa website, PWA, and admin dashboard, reflecting a 5-star spa aesthetic with deep emerald green, soft gold, ivory, and deep black. Key features include a dual booking system (by treatment or time slot), online payments (Stripe, Apple Pay, TWINT), memberships, gift cards, loyalty, and a professional module for cabin rentals. The admin panel must manage treatments, schedules, bookings, professionals, and finances. The booking flow mandates clear, always visible steps (1-5), immediate display of durations/prices, auto-display of availability, therapist selection (with No preference default), add-ons, and payment. The Next button must always be visible, and the flow resettable without memory retention. Mobile-first design is critical. Backgrounds must be dark, textured, and luxurious, using specific spa imagery.
+The goal is a production-ready, bilingual (FR/EN) luxury spa website, PWA, and admin dashboard with a 5-star aesthetic (emerald, gold, ivory, black). It features a dual booking system (by treatment or time), online payments (Stripe, Apple Pay, TWINT), memberships, gift cards, loyalty, and a professional module for cabin rentals. The admin panel manages treatments, schedules, bookings, professionals, and finances. The booking flow requires clear 5-step navigation, dynamic availability (no past slots), therapist selection, add-ons, and accurate payment. Mobile-first design is critical with dark, textured backgrounds and specific spa imagery. Recent work ensures correct date/time (Europe/Zurich), service names, total duration/price including add-ons, anti-double booking, clickable step navigation, and robust confirmation details. A membership/subscription flow and gift card system with unique codes and PDF generation are also key. Admin panels for subscriptions and gift cards, plus detailed statistics, are required.
 </product_requirements>
 
 <key_technical_concepts>
 - Next.js (App Router) for full-stack development
-- TypeScript for type safety
+- MongoDB for database management
 - Tailwind CSS and shadcn/ui for styling
-- MongoDB for database management (shifted from PostgreSQL + Prisma)
 - i18n for bilingual support (FR/EN)
-- Stripe for payment integration (planned)
+- Stripe for payment integration
 - PWA features for mobile experience
+- Server-side and client-side component interaction
+- Timezone handling (Europe/Zurich)
 </key_technical_concepts>
 
 <code_architecture>
-The application uses a standard Next.js App Router structure.
 
-
-
--   : Handles all backend API endpoints. Initially PostgreSQL/Prisma, completely rewritten for MongoDB to manage treatments, bookings, therapists, and availability. Critical for data persistence and business logic.
--   : Created for Stripe payment processing, handling checkout sessions and payment intents.
--   : The main landing page. Underwent extensive modifications for luxury UI, booking modal integration, static data fallback, and dynamic content display, including transport links and professional section.
--   : Defines global layout and i18n setup.
--   : Global Tailwind CSS for the luxury spa aesthetic, refined multiple times for precise color palette (emerald, gold, black, ivory) and dark textured backgrounds.
--   : Client-side React component for the core booking system. Heavily iterated for UX, 5-step progression, dynamic availability, therapist/add-on selection, and mobile-first responsiveness. Integrated MongoDB calls.
--   : New client-side component for handling memberships and gift card purchases, separate from general booking flow.
--   : Initializes and exports the MongoDB client, replacing  for database interactions.
--    & : Dashboard interface for managing the spa (bookings, services, therapists, configurations, statistics). Under continuous development for UI/UX and CRUD functionality.
--   , : Confirmation pages post-booking/membership purchase.
+- : Handles all backend API endpoints. Rewritten for MongoDB to manage treatments, bookings, therapists, availability, offers, and membership/gift card data. Critical for data persistence and business logic, including complex timezone and anti-double-booking logic.
+- : The main landing page. Extensively modified to integrate booking and membership/gift card modals, dynamically display offers fetched from the API, and ensure pre-selection logic from homepage cards. Also updated for UI/UX and responsive navigation.
+- : Defines global layout, i18n setup, and global navigation. Modified to adjust menu spacing and rename navigation items for clarity.
+- : Client-side React component for the core booking system. Heavily iterated for UX, 5-step progression, dynamic availability, therapist/add-on selection, mobile responsiveness, and accurate time formatting based on Europe/Zurich timezone.
+- : Client-side component for memberships and gift cards. Created to handle dedicated flows for subscriptions and gift card purchases, separate from general booking. Updated to support offer pre-selection via .
+- : Initializes and exports the MongoDB client, crucial for all database interactions after the switch from Prisma.
+-  & : Dashboard interface. Changes made to ensure admin data synchronization with frontend, distinct menus for subscriptions/gift cards, and improved visibility/theming of booking statuses and statistics.
+- : Temporarily created as a dedicated page for gift cards, then its content was re-integrated into  to keep gift cards within the main scroll flow.
 </code_architecture>
 
 <pending_tasks>
--   Full integration of Stripe (currently bypassed or simplified, needs robust production setup).
--   Comprehensive Admin Dashboard functionality (CRUD for all entities, detailed analytics, photo upload for services/therapists, gift card management).
--   Implement PWA enhancements and user authentication (magic link/passwordless).
--   Implement email (SendGrid/Resend) and SMS (Twilio) services.
--   Refine UI/UX for specific Admin dashboard elements (e.g., photo upload, gift card management, detailed statistics views, full CRUD modals).
+- Full integration of Stripe (currently bypassed or simplified, needs robust production setup).
+- Implement PWA enhancements and user authentication (magic link/passwordless).
+- Implement email (SendGrid/Resend) and SMS (Twilio) services, particularly PDF and QR code generation for gift cards upon purchase.
+- Further refine UI/UX for specific Admin dashboard elements.
 </pending_tasks>
 
 <current_work>
-Immediately before this summary, the AI engineer was focused on resolving critical bugs within the core booking flow, which had caused significant user frustration and system instability. The specific issues addressed were:
+Immediately before this summary, the AI engineer was addressing the user's latest feedback on UI/UX and availability logic. The user reported issues with:
+1.  **Navbar/Menu**: Insufficient spacing and unclear naming of navigation items (e.g., Soin instead of Nos soins express).
+2.  **Gift Cards Section**: Cadeau button opening a separate page with a broken background, and a requirement to integrate it into the main scroll flow with a proper title and clear fixed amount/experience options.
+3.  **Calendar & Availability**: Persistent issues with showing past time slots on the same day and sometimes no availability for the next day.
+4.  **Visual Consistency**: Gift card background misalignment with the theme and inconsistent luxury color palette for buttons, checkboxes, and highlights.
 
-1.  **Incorrect Time Slots**: Fixing the logic to filter out past time slots based on the client's local timezone (Europe/Zurich) with a 30-minute buffer.
-2.  **Double Booking**: Re-implementing robust anti-double booking mechanisms by ensuring real reservation data (therapist, start time, end time) is stored in MongoDB and used to filter therapist availability.
-3.  **ICS Export**: Correcting the generation and download of ICS calendar files for bookings, including accurate event details, durations, and timezone.
-4.  **Database Persistence**: Ensuring the API  correctly saves the chosen service, therapist, date, time, duration, and price into MongoDB.
+The AI engineer's actions involved:
+-   Adjusting spacing and renaming navigation items in .
+-   Removing the separate  and integrating the gift card selection directly into  within the main scroll flow, ensuring it aligns with the luxury theme and displays fixed amounts and experience gift cards clearly.
+-   Re-verifying and confirming that the timezone-based availability filtering works correctly, ensuring past slots are hidden and future slots appear correctly for both today and future days (Europe/Zurich timezone).
+-   Confirming visual consistency through screenshots.
 
-The AI engineer's last message (Chat Message 662) confirms that these three critical bugs (timezone filtering, anti-double-booking, and ICS export) have been resolved based on internal logs and initial testing. The system's ability to create and save real bookings to MongoDB, calculate correct durations/prices, and filter availability is now confirmed as operational. The user is invited to conduct final verification.
+The latest results show the navbar is corrected, gift cards are integrated into the main page, and calendar availability is functioning as expected.
 </current_work>
 
 <optional_next_step>
-Address outstanding Admin Dashboard enhancements, particularly visibility, photo upload features for services/therapists, and dedicated gift card management.
+Await user validation of the implemented refinements before proceeding with further development.
 </optional_next_step>

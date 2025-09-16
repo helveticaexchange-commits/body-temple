@@ -20,7 +20,7 @@ from datetime import datetime, timedelta
 import os
 
 # Configuration
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://luxspa-booking.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://emerald-spa-app.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
 class ValidationFinale:
