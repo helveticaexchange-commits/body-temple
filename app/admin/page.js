@@ -761,16 +761,7 @@ export default function AdminPanel() {
 
           {/* Gift Cards Section - Comprehensive Module */}
           {activeSection === 'giftcards' && (
-            <div className="p-6">
-              <h1 className="text-3xl font-bold mb-4">Gift Cards Management</h1>
-              <p className="text-lg mb-6">Testing Gift Cards navigation...</p>
-              <div className="bg-green-100 p-4 rounded-lg">
-                <p>✅ Gift Cards section is working! Current active section: {activeSection}</p>
-              </div>
-              <div className="mt-6">
-                <GiftCardsModule />
-              </div>
-            </div>
+            <GiftCardsModule />
           )}
 
           {/* Configuration Section */}
