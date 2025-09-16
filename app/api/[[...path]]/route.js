@@ -1352,8 +1352,11 @@ async function handleRoute(request, { params }) {
           body.specialties = body.expertises
         }
         
+        // Remove MongoDB internal fields to prevent immutable field errors
+        const { _id, id, createdAt, ...cleanBody } = body
+        
         const updateData = {
-          ...body,
+          ...cleanBody,
           updatedAt: new Date()
         }
         
@@ -1369,7 +1372,7 @@ async function handleRoute(request, { params }) {
           ))
         }
         
-        console.log('✅ THERAPIST UPDATED:', therapistId, 'with expertises:', body.expertises)
+        console.log('✅ THERAPIST UPDATED:', therapistId, 'with expertises:', cleanBody.expertises)
         
         return handleCORS(NextResponse.json({ success: true, id: therapistId }))
       }
