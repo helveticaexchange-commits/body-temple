@@ -50,8 +50,9 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
       
       // Présélection
       const handlePreselectTreatment = (event) => {
-        const { treatment, skipToStep2 } = event.detail
+        const { treatment, skipToStep2, isGiftCard } = event.detail
         setSelectedTreatment(treatment)
+        setIsPreselected(true)
         
         if (skipToStep2 && treatment.durations.length === 1) {
           setSelectedDuration(treatment.durations[0])
