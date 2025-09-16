@@ -548,9 +548,21 @@ async function handleRoute(request, { params }) {
           
           // FILTRAGE CRITIQUE: Si c'est aujourd'hui, ne montrer que les créneaux futurs
           if (isToday) {
-            const slotZurichTime = new Date(slotStart.toLocaleString("en-US", {timeZone: "Europe/Zurich"}))
-            if (slotZurichTime <= bufferTime) {
-              console.log('SLOT PASSÉ IGNORÉ:', slotStart.toISOString(), 'vs buffer:', bufferTime.toISOString())
+            // CORRECTION CRITIQUE: Utiliser l'heure Zurich correcte
+            const slotZurichHour = hour
+            const slotZurichMinute = minute
+            const currentZurichHour = zurichTime.getHours()
+            const currentZurichMinute = zurichTime.getMinutes()
+            
+            // Calculer les minutes totales pour comparaison
+            const slotTotalMinutes = slotZurichHour * 60 + slotZurichMinute
+            const currentTotalMinutes = currentZurichHour * 60 + currentZurichMinute + 30 // buffer 30min
+            
+            if (slotTotalMinutes <= currentTotalMinutes) {
+              console.log('SLOT PASSÉ IGNORÉ (ZURICH):', 
+                `${slotZurichHour}:${slotZurichMinute.toString().padStart(2, '0')}`, 
+                'vs actuel:', 
+                `${currentZurichHour}:${currentZurichMinute.toString().padStart(2, '0')}`)
               continue
             }
           }
