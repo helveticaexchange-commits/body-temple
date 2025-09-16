@@ -223,14 +223,21 @@ class AddonsServicesAPITester:
         
         response, error = self.make_request('POST', '/admin/addons', invalid_data_1)
         
-        if response and response.status_code == 400:
-            self.log_test(
-                "Add-on Name Validation", 
-                True, 
-                "Correctly rejected add-on without name (400 error)"
-            )
+        if not error and response and response.status_code == 400:
+            try:
+                error_response = response.json()
+                if 'error' in error_response and 'name' in error_response['error'].lower():
+                    self.log_test(
+                        "Add-on Name Validation", 
+                        True, 
+                        f"Correctly rejected add-on without name: {error_response['error']}"
+                    )
+                else:
+                    self.log_test("Add-on Name Validation", False, f"Unexpected error: {error_response}")
+            except:
+                self.log_test("Add-on Name Validation", False, "Invalid error response")
         else:
-            self.log_test("Add-on Name Validation", False, "Should reject missing name")
+            self.log_test("Add-on Name Validation", False, f"Should reject missing name - got status: {response.status_code if response else 'No response'}")
         
         # Test invalid duration
         invalid_data_2 = {
@@ -241,14 +248,21 @@ class AddonsServicesAPITester:
         
         response, error = self.make_request('POST', '/admin/addons', invalid_data_2)
         
-        if response and response.status_code == 400:
-            self.log_test(
-                "Add-on Duration Validation", 
-                True, 
-                "Correctly rejected add-on with invalid duration (400 error)"
-            )
+        if not error and response and response.status_code == 400:
+            try:
+                error_response = response.json()
+                if 'error' in error_response and 'duration' in error_response['error'].lower():
+                    self.log_test(
+                        "Add-on Duration Validation", 
+                        True, 
+                        f"Correctly rejected add-on with invalid duration: {error_response['error']}"
+                    )
+                else:
+                    self.log_test("Add-on Duration Validation", False, f"Unexpected error: {error_response}")
+            except:
+                self.log_test("Add-on Duration Validation", False, "Invalid error response")
         else:
-            self.log_test("Add-on Duration Validation", False, "Should reject invalid duration")
+            self.log_test("Add-on Duration Validation", False, f"Should reject invalid duration - got status: {response.status_code if response else 'No response'}")
         
         # Test invalid price
         invalid_data_3 = {
@@ -259,14 +273,21 @@ class AddonsServicesAPITester:
         
         response, error = self.make_request('POST', '/admin/addons', invalid_data_3)
         
-        if response and response.status_code == 400:
-            self.log_test(
-                "Add-on Price Validation", 
-                True, 
-                "Correctly rejected add-on with invalid price (400 error)"
-            )
+        if not error and response and response.status_code == 400:
+            try:
+                error_response = response.json()
+                if 'error' in error_response and 'price' in error_response['error'].lower():
+                    self.log_test(
+                        "Add-on Price Validation", 
+                        True, 
+                        f"Correctly rejected add-on with invalid price: {error_response['error']}"
+                    )
+                else:
+                    self.log_test("Add-on Price Validation", False, f"Unexpected error: {error_response}")
+            except:
+                self.log_test("Add-on Price Validation", False, "Invalid error response")
         else:
-            self.log_test("Add-on Price Validation", False, "Should reject invalid price")
+            self.log_test("Add-on Price Validation", False, f"Should reject invalid price - got status: {response.status_code if response else 'No response'}")
 
     def test_admin_addons_update(self):
         """Test Admin Add-ons PUT (Update) endpoint"""
