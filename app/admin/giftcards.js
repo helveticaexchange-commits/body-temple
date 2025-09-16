@@ -505,8 +505,8 @@ export default function GiftCardsModule() {
             />
           </div>
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="Filter by category" />
+            <SelectTrigger className="w-32">
+              <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Categories</SelectItem>
@@ -526,6 +526,16 @@ export default function GiftCardsModule() {
               <SelectItem value="active">Active</SelectItem>
               <SelectItem value="used">Used</SelectItem>
               <SelectItem value="expired">Expired</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="w-32">
+              <SelectValue placeholder="Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="gift">Gift Cards</SelectItem>
+              <SelectItem value="gift-experience">Experience Cards</SelectItem>
             </SelectContent>
           </Select>
         </div>
