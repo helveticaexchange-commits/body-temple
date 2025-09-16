@@ -61,6 +61,9 @@ export default function AdminPanel() {
   const [loading, setLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   
+  // Debug current section
+  console.log('🏠 Current activeSection:', activeSection)
+  
   // Data states
   const [dashboardStats, setDashboardStats] = useState({})
   const [bookings, setBookings] = useState([])
