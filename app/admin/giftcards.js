@@ -335,10 +335,46 @@ export default function GiftCardsModule() {
         document.body.appendChild(a)
         a.click()
         window.URL.revokeObjectURL(url)
+        alert('PDF downloaded successfully!')
+      } else {
+        alert('Error generating PDF. Please try again.')
       }
     } catch (error) {
       console.error('Error generating PDF:', error)
       alert('Error generating PDF. Please try again.')
+    }
+  }
+
+  const handleSendEmail = async (giftCard) => {
+    const recipientEmail = prompt('Enter recipient email address:')
+    if (!recipientEmail) return
+    
+    const recipientName = prompt('Enter recipient name (optional):') || ''
+    const senderName = prompt('Enter sender name (optional):') || ''
+    const customMessage = prompt('Enter custom message (optional):') || ''
+    
+    try {
+      const response = await fetch(`/api/giftcards/${giftCard.id}/email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recipientEmail,
+          recipientName,
+          senderName,
+          customMessage
+        })
+      })
+      
+      if (response.ok) {
+        const result = await response.json()
+        alert(`Email functionality ready! ${result.message}`)
+      } else {
+        const error = await response.json()
+        alert(`Error sending email: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error sending email:', error)
+      alert('Error sending email. Please try again.')
     }
   }
 
