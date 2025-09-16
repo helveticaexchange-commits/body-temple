@@ -98,15 +98,20 @@ export default function GiftCardsModule() {
   }, [])
 
   const loadGiftCards = async () => {
+    console.log('🎁 Loading gift cards...')
     setLoading(true)
     try {
       const response = await fetch('/api/admin/giftcards')
+      console.log('🎁 Gift cards response:', response.status)
       if (response.ok) {
         const data = await response.json()
+        console.log('🎁 Gift cards loaded:', data.length, 'cards')
         setGiftCards(data)
+      } else {
+        console.error('🎁 Failed to load gift cards:', response.status, response.statusText)
       }
     } catch (error) {
-      console.error('Error loading gift cards:', error)
+      console.error('🎁 Error loading gift cards:', error)
     } finally {
       setLoading(false)
     }
