@@ -91,6 +91,7 @@ export default function BookingFlow({ isOpen, onClose, initialType = 'treatment'
   const resetFlow = () => {
     setCurrentStep(1)
     setSelectedTreatment(null)
+    setIsPreselected(false)
     setSelectedDuration(null)
     setSelectedDate(null)
     setSelectedSlot(null)
