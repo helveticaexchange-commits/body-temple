@@ -1083,6 +1083,310 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(stats))
     }
 
+    // ========== ADMIN PANEL ENDPOINTS ==========
+    
+    // ADMIN BOOKINGS - GET ALL BOOKINGS FOR DASHBOARD
+    if (route === '/admin/bookings' && method === 'GET') {
+      const bookingsCollection = database.collection('bookings')
+      const bookings = await bookingsCollection.find({})
+        .sort({ createdAt: -1 })
+        .toArray()
+      
+      return handleCORS(NextResponse.json(bookings))
+    }
+
+    // ADMIN TREATMENTS - CRUD OPERATIONS
+    if (route.startsWith('/admin/treatments')) {
+      const treatmentsCollection = database.collection('treatments')
+      
+      if (method === 'GET') {
+        const treatments = await treatmentsCollection.find({ isActive: true }).toArray()
+        return handleCORS(NextResponse.json(treatments))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const newTreatment = {
+          ...body,
+          id: 'treatment-' + Date.now(),
+          createdAt: new Date(),
+          isActive: true
+        }
+        
+        await treatmentsCollection.insertOne(newTreatment)
+        return handleCORS(NextResponse.json(newTreatment))
+      }
+      
+      // Update treatment by ID
+      if (method === 'PUT') {
+        const treatmentId = route.split('/').pop()
+        const body = await request.json()
+        
+        await treatmentsCollection.updateOne(
+          { id: treatmentId },
+          { $set: { ...body, updatedAt: new Date() } }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+      
+      // Delete treatment by ID
+      if (method === 'DELETE') {
+        const treatmentId = route.split('/').pop()
+        
+        await treatmentsCollection.updateOne(
+          { id: treatmentId },
+          { $set: { isActive: false, deletedAt: new Date() } }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // ADMIN SUBSCRIPTIONS - CRUD OPERATIONS
+    if (route.startsWith('/admin/subscriptions')) {
+      const subscriptionsCollection = database.collection('subscriptions')
+      
+      if (method === 'GET') {
+        const subscriptions = await subscriptionsCollection.find({ isActive: true }).toArray()
+        return handleCORS(NextResponse.json(subscriptions))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const newSubscription = {
+          ...body,
+          id: 'subscription-' + Date.now(),
+          createdAt: new Date(),
+          isActive: true
+        }
+        
+        await subscriptionsCollection.insertOne(newSubscription)
+        
+        // Also add to offers collection for frontend display
+        const offersCollection = database.collection('offers')
+        const offerData = {
+          id: newSubscription.id,
+          title: newSubscription.title,
+          description: newSubscription.description,
+          category: 'formule_mensuelle',
+          type: 'monthly',
+          price: newSubscription.price,
+          originalPrice: newSubscription.originalPrice,
+          savings: newSubscription.originalPrice - newSubscription.price,
+          sessions: newSubscription.sessions,
+          validityMonths: newSubscription.validityMonths,
+          is_active: true,
+          featured_home: true,
+          order_index: await offersCollection.countDocuments() + 1
+        }
+        
+        await offersCollection.insertOne(offerData)
+        
+        return handleCORS(NextResponse.json(newSubscription))
+      }
+      
+      if (method === 'PUT') {
+        const subscriptionId = route.split('/').pop()
+        const body = await request.json()
+        
+        await subscriptionsCollection.updateOne(
+          { id: subscriptionId },
+          { $set: { ...body, updatedAt: new Date() } }
+        )
+        
+        // Update in offers collection too
+        const offersCollection = database.collection('offers')
+        await offersCollection.updateOne(
+          { id: subscriptionId },
+          { 
+            $set: { 
+              title: body.title,
+              description: body.description,
+              price: body.price,
+              originalPrice: body.originalPrice,
+              savings: body.originalPrice - body.price,
+              sessions: body.sessions,
+              validityMonths: body.validityMonths,
+              updatedAt: new Date()
+            } 
+          }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // ADMIN GIFT CARDS - CRUD OPERATIONS
+    if (route.startsWith('/admin/giftcards')) {
+      const giftCardsCollection = database.collection('giftcards')
+      
+      if (method === 'GET') {
+        const giftCards = await giftCardsCollection.find({ isActive: true }).toArray()
+        return handleCORS(NextResponse.json(giftCards))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const newGiftCard = {
+          ...body,
+          id: 'giftcard-' + Date.now(),
+          createdAt: new Date(),
+          isActive: true
+        }
+        
+        await giftCardsCollection.insertOne(newGiftCard)
+        
+        // Also add to offers collection for frontend display
+        const offersCollection = database.collection('offers')
+        const category = body.type === 'fixed' ? 'carte_cadeau' : 'carte_cadeau_experience'
+        const offerData = {
+          id: newGiftCard.id,
+          title: newGiftCard.title,
+          description: newGiftCard.description,
+          category: category,
+          type: body.type === 'fixed' ? 'gift' : 'gift-experience',
+          price: newGiftCard.price,
+          duration: newGiftCard.duration,
+          is_active: true,
+          featured_home: true,
+          order_index: await offersCollection.countDocuments() + 1
+        }
+        
+        await offersCollection.insertOne(offerData)
+        
+        return handleCORS(NextResponse.json(newGiftCard))
+      }
+      
+      if (method === 'PUT') {
+        const giftCardId = route.split('/').pop()
+        const body = await request.json()
+        
+        await giftCardsCollection.updateOne(
+          { id: giftCardId },
+          { $set: { ...body, updatedAt: new Date() } }
+        )
+        
+        // Update in offers collection too
+        const offersCollection = database.collection('offers')
+        const category = body.type === 'fixed' ? 'carte_cadeau' : 'carte_cadeau_experience'
+        await offersCollection.updateOne(
+          { id: giftCardId },
+          { 
+            $set: { 
+              title: body.title,
+              description: body.description,
+              category: category,
+              type: body.type === 'fixed' ? 'gift' : 'gift-experience',
+              price: body.price,
+              duration: body.duration,
+              updatedAt: new Date()
+            } 
+          }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // ADMIN THERAPISTS - CRUD OPERATIONS
+    if (route.startsWith('/admin/therapists')) {
+      const therapistsCollection = database.collection('therapists')
+      
+      if (method === 'GET') {
+        const therapists = await therapistsCollection.find({ isActive: true }).toArray()
+        return handleCORS(NextResponse.json(therapists))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const newTherapist = {
+          ...body,
+          id: 'therapist-' + Date.now(),
+          createdAt: new Date(),
+          isActive: true
+        }
+        
+        await therapistsCollection.insertOne(newTherapist)
+        return handleCORS(NextResponse.json(newTherapist))
+      }
+      
+      if (method === 'PUT') {
+        const therapistId = route.split('/').pop()
+        const body = await request.json()
+        
+        await therapistsCollection.updateOne(
+          { id: therapistId },
+          { $set: { ...body, updatedAt: new Date() } }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // ADMIN CONFIGURATION - SETTINGS MANAGEMENT
+    if (route === '/admin/configuration') {
+      const configCollection = database.collection('configuration')
+      
+      if (method === 'GET') {
+        const config = await configCollection.findOne({ type: 'spa_settings' })
+        return handleCORS(NextResponse.json(config || {}))
+      }
+      
+      if (method === 'PUT') {
+        const body = await request.json()
+        
+        await configCollection.updateOne(
+          { type: 'spa_settings' },
+          { 
+            $set: { 
+              ...body, 
+              type: 'spa_settings',
+              updatedAt: new Date() 
+            } 
+          },
+          { upsert: true }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // ADMIN ADD-ONS - CRUD OPERATIONS
+    if (route.startsWith('/admin/addons')) {
+      const addonsCollection = database.collection('addons')
+      
+      if (method === 'GET') {
+        const addons = await addonsCollection.find({ isActive: true }).toArray()
+        return handleCORS(NextResponse.json(addons))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const newAddon = {
+          ...body,
+          id: 'addon-' + Date.now(),
+          createdAt: new Date(),
+          isActive: true
+        }
+        
+        await addonsCollection.insertOne(newAddon)
+        return handleCORS(NextResponse.json(newAddon))
+      }
+      
+      if (method === 'PUT') {
+        const addonId = route.split('/').pop()
+        const body = await request.json()
+        
+        await addonsCollection.updateOne(
+          { id: addonId },
+          { $set: { ...body, updatedAt: new Date() } }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
     // Route non trouvée
     return handleCORS(NextResponse.json(
       { error: 'Route non trouvée', route: route },
