@@ -453,24 +453,52 @@ export default function AdminPanel() {
           {navigationSections.map((section) => {
             const Icon = section.icon
             const isActive = activeSection === section.id
+            const isSubSectionActive = section.subSections?.some(sub => activeSection === sub.id)
+            const showAsActive = isActive || isSubSectionActive
             
             return (
-              <button
-                key={section.id}
-                onClick={() => setActiveSection(section.id)}
-                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
-                  isActive 
-                    ? 'text-white shadow-lg' 
-                    : 'text-gray-300 hover:text-white hover:bg-gray-700'
-                }`}
-                style={isActive ? { 
-                  background: 'linear-gradient(135deg, #046A38 0%, #D4AF37 100%)',
-                  boxShadow: '0 4px 12px rgba(4, 106, 56, 0.3)'
-                } : {}}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="font-medium">{section.label}</span>
-              </button>
+              <div key={section.id}>
+                <button
+                  onClick={() => setActiveSection(section.id)}
+                  className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
+                    showAsActive 
+                      ? 'text-white shadow-lg' 
+                      : 'text-gray-300 hover:text-white hover:bg-gray-700'
+                  }`}
+                  style={showAsActive ? { 
+                    background: 'linear-gradient(135deg, #046A38 0%, #D4AF37 100%)',
+                    boxShadow: '0 4px 12px rgba(4, 106, 56, 0.3)'
+                  } : {}}
+                >
+                  <Icon className="h-5 w-5" />
+                  <span className="font-medium">{section.label}</span>
+                </button>
+                
+                {/* Subsections for Professionals */}
+                {section.subSections && (showAsActive || section.id === 'professionals') && (
+                  <div className="ml-4 mt-2 space-y-1">
+                    {section.subSections.map((subSection) => {
+                      const SubIcon = subSection.icon
+                      const isSubActive = activeSection === subSection.id
+                      
+                      return (
+                        <button
+                          key={subSection.id}
+                          onClick={() => setActiveSection(subSection.id)}
+                          className={`w-full flex items-center space-x-3 px-3 py-2 rounded-md text-left transition-all duration-200 ${
+                            isSubActive 
+                              ? 'text-white bg-white/20' 
+                              : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                          }`}
+                        >
+                          <SubIcon className="h-4 w-4" />
+                          <span className="text-xs font-medium">{subSection.label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
             )
           })}
         </nav>
