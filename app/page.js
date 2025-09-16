@@ -103,22 +103,79 @@ export default function HomePage() {
 
   const loadData = async () => {
     try {
-      // Charger offres dynamiques
+      // Charger offres dynamiques depuis l'API (SYNCHRONISATION ADMIN → FRONT)
       const offersResponse = await fetch('/api/offers', {
         headers: { 'Accept-Language': currentLanguage }
       })
       if (offersResponse.ok) {
         const offersData = await offersResponse.json()
-        setOffers(offersData)
-        console.log('OFFRES CHARGÉES:', offersData.length)
+        
+        // REMPLACER LES DONNÉES STATIQUES PAR LES DONNÉES DYNAMIQUES
+        const packsSeances = offersData.filter(offer => offer.category === 'pack_seances' && offer.featured_home)
+        const formulesMenuelles = offersData.filter(offer => offer.category === 'formule_mensuelle' && offer.featured_home)
+        const cartesCadeaux = offersData.filter(offer => 
+          (offer.category === 'carte_cadeau' || offer.category === 'carte_cadeau_experience') && offer.featured_home
+        )
+        
+        // MAPPER VERS LE FORMAT ATTENDU PAR LA HOMEPAGE
+        const mappedOffers = [
+          // PACKS SÉANCES
+          ...packsSeances.map(pack => ({
+            id: pack.id,
+            type: 'seances',
+            name: pack.title,
+            description: pack.description,
+            price: pack.price,
+            originalPrice: pack.originalPrice,
+            savings: pack.savings,
+            benefits: pack.benefits || []
+          })),
+          // FORMULES MENSUELLES  
+          ...formulesMenuelles.map(formule => ({
+            id: formule.id,
+            type: 'monthly',
+            name: formule.title,
+            description: formule.description,
+            price: formule.price,
+            originalPrice: formule.originalPrice,
+            savings: formule.savings,
+            benefits: formule.benefits || []
+          })),
+          // CARTES CADEAUX
+          ...cartesCadeaux.map(carte => ({
+            id: carte.id,
+            type: carte.category === 'carte_cadeau_experience' ? 'gift-experience' : 'gift',
+            name: carte.title,
+            description: carte.description,
+            price: carte.price,
+            duration: carte.duration,
+            benefits: carte.benefits || []
+          }))
+        ]
+        
+        setOffers(mappedOffers)
+        console.log('OFFRES DYNAMIQUES CHARGÉES:', mappedOffers.length)
+        console.log('- Packs Séances:', packsSeances.length)
+        console.log('- Formules Mensuelles:', formulesMenuelles.length) 
+        console.log('- Cartes Cadeaux:', cartesCadeaux.length)
+        
+        // NE PLUS CHARGER LES DONNÉES STATIQUES SI API FONCTIONNE
+        loadClassicTreatments()
+        loadExpressTreatments()
+        loadRituals()
+        loadMemberships()
+        
+        return
       }
 
-      // Charger traitements
+      // FALLBACK: Si API offres ne fonctionne pas, charger données statiques
+      console.warn('API offres indisponible, utilisation données statiques')
       loadClassicTreatments()
       loadExpressTreatments()
-      loadRituals() 
+      loadRituals()
       loadMemberships()
       loadOffers()
+      
     } catch (error) {
       console.error('Erreur chargement données:', error)
       // Fallback vers données statiques
