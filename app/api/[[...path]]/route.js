@@ -694,38 +694,101 @@ async function handleRoute(request, { params }) {
 
     // ========== ADD-ONS ==========
     if (route === '/addons' && method === 'GET') {
-      const addons = [
-        {
-          id: 'addon-sauna',
-          name: locale === 'fr' ? 'Sauna Privé' : 'Private Sauna',
-          description: locale === 'fr' ? 'Accès au sauna bio privé pendant 30min' : 'Access to private bio sauna for 30min',
-          price: 50,
-          duration: 30
-        },
-        {
-          id: 'addon-tea',
-          name: locale === 'fr' ? 'Cérémonie du Thé' : 'Tea Ceremony',
-          description: locale === 'fr' ? 'Rituel de dégustation avec thés premium' : 'Tasting ritual with premium teas',
-          price: 35,
-          duration: 20
-        },
-        {
-          id: 'addon-handcare',
-          name: locale === 'fr' ? 'Soin des Mains' : 'Hand Care',
-          description: locale === 'fr' ? 'Manucure et soin hydratant' : 'Manicure and moisturizing treatment',
-          price: 45,
-          duration: 30
-        },
-        {
-          id: 'addon-footcare',
-          name: locale === 'fr' ? 'Soin des Pieds' : 'Foot Care',
-          description: locale === 'fr' ? 'Pédicure et massage relaxant' : 'Pedicure and relaxing massage',
-          price: 55,
-          duration: 40
-        }
-      ]
+      const addonsCollection = database.collection('addons')
       
-      return handleCORS(NextResponse.json(addons))
+      try {
+        // Get only active add-ons for public API
+        const addons = await addonsCollection.find({ 
+          isActive: { $ne: false } 
+        }).sort({ displayOrder: 1, createdAt: -1 }).toArray()
+        
+        // If no add-ons in database, return fallback data
+        if (addons.length === 0) {
+          const fallbackAddons = [
+            {
+              id: 'addon-sauna',
+              name: locale === 'fr' ? 'Sauna Privé' : 'Private Sauna',
+              description: locale === 'fr' ? 'Accès au sauna bio privé pendant 30min' : 'Access to private bio sauna for 30min',
+              price: 50,
+              duration: 30
+            },
+            {
+              id: 'addon-tea',
+              name: locale === 'fr' ? 'Cérémonie du Thé' : 'Tea Ceremony',
+              description: locale === 'fr' ? 'Rituel de dégustation avec thés premium' : 'Tasting ritual with premium teas',
+              price: 35,
+              duration: 20
+            },
+            {
+              id: 'addon-handcare',
+              name: locale === 'fr' ? 'Soin des Mains' : 'Hand Care',
+              description: locale === 'fr' ? 'Manucure et soin hydratant' : 'Manicure and moisturizing treatment',
+              price: 45,
+              duration: 30
+            },
+            {
+              id: 'addon-footcare',
+              name: locale === 'fr' ? 'Soin des Pieds' : 'Foot Care',
+              description: locale === 'fr' ? 'Pédicure et massage relaxant' : 'Pedicure and relaxing massage',
+              price: 55,
+              duration: 40
+            }
+          ]
+          
+          console.log('📦 USING FALLBACK ADD-ONS DATA (no database add-ons found)')
+          return handleCORS(NextResponse.json(fallbackAddons))
+        }
+        
+        // Return database add-ons (only public fields)
+        const publicAddons = addons.map(addon => ({
+          id: addon.id,
+          name: addon.name,
+          description: addon.description || '',
+          price: addon.price,
+          duration: addon.duration
+        }))
+        
+        console.log('✅ RETURNING DATABASE ADD-ONS:', publicAddons.length, 'active add-ons')
+        return handleCORS(NextResponse.json(publicAddons))
+        
+      } catch (error) {
+        console.error('❌ ADD-ONS DATABASE ERROR:', error.message)
+        
+        // Return fallback data on database error
+        const fallbackAddons = [
+          {
+            id: 'addon-sauna',
+            name: locale === 'fr' ? 'Sauna Privé' : 'Private Sauna',
+            description: locale === 'fr' ? 'Accès au sauna bio privé pendant 30min' : 'Access to private bio sauna for 30min',
+            price: 50,
+            duration: 30
+          },
+          {
+            id: 'addon-tea',
+            name: locale === 'fr' ? 'Cérémonie du Thé' : 'Tea Ceremony',
+            description: locale === 'fr' ? 'Rituel de dégustation avec thés premium' : 'Tasting ritual with premium teas',
+            price: 35,
+            duration: 20
+          },
+          {
+            id: 'addon-handcare',
+            name: locale === 'fr' ? 'Soin des Mains' : 'Hand Care',
+            description: locale === 'fr' ? 'Manucure et soin hydratant' : 'Manicure and moisturizing treatment',
+            price: 45,
+            duration: 30
+          },
+          {
+            id: 'addon-footcare',
+            name: locale === 'fr' ? 'Soin des Pieds' : 'Foot Care',
+            description: locale === 'fr' ? 'Pédicure et massage relaxant' : 'Pedicure and relaxing massage',
+            price: 55,
+            duration: 40
+          }
+        ]
+        
+        console.log('📦 USING FALLBACK ADD-ONS DATA (database error)')
+        return handleCORS(NextResponse.json(fallbackAddons))
+      }
     }
 
     // ========== RITUELS ==========
