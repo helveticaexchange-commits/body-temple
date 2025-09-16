@@ -352,6 +352,119 @@ export default function MembershipFlow({ isOpen, onClose, locale = 'fr' }) {
         locale === 'fr' ? 'Valable 12 mois' : 'Valid for 12 months'
       ],
       icon: Gift
+    },
+
+    // CARTES CADEAUX MONTANTS FIXES
+    {
+      id: 'gift-card-100',
+      name: locale === 'fr' ? 'Carte Cadeau CHF 100' : 'Gift Card CHF 100',
+      category: 'gift',
+      type: 'gift-card',
+      price: 100,
+      validityMonths: 24,
+      features: [
+        locale === 'fr' ? 'Montant CHF 100' : 'Amount CHF 100',
+        locale === 'fr' ? 'Valable 24 mois' : 'Valid for 24 months',
+        locale === 'fr' ? 'Code unique + QR Code' : 'Unique code + QR Code',
+        locale === 'fr' ? 'PDF téléchargeable' : 'Downloadable PDF'
+      ],
+      icon: Gift
+    },
+    {
+      id: 'gift-card-200',
+      name: locale === 'fr' ? 'Carte Cadeau CHF 200' : 'Gift Card CHF 200',
+      category: 'gift',
+      type: 'gift-card',
+      price: 200,
+      validityMonths: 24,
+      features: [
+        locale === 'fr' ? 'Montant CHF 200' : 'Amount CHF 200',
+        locale === 'fr' ? 'Valable 24 mois' : 'Valid for 24 months',
+        locale === 'fr' ? 'Code unique + QR Code' : 'Unique code + QR Code',
+        locale === 'fr' ? 'PDF téléchargeable' : 'Downloadable PDF'
+      ],
+      icon: Gift
+    },
+    {
+      id: 'gift-card-500',
+      name: locale === 'fr' ? 'Carte Cadeau CHF 500' : 'Gift Card CHF 500',
+      category: 'gift',
+      type: 'gift-card',
+      price: 500,
+      validityMonths: 24,
+      features: [
+        locale === 'fr' ? 'Montant CHF 500' : 'Amount CHF 500',
+        locale === 'fr' ? 'Valable 24 mois' : 'Valid for 24 months',
+        locale === 'fr' ? 'Code unique + QR Code' : 'Unique code + QR Code',
+        locale === 'fr' ? 'PDF téléchargeable' : 'Downloadable PDF'
+      ],
+      icon: Gift
+    },
+
+    // EXPÉRIENCES CADEAUX
+    {
+      id: 'gift-experience-massage-60',
+      name: locale === 'fr' ? 'Massage Relaxant (60 min)' : 'Relaxing Massage (60 min)',
+      category: 'gift-experience',
+      type: 'gift-experience',
+      price: 120,
+      duration: 60,
+      validityMonths: 12,
+      features: [
+        locale === 'fr' ? 'Massage relaxant 60 minutes' : '60-minute relaxing massage',
+        locale === 'fr' ? 'Thérapeute au choix' : 'Therapist of choice',
+        locale === 'fr' ? 'Valable 12 mois' : 'Valid for 12 months',
+        locale === 'fr' ? 'Coffret premium' : 'Premium gift box'
+      ],
+      icon: Gift
+    },
+    {
+      id: 'gift-experience-massage-90',
+      name: locale === 'fr' ? 'Massage Relaxant (90 min)' : 'Relaxing Massage (90 min)',
+      category: 'gift-experience',
+      type: 'gift-experience',
+      price: 160,
+      duration: 90,
+      validityMonths: 12,
+      features: [
+        locale === 'fr' ? 'Massage relaxant 90 minutes' : '90-minute relaxing massage',
+        locale === 'fr' ? 'Thérapeute au choix' : 'Therapist of choice',
+        locale === 'fr' ? 'Valable 12 mois' : 'Valid for 12 months',
+        locale === 'fr' ? 'Coffret premium' : 'Premium gift box'
+      ],
+      icon: Gift
+    },
+    {
+      id: 'gift-experience-therapeutic-90',
+      name: locale === 'fr' ? 'Massage Thérapeutique (90 min)' : 'Therapeutic Massage (90 min)',
+      category: 'gift-experience',
+      type: 'gift-experience',
+      price: 180,
+      duration: 90,
+      validityMonths: 12,
+      features: [
+        locale === 'fr' ? 'Massage thérapeutique 90 minutes' : '90-minute therapeutic massage',
+        locale === 'fr' ? 'Techniques spécialisées' : 'Specialized techniques',
+        locale === 'fr' ? 'Valable 12 mois' : 'Valid for 12 months',
+        locale === 'fr' ? 'Consultation incluse' : 'Consultation included'
+      ],
+      icon: Gift
+    },
+    {
+      id: 'gift-experience-emerald-duo',
+      name: locale === 'fr' ? 'Rituel Émeraude Duo (120 min)' : 'Emerald Duo Ritual (120 min)',
+      category: 'gift-experience',
+      type: 'gift-experience',
+      price: 350,
+      duration: 120,
+      validityMonths: 12,
+      features: [
+        locale === 'fr' ? 'Rituel duo 120 minutes' : '120-minute duo ritual',
+        locale === 'fr' ? 'Sauna privé inclus' : 'Private sauna included',
+        locale === 'fr' ? 'Cérémonie du thé' : 'Tea ceremony',
+        locale === 'fr' ? 'Salle VIP exclusive' : 'Exclusive VIP room'
+      ],
+      icon: Sparkles
     }
   ]
 
