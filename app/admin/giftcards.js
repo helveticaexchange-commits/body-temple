@@ -44,8 +44,7 @@ export default function GiftCardsModule() {
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(false)
   
-  // Debug log to verify component is loading
-  console.log('🎁 GiftCardsModule component loaded')
+  // Gift Cards Module loaded
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedStatus, setSelectedStatus] = useState('all')
