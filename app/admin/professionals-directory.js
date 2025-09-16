@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
-import { AdminImageUpload } from '@/components/AdminImageUpload'
+import AdminImageUpload from '@/components/AdminImageUpload'
 import {
   Users,
   Plus,
