@@ -250,7 +250,7 @@ async function handleRoute(request, { params }) {
       
       console.log('RÉSERVATIONS EXISTANTES:', existingBookings.length, 'pour', date)
       
-      // LOGIQUE CORRIGÉE : CRÉER CRÉNEAUX 9H-18H AVEC TIMEZONE
+      // LOGIQUE CORRIGÉE : CRÉER CRÉNEAUX 9H-18H AVEC TIMEZONE EUROPE/ZURICH
       for (let hour = 9; hour <= 18; hour++) {
         for (let minute = 0; minute < 60; minute += 30) {
           if (hour === 18 && minute > 0) break
@@ -258,13 +258,17 @@ async function handleRoute(request, { params }) {
           const slotStart = new Date(requestedDate)
           slotStart.setHours(hour, minute, 0, 0)
           
-          // FILTRE CORRIGÉ : Si c'est aujourd'hui, vérifier avec buffer de 30min
+          // CORRECTION TIMEZONE : Prendre l'heure locale Switzerland (Europe/Zurich)
           const now = new Date()
-          const bufferTime = new Date(now.getTime() + 30 * 60000) // 30min de buffer
+          // Ajouter offset pour Europe/Zurich (UTC+1 en hiver, UTC+2 en été)
+          const zurichOffset = -now.getTimezoneOffset() / 60
+          const nowZurich = new Date(now.getTime() + (zurichOffset * 60 * 60 * 1000))
+          const bufferTime = new Date(nowZurich.getTime() + 30 * 60000) // 30min de buffer
           
-          // Vérifier si le slot est dans le passé (avec buffer)
-          if (slotStart <= bufferTime) {
-            console.log('SLOT IGNORÉ (PASSÉ):', slotStart.toISOString())
+          // COMPARAISON CORRECTE : Si c'est aujourd'hui et le créneau est dans le passé
+          const isToday = requestedDate.toDateString() === nowZurich.toDateString()
+          if (isToday && slotStart <= bufferTime) {
+            console.log('SLOT IGNORÉ (PASSÉ - ZURICH):', slotStart.toISOString(), 'Heure actuelle:', nowZurich.toISOString())
             continue
           }
           
