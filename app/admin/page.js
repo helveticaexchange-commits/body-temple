@@ -56,6 +56,9 @@ import ServicesModule from './services'
 import AddonsModule from './addons'
 import SubscriptionsModule from './subscriptions'
 import GiftCardsModule from './giftcards'
+import ProfessionalsDirectory from './professionals-directory'
+import ProPacksModule from './pro-packs'
+import ProSettingsModule from './pro-settings'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
