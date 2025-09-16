@@ -93,6 +93,9 @@ export default function AdminPanel() {
     bookingSettings: {
       prepBuffer: 30,
       timezone: 'Europe/Zurich'
+    },
+    giftCardSettings: {
+      qrCodeBaseUrl: 'https://bodytempelgeneva.ch'
     }
   })
 
