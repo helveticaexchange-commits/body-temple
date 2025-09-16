@@ -57,7 +57,7 @@ import SubscriptionsModule from './subscriptions'
 import GiftCardsModule from './giftcards'
 
 export default function AdminPanel() {
-  const [activeSection, setActiveSection] = useState('giftcards')
+  const [activeSection, setActiveSection] = useState('overview')
   const [loading, setLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   
