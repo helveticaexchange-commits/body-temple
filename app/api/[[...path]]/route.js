@@ -2169,6 +2169,650 @@ async function handleRoute(request, { params }) {
       }
     }
 
+    // ========== PROFESSIONAL MODULE - PHASE 1 CORE ADMIN ==========
+
+    // ROOMS MANAGEMENT
+    if (route.startsWith('/admin/rooms')) {
+      const roomsCollection = database.collection('rooms')
+      
+      if (method === 'GET') {
+        const rooms = await roomsCollection.find({}).sort({ name: 1 }).toArray()
+        return handleCORS(NextResponse.json(rooms))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        
+        if (!body.name?.trim()) {
+          return handleCORS(NextResponse.json(
+            { error: 'Room name is required' },
+            { status: 400 }
+          ))
+        }
+        
+        const newRoom = {
+          id: 'room-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          name: body.name.trim(),
+          capacity: parseInt(body.capacity) || 1,
+          features: body.features || [],
+          description: body.description?.trim() || '',
+          hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
+          isActive: body.isActive !== false,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await roomsCollection.insertOne(newRoom)
+        return handleCORS(NextResponse.json(newRoom))
+      }
+      
+      if (method === 'PUT') {
+        const roomId = route.split('/').pop()
+        const body = await request.json()
+        
+        const updateData = {
+          name: body.name?.trim(),
+          capacity: parseInt(body.capacity) || 1,
+          features: body.features || [],
+          description: body.description?.trim() || '',
+          hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
+          isActive: body.isActive !== false,
+          updatedAt: new Date()
+        }
+        
+        await roomsCollection.updateOne(
+          { id: roomId },
+          { $set: updateData }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+      
+      if (method === 'DELETE') {
+        const roomId = route.split('/').pop()
+        await roomsCollection.deleteOne({ id: roomId })
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // PROFESSIONALS MANAGEMENT  
+    if (route.startsWith('/admin/professionals')) {
+      const professionalsCollection = database.collection('professionals')
+      
+      if (method === 'GET') {
+        const { searchParams } = url
+        const query = searchParams.get('query') || ''
+        const status = searchParams.get('status') || 'all'
+        const publicFilter = searchParams.get('public') || 'all'
+        
+        let filter = {}
+        
+        // Search filter
+        if (query) {
+          filter.$or = [
+            { nameFirst: { $regex: query, $options: 'i' } },
+            { nameLast: { $regex: query, $options: 'i' } },
+            { proCode: { $regex: query, $options: 'i' } },
+            { bio: { $regex: query, $options: 'i' } }
+          ]
+        }
+        
+        // Status filter
+        if (status !== 'all') {
+          filter.status = status
+        }
+        
+        // Public visibility filter
+        if (publicFilter !== 'all') {
+          filter.visibilityPublic = publicFilter === 'public'
+        }
+        
+        const professionals = await professionalsCollection.find(filter).sort({ createdAt: -1 }).toArray()
+        
+        // Calculate credit balances for each professional
+        const professionalsWithCredits = await Promise.all(professionals.map(async (pro) => {
+          const purchasesCollection = database.collection('proPurchases')
+          const ledgerCollection = database.collection('proCreditLedger')
+          
+          // Get active purchases
+          const activePurchases = await purchasesCollection.find({
+            professionalId: pro.id,
+            status: 'active',
+            endDate: { $gt: new Date() }
+          }).toArray()
+          
+          // Calculate total credits
+          let totalCredits = 0
+          for (const purchase of activePurchases) {
+            totalCredits += (purchase.creditsRemainingHours || 0)
+          }
+          
+          return {
+            ...pro,
+            ledgerBalanceHours: totalCredits
+          }
+        }))
+        
+        return handleCORS(NextResponse.json(professionalsWithCredits))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        
+        // Validation
+        if (!body.nameFirst?.trim() || !body.nameLast?.trim()) {
+          return handleCORS(NextResponse.json(
+            { error: 'First name and last name are required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Generate unique proCode (BODY-AB12CD34 format)
+        const generateProCode = () => {
+          const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+          let code = 'BODY-'
+          for (let i = 0; i < 2; i++) code += chars.charAt(Math.floor(Math.random() * 26))
+          for (let i = 0; i < 2; i++) code += chars.charAt(Math.floor(Math.random() * 10) + 26)
+          for (let i = 0; i < 2; i++) code += chars.charAt(Math.floor(Math.random() * 26))
+          for (let i = 0; i < 2; i++) code += chars.charAt(Math.floor(Math.random() * 10) + 26)
+          return code
+        }
+        
+        let proCode = generateProCode()
+        
+        // Ensure uniqueness
+        while (await professionalsCollection.findOne({ proCode })) {
+          proCode = generateProCode()
+        }
+        
+        const newProfessional = {
+          id: 'pro-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          proCode,
+          status: body.status || 'active',
+          visibilityPublic: body.visibilityPublic || false,
+          nameFirst: body.nameFirst.trim(),
+          nameLast: body.nameLast.trim(),
+          photoUrl: body.photoUrl || '',
+          bio: body.bio?.trim() || '',
+          expertiseServiceIds: body.expertiseServiceIds || [],
+          allowedServiceIds: body.allowedServiceIds || body.expertiseServiceIds || [],
+          weeklySchedule: body.weeklySchedule || {
+            monday: { isOpen: true, openTime: '09:00', closeTime: '17:00' },
+            tuesday: { isOpen: true, openTime: '09:00', closeTime: '17:00' },
+            wednesday: { isOpen: true, openTime: '09:00', closeTime: '17:00' },
+            thursday: { isOpen: true, openTime: '09:00', closeTime: '17:00' },
+            friday: { isOpen: true, openTime: '09:00', closeTime: '17:00' },
+            saturday: { isOpen: false, openTime: '09:00', closeTime: '17:00' },
+            sunday: { isOpen: false, openTime: '09:00', closeTime: '17:00' }
+          },
+          exceptions: body.exceptions || [],
+          hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
+          ledgerBalanceHours: 0,
+          strikes: 0,
+          notesInternal: body.notesInternal?.trim() || '',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await professionalsCollection.insertOne(newProfessional)
+        return handleCORS(NextResponse.json(newProfessional))
+      }
+      
+      if (method === 'PUT') {
+        const professionalId = route.split('/').pop()
+        const body = await request.json()
+        
+        const updateData = {
+          status: body.status || 'active',
+          visibilityPublic: body.visibilityPublic || false,
+          nameFirst: body.nameFirst?.trim(),
+          nameLast: body.nameLast?.trim(),
+          photoUrl: body.photoUrl || '',
+          bio: body.bio?.trim() || '',
+          expertiseServiceIds: body.expertiseServiceIds || [],
+          allowedServiceIds: body.allowedServiceIds || body.expertiseServiceIds || [],
+          weeklySchedule: body.weeklySchedule,
+          exceptions: body.exceptions || [],
+          hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
+          strikes: parseInt(body.strikes) || 0,
+          notesInternal: body.notesInternal?.trim() || '',
+          updatedAt: new Date()
+        }
+        
+        await professionalsCollection.updateOne(
+          { id: professionalId },
+          { $set: updateData }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+      
+      if (method === 'DELETE') {
+        const professionalId = route.split('/').pop()
+        
+        // Check for active bookings or purchases
+        const bookingsCollection = database.collection('proBookings')
+        const purchasesCollection = database.collection('proPurchases')
+        
+        const activeBookings = await bookingsCollection.countDocuments({
+          professionalId,
+          status: { $in: ['booked', 'confirmed'] },
+          date: { $gte: new Date() }
+        })
+        
+        const activePurchases = await purchasesCollection.countDocuments({
+          professionalId,
+          status: 'active'
+        })
+        
+        if (activeBookings > 0 || activePurchases > 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Cannot delete professional with active bookings or purchases. Set status to disabled instead.' },
+            { status: 409 }
+          ))
+        }
+        
+        await professionalsCollection.deleteOne({ id: professionalId })
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // PROFESSIONAL CREDIT ADJUSTMENTS
+    if (route.startsWith('/admin/professionals/') && route.endsWith('/credits')) {
+      const professionalId = route.split('/')[3]
+      const ledgerCollection = database.collection('proCreditLedger')
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const { deltaHours, reason, note } = body
+        
+        if (!deltaHours || !reason) {
+          return handleCORS(NextResponse.json(
+            { error: 'Delta hours and reason are required' },
+            { status: 400 }
+          ))
+        }
+        
+        const ledgerEntry = {
+          id: 'ledger-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          professionalId,
+          purchaseId: null,
+          bookingId: null,
+          deltaHours: parseFloat(deltaHours),
+          reason: reason.toUpperCase(),
+          note: note?.trim() || '',
+          createdAt: new Date()
+        }
+        
+        await ledgerCollection.insertOne(ledgerEntry)
+        return handleCORS(NextResponse.json(ledgerEntry))
+      }
+      
+      if (method === 'GET') {
+        // Get credit history for a professional
+        const ledgerEntries = await ledgerCollection.find({ professionalId }).sort({ createdAt: -1 }).toArray()
+        return handleCORS(NextResponse.json(ledgerEntries))
+      }
+    }
+
+    // PRO PACKS MANAGEMENT
+    if (route.startsWith('/admin/propacks')) {
+      const proPacksCollection = database.collection('proPacks')
+      
+      if (method === 'GET') {
+        const proPacks = await proPacksCollection.find({}).sort({ createdAt: -1 }).toArray()
+        return handleCORS(NextResponse.json(proPacks))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        
+        if (!body.title?.trim() || !body.type) {
+          return handleCORS(NextResponse.json(
+            { error: 'Title and type are required' },
+            { status: 400 }
+          ))
+        }
+        
+        const newProPack = {
+          id: 'propack-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          title: body.title.trim(),
+          description: body.description?.trim() || '',
+          type: body.type, // HOUR_PACK, MONTHLY, ANNUAL
+          hoursIncluded: parseInt(body.hoursIncluded) || 0,
+          hoursPerPeriod: parseInt(body.hoursPerPeriod) || 0,
+          validityDays: parseInt(body.validityDays) || 90,
+          priceCHF: parseFloat(body.priceCHF) || 0,
+          discountLabel: body.discountLabel?.trim() || '',
+          autoRenew: body.autoRenew || false,
+          active: body.active !== false,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await proPacksCollection.insertOne(newProPack)
+        return handleCORS(NextResponse.json(newProPack))
+      }
+      
+      if (method === 'PUT') {
+        const packId = route.split('/').pop()
+        const body = await request.json()
+        
+        const updateData = {
+          title: body.title?.trim(),
+          description: body.description?.trim() || '',
+          type: body.type,
+          hoursIncluded: parseInt(body.hoursIncluded) || 0,
+          hoursPerPeriod: parseInt(body.hoursPerPeriod) || 0,
+          validityDays: parseInt(body.validityDays) || 90,
+          priceCHF: parseFloat(body.priceCHF) || 0,
+          discountLabel: body.discountLabel?.trim() || '',
+          autoRenew: body.autoRenew || false,
+          active: body.active !== false,
+          updatedAt: new Date()
+        }
+        
+        await proPacksCollection.updateOne(
+          { id: packId },
+          { $set: updateData }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+      
+      if (method === 'DELETE') {
+        const packId = route.split('/').pop()
+        
+        // Check for active purchases
+        const purchasesCollection = database.collection('proPurchases')
+        const activePurchases = await purchasesCollection.countDocuments({
+          proPackId: packId,
+          status: 'active'
+        })
+        
+        if (activePurchases > 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Cannot delete pack with active purchases. Set to inactive instead.' },
+            { status: 409 }
+          ))
+        }
+        
+        await proPacksCollection.deleteOne({ id: packId })
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
+    // PRO PURCHASES MANAGEMENT (Assign packs to professionals)
+    if (route.startsWith('/admin/propurchases')) {
+      const purchasesCollection = database.collection('proPurchases')
+      const ledgerCollection = database.collection('proCreditLedger')
+      
+      if (method === 'GET') {
+        const { searchParams } = url
+        const professionalId = searchParams.get('professionalId')
+        
+        let filter = {}
+        if (professionalId) {
+          filter.professionalId = professionalId
+        }
+        
+        const purchases = await purchasesCollection.find(filter).sort({ createdAt: -1 }).toArray()
+        return handleCORS(NextResponse.json(purchases))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const { professionalId, proPackId, startDate } = body
+        
+        if (!professionalId || !proPackId) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional ID and Pro Pack ID are required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Get pack details
+        const proPacksCollection = database.collection('proPacks')
+        const proPack = await proPacksCollection.findOne({ id: proPackId })
+        
+        if (!proPack) {
+          return handleCORS(NextResponse.json(
+            { error: 'Pro pack not found' },
+            { status: 404 }
+          ))
+        }
+        
+        const start = new Date(startDate || new Date())
+        const end = new Date(start.getTime() + proPack.validityDays * 24 * 60 * 60 * 1000)
+        
+        const totalHours = proPack.type === 'HOUR_PACK' ? proPack.hoursIncluded : proPack.hoursPerPeriod
+        
+        const newPurchase = {
+          id: 'purchase-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          professionalId,
+          proPackId,
+          packTitle: proPack.title,
+          packType: proPack.type,
+          startDate: start,
+          endDate: end,
+          creditsTotalHours: totalHours,
+          creditsUsedHours: 0,
+          creditsRemainingHours: totalHours,
+          status: 'active',
+          autoRenew: proPack.autoRenew,
+          paymentRef: body.paymentRef || 'manual',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await purchasesCollection.insertOne(newPurchase)
+        
+        // Create ledger entry for initial credit top-up
+        const ledgerEntry = {
+          id: 'ledger-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          professionalId,
+          purchaseId: newPurchase.id,
+          bookingId: null,
+          deltaHours: totalHours,
+          reason: 'PURCHASE',
+          note: `Pack purchased: ${proPack.title}`,
+          createdAt: new Date()
+        }
+        
+        await ledgerCollection.insertOne(ledgerEntry)
+        
+        return handleCORS(NextResponse.json(newPurchase))
+      }
+    }
+
+    // PRO BOOKINGS MANAGEMENT
+    if (route.startsWith('/admin/probookings')) {
+      const bookingsCollection = database.collection('proBookings')
+      const ledgerCollection = database.collection('proCreditLedger')
+      const purchasesCollection = database.collection('proPurchases')
+      
+      if (method === 'GET') {
+        const { searchParams } = url
+        const professionalId = searchParams.get('professionalId')
+        const roomId = searchParams.get('roomId')
+        const date = searchParams.get('date')
+        
+        let filter = {}
+        if (professionalId) filter.professionalId = professionalId
+        if (roomId) filter.roomId = roomId
+        if (date) {
+          const startOfDay = new Date(date)
+          startOfDay.setHours(0, 0, 0, 0)
+          const endOfDay = new Date(date)
+          endOfDay.setHours(23, 59, 59, 999)
+          filter.date = { $gte: startOfDay, $lte: endOfDay }
+        }
+        
+        const bookings = await bookingsCollection.find(filter).sort({ date: -1, startTime: -1 }).toArray()
+        return handleCORS(NextResponse.json(bookings))
+      }
+      
+      if (method === 'POST') {
+        const body = await request.json()
+        const { professionalId, roomId, date, startTime, endTime, serviceId } = body
+        
+        if (!professionalId || !roomId || !date || !startTime || !endTime) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional ID, room ID, date, start time, and end time are required' },
+            { status: 400 }
+          ))
+        }
+        
+        const bookingDate = new Date(date)
+        const startDateTime = new Date(`${date}T${startTime}`)
+        const endDateTime = new Date(`${date}T${endTime}`)
+        const durationMinutes = (endDateTime - startDateTime) / (1000 * 60)
+        const durationHours = durationMinutes / 60
+        
+        // Validate booking is not in the past
+        if (startDateTime <= new Date()) {
+          return handleCORS(NextResponse.json(
+            { error: 'Cannot book in the past' },
+            { status: 400 }
+          ))
+        }
+        
+        // Check for room availability (no overlapping bookings)
+        const overlappingBookings = await bookingsCollection.find({
+          roomId,
+          date: bookingDate,
+          status: { $in: ['booked', 'confirmed'] },
+          $or: [
+            { 
+              startTime: { $lt: endTime },
+              endTime: { $gt: startTime }
+            }
+          ]
+        }).toArray()
+        
+        if (overlappingBookings.length > 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Room is not available during the selected time' },
+            { status: 409 }
+          ))
+        }
+        
+        // Check professional has sufficient credits
+        const activePurchases = await purchasesCollection.find({
+          professionalId,
+          status: 'active',
+          endDate: { $gt: new Date() }
+        }).sort({ endDate: 1 }).toArray() // Order by expiry date
+        
+        let totalAvailableCredits = 0
+        for (const purchase of activePurchases) {
+          totalAvailableCredits += purchase.creditsRemainingHours
+        }
+        
+        if (totalAvailableCredits < durationHours) {
+          return handleCORS(NextResponse.json(
+            { error: `Insufficient credits. Need ${durationHours} hours, available: ${totalAvailableCredits}` },
+            { status: 409 }
+          ))
+        }
+        
+        // Create booking
+        const newBooking = {
+          id: 'booking-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          professionalId,
+          roomId,
+          serviceId: serviceId || null,
+          date: bookingDate,
+          startTime,
+          endTime,
+          durationMinutes,
+          creditsConsumedHours: durationHours,
+          status: 'booked',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await bookingsCollection.insertOne(newBooking)
+        
+        // Deduct credits (use earliest expiring first)
+        let creditsToDeduct = durationHours
+        for (const purchase of activePurchases) {
+          if (creditsToDeduct <= 0) break
+          
+          const availableInThisPurchase = purchase.creditsRemainingHours
+          const deductFromThis = Math.min(creditsToDeduct, availableInThisPurchase)
+          
+          // Update purchase
+          await purchasesCollection.updateOne(
+            { id: purchase.id },
+            { 
+              $inc: { 
+                creditsUsedHours: deductFromThis,
+                creditsRemainingHours: -deductFromThis
+              },
+              $set: { updatedAt: new Date() }
+            }
+          )
+          
+          // Create ledger entry
+          const ledgerEntry = {
+            id: 'ledger-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+            professionalId,
+            purchaseId: purchase.id,
+            bookingId: newBooking.id,
+            deltaHours: -deductFromThis,
+            reason: 'BOOKING',
+            note: `Room booking: ${roomId} on ${date} ${startTime}-${endTime}`,
+            createdAt: new Date()
+          }
+          
+          await ledgerCollection.insertOne(ledgerEntry)
+          
+          creditsToDeduct -= deductFromThis
+        }
+        
+        return handleCORS(NextResponse.json(newBooking))
+      }
+      
+      if (method === 'PUT') {
+        const bookingId = route.split('/').pop()
+        const body = await request.json()
+        
+        // Handle booking updates (reschedule, cancel, etc.)
+        const existingBooking = await bookingsCollection.findOne({ id: bookingId })
+        if (!existingBooking) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found' },
+            { status: 404 }
+          ))
+        }
+        
+        if (body.status === 'canceled') {
+          // Handle cancellation - potentially refund credits
+          await bookingsCollection.updateOne(
+            { id: bookingId },
+            { $set: { status: 'canceled', updatedAt: new Date() } }
+          )
+          
+          // Create refund ledger entry
+          const refundEntry = {
+            id: 'ledger-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+            professionalId: existingBooking.professionalId,
+            purchaseId: null,
+            bookingId: bookingId,
+            deltaHours: existingBooking.creditsConsumedHours,
+            reason: 'REFUND',
+            note: `Booking canceled: ${existingBooking.roomId} on ${existingBooking.date}`,
+            createdAt: new Date()
+          }
+          
+          await ledgerCollection.insertOne(refundEntry)
+        }
+        
+        return handleCORS(NextResponse.json({ success: true }))
+      }
+    }
+
     // GIFT CARD CATEGORIES MANAGEMENT
     if (route.startsWith('/admin/giftcard-categories')) {
       const categoriesCollection = database.collection('giftcard_categories')
