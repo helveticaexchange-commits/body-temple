@@ -596,6 +596,7 @@ export default function HomePage() {
               <a href="#express" className="nav-link tracking-wide text-sm">{t('nav.express')}</a>
               <a href="#rituals" className="nav-link tracking-wide text-sm">{t('nav.rituals')}</a>
               <a href="#offers" className="nav-link tracking-wide text-sm">{t('nav.offers')}</a>
+              <a href="/gift-cards" className="nav-link tracking-wide text-sm">Cartes Cadeaux</a>
               <a href="#professionals" className="nav-link tracking-wide text-sm">{t('nav.professionals')}</a>
               <a href="#contact" className="nav-link tracking-wide text-sm">{t('nav.contact')}</a>
             </div>
