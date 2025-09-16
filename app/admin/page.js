@@ -753,6 +753,11 @@ export default function AdminPanel() {
             <SubscriptionsModule />
           )}
 
+          {/* Gift Cards Section - Comprehensive Module */}
+          {activeSection === 'giftcards' && (
+            <GiftCardsModule />
+          )}
+
           {/* Configuration Section */}
           {activeSection === 'configuration' && (
             <div className="space-y-6">
