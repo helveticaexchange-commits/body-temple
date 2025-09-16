@@ -1085,6 +1085,44 @@ async function handleRoute(request, { params }) {
 
     // ========== ADMIN PANEL ENDPOINTS ==========
     
+    // ADMIN DASHBOARD STATS
+    if (route === '/admin/stats' && method === 'GET') {
+      const bookingsCollection = database.collection('bookings')
+      const membershipsCollection = database.collection('memberships')
+      
+      // Calculate current month stats
+      const currentMonth = new Date()
+      currentMonth.setDate(1)
+      currentMonth.setHours(0, 0, 0, 0)
+      
+      // Get bookings for current month
+      const thisMonthBookings = await bookingsCollection.find({
+        createdAt: { $gte: currentMonth }
+      }).toArray()
+      
+      // Get all bookings for total stats
+      const allBookings = await bookingsCollection.find({}).toArray()
+      
+      // Calculate revenue
+      const thisMonthRevenue = thisMonthBookings.reduce((sum, booking) => sum + (booking.totalAmount || 0), 0)
+      const totalRevenue = allBookings.reduce((sum, booking) => sum + (booking.totalAmount || 0), 0)
+      
+      // Get memberships
+      const allMemberships = await membershipsCollection.find({}).toArray()
+      const membershipsRevenue = allMemberships.reduce((sum, membership) => sum + (membership.price || 0), 0)
+      
+      const stats = {
+        totalRevenue: totalRevenue + membershipsRevenue,
+        totalBookings: allBookings.length,
+        thisMonthBookings: thisMonthBookings.length,
+        thisMonthRevenue: thisMonthRevenue,
+        totalMemberships: allMemberships.length,
+        averageBookingValue: thisMonthBookings.length > 0 ? Math.round(thisMonthRevenue / thisMonthBookings.length) : 0
+      }
+      
+      return handleCORS(NextResponse.json(stats))
+    }
+
     // ADMIN BOOKINGS - GET ALL BOOKINGS FOR DASHBOARD
     if (route === '/admin/bookings' && method === 'GET') {
       const bookingsCollection = database.collection('bookings')
