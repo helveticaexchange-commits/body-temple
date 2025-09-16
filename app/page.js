@@ -325,36 +325,81 @@ export default function HomePage() {
           ['6 séances par mois', 'Accès sauna privé inclus', '1 rituel spa par mois offert', 'Économie CHF 270'] : 
           ['6 sessions per month', 'Private sauna access included', '1 spa ritual per month included', 'Save CHF 270']
       },
-      // CARTES & PROMOTIONS
-      {
-        id: 6,
-        type: 'gift',
-        name: currentLanguage === 'fr' ? 'Carte Cadeau Libre' : 'Open Gift Card',
-        description: currentLanguage === 'fr' ? 'Montant libre à définir' : 'Free amount to define',
-        price: null,
-        benefits: currentLanguage === 'fr' ? 
-          ['Montant au choix', 'Validité 24 mois', 'Tous services inclus', 'Coffret premium'] : 
-          ['Amount of choice', 'Valid 24 months', 'All services included', 'Premium box']
-      },
+      // CARTES CADEAUX - CORRIGÉES SELON SPECS
       {
         id: 7,
         type: 'gift',
-        name: currentLanguage === 'fr' ? 'Carte Premium Or' : 'Premium Gold Card',
-        description: currentLanguage === 'fr' ? 'Carte cadeau prestige' : 'Prestige gift card',
-        price: 500,
+        name: currentLanguage === 'fr' ? 'Carte Cadeau CHF 100' : 'Gift Card CHF 100',
+        description: currentLanguage === 'fr' ? 'Montant fixe 100 CHF' : 'Fixed amount CHF 100',
+        price: 100,
         benefits: currentLanguage === 'fr' ? 
-          ['CHF 500 de crédit', 'Coffret luxury', 'Livraison offerte', 'Message personnalisé'] : 
-          ['CHF 500 credit', 'Luxury box', 'Free delivery', 'Personalized message']
+          ['Montant CHF 100', 'Validité 24 mois', 'Tous services inclus', 'Code unique + QR'] : 
+          ['Amount CHF 100', 'Valid 24 months', 'All services included', 'Unique code + QR']
       },
       {
         id: 8,
         type: 'gift',
-        name: currentLanguage === 'fr' ? 'Carte Premium Émeraude' : 'Premium Emerald Card',
-        description: currentLanguage === 'fr' ? 'Carte cadeau VIP exclusive' : 'Exclusive VIP gift card',
-        price: 1000,
+        name: currentLanguage === 'fr' ? 'Carte Cadeau CHF 200' : 'Gift Card CHF 200',
+        description: currentLanguage === 'fr' ? 'Montant fixe 200 CHF' : 'Fixed amount CHF 200',
+        price: 200,
         benefits: currentLanguage === 'fr' ? 
-          ['CHF 1\'000 de crédit', 'Accès rituels VIP', 'Coffret collector', 'Service conciergerie'] : 
-          ['CHF 1,000 credit', 'VIP ritual access', 'Collector box', 'Concierge service']
+          ['Montant CHF 200', 'Validité 24 mois', 'Tous services inclus', 'Code unique + QR'] : 
+          ['Amount CHF 200', 'Valid 24 months', 'All services included', 'Unique code + QR']
+      },
+      {
+        id: 9,
+        type: 'gift',
+        name: currentLanguage === 'fr' ? 'Carte Cadeau CHF 500' : 'Gift Card CHF 500',
+        description: currentLanguage === 'fr' ? 'Montant fixe 500 CHF' : 'Fixed amount CHF 500',
+        price: 500,
+        benefits: currentLanguage === 'fr' ? 
+          ['Montant CHF 500', 'Validité 24 mois', 'Tous services inclus', 'Code unique + QR'] : 
+          ['Amount CHF 500', 'Valid 24 months', 'All services included', 'Unique code + QR']
+      },
+      // EXPÉRIENCES CADEAUX
+      {
+        id: 10,
+        type: 'gift-experience',
+        name: currentLanguage === 'fr' ? 'Massage Relaxant (60 min)' : 'Relaxing Massage (60 min)',
+        description: currentLanguage === 'fr' ? 'Expérience massage relaxant' : 'Relaxing massage experience',
+        price: 120,
+        duration: 60,
+        benefits: currentLanguage === 'fr' ? 
+          ['Massage relaxant 60 minutes', 'Thérapeute au choix', 'Validité 12 mois', 'Coffret premium'] : 
+          ['60-minute relaxing massage', 'Therapist of choice', 'Valid 12 months', 'Premium gift box']
+      },
+      {
+        id: 11,
+        type: 'gift-experience',
+        name: currentLanguage === 'fr' ? 'Massage Relaxant (90 min)' : 'Relaxing Massage (90 min)',
+        description: currentLanguage === 'fr' ? 'Expérience massage relaxant prolongé' : 'Extended relaxing massage experience',
+        price: 160,
+        duration: 90,
+        benefits: currentLanguage === 'fr' ? 
+          ['Massage relaxant 90 minutes', 'Thérapeute au choix', 'Validité 12 mois', 'Coffret premium'] : 
+          ['90-minute relaxing massage', 'Therapist of choice', 'Valid 12 months', 'Premium gift box']
+      },
+      {
+        id: 12,
+        type: 'gift-experience',
+        name: currentLanguage === 'fr' ? 'Massage Thérapeutique (90 min)' : 'Therapeutic Massage (90 min)',
+        description: currentLanguage === 'fr' ? 'Expérience massage thérapeutique' : 'Therapeutic massage experience',
+        price: 180,
+        duration: 90,
+        benefits: currentLanguage === 'fr' ? 
+          ['Massage thérapeutique 90 minutes', 'Techniques spécialisées', 'Validité 12 mois', 'Consultation incluse'] : 
+          ['90-minute therapeutic massage', 'Specialized techniques', 'Valid 12 months', 'Consultation included']
+      },
+      {
+        id: 13,
+        type: 'gift-experience',
+        name: currentLanguage === 'fr' ? 'Rituel Émeraude Duo (120 min)' : 'Emerald Duo Ritual (120 min)',
+        description: currentLanguage === 'fr' ? 'Expérience VIP pour deux personnes' : 'VIP experience for two people',
+        price: 350,
+        duration: 120,
+        benefits: currentLanguage === 'fr' ? 
+          ['Rituel duo 120 minutes', 'Sauna privé inclus', 'Cérémonie du thé', 'Salle VIP exclusive'] : 
+          ['120-minute duo ritual', 'Private sauna included', 'Tea ceremony', 'Exclusive VIP room']
       }
     ])
   }
