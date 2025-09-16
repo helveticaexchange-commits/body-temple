@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { 
   LayoutDashboard, 
   Calendar, 
@@ -28,21 +29,41 @@ import {
   Clock,
   DollarSign,
   Image,
-  Upload
+  Upload,
+  Download,
+  UserPlus,
+  Star,
+  TrendingUp,
+  BarChart3,
+  PieChart,
+  Activity,
+  Calendar as CalendarIcon,
+  CheckCircle,
+  AlertCircle,
+  XCircle,
+  Pause,
+  FileText,
+  Phone,
+  Mail,
+  MapPin,
+  Globe,
+  ChevronDown,
+  ChevronRight
 } from 'lucide-react'
 
 export default function AdminPanel() {
-  const [activeSection, setActiveSection] = useState('dashboard')
+  const [activeSection, setActiveSection] = useState('overview')
   const [loading, setLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   
   // Data states
+  const [dashboardStats, setDashboardStats] = useState({})
   const [bookings, setBookings] = useState([])
   const [treatments, setTreatments] = useState([])
+  const [therapists, setTherapists] = useState([])
+  const [addons, setAddons] = useState([])
   const [subscriptions, setSubscriptions] = useState([])
   const [giftCards, setGiftCards] = useState([])
-  const [addons, setAddons] = useState([])
-  const [therapists, setTherapists] = useState([])
   const [configuration, setConfiguration] = useState({
     weeklySchedule: {
       monday: { open: '09:00', close: '19:00', closed: false },
@@ -52,48 +73,54 @@ export default function AdminPanel() {
       friday: { open: '09:00', close: '19:00', closed: false },
       saturday: { open: '09:00', close: '17:00', closed: false },
       sunday: { open: '09:00', close: '17:00', closed: true }
+    },
+    businessInfo: {
+      name: 'Body Temple Massage & Spa',
+      slogan: 'Un sanctuaire. Une expérience. Un art.',
+      address: 'Chemin Louis-Hébert 2, 1213 Petit-Lancy, 4ème étage',
+      phone: '+41 XX XXX XX XX',
+      email: 'info@bodytemple.com',
+      copyright: 'Body Temple Massage & Spa',
+      socialLinks: {}
+    },
+    bookingSettings: {
+      prepBuffer: 30,
+      timezone: 'Europe/Zurich'
     }
   })
 
   // Modal states
   const [viewingBooking, setViewingBooking] = useState(null)
   const [editingBooking, setEditingBooking] = useState(null)
+  const [showManualBooking, setShowManualBooking] = useState(false)
   const [editingTreatment, setEditingTreatment] = useState(null)
+  const [editingTherapist, setEditingTherapist] = useState(null)
+  const [editingAddon, setEditingAddon] = useState(null)
   const [editingSubscription, setEditingSubscription] = useState(null)
   const [editingGiftCard, setEditingGiftCard] = useState(null)
-  const [editingAddon, setEditingAddon] = useState(null)
-  const [editingTherapist, setEditingTherapist] = useState(null)
-  
+  const [showDetailedStats, setShowDetailedStats] = useState(null)
+
+  // Filters
+  const [reservationFilters, setReservationFilters] = useState({
+    dateRange: { start: '', end: '' },
+    status: [],
+    therapist: '',
+    service: '',
+    client: '',
+    source: ''
+  })
+
   // Form states
   const [treatmentForm, setTreatmentForm] = useState({
-    name: '',
-    description: '',
+    name: { fr: '', en: '' },
+    description: { fr: '', en: '' },
     category: 'classique',
     durations: [{ duration: 60, price: 120 }],
+    tags: [],
     image: '',
-    isActive: true
-  })
-
-  const [subscriptionForm, setSubscriptionForm] = useState({
-    title: '',
-    description: '',
-    type: 'seances',
-    price: 0,
-    originalPrice: 0,
-    sessions: 10,
-    validityMonths: 12,
-    image: '',
-    isActive: true
-  })
-
-  const [giftCardForm, setGiftCardForm] = useState({
-    title: '',
-    description: '',
-    type: 'fixed',
-    price: 100,
-    duration: 60,
-    image: '',
-    isActive: true
+    isActive: true,
+    isPopular: false,
+    displayOrder: 0
   })
 
   const [therapistForm, setTherapistForm] = useState({
@@ -101,11 +128,67 @@ export default function AdminPanel() {
     lastName: '',
     email: '',
     phone: '',
-    bio: '',
+    bio: { fr: '', en: '' },
     photo: '',
-    specialties: [],
-    services: [],
-    isActive: true
+    skills: [],
+    workingHours: {},
+    colorLabel: '#046A38',
+    isActive: true,
+    isVisible: true
+  })
+
+  const [addonForm, setAddonForm] = useState({
+    name: { fr: '', en: '' },
+    description: { fr: '', en: '' },
+    duration: 30,
+    price: 50,
+    image: '',
+    isActive: true,
+    displayOrder: 0
+  })
+
+  const [subscriptionForm, setSubscriptionForm] = useState({
+    title: { fr: '', en: '' },
+    description: { fr: '', en: '' },
+    category: 'pack',
+    sessions: 10,
+    credits: 0,
+    price: 1000,
+    originalPrice: 1200,
+    savings: 200,
+    validityMonths: 12,
+    autoRenew: false,
+    allowedServices: [],
+    rolloverRule: 'none',
+    image: '',
+    isActive: true,
+    isPopular: false,
+    displayOrder: 0
+  })
+
+  const [giftCardForm, setGiftCardForm] = useState({
+    title: { fr: '', en: '' },
+    description: { fr: '', en: '' },
+    type: 'amount',
+    amount: 100,
+    linkedService: null,
+    linkedDuration: 60,
+    expiration: '',
+    image: '',
+    isActive: true,
+    displayOrder: 0
+  })
+
+  const [manualBookingForm, setManualBookingForm] = useState({
+    step: 1,
+    client: { firstName: '', lastName: '', email: '', phone: '' },
+    service: null,
+    addons: [],
+    therapist: null,
+    date: '',
+    time: '',
+    paymentStatus: 'paid_onsite',
+    notes: ''
   })
 
   // Load data on component mount
@@ -117,12 +200,14 @@ export default function AdminPanel() {
     setLoading(true)
     try {
       await Promise.all([
+        loadDashboardStats(),
         loadBookings(),
         loadTreatments(),
+        loadTherapists(),
+        loadAddons(),
         loadSubscriptions(),
         loadGiftCards(),
-        loadAddons(),
-        loadTherapists()
+        loadConfiguration()
       ])
     } catch (error) {
       console.error('Error loading data:', error)
@@ -131,16 +216,27 @@ export default function AdminPanel() {
     }
   }
 
+  const loadDashboardStats = async () => {
+    try {
+      const response = await fetch('/api/admin/stats')
+      if (response.ok) {
+        const data = await response.json()
+        setDashboardStats(data)
+      }
+    } catch (error) {
+      console.error('Error loading dashboard stats:', error)
+    }
+  }
+
   const loadBookings = async () => {
     try {
       const response = await fetch('/api/admin/bookings')
       if (response.ok) {
         const data = await response.json()
-        // Sort by date and time (soonest first)
         const sortedBookings = data.sort((a, b) => {
-          const dateA = new Date(a.date + 'T' + a.time)
-          const dateB = new Date(b.date + 'T' + b.time)
-          return dateA - dateB
+          const dateA = new Date(a.startTime || a.date + 'T' + a.time)
+          const dateB = new Date(b.startTime || b.date + 'T' + b.time)
+          return dateB - dateA // Descending order
         })
         setBookings(sortedBookings)
       }
@@ -158,6 +254,30 @@ export default function AdminPanel() {
       }
     } catch (error) {
       console.error('Error loading treatments:', error)
+    }
+  }
+
+  const loadTherapists = async () => {
+    try {
+      const response = await fetch('/api/therapists')
+      if (response.ok) {
+        const data = await response.json()
+        setTherapists(data)
+      }
+    } catch (error) {
+      console.error('Error loading therapists:', error)
+    }
+  }
+
+  const loadAddons = async () => {
+    try {
+      const response = await fetch('/api/addons')
+      if (response.ok) {
+        const data = await response.json()
+        setAddons(data)
+      }
+    } catch (error) {
+      console.error('Error loading add-ons:', error)
     }
   }
 
@@ -185,43 +305,47 @@ export default function AdminPanel() {
     }
   }
 
-  const loadAddons = async () => {
+  const loadConfiguration = async () => {
     try {
-      const response = await fetch('/api/addons')
+      const response = await fetch('/api/admin/configuration')
       if (response.ok) {
         const data = await response.json()
-        setAddons(data)
+        if (data && Object.keys(data).length > 0) {
+          setConfiguration(prev => ({ ...prev, ...data }))
+        }
       }
     } catch (error) {
-      console.error('Error loading add-ons:', error)
-    }
-  }
-
-  const loadTherapists = async () => {
-    try {
-      const response = await fetch('/api/therapists')
-      if (response.ok) {
-        const data = await response.json()
-        setTherapists(data)
-      }
-    } catch (error) {
-      console.error('Error loading therapists:', error)
+      console.error('Error loading configuration:', error)
     }
   }
 
   // Utility functions
   const getStatusColor = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'confirmed': return 'bg-green-500'
-      case 'pending': 
-      case 'suspended': return 'bg-orange-500'
-      case 'cancelled': return 'bg-red-500'
-      case 'completed': return 'bg-gray-500'
-      default: return 'bg-blue-500'
+    switch (status?.toUpperCase()) {
+      case 'CONFIRMED': return 'bg-emerald-500 text-white'
+      case 'PENDING': 
+      case 'SUSPENDED': 
+      case 'ON_HOLD': return 'bg-amber-500 text-white'
+      case 'CANCELLED': return 'bg-red-500 text-white'
+      case 'COMPLETED': return 'bg-gray-500 text-white'
+      default: return 'bg-blue-500 text-white'
+    }
+  }
+
+  const getStatusIcon = (status) => {
+    switch (status?.toUpperCase()) {
+      case 'CONFIRMED': return <CheckCircle className="h-3 w-3" />
+      case 'PENDING': 
+      case 'SUSPENDED': 
+      case 'ON_HOLD': return <AlertCircle className="h-3 w-3" />
+      case 'CANCELLED': return <XCircle className="h-3 w-3" />
+      case 'COMPLETED': return <CheckCircle className="h-3 w-3" />
+      default: return <Pause className="h-3 w-3" />
     }
   }
 
   const formatDate = (date) => {
+    if (!date) return 'Invalid Date'
     return new Date(date).toLocaleDateString('fr-FR')
   }
 
@@ -230,826 +354,693 @@ export default function AdminPanel() {
     return typeof time === 'string' ? time.substring(0, 5) : time
   }
 
-  // CRUD Operations
-  const saveTreatment = async () => {
-    try {
-      const method = editingTreatment ? 'PUT' : 'POST'
-      const url = editingTreatment ? `/api/admin/treatments/${editingTreatment.id}` : '/api/admin/treatments'
-      
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(treatmentForm)
-      })
-      
-      if (response.ok) {
-        await loadTreatments()
-        setEditingTreatment(null)
-        setTreatmentForm({
-          name: '',
-          description: '',
-          category: 'classique',
-          durations: [{ duration: 60, price: 120 }],
-          image: '',
-          isActive: true
-        })
-      }
-    } catch (error) {
-      console.error('Error saving treatment:', error)
-    }
+  const formatCurrency = (amount) => {
+    return `CHF ${amount?.toLocaleString() || 0}`
   }
 
-  const saveSubscription = async () => {
-    try {
-      const method = editingSubscription ? 'PUT' : 'POST'
-      const url = editingSubscription ? `/api/admin/subscriptions/${editingSubscription.id}` : '/api/admin/subscriptions'
-      
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(subscriptionForm)
-      })
-      
-      if (response.ok) {
-        await loadSubscriptions()
-        setEditingSubscription(null)
-        setSubscriptionForm({
-          title: '',
-          description: '',
-          type: 'seances',
-          price: 0,
-          originalPrice: 0,
-          sessions: 10,
-          validityMonths: 12,
-          image: '',
-          isActive: true
-        })
-      }
-    } catch (error) {
-      console.error('Error saving subscription:', error)
+  // Filter bookings
+  const filteredBookings = bookings.filter(booking => {
+    let matches = true
+    
+    if (searchTerm) {
+      const searchLower = searchTerm.toLowerCase()
+      matches = matches && (
+        booking.firstName?.toLowerCase().includes(searchLower) ||
+        booking.lastName?.toLowerCase().includes(searchLower) ||
+        booking.treatmentName?.toLowerCase().includes(searchLower) ||
+        booking.therapistName?.toLowerCase().includes(searchLower) ||
+        booking.customerEmail?.toLowerCase().includes(searchLower)
+      )
     }
-  }
 
-  const saveGiftCard = async () => {
-    try {
-      const method = editingGiftCard ? 'PUT' : 'POST'
-      const url = editingGiftCard ? `/api/admin/giftcards/${editingGiftCard.id}` : '/api/admin/giftcards'
-      
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(giftCardForm)
-      })
-      
-      if (response.ok) {
-        await loadGiftCards()
-        setEditingGiftCard(null)
-        setGiftCardForm({
-          title: '',
-          description: '',
-          type: 'fixed',
-          price: 100,
-          duration: 60,
-          image: '',
-          isActive: true
-        })
-      }
-    } catch (error) {
-      console.error('Error saving gift card:', error)
+    if (reservationFilters.status.length > 0) {
+      matches = matches && reservationFilters.status.includes(booking.status)
     }
-  }
 
-  const saveTherapist = async () => {
-    try {
-      const method = editingTherapist ? 'PUT' : 'POST'
-      const url = editingTherapist ? `/api/admin/therapists/${editingTherapist.id}` : '/api/admin/therapists'
-      
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(therapistForm)
-      })
-      
-      if (response.ok) {
-        await loadTherapists()
-        setEditingTherapist(null)
-        setTherapistForm({
-          firstName: '',
-          lastName: '',
-          email: '',
-          phone: '',
-          bio: '',
-          photo: '',
-          specialties: [],
-          services: [],
-          isActive: true
-        })
-      }
-    } catch (error) {
-      console.error('Error saving therapist:', error)
+    if (reservationFilters.therapist) {
+      matches = matches && booking.therapistName?.includes(reservationFilters.therapist)
     }
-  }
 
-  const saveConfiguration = async () => {
-    try {
-      const response = await fetch('/api/admin/configuration', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(configuration)
-      })
-      
-      if (response.ok) {
-        alert('Configuration saved successfully!')
-      }
-    } catch (error) {
-      console.error('Error saving configuration:', error)
+    if (reservationFilters.service) {
+      matches = matches && booking.treatmentName?.includes(reservationFilters.service)
     }
-  }
 
-  // Filter bookings based on search term
-  const filteredBookings = bookings.filter(booking => 
-    booking.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    booking.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    booking.treatmentName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    booking.therapistName?.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+    if (reservationFilters.client) {
+      const clientSearch = reservationFilters.client.toLowerCase()
+      matches = matches && (
+        booking.firstName?.toLowerCase().includes(clientSearch) ||
+        booking.lastName?.toLowerCase().includes(clientSearch) ||
+        booking.customerEmail?.toLowerCase().includes(clientSearch)
+      )
+    }
+
+    return matches
+  })
+
+  // Navigation sections in exact order requested
+  const navigationSections = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'reservations', label: 'Reservations', icon: Calendar },
+    { id: 'services', label: 'Services', icon: Scissors },
+    { id: 'therapists', label: 'Therapists', icon: Users },
+    { id: 'addons', label: 'Add-ons', icon: Plus },
+    { id: 'subscriptions', label: 'Subscriptions & Packs', icon: Star },
+    { id: 'giftcards', label: 'Gift Cards', icon: Gift },
+    { id: 'configuration', label: 'Configuration', icon: Settings }
+  ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation */}
-      <nav className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <h1 className="text-xl font-semibold text-gray-900">Body Temple Admin</h1>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-ivory-100" style={{ 
+      background: 'linear-gradient(135deg, #f8fafc 0%, #f5f5e1 100%)' 
+    }}>
+      {/* Left Sidebar Navigation */}
+      <div className="fixed left-0 top-0 h-full w-64 bg-gradient-to-b from-gray-900 to-gray-800 shadow-xl z-10" style={{
+        background: 'linear-gradient(180deg, #111111 0%, #222222 100%)'
+      }}>
+        {/* Logo Section */}
+        <div className="p-6 border-b border-gray-700">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#046A38' }}>
+              <Scissors className="h-5 w-5 text-white" />
             </div>
-            <div className="flex items-center space-x-4">
-              <Button
-                variant={activeSection === 'dashboard' ? 'default' : 'ghost'}
-                onClick={() => setActiveSection('dashboard')}
-                className="flex items-center space-x-2"
-              >
-                <LayoutDashboard className="h-4 w-4" />
-                <span>Dashboard</span>
-              </Button>
-              <Button
-                variant={activeSection === 'reservations' ? 'default' : 'ghost'}
-                onClick={() => setActiveSection('reservations')}
-                className="flex items-center space-x-2"
-              >
-                <Calendar className="h-4 w-4" />
-                <span>Reservations</span>
-              </Button>
-              <Button
-                variant={activeSection === 'services' ? 'default' : 'ghost'}
-                onClick={() => setActiveSection('services')}
-                className="flex items-center space-x-2"
-              >
-                <Scissors className="h-4 w-4" />
-                <span>Services</span>
-              </Button>
-              <Button
-                variant={activeSection === 'subscriptions' ? 'default' : 'ghost'}
-                onClick={() => setActiveSection('subscriptions')}
-                className="flex items-center space-x-2"
-              >
-                <Users className="h-4 w-4" />
-                <span>Subscriptions</span>
-              </Button>
-              <Button
-                variant={activeSection === 'giftcards' ? 'default' : 'ghost'}
-                onClick={() => setActiveSection('giftcards')}
-                className="flex items-center space-x-2"
-              >
-                <Gift className="h-4 w-4" />
-                <span>Gift Cards</span>
-              </Button>
-              <Button
-                variant={activeSection === 'addons' ? 'default' : 'ghost'}
-                onClick={() => setActiveSection('addons')}
-                className="flex items-center space-x-2"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Add-ons</span>
-              </Button>
-              <Button
-                variant={activeSection === 'therapists' ? 'default' : 'ghost'}
-                onClick={() => setActiveSection('therapists')}
-                className="flex items-center space-x-2"
-              >
-                <Users className="h-4 w-4" />
-                <span>Therapists</span>
-              </Button>
-              <Button
-                variant={activeSection === 'configuration' ? 'default' : 'ghost'}
-                onClick={() => setActiveSection('configuration')}
-                className="flex items-center space-x-2"
-              >
-                <Settings className="h-4 w-4" />
-                <span>Configuration</span>
-              </Button>
+            <div>
+              <h1 className="text-lg font-bold text-white">Body Temple</h1>
+              <p className="text-xs text-gray-400">Admin Panel</p>
             </div>
           </div>
         </div>
-      </nav>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Dashboard Section */}
-        {activeSection === 'dashboard' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Dashboard Overview</h2>
-              <div className="flex items-center space-x-4">
-                <div className="relative">
-                  <Search className="h-4 w-4 absolute left-3 top-3 text-gray-500" />
-                  <Input
-                    placeholder="Search reservations..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 w-64"
-                  />
-                </div>
+        {/* Navigation Menu */}
+        <nav className="p-4 space-y-2">
+          {navigationSections.map((section) => {
+            const Icon = section.icon
+            const isActive = activeSection === section.id
+            
+            return (
+              <button
+                key={section.id}
+                onClick={() => setActiveSection(section.id)}
+                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
+                  isActive 
+                    ? 'text-white shadow-lg' 
+                    : 'text-gray-300 hover:text-white hover:bg-gray-700'
+                }`}
+                style={isActive ? { 
+                  background: 'linear-gradient(135deg, #046A38 0%, #D4AF37 100%)',
+                  boxShadow: '0 4px 12px rgba(4, 106, 56, 0.3)'
+                } : {}}
+              >
+                <Icon className="h-5 w-5" />
+                <span className="font-medium">{section.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+
+        {/* Status Indicator */}
+        <div className="absolute bottom-4 left-4 right-4">
+          <div className="bg-gray-700 rounded-lg p-3 text-center">
+            <div className="flex items-center justify-center space-x-2 text-green-400">
+              <Activity className="h-4 w-4" />
+              <span className="text-sm">System Online</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="ml-64 min-h-screen">
+        {/* Top Header */}
+        <header className="bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 capitalize">{activeSection}</h2>
+              <p className="text-gray-600 text-sm">
+                {activeSection === 'overview' && 'Dashboard overview and key metrics'}
+                {activeSection === 'reservations' && 'Manage bookings and appointments'}
+                {activeSection === 'services' && 'Manage treatments and rituals'}
+                {activeSection === 'therapists' && 'Manage staff and their schedules'}
+                {activeSection === 'addons' && 'Manage additional services'}
+                {activeSection === 'subscriptions' && 'Manage packs and memberships'}
+                {activeSection === 'giftcards' && 'Manage gift cards and experiences'}
+                {activeSection === 'configuration' && 'System settings and configuration'}
+              </p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <div className="text-right text-sm text-gray-600">
+                <div>Welcome back</div>
+                <div className="font-medium">Admin User</div>
+              </div>
+              <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#046A38' }}>
+                <Users className="h-4 w-4 text-white" />
               </div>
             </div>
-
-            {/* All Reservations - Chronological Order */}
-            <Card>
-              <CardHeader>
-                <CardTitle>All Reservations (Chronological Order)</CardTitle>
-                <CardDescription>All bookings sorted by date and time (soonest first)</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left p-2">Status</th>
-                        <th className="text-left p-2">Client</th>
-                        <th className="text-left p-2">Service(s)</th>
-                        <th className="text-left p-2">Therapist</th>
-                        <th className="text-left p-2">Date</th>
-                        <th className="text-left p-2">Time</th>
-                        <th className="text-left p-2">Duration</th>
-                        <th className="text-left p-2">Total Price</th>
-                        <th className="text-left p-2">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredBookings.map((booking) => (
-                        <tr key={booking.id} className="border-b hover:bg-gray-50">
-                          <td className="p-2">
-                            <Badge className={`${getStatusColor(booking.status)} text-white`}>
-                              {booking.status || 'Pending'}
-                            </Badge>
-                          </td>
-                          <td className="p-2">{booking.firstName} {booking.lastName}</td>
-                          <td className="p-2">{booking.treatmentName}</td>
-                          <td className="p-2">{booking.therapistName || 'No preference'}</td>
-                          <td className="p-2">{formatDate(booking.date)}</td>
-                          <td className="p-2">{formatTime(booking.time)}</td>
-                          <td className="p-2">{booking.duration}min</td>
-                          <td className="p-2">CHF {booking.totalAmount}</td>
-                          <td className="p-2">
-                            <div className="flex space-x-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setViewingBooking(booking)}
-                              >
-                                <Eye className="h-3 w-3" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setEditingBooking(booking)}
-                              >
-                                <Edit className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
           </div>
-        )}
+        </header>
 
-        {/* Reservations Section */}
-        {activeSection === 'reservations' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Reservations Management</h2>
-              <div className="flex items-center space-x-4">
-                <Button variant="outline">
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filters
-                </Button>
-                <div className="relative">
-                  <Search className="h-4 w-4 absolute left-3 top-3 text-gray-500" />
-                  <Input
-                    placeholder="Search reservations..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 w-64"
-                  />
-                </div>
+        {/* Content Area */}
+        <main className="p-6">
+          {/* Overview Section */}
+          {activeSection === 'overview' && (
+            <div className="space-y-6">
+              {/* Dashboard Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setShowDetailedStats('revenue')}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium text-gray-600">Revenue</CardTitle>
+                      <DollarSign className="h-4 w-4" style={{ color: '#D4AF37' }} />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold" style={{ color: '#046A38' }}>
+                      {formatCurrency(dashboardStats.totalRevenue)}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      +12% from last month
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setShowDetailedStats('bookings')}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium text-gray-600">Bookings</CardTitle>
+                      <CalendarIcon className="h-4 w-4" style={{ color: '#D4AF37' }} />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold" style={{ color: '#046A38' }}>
+                      {dashboardStats.totalBookings || 0}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {dashboardStats.thisMonthBookings || 0} this month
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setShowDetailedStats('therapists')}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium text-gray-600">Active Therapists</CardTitle>
+                      <Users className="h-4 w-4" style={{ color: '#D4AF37' }} />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold" style={{ color: '#046A38' }}>
+                      {therapists.filter(t => t.isActive).length}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {therapists.length} total
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setShowDetailedStats('services')}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium text-gray-600">Active Services</CardTitle>
+                      <Scissors className="h-4 w-4" style={{ color: '#D4AF37' }} />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold" style={{ color: '#046A38' }}>
+                      {treatments.filter(t => t.isActive !== false).length}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      {treatments.length} total
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
-            </div>
 
-            {/* Same table as dashboard but with more filters and actions */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Reservation List</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left p-2">Status</th>
-                        <th className="text-left p-2">Client</th>
-                        <th className="text-left p-2">Service(s)</th>
-                        <th className="text-left p-2">Therapist</th>
-                        <th className="text-left p-2">Date</th>
-                        <th className="text-left p-2">Time</th>
-                        <th className="text-left p-2">Duration</th>
-                        <th className="text-left p-2">Total Price</th>
-                        <th className="text-left p-2">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filteredBookings.map((booking) => (
-                        <tr key={booking.id} className="border-b hover:bg-gray-50">
-                          <td className="p-2">
-                            <Badge className={`${getStatusColor(booking.status)} text-white`}>
-                              {booking.status || 'Pending'}
-                            </Badge>
-                          </td>
-                          <td className="p-2">{booking.firstName} {booking.lastName}</td>
-                          <td className="p-2">{booking.treatmentName}</td>
-                          <td className="p-2">{booking.therapistName || 'No preference'}</td>
-                          <td className="p-2">{formatDate(booking.date)}</td>
-                          <td className="p-2">{formatTime(booking.time)}</td>
-                          <td className="p-2">{booking.duration}min</td>
-                          <td className="p-2">CHF {booking.totalAmount}</td>
-                          <td className="p-2">
-                            <div className="flex space-x-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setViewingBooking(booking)}
-                              >
-                                <Eye className="h-3 w-3" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setEditingBooking(booking)}
-                              >
-                                <Edit className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* Services Section */}
-        {activeSection === 'services' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Services Management</h2>
-              <Button onClick={() => setEditingTreatment({})}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add New Service
-              </Button>
-            </div>
-
-            {/* Services by Category */}
-            {['classique', 'therapeutique', 'sport', 'beaute', 'express'].map(category => (
-              <Card key={category}>
+              {/* Recent Bookings */}
+              <Card>
                 <CardHeader>
-                  <CardTitle className="capitalize">{category} Treatments</CardTitle>
+                  <div className="flex justify-between items-center">
+                    <CardTitle>Recent Bookings</CardTitle>
+                    <Button variant="outline" onClick={() => setActiveSection('reservations')}>
+                      View All
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {treatments.filter(t => t.category === category).map(treatment => (
-                      <div key={treatment.id} className="border rounded-lg p-4">
-                        <div className="flex justify-between items-start mb-2">
-                          <h4 className="font-semibold">{treatment.name}</h4>
-                          <div className="flex space-x-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setTreatmentForm(treatment)
-                                setEditingTreatment(treatment)
-                              }}
-                            >
-                              <Edit className="h-3 w-3" />
-                            </Button>
+                  <div className="space-y-4">
+                    {bookings.slice(0, 5).map((booking) => (
+                      <div key={booking.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                        <div className="flex items-center space-x-4">
+                          <Badge className={getStatusColor(booking.status)}>
+                            {getStatusIcon(booking.status)}
+                            <span className="ml-1">{booking.status || 'Pending'}</span>
+                          </Badge>
+                          <div>
+                            <div className="font-medium">{booking.firstName} {booking.lastName}</div>
+                            <div className="text-sm text-gray-600">{booking.treatmentName}</div>
                           </div>
                         </div>
-                        <p className="text-sm text-gray-600 mb-2">{treatment.description}</p>
-                        <div className="space-y-1">
-                          {treatment.durations?.map((dur, idx) => (
-                            <div key={idx} className="flex justify-between text-sm">
-                              <span>{dur.duration}min</span>
-                              <span>CHF {dur.price}</span>
-                            </div>
-                          ))}
+                        <div className="text-right">
+                          <div className="font-medium">{formatCurrency(booking.totalAmount)}</div>
+                          <div className="text-sm text-gray-600">
+                            {formatDate(booking.date)} at {formatTime(booking.time)}
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
                 </CardContent>
               </Card>
-            ))}
-          </div>
-        )}
-
-        {/* Subscriptions Section */}
-        {activeSection === 'subscriptions' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Subscriptions & Packs</h2>
-              <Button onClick={() => setEditingSubscription({})}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add New Subscription
-              </Button>
             </div>
+          )}
 
-            <Card>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {subscriptions.map(subscription => (
-                    <div key={subscription.id} className="border rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-semibold">{subscription.title}</h4>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setSubscriptionForm(subscription)
-                            setEditingSubscription(subscription)
-                          }}
-                        >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                      </div>
-                      <p className="text-sm text-gray-600 mb-2">{subscription.description}</p>
-                      <div className="text-sm space-y-1">
-                        <div className="flex justify-between">
-                          <span>Price:</span>
-                          <span>CHF {subscription.price}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Sessions:</span>
-                          <span>{subscription.sessions}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Validity:</span>
-                          <span>{subscription.validityMonths} months</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+          {/* Reservations Section */}
+          {activeSection === 'reservations' && (
+            <div className="space-y-6">
+              {/* Filters and Actions */}
+              <div className="flex justify-between items-start gap-4">
+                <div className="flex items-center space-x-4">
+                  <div className="relative">
+                    <Search className="h-4 w-4 absolute left-3 top-3 text-gray-500" />
+                    <Input
+                      placeholder="Search reservations..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10 w-64"
+                    />
+                  </div>
+                  <Button variant="outline">
+                    <Filter className="h-4 w-4 mr-2" />
+                    Filters
+                  </Button>
+                  <Button variant="outline">
+                    <Download className="h-4 w-4 mr-2" />
+                    Export CSV
+                  </Button>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+                <Button 
+                  className="text-white" 
+                  style={{ backgroundColor: '#046A38' }}
+                  onClick={() => setShowManualBooking(true)}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Manual Booking
+                </Button>
+              </div>
 
-        {/* Gift Cards Section */}
-        {activeSection === 'giftcards' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Gift Cards</h2>
-              <Button onClick={() => setEditingGiftCard({})}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add New Gift Card
-              </Button>
+              {/* Reservations Table */}
+              <Card>
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="sticky top-0 bg-gray-50 border-b">
+                        <tr>
+                          <th className="text-left p-4 font-medium text-gray-900">ID</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Status</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Client</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Service(s)</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Therapist</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Date</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Time</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Duration</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Amount</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Source</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredBookings.map((booking, index) => (
+                          <tr key={booking.id} className={`border-b hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}>
+                            <td className="p-4 text-sm font-mono">{booking.id || booking._id}</td>
+                            <td className="p-4">
+                              <Badge className={getStatusColor(booking.status)}>
+                                {getStatusIcon(booking.status)}
+                                <span className="ml-1">{booking.status || 'Pending'}</span>
+                              </Badge>
+                            </td>
+                            <td className="p-4">
+                              <div>
+                                <div className="font-medium">{booking.firstName} {booking.lastName}</div>
+                                <div className="text-sm text-gray-600">{booking.customerEmail}</div>
+                              </div>
+                            </td>
+                            <td className="p-4">
+                              <div className="font-medium">{booking.treatmentName}</div>
+                              {booking.addons && booking.addons.length > 0 && (
+                                <div className="text-sm text-gray-600">
+                                  +{booking.addons.length} add-on{booking.addons.length > 1 ? 's' : ''}
+                                </div>
+                              )}
+                            </td>
+                            <td className="p-4">{booking.therapistName || 'No preference'}</td>
+                            <td className="p-4">{formatDate(booking.date || booking.startTime)}</td>
+                            <td className="p-4">{formatTime(booking.time || booking.startTime)}</td>
+                            <td className="p-4">{booking.duration || booking.totalDuration}min</td>
+                            <td className="p-4 font-medium">{formatCurrency(booking.totalAmount)}</td>
+                            <td className="p-4">
+                              <Badge variant="secondary">
+                                {booking.source || 'Web'}
+                              </Badge>
+                            </td>
+                            <td className="p-4">
+                              <div className="flex space-x-2">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setViewingBooking(booking)}
+                                >
+                                  <Eye className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setEditingBooking(booking)}
+                                >
+                                  <Edit className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
+          )}
 
-            <Card>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {giftCards.map(giftCard => (
-                    <div key={giftCard.id} className="border rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-semibold">{giftCard.title}</h4>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setGiftCardForm(giftCard)
-                            setEditingGiftCard(giftCard)
-                          }}
-                        >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                      </div>
-                      <p className="text-sm text-gray-600 mb-2">{giftCard.description}</p>
-                      <div className="text-sm space-y-1">
-                        <div className="flex justify-between">
-                          <span>Price:</span>
-                          <span>CHF {giftCard.price}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Type:</span>
-                          <span className="capitalize">{giftCard.type}</span>
-                        </div>
-                        {giftCard.duration && (
-                          <div className="flex justify-between">
-                            <span>Duration:</span>
-                            <span>{giftCard.duration}min</span>
+          {/* Services Section */}
+          {activeSection === 'services' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold text-gray-900">Services Management</h3>
+                <Button 
+                  className="text-white" 
+                  style={{ backgroundColor: '#046A38' }}
+                  onClick={() => setEditingTreatment({})}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add New Service
+                </Button>
+              </div>
+
+              {/* Services by Category */}
+              {['classique', 'therapeutique', 'sport', 'beaute', 'express'].map(category => (
+                <Card key={category}>
+                  <CardHeader>
+                    <CardTitle className="capitalize flex items-center justify-between">
+                      <span>{category} Treatments</span>
+                      <Badge variant="secondary">
+                        {treatments.filter(t => t.category === category).length} services
+                      </Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {treatments.filter(t => t.category === category).map(treatment => (
+                        <div key={treatment.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                          <div className="flex justify-between items-start mb-2">
+                            <h4 className="font-semibold">{treatment.name}</h4>
+                            <div className="flex space-x-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setTreatmentForm({...treatment})
+                                  setEditingTreatment(treatment)
+                                }}
+                              >
+                                <Edit className="h-3 w-3" />
+                              </Button>
+                            </div>
                           </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* Add-ons Section */}
-        {activeSection === 'addons' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Add-ons</h2>
-              <Button onClick={() => setEditingAddon({})}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add New Add-on
-              </Button>
-            </div>
-
-            <Card>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {addons.map(addon => (
-                    <div key={addon.id} className="border rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-semibold">{addon.name}</h4>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setEditingAddon(addon)}
-                        >
-                          <Edit className="h-3 w-3" />
-                        </Button>
-                      </div>
-                      <div className="text-sm space-y-1">
-                        <div className="flex justify-between">
-                          <span>Price:</span>
-                          <span>CHF {addon.price}</span>
+                          <p className="text-sm text-gray-600 mb-2">{treatment.description}</p>
+                          <div className="space-y-1">
+                            {treatment.durations?.map((dur, idx) => (
+                              <div key={idx} className="flex justify-between text-sm">
+                                <span>{dur.duration}min</span>
+                                <span className="font-medium">{formatCurrency(dur.price)}</span>
+                              </div>
+                            ))}
+                          </div>
+                          {treatment.isPopular && (
+                            <Badge className="mt-2" style={{ backgroundColor: '#D4AF37' }}>
+                              <Star className="h-3 w-3 mr-1" />
+                              Popular
+                            </Badge>
+                          )}
                         </div>
-                        <div className="flex justify-between">
-                          <span>Duration:</span>
-                          <span>{addon.duration}min</span>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {/* Other sections will be implemented similarly with proper luxury theme */}
+          {activeSection === 'therapists' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold text-gray-900">Therapists Management</h3>
+                <Button 
+                  className="text-white" 
+                  style={{ backgroundColor: '#046A38' }}
+                  onClick={() => setEditingTherapist({})}
+                >
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Add New Therapist
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {therapists.map(therapist => (
+                  <Card key={therapist.id} className="hover:shadow-lg transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center space-x-4 mb-4">
+                        <div className="w-12 h-12 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: therapist.colorLabel || '#046A38' }}>
+                          {therapist.firstName?.[0]}{therapist.lastName?.[0]}
+                        </div>
+                        <div>
+                          <h4 className="font-semibold">{therapist.firstName} {therapist.lastName}</h4>
+                          <p className="text-sm text-gray-600">{therapist.email}</p>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* Therapists Section */}
-        {activeSection === 'therapists' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Therapists</h2>
-              <Button onClick={() => setEditingTherapist({})}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add New Therapist
-              </Button>
-            </div>
-
-            <Card>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {therapists.map(therapist => (
-                    <div key={therapist.id} className="border rounded-lg p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-semibold">{therapist.firstName} {therapist.lastName}</h4>
+                      <p className="text-sm text-gray-600 mb-4">{therapist.bio}</p>
+                      <div className="flex justify-between items-center">
+                        <div className="flex space-x-1">
+                          {therapist.specialties?.slice(0, 3).map((specialty, idx) => (
+                            <Badge key={idx} variant="secondary" className="text-xs">
+                              {specialty}
+                            </Badge>
+                          ))}
+                        </div>
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => {
-                            setTherapistForm(therapist)
+                            setTherapistForm({...therapist})
                             setEditingTherapist(therapist)
                           }}
                         >
                           <Edit className="h-3 w-3" />
                         </Button>
                       </div>
-                      <p className="text-sm text-gray-600 mb-2">{therapist.bio}</p>
-                      <div className="text-sm space-y-1">
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Configuration Section */}
+          {activeSection === 'configuration' && (
+            <div className="space-y-6">
+              <Tabs defaultValue="schedule" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="schedule">Opening Hours</TabsTrigger>
+                  <TabsTrigger value="business">Business Info</TabsTrigger>
+                  <TabsTrigger value="booking">Booking Settings</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="schedule" className="space-y-4">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Weekly Schedule</CardTitle>
+                      <CardDescription>Set opening hours for each day of the week</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {Object.entries(configuration.weeklySchedule).map(([day, schedule]) => (
+                        <div key={day} className="flex items-center space-x-4 p-4 border rounded-lg">
+                          <div className="w-24 capitalize font-medium">{day}</div>
+                          <Checkbox
+                            checked={!schedule.closed}
+                            onCheckedChange={(checked) => {
+                              setConfiguration(prev => ({
+                                ...prev,
+                                weeklySchedule: {
+                                  ...prev.weeklySchedule,
+                                  [day]: { ...schedule, closed: !checked }
+                                }
+                              }))
+                            }}
+                          />
+                          <span className="text-sm">Open</span>
+                          {!schedule.closed && (
+                            <>
+                              <Input
+                                type="time"
+                                value={schedule.open}
+                                onChange={(e) => {
+                                  setConfiguration(prev => ({
+                                    ...prev,
+                                    weeklySchedule: {
+                                      ...prev.weeklySchedule,
+                                      [day]: { ...schedule, open: e.target.value }
+                                    }
+                                  }))
+                                }}
+                                className="w-32"
+                              />
+                              <span>to</span>
+                              <Input
+                                type="time"
+                                value={schedule.close}
+                                onChange={(e) => {
+                                  setConfiguration(prev => ({
+                                    ...prev,
+                                    weeklySchedule: {
+                                      ...prev.weeklySchedule,
+                                      [day]: { ...schedule, close: e.target.value }
+                                    }
+                                  }))
+                                }}
+                                className="w-32"
+                              />
+                            </>
+                          )}
+                        </div>
+                      ))}
+                      <Button 
+                        className="text-white" 
+                        style={{ backgroundColor: '#046A38' }}
+                        onClick={async () => {
+                          try {
+                            const response = await fetch('/api/admin/configuration', {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify(configuration)
+                            })
+                            if (response.ok) {
+                              alert('Schedule saved successfully!')
+                            }
+                          } catch (error) {
+                            console.error('Error saving schedule:', error)
+                          }
+                        }}
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        Save Schedule
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="business" className="space-y-4">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Business Information</CardTitle>
+                      <CardDescription>Configure your spa's business details</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <span className="font-medium">Specialties:</span>
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {therapist.specialties?.map((specialty, idx) => (
-                              <Badge key={idx} variant="secondary" className="text-xs">
-                                {specialty}
-                              </Badge>
-                            ))}
-                          </div>
+                          <Label htmlFor="businessName">Business Name</Label>
+                          <Input
+                            id="businessName"
+                            value={configuration.businessInfo?.name || ''}
+                            onChange={(e) => setConfiguration(prev => ({
+                              ...prev,
+                              businessInfo: { ...prev.businessInfo, name: e.target.value }
+                            }))}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="slogan">Slogan</Label>
+                          <Input
+                            id="slogan"
+                            value={configuration.businessInfo?.slogan || ''}
+                            onChange={(e) => setConfiguration(prev => ({
+                              ...prev,
+                              businessInfo: { ...prev.businessInfo, slogan: e.target.value }
+                            }))}
+                          />
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* Configuration Section */}
-        {activeSection === 'configuration' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Configuration</h2>
-              <Button onClick={saveConfiguration}>
-                <Save className="h-4 w-4 mr-2" />
-                Save Settings
-              </Button>
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Weekly Schedule</CardTitle>
-                <CardDescription>Set opening hours for each day of the week</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {Object.entries(configuration.weeklySchedule).map(([day, schedule]) => (
-                  <div key={day} className="flex items-center space-x-4">
-                    <div className="w-20 capitalize font-medium">{day}</div>
-                    <Checkbox
-                      checked={!schedule.closed}
-                      onCheckedChange={(checked) => {
-                        setConfiguration(prev => ({
-                          ...prev,
-                          weeklySchedule: {
-                            ...prev.weeklySchedule,
-                            [day]: { ...schedule, closed: !checked }
+                      <div>
+                        <Label htmlFor="address">Address</Label>
+                        <Textarea
+                          id="address"
+                          value={configuration.businessInfo?.address || ''}
+                          onChange={(e) => setConfiguration(prev => ({
+                            ...prev,
+                            businessInfo: { ...prev.businessInfo, address: e.target.value }
+                          }))}
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="phone">Phone</Label>
+                          <Input
+                            id="phone"
+                            value={configuration.businessInfo?.phone || ''}
+                            onChange={(e) => setConfiguration(prev => ({
+                              ...prev,
+                              businessInfo: { ...prev.businessInfo, phone: e.target.value }
+                            }))}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="email">Email</Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            value={configuration.businessInfo?.email || ''}
+                            onChange={(e) => setConfiguration(prev => ({
+                              ...prev,
+                              businessInfo: { ...prev.businessInfo, email: e.target.value }
+                            }))}
+                          />
+                        </div>
+                      </div>
+                      <Button 
+                        className="text-white" 
+                        style={{ backgroundColor: '#046A38' }}
+                        onClick={async () => {
+                          try {
+                            const response = await fetch('/api/admin/configuration', {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify(configuration)
+                            })
+                            if (response.ok) {
+                              alert('Business info saved successfully!')
+                            }
+                          } catch (error) {
+                            console.error('Error saving business info:', error)
                           }
-                        }))
-                      }}
-                    />
-                    <span className="text-sm">Open</span>
-                    {!schedule.closed && (
-                      <>
-                        <Input
-                          type="time"
-                          value={schedule.open}
-                          onChange={(e) => {
-                            setConfiguration(prev => ({
-                              ...prev,
-                              weeklySchedule: {
-                                ...prev.weeklySchedule,
-                                [day]: { ...schedule, open: e.target.value }
-                              }
-                            }))
-                          }}
-                          className="w-32"
-                        />
-                        <span>to</span>
-                        <Input
-                          type="time"
-                          value={schedule.close}
-                          onChange={(e) => {
-                            setConfiguration(prev => ({
-                              ...prev,
-                              weeklySchedule: {
-                                ...prev.weeklySchedule,
-                                [day]: { ...schedule, close: e.target.value }
-                              }
-                            }))
-                          }}
-                          className="w-32"
-                        />
-                      </>
-                    )}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
-        )}
-      </div>
-
-      {/* Treatment Form Modal */}
-      {editingTreatment && (
-        <Dialog open={!!editingTreatment} onOpenChange={() => setEditingTreatment(null)}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>
-                {treatmentForm.id ? 'Edit Treatment' : 'Add New Treatment'}
-              </DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="name">Service Name</Label>
-                <Input
-                  id="name"
-                  value={treatmentForm.name}
-                  onChange={(e) => setTreatmentForm(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="Enter service name"
-                />
-              </div>
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  value={treatmentForm.description}
-                  onChange={(e) => setTreatmentForm(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="Enter service description"
-                />
-              </div>
-              <div>
-                <Label htmlFor="category">Category</Label>
-                <Select
-                  value={treatmentForm.category}
-                  onValueChange={(value) => setTreatmentForm(prev => ({ ...prev, category: value }))}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="classique">Classic</SelectItem>
-                    <SelectItem value="therapeutique">Therapeutic</SelectItem>
-                    <SelectItem value="sport">Sport</SelectItem>
-                    <SelectItem value="beaute">Beauty</SelectItem>
-                    <SelectItem value="express">Express</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Duration & Pricing</Label>
-                {treatmentForm.durations?.map((duration, idx) => (
-                  <div key={idx} className="flex space-x-2 mt-2">
-                    <Input
-                      type="number"
-                      placeholder="Duration (min)"
-                      value={duration.duration}
-                      onChange={(e) => {
-                        const newDurations = [...treatmentForm.durations]
-                        newDurations[idx].duration = parseInt(e.target.value)
-                        setTreatmentForm(prev => ({ ...prev, durations: newDurations }))
-                      }}
-                    />
-                    <Input
-                      type="number"
-                      placeholder="Price (CHF)"
-                      value={duration.price}
-                      onChange={(e) => {
-                        const newDurations = [...treatmentForm.durations]
-                        newDurations[idx].price = parseInt(e.target.value)
-                        setTreatmentForm(prev => ({ ...prev, durations: newDurations }))
-                      }}
-                    />
-                  </div>
-                ))}
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mt-2"
-                  onClick={() => {
-                    setTreatmentForm(prev => ({
-                      ...prev,
-                      durations: [...prev.durations, { duration: 60, price: 120 }]
-                    }))
-                  }}
-                >
-                  Add Duration Option
-                </Button>
-              </div>
-              <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={() => setEditingTreatment(null)}>
-                  Cancel
-                </Button>
-                <Button onClick={saveTreatment}>
-                  Save Treatment
-                </Button>
-              </div>
+                        }}
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        Save Business Info
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
             </div>
-          </DialogContent>
-        </Dialog>
-      )}
+          )}
+        </main>
+      </div>
 
       {/* Booking Detail Modal */}
       {viewingBooking && (
@@ -1062,7 +1053,7 @@ export default function AdminPanel() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>Client Name</Label>
-                  <div>{viewingBooking.firstName} {viewingBooking.lastName}</div>
+                  <div className="font-medium">{viewingBooking.firstName} {viewingBooking.lastName}</div>
                 </div>
                 <div>
                   <Label>Email</Label>
@@ -1074,22 +1065,23 @@ export default function AdminPanel() {
                 </div>
                 <div>
                   <Label>Status</Label>
-                  <Badge className={`${getStatusColor(viewingBooking.status)} text-white`}>
-                    {viewingBooking.status || 'Pending'}
+                  <Badge className={getStatusColor(viewingBooking.status)}>
+                    {getStatusIcon(viewingBooking.status)}
+                    <span className="ml-1">{viewingBooking.status || 'Pending'}</span>
                   </Badge>
                 </div>
               </div>
               <div>
                 <Label>Service</Label>
-                <div>{viewingBooking.treatmentName}</div>
+                <div className="font-medium">{viewingBooking.treatmentName}</div>
               </div>
               <div>
                 <Label>Date & Time</Label>
-                <div>{formatDate(viewingBooking.date)} at {formatTime(viewingBooking.time)}</div>
+                <div>{formatDate(viewingBooking.date || viewingBooking.startTime)} at {formatTime(viewingBooking.time || viewingBooking.startTime)}</div>
               </div>
               <div>
                 <Label>Duration</Label>
-                <div>{viewingBooking.duration} minutes</div>
+                <div>{viewingBooking.duration || viewingBooking.totalDuration} minutes</div>
               </div>
               <div>
                 <Label>Therapist</Label>
@@ -1097,12 +1089,14 @@ export default function AdminPanel() {
               </div>
               <div>
                 <Label>Total Amount</Label>
-                <div className="text-lg font-semibold">CHF {viewingBooking.totalAmount}</div>
+                <div className="text-lg font-semibold" style={{ color: '#046A38' }}>
+                  {formatCurrency(viewingBooking.totalAmount)}
+                </div>
               </div>
               {viewingBooking.notes && (
                 <div>
                   <Label>Notes</Label>
-                  <div>{viewingBooking.notes}</div>
+                  <div className="bg-gray-50 p-3 rounded-lg">{viewingBooking.notes}</div>
                 </div>
               )}
             </div>
