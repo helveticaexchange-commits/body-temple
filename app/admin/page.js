@@ -948,6 +948,107 @@ export default function AdminPanel() {
                     </CardContent>
                   </Card>
                 </TabsContent>
+
+                <TabsContent value="booking" className="space-y-4">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Booking Settings</CardTitle>
+                      <CardDescription>Configure booking system preferences</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <Label>Preparation Buffer (minutes)</Label>
+                          <Input
+                            type="number"
+                            value={configuration.bookingSettings.prepBuffer}
+                            onChange={(e) => setConfiguration(prev => ({
+                              ...prev,
+                              bookingSettings: { ...prev.bookingSettings, prepBuffer: parseInt(e.target.value) || 30 }
+                            }))}
+                          />
+                        </div>
+                        <div>
+                          <Label>Timezone</Label>
+                          <Input
+                            value={configuration.bookingSettings.timezone}
+                            onChange={(e) => setConfiguration(prev => ({
+                              ...prev,
+                              bookingSettings: { ...prev.bookingSettings, timezone: e.target.value }
+                            }))}
+                          />
+                        </div>
+                      </div>
+                      <Button 
+                        className="text-white" 
+                        style={{ backgroundColor: '#046A38' }}
+                        onClick={async () => {
+                          try {
+                            const response = await fetch('/api/admin/configuration', {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify(configuration)
+                            })
+                            if (response.ok) {
+                              alert('Booking settings saved successfully!')
+                            }
+                          } catch (error) {
+                            console.error('Error saving booking settings:', error)
+                          }
+                        }}
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        Save Booking Settings
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="giftcards" className="space-y-4">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Gift Cards Settings</CardTitle>
+                      <CardDescription>Configure gift card QR codes and validation</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div>
+                        <Label>QR Code Base URL</Label>
+                        <Input
+                          value={configuration.giftCardSettings.qrCodeBaseUrl}
+                          onChange={(e) => setConfiguration(prev => ({
+                            ...prev,
+                            giftCardSettings: { ...prev.giftCardSettings, qrCodeBaseUrl: e.target.value }
+                          }))}
+                          placeholder="https://bodytempelgeneva.ch"
+                        />
+                        <p className="text-sm text-gray-500 mt-1">
+                          Base URL used for QR code validation links. Format: https://yourdomain.com
+                        </p>
+                      </div>
+                      <Button 
+                        className="text-white" 
+                        style={{ backgroundColor: '#046A38' }}
+                        onClick={async () => {
+                          try {
+                            const response = await fetch('/api/admin/configuration', {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify(configuration)
+                            })
+                            if (response.ok) {
+                              alert('Gift card settings saved successfully!')
+                            }
+                          } catch (error) {
+                            console.error('Error saving gift card settings:', error)
+                          }
+                        }}
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        Save Gift Card Settings
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
               </Tabs>
             </div>
           )}
