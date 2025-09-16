@@ -96,15 +96,19 @@ export default function AdminDashboard() {
   const getStatusColor = (status) => {
     switch(status) {
       case 'CONFIRMED':
-        return 'bg-emerald-600 text-white' // Vert émeraude
+        return 'bg-emerald-600 text-white' // Vert émeraude (#046A38)
       case 'PENDING':
-        return 'bg-amber-600 text-white' // Orange/ambre
+        return 'bg-amber-600 text-white' // Orange/ambre (#EF6C00)
       case 'CANCELLED':
-        return 'bg-red-600 text-white' // Rouge
+        return 'bg-red-600 text-white' // Rouge (#C62828)
       case 'ACTIVE':
-        return 'bg-emerald-600 text-white'
+        return 'bg-emerald-600 text-white' // Vert émeraude
       case 'SUSPENDED':
-        return 'bg-amber-600 text-white'
+        return 'bg-amber-600 text-white' // Orange/ambre
+      case 'EXPIRED':
+        return 'bg-gray-600 text-white'
+      case 'COMPLETED':
+        return 'bg-blue-600 text-white'
       default:
         return 'bg-gray-600 text-white'
     }
@@ -116,7 +120,9 @@ export default function AdminDashboard() {
       'PENDING': 'En attente',
       'CANCELLED': 'Annulé',
       'ACTIVE': 'Actif',
-      'SUSPENDED': 'Suspendu'
+      'SUSPENDED': 'Suspendu',
+      'EXPIRED': 'Expiré',
+      'COMPLETED': 'Terminé'
     }
     return labels[status] || status
   }
