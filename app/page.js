@@ -935,7 +935,7 @@ export default function HomePage() {
           {/* FORMULES MENSUELLES */}
           <div className="mb-16">
             <h3 className="text-xl md:text-2xl font-luxury heading-emerald mb-8 text-center">Formules Mensuelles</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto">
               {offers.filter(offer => offer.type === 'monthly').map(offer => (
                 <Card key={offer.id} className="card-luxury card-aligned">
                   <CardContent className="p-6 card-body">
