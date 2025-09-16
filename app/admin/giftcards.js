@@ -48,6 +48,7 @@ export default function GiftCardsModule() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [selectedStatus, setSelectedStatus] = useState('all')
+  const [typeFilter, setTypeFilter] = useState('all')
   const [editingGiftCard, setEditingGiftCard] = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [showCategoryManager, setShowCategoryManager] = useState(false)
