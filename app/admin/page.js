@@ -730,73 +730,9 @@ export default function AdminPanel() {
             </div>
           )}
 
-          {/* Services Section */}
+          {/* Services Section - Comprehensive Module */}
           {activeSection === 'services' && (
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-gray-900">Services Management</h3>
-                <Button 
-                  className="text-white" 
-                  style={{ backgroundColor: '#046A38' }}
-                  onClick={() => setEditingTreatment({})}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add New Service
-                </Button>
-              </div>
-
-              {/* Services by Category */}
-              {['classique', 'therapeutique', 'sport', 'beaute', 'express'].map(category => (
-                <Card key={category}>
-                  <CardHeader>
-                    <CardTitle className="capitalize flex items-center justify-between">
-                      <span>{category} Treatments</span>
-                      <Badge variant="secondary">
-                        {treatments.filter(t => t.category === category).length} services
-                      </Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {treatments.filter(t => t.category === category).map(treatment => (
-                        <div key={treatment.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                          <div className="flex justify-between items-start mb-2">
-                            <h4 className="font-semibold">{treatment.name}</h4>
-                            <div className="flex space-x-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  setTreatmentForm({...treatment})
-                                  setEditingTreatment(treatment)
-                                }}
-                              >
-                                <Edit className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </div>
-                          <p className="text-sm text-gray-600 mb-2">{treatment.description}</p>
-                          <div className="space-y-1">
-                            {treatment.durations?.map((dur, idx) => (
-                              <div key={idx} className="flex justify-between text-sm">
-                                <span>{dur.duration}min</span>
-                                <span className="font-medium">{formatCurrency(dur.price)}</span>
-                              </div>
-                            ))}
-                          </div>
-                          {treatment.isPopular && (
-                            <Badge className="mt-2" style={{ backgroundColor: '#D4AF37' }}>
-                              <Star className="h-3 w-3 mr-1" />
-                              Popular
-                            </Badge>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            <ServicesModule />
           )}
 
           {/* Therapists Section - Comprehensive Module */}
