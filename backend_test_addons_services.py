@@ -516,12 +516,12 @@ class AddonsServicesAPITester:
                 # Test booking with add-ons
                 addon = addons[0]
                 
-                # Create a test booking with add-on
+                # Create a test booking with add-on using correct format
                 booking_data = {
                     "treatmentId": "treatment-massage-relaxation",
                     "duration": 60,
-                    "date": "2025-01-20",
-                    "time": "14:00",
+                    "treatmentPrice": 120,
+                    "startTime": "2025-01-20T14:00:00.000Z",
                     "therapistId": "no-preference",
                     "addOns": [
                         {
@@ -559,17 +559,30 @@ class AddonsServicesAPITester:
                         # Check total calculation with add-on
                         if 'totalAmount' in booking_result and 'totalDuration' in booking_result:
                             expected_duration = 60 + addon['duration']  # Base treatment + add-on
+                            expected_amount = 120 + addon['price']  # Base price + add-on price
+                            
                             duration_correct = booking_result['totalDuration'] == expected_duration
+                            amount_correct = booking_result['totalAmount'] == expected_amount
                             
                             self.log_test(
                                 "Add-ons Duration Calculation", 
                                 duration_correct, 
                                 f"Total duration: {booking_result['totalDuration']}min (60min treatment + {addon['duration']}min add-on)"
                             )
+                            
+                            self.log_test(
+                                "Add-ons Price Calculation", 
+                                amount_correct, 
+                                f"Total amount: CHF {booking_result['totalAmount']} (CHF 120 treatment + CHF {addon['price']} add-on)"
+                            )
                     except json.JSONDecodeError:
                         self.log_test("Add-ons Booking Integration", False, "Invalid booking response JSON")
                 else:
-                    self.log_test("Add-ons Booking Integration", False, f"Booking failed: HTTP {booking_response.status_code}")
+                    try:
+                        error_response = booking_response.json()
+                        self.log_test("Add-ons Booking Integration", False, f"Booking failed: {error_response.get('error', 'Unknown error')}")
+                    except:
+                        self.log_test("Add-ons Booking Integration", False, f"Booking failed: HTTP {booking_response.status_code}")
             else:
                 self.log_test("Add-ons Booking Integration", False, "No add-ons available for integration test")
                 
