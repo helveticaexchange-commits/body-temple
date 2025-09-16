@@ -310,6 +310,20 @@ async function handleRoute(request, { params }) {
 
     // ========== TREATMENTS ==========
     if (route === '/treatments' && method === 'GET') {
+      try {
+        // Get treatments from database
+        const treatmentsCollection = database.collection('treatments')
+        const treatments = await treatmentsCollection.find({ isActive: { $ne: false } }).toArray()
+        
+        if (treatments.length > 0) {
+          console.log('TREATMENTS LOADED FROM DATABASE:', treatments.length)
+          return handleCORS(NextResponse.json(treatments))
+        }
+      } catch (error) {
+        console.error('Error loading treatments from database:', error)
+      }
+      
+      // Fallback data if database is unavailable
       const treatments = [
         // MASSAGES CLASSIQUES
         {
