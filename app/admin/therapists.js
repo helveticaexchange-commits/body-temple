@@ -10,7 +10,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
-import { Switch } from '@/components/ui/switch'
 import AdminImageUpload from '@/components/AdminImageUpload'
 import { 
   Users,
