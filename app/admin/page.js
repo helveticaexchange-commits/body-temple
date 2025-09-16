@@ -444,7 +444,10 @@ export default function AdminPanel() {
             return (
               <button
                 key={section.id}
-                onClick={() => setActiveSection(section.id)}
+                onClick={() => {
+                  console.log('🔥 Navigation clicked:', section.id)
+                  setActiveSection(section.id)
+                }}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-all duration-200 ${
                   isActive 
                     ? 'text-white shadow-lg' 
