@@ -51,6 +51,7 @@ import {
   ChevronRight
 } from 'lucide-react'
 import TherapistsModule from './therapists'
+import ServicesModule from './services'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
