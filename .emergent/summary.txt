@@ -1,9 +1,11 @@
 <analysis>
-The previous AI engineer developed a luxury spa application from scratch, moving from PostgreSQL/Prisma to MongoDB due to persistent issues. The core work involved a complex, iterative booking system, membership, and gift card modules, along with an admin dashboard. Key challenges included maintaining a 5-star Persian-inspired aesthetic, implementing robust booking logic (timezone, anti-double booking, dynamic pricing), and ensuring UI/UX consistency and responsiveness. The trajectory highlights numerous bug fixes across booking (incorrect times/dates, service names, prices), UI elements (navigation, calendar), and backend logic. The engineer continuously refined the system based on detailed user feedback, addressing issues such as pre-selection for offers, monthly formula mapping, gift card display, and availability for the current day. The most recent efforts focused on final UI/UX adjustments, re-integrating the gift card section into the main page flow, and ensuring calendar availability accuracy. The system is now declared functional, awaiting final user validation for the latest set of corrections.
+The trajectory details the evolution of a luxury spa application from initial UX refinements to a comprehensive admin panel build-out. Initially, the AI engineer addressed user feedback on navigation, subscription card sizing, gift card integration, and booking flow pre-selection logic, successfully implementing all requested changes in the client-side  and . Subsequently, a major shift occurred towards developing a full-fledged admin panel. This involved systematically building out modules for Therapists, Services, Add-ons, and Subscriptions & Packs, each with full CRUD, dynamic categories/expertises, image upload, and a consistent luxury theme. The work included extensive API development in  and database seeding. The latest work focuses on implementing the Gift Cards Management module, continuing the modular administrative build-out.
 </analysis>
 
 <product_requirements>
-The goal is a production-ready, bilingual (FR/EN) luxury spa website, PWA, and admin dashboard with a 5-star aesthetic (emerald, gold, ivory, black). It features a dual booking system (by treatment or time), online payments (Stripe, Apple Pay, TWINT), memberships, gift cards, loyalty, and a professional module for cabin rentals. The admin panel manages treatments, schedules, bookings, professionals, and finances. The booking flow requires clear 5-step navigation, dynamic availability (no past slots), therapist selection, add-ons, and accurate payment. Mobile-first design is critical with dark, textured backgrounds and specific spa imagery. Recent work ensures correct date/time (Europe/Zurich), service names, total duration/price including add-ons, anti-double booking, clickable step navigation, and robust confirmation details. A membership/subscription flow and gift card system with unique codes and PDF generation are also key. Admin panels for subscriptions and gift cards, plus detailed statistics, are required.
+The overarching goal is a production-ready, bilingual (FR/EN) luxury spa website with a PWA and admin dashboard, adhering to a 5-star Persian-inspired aesthetic (emerald, gold, ivory, black). Key features include a dual booking system, online payments (Stripe, Apple Pay, TWINT), memberships, gift cards, loyalty programs, and a professional module for cabin rentals. The client-side booking flow requires 5-step navigation, dynamic availability (Europe/Zurich timezone, no past slots), therapist/add-on selection, and accurate payment. Recent work ensured correct date/time, service names, total duration/price, anti-double booking, and pre-selection logic for offers/gift cards from the homepage, changing Retour to Choix libre in Step 1 when pre-selected.
+
+The Admin Panel requires a comprehensive structure with sections for Dashboard (overview of reservations), Reservations (full list with filters, view/edit/cancel actions, manual booking), Services (treatments by category, CRUD, multi-duration/price, image upload), Subscriptions & Packs (categories, CRUD, multi-duration/price, validity, savings, image upload), Gift Cards (fixed amount/experience types, unique codes/QR, PDF generation, CRUD, usage tracking), Add-ons (CRUD, image upload), Therapists (CRUD, photo upload, dynamic expertise from services, active status), and Configuration (opening hours, business info, timezone). A consistent luxury theme, robust filtering, and full CRUD are mandatory across all admin modules, with data automatically reflecting on the public site if active.
 </product_requirements>
 
 <key_technical_concepts>
@@ -11,47 +13,65 @@ The goal is a production-ready, bilingual (FR/EN) luxury spa website, PWA, and a
 - MongoDB for database management
 - Tailwind CSS and shadcn/ui for styling
 - i18n for bilingual support (FR/EN)
-- Stripe for payment integration
-- PWA features for mobile experience
 - Server-side and client-side component interaction
 - Timezone handling (Europe/Zurich)
+- Dynamic image upload/resizing
+- Modular admin panel design
 </key_technical_concepts>
 
 <code_architecture>
 
-- : Handles all backend API endpoints. Rewritten for MongoDB to manage treatments, bookings, therapists, availability, offers, and membership/gift card data. Critical for data persistence and business logic, including complex timezone and anti-double-booking logic.
-- : The main landing page. Extensively modified to integrate booking and membership/gift card modals, dynamically display offers fetched from the API, and ensure pre-selection logic from homepage cards. Also updated for UI/UX and responsive navigation.
-- : Defines global layout, i18n setup, and global navigation. Modified to adjust menu spacing and rename navigation items for clarity.
-- : Client-side React component for the core booking system. Heavily iterated for UX, 5-step progression, dynamic availability, therapist/add-on selection, mobile responsiveness, and accurate time formatting based on Europe/Zurich timezone.
-- : Client-side component for memberships and gift cards. Created to handle dedicated flows for subscriptions and gift card purchases, separate from general booking. Updated to support offer pre-selection via .
-- : Initializes and exports the MongoDB client, crucial for all database interactions after the switch from Prisma.
--  & : Dashboard interface. Changes made to ensure admin data synchronization with frontend, distinct menus for subscriptions/gift cards, and improved visibility/theming of booking statuses and statistics.
-- : Temporarily created as a dedicated page for gift cards, then its content was re-integrated into  to keep gift cards within the main scroll flow.
+- : This file serves as the central backend API handler. It has been extensively modified to manage treatments, bookings, therapists, availability, offers, membership, gift cards, and all new admin-specific CRUD operations for each module (Therapists, Services, Add-ons, Subscriptions, Gift Cards, Categories). It's critical for data persistence and business logic, including complex timezone, anti-double-booking, and admin-specific data filtering.
+- : The main landing page. Modified to integrate booking, membership, and gift card modals. Updates included navigation link corrections, monthly formula card resizing (), and implementing pre-selection logic for gift cards/packs, leveraging . Gift card section content from  was integrated here.
+- : Defines global layout and navigation. Modified for menu item renaming and spacing.
+- : Client-side component for the core booking system. Updated to handle the  state and dynamically change the back button text from Retour to Choix libre in Step 1 when an item is pre-selected, allowing users to revert to a free choice.
+- : The main entry point for the admin dashboard. Completely rewritten multiple times. First, to provide a basic structured admin interface, then to implement a luxury-themed layout with a sidebar navigation and dashboard statistics. It dynamically renders various admin modules (Therapists, Services, Add-ons, Subscriptions, Gift Cards) based on the selected section.
+- : A newly created reusable client-side component for handling image uploads within the admin modules. It supports various formats (JPEG, PNG, HEIC, WebP) and handles auto-resizing and previews.
+- : A new client-side component for managing therapists. It includes CRUD operations, photo upload using , dynamic expertise selection from services, and active/inactive toggles.
+- : A new client-side component for managing spa services and their categories. It provides full CRUD, multiple duration/price options, image upload, and consistent UI with the Therapists module. Fixes included currency display (CHF instead of $) and button alignment.
+- : A new client-side component for managing add-ons. It follows the structure of  but without categories, offering CRUD for add-ons with title, description, duration, price, and image upload.
+- : A new client-side component for managing subscriptions and packs. It includes category management, full CRUD, multiple price/duration options, validity, savings display, and image upload.
+- : A new client-side component currently being implemented for managing gift cards. It is being integrated into .
+- : A new script created to populate the database with initial spa services and add-ons.
+- : A new script created to populate the database with initial subscription and pack offers.
 </code_architecture>
 
 <pending_tasks>
-- Full integration of Stripe (currently bypassed or simplified, needs robust production setup).
+- Full integration of Stripe (robust production setup).
 - Implement PWA enhancements and user authentication (magic link/passwordless).
 - Implement email (SendGrid/Resend) and SMS (Twilio) services, particularly PDF and QR code generation for gift cards upon purchase.
-- Further refine UI/UX for specific Admin dashboard elements.
+- Complete implementation of the Gift Cards Admin module (CRUD, code/QR generation, validation, PDF ticket).
+- Implement detailed features for Reservations module (filters, manual booking, view/edit, availability).
+- Implement Configuration module (business info, prep/buffer times, timezone management).
+- Implement Reports/Analytics section in the Dashboard.
+- Implement CSV export for reservations and gift cards.
+- Ensure full frontend linkage for all admin-managed data (beyond basic display).
+- Final fixes for Invalid date in Reservations, and chart readability/theming.
 </pending_tasks>
 
 <current_work>
-Immediately before this summary, the AI engineer was addressing the user's latest feedback on UI/UX and availability logic. The user reported issues with:
-1.  **Navbar/Menu**: Insufficient spacing and unclear naming of navigation items (e.g., Soin instead of Nos soins express).
-2.  **Gift Cards Section**: Cadeau button opening a separate page with a broken background, and a requirement to integrate it into the main scroll flow with a proper title and clear fixed amount/experience options.
-3.  **Calendar & Availability**: Persistent issues with showing past time slots on the same day and sometimes no availability for the next day.
-4.  **Visual Consistency**: Gift card background misalignment with the theme and inconsistent luxury color palette for buttons, checkboxes, and highlights.
+The AI engineer is currently in the process of implementing the **Gift Cards Management module** for the admin panel.
 
-The AI engineer's actions involved:
--   Adjusting spacing and renaming navigation items in .
--   Removing the separate  and integrating the gift card selection directly into  within the main scroll flow, ensuring it aligns with the luxury theme and displays fixed amounts and experience gift cards clearly.
--   Re-verifying and confirming that the timezone-based availability filtering works correctly, ensuring past slots are hidden and future slots appear correctly for both today and future days (Europe/Zurich timezone).
--   Confirming visual consistency through screenshots.
+Before this, the following significant work was completed:
+1.  **Client-side UX Refinements**:
+    *   Navbar links were corrected and Soins express added.
+    *   Subscription cards were resized to display 3 per line, and Emerald was renamed to Emerald VIP.
+    *   Pre-selection logic for gift cards and experience packs was implemented, ensuring clicking on an offer directly pre-selects it in Step 1 of the booking flow.
+    *   The Retour button in Step 1 of the booking flow was changed to Choix libre when an item is pre-selected, allowing users to deselect the pre-chosen item.
+2.  **Admin Panel Foundation & Modules**:
+    *   The admin panel was completely restructured with a luxury theme (emerald, gold, deep anthracite) and an ordered navigation menu.
+    *   A generic  component was created for consistent image handling.
+    *   The **Therapists Module** was implemented with full CRUD, photo upload, dynamic expertise loaded from services, and active/inactive toggles. Bugs related to button alignment, status toggling, and expertise count display were fixed.
+    *   The **Services Module** was implemented with category management, full CRUD, multiple duration/price options, and image upload. Fixes included button alignment and using CHF instead of .
+    *   The **Add-ons Module** was implemented with full CRUD, image upload, and consistent UI, similar to Services but without categories.
+    *   The **Subscriptions & Packs Module** was implemented with categories (Monthly, Annual, Packs), full CRUD, multiple price/duration options, validity, savings, and image upload.
+3.  **Data Population**:
+    *    was created and executed to pre-fill the database with 19 services and 7 add-ons.
+    *    was created and executed to pre-fill the database with 11 subscription and pack offers.
 
-The latest results show the navbar is corrected, gift cards are integrated into the main page, and calendar availability is functioning as expected.
+The immediate current work involves creating the  component and integrating it into the main  as requested by the user for the Gift Cards Management section.
 </current_work>
 
 <optional_next_step>
-Await user validation of the implemented refinements before proceeding with further development.
+Continue implementing the Gift Cards Management module, focusing on API endpoints and frontend CRUD logic.
 </optional_next_step>

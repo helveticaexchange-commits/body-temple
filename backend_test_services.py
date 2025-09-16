@@ -10,7 +10,7 @@ import os
 from datetime import datetime
 
 # Configuration
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://emerald-spa-app.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://spa-admin-portal-1.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
 def test_services_module():
