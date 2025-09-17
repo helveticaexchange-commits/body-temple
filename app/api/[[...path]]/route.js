@@ -3509,7 +3509,8 @@ async function handleRoute(request, { params }) {
           photoUrl: professional.photoUrl || professional.photo || '',
           bio: professional.bio,
           status: professional.status,
-          ledgerBalanceHours: professional.ledgerBalanceHours || 0
+          ledgerBalanceHours: professional.ledgerBalanceHours || 0,
+          credits: professional.ledgerBalanceHours || 0 // Force credits to match ledgerBalanceHours
         }
       }))
         
