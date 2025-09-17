@@ -654,7 +654,7 @@ export default function HomePage() {
               </Button>
               <Button 
                 onClick={() => window.location.href = '/login'}
-                className="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-md border border-emerald-500"
+                className="btn-spa-refined-emerald text-xs px-3 py-1.5"
               >
                 Login
               </Button>
