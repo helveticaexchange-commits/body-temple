@@ -1330,7 +1330,7 @@ export default function HomePage() {
             <div>
               <h4 className="font-medium mb-3 md:mb-4 heading-gold text-sm md:text-base">Informations</h4>
               <ul className="space-y-2 text-luxury text-xs md:text-sm">
-                <li><a href="#professionals" className="hover:text-gold-prestige transition-colors">{t('nav.professionals')}</a></li>
+                <li><a href="/pro/login" className="hover:text-gold-prestige transition-colors">{t('nav.professionals')}</a></li>
                 <li><a href="#contact" className="hover:text-gold-prestige transition-colors">{t('nav.contact')}</a></li>
                 <li><a href="#" className="hover:text-gold-prestige transition-colors">Politique de confidentialité</a></li>
                 <li><a href="#" className="hover:text-gold-prestige transition-colors">Conditions générales</a></li>
