@@ -3390,11 +3390,11 @@ async function handleRoute(request, { params }) {
             nameLast: professional.nameLast,
             proCode: professional.proCode,
             photo: professional.photo || professional.photoUrl || '',
-            ledgerBalanceHours: professional.ledgerBalanceHours || 0,
+            ledgerBalanceHours: actualCredits, // Use calculated credits
             status: professional.status
           },
           stats: {
-            availableCredits: professional.ledgerBalanceHours || 0,
+            availableCredits: actualCredits, // Use calculated credits
             thisMonthBookings: thisMonthBookings,
             todayBookings: todayBookings,
             status: professional.status
