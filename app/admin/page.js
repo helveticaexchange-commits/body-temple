@@ -1031,20 +1031,26 @@ export default function AdminPanel() {
                                     src={configuration.businessInfo.logoUrl}
                                     alt="Business Logo Preview"
                                     className="w-full h-full object-cover"
+                                    onLoad={() => console.log('Logo preview loaded successfully')}
                                     onError={(e) => {
+                                      console.log('Logo preview failed to load:', configuration.businessInfo.logoUrl)
                                       e.target.style.display = 'none'
-                                      e.target.nextSibling.style.display = 'block'
+                                      e.target.nextSibling.style.display = 'flex'
                                     }}
                                   />
-                                  <div className="w-full h-full bg-emerald-200 flex items-center justify-center text-emerald-600 text-xs">
-                                    No Preview
+                                  <div 
+                                    className="w-full h-full bg-red-100 flex items-center justify-center text-red-600 text-xs"
+                                    style={{ display: 'none' }}
+                                  >
+                                    Failed to Load
                                   </div>
                                 </div>
                                 <div>
                                   <p className="text-sm text-slate-700">
-                                    <strong>Logo URL:</strong><br />
+                                    <strong>Logo Status:</strong> {configuration.businessInfo.logoUrl.startsWith('data:') ? 'Uploaded File' : 'External URL'}<br />
+                                    <strong>Size:</strong> {configuration.businessInfo.logoUrl.length} characters<br />
                                     <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded">
-                                      {configuration.businessInfo.logoUrl}
+                                      {configuration.businessInfo.logoUrl.substring(0, 60)}...
                                     </span>
                                   </p>
                                 </div>
