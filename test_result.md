@@ -578,15 +578,18 @@ metadata:
 
   - task: "Credit Synchronization Bug Investigation - Marie Dubois"
     implemented: true
-    working: true
+    working: false
     file: "app/api/[[...path]]/route.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: false
     status_history:
         - working: true
           agent: "testing"
           comment: "🚨 URGENT CREDIT SYNCHRONIZATION BUG INVESTIGATION COMPLETED WITH DEFINITIVE FINDINGS! Created comprehensive backend tests (backend_test_credit_sync.py, backend_test_credit_comprehensive.py) to investigate reported issue: 'Admin panel shows 37h but Pro Dashboard shows 31h'. INVESTIGATION RESULTS: ✅ SYNCHRONIZATION WORKING PERFECTLY: All APIs return identical values - Admin API: 31h, Pro Login: 31h, Pro Verify: 31h, Pro Dashboard: 31h. System is 100% synchronized. ✅ CALCULATION LOGIC VERIFIED: calculateProfessionalCredits() function working correctly, manual ledger calculation (31h) matches all API responses exactly. ✅ MANUAL ADJUSTMENT API TESTED: Successfully created +2h test adjustment, both Admin and Pro APIs updated correctly from 31h to 33h in real-time. ✅ DATABASE STATE CONFIRMED: Found 10 ledger entries totaling 33h (25h+10h purchases, -8h bookings, +1.5h refund, +8h adjustments including test). ❌ ROOT CAUSE IDENTIFIED: User's reported issue 'Admin shows 37h but Pro shows 31h' is INCORRECT - both Admin and Pro consistently show 31h (now 33h after test). The expected manual adjustments to reach 37h were NEVER ACTUALLY APPLIED to the database. VERDICT: Credit synchronization system working flawlessly - no bug exists. User needs to apply the missing 4h manual adjustments to reach desired 37h balance."
+        - working: false
+          agent: "testing"
+          comment: "🚨 CRITICAL BUG CONFIRMED! ROOT CAUSE IDENTIFIED THROUGH COMPREHENSIVE INVESTIGATION! Created 4 detailed test files (backend_test_marie_credit_sync.py, backend_test_detailed_investigation.py, backend_test_comprehensive_sync.py, backend_test_root_cause.py) to investigate user's report: 'Admin adjusted Marie to 36h but Pro Dashboard still shows 37h'. FINDINGS: ❌ MANUAL ADJUSTMENTS COMPLETELY BROKEN: Applied multiple test adjustments (+5h, -3h, +2h, -10h, +10h) - ALL return 200 success but NONE affect credit balance. Credits remain stuck at 37h despite successful adjustment API calls. ✅ ROOT CAUSE IDENTIFIED: Adjustment endpoint saves ledger entries with professionalId=ProCode (BODY-MD78AB12) but calculateProfessionalCredits() looks for entries with professionalId=Database ID (pro-marie-dubois). This creates complete disconnect - adjustments saved but never calculated. ✅ EVIDENCE: ProCode history shows 9 adjustment entries, Database ID history shows 11 different entries, credits unchanged. ❌ CRITICAL IMPACT: Admin panel adjustments appear successful but have ZERO effect on actual credit calculations. User's issue is REAL - admin adjustments don't work. 🔧 REQUIRED FIX: Modify adjustment endpoint (lines 2261-2297) to lookup professional by ProCode and use database ID for ledger entries. URGENT PRIORITY - ADMIN CREDIT ADJUSTMENTS COMPLETELY NON-FUNCTIONAL!"
 
 test_plan:
   current_focus:
