@@ -583,11 +583,49 @@ test_plan:
   test_all: false
   test_priority: "high_first"
 
+  - task: "Bookings & Rooms Module - Room Capacity Enforcement Fix"
+    implemented: false
+    working: "NA"
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Starting implementation of proper room capacity enforcement logic. Current logic blocks ALL overlapping bookings instead of allowing up to room capacity (e.g., capacity 2 should allow 2 simultaneous bookings). Need to fix booking validation logic in /admin/probookings POST endpoint."
+
+  - task: "Bookings & Rooms Module - Calendar View Implementation"
+    implemented: false
+    working: "NA"
+    file: "app/admin/pro-bookings.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Need to replace 'Coming Soon' calendar placeholder with functional calendar view showing: Date, Room booked, Professional name, Booking time, Prevent overlaps based on room capacity."
+
+  - task: "Professional Module - Credit Deduction & Cancellation Anti-abuse Rules"
+    implemented: false
+    working: "NA"
+    file: "app/api/[[...path]]/route.js, app/admin/pro-settings.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Need to implement configurable anti-abuse rules: track cancellation frequency, send warning alerts via email/dashboard, auto-suspend after configurable number of cancellations, settings configurable in Pro Settings module."
+
 agent_communication:
     - agent: "testing"
       message: "Comprehensive backend API testing completed. Created backend_test.py with 23 test cases covering all major endpoints. Database setup successful with Prisma + PostgreSQL. Test results: 17/23 tests passed (73.9% success rate). The 6 failing tests are due to Python requests library connection issues, not API problems - manual curl tests confirm all endpoints work correctly. All core functionality is working: CRUD operations, bilingual support, error handling, CORS, and booking system."
     - agent: "main"
       message: "Beginning complete UI/UX transformation based on user's luxury spa reference images. Implementing mobile-first design with exact emerald/gold/black color harmony, textured dark backgrounds, and Persian-inspired elements. Addressing booking modal visibility issues and ensuring perfect mobile responsiveness."
+    - agent: "main"
+      message: "🏢 PROFESSIONAL MODULE PHASE 1 - BOOKINGS & ROOMS COMPLETION: Starting implementation of final missing pieces: 1) Room capacity enforcement fix (allow simultaneous bookings up to room capacity instead of blocking all overlaps) 2) Calendar view implementation (replace Coming Soon) 3) Credit deduction & anti-abuse cancellation rules 4) Sorting & UI alignment improvements. Priority focus on room capacity enforcement as core business logic."
     - agent: "testing"
       message: "Backend testing completed after UI/UX transformation. Implemented comprehensive fallback data system for database connectivity issues. Test results: 10/18 tests passed (55.6% success rate). ✅ WORKING: Root endpoint, Treatments (with fallback data + localization), Therapists/Cabins/Rituals/Memberships/Bookings (empty array fallbacks), CORS, Error handling, Bilingual support. ❌ ISSUES: PostgreSQL database not running (expected), POST operations require database, Availability/Users endpoints need database connection. Fallback system working as intended - core GET endpoints serve static data when database unavailable."
     - agent: "testing"
