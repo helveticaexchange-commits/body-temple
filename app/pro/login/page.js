@@ -142,26 +142,28 @@ export default function ProLoginPage() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_25%,rgba(4,106,56,0.1)_0%,transparent_25%),radial-gradient(circle_at_75%_75%,rgba(212,175,55,0.1)_0%,transparent_25%)]"></div>
       
       <div className="relative z-10 w-full max-w-md">
-        {/* Logo/Header */}
+        {/* Logo/Header - DYNAMIC FROM BUSINESS INFO */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 overflow-hidden" 
                style={{ backgroundColor: '#046A38' }}>
-            <img 
-              src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg"
-              alt="Body Temple"
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                e.target.style.display = 'none'
-                e.target.nextSibling.style.display = 'block'
-              }}
-            />
-            <Crown className="h-8 w-8 text-white" style={{ display: 'none' }} />
+            {businessInfo.logoUrl ? (
+              <img 
+                src={businessInfo.logoUrl}
+                alt={businessInfo.name}
+                className="w-full h-full object-contain"
+                onError={(e) => {
+                  e.target.style.display = 'none'
+                  e.target.nextSibling.style.display = 'block'
+                }}
+              />
+            ) : null}
+            <Crown className="h-8 w-8 text-white" style={{ display: businessInfo.logoUrl ? 'none' : 'block' }} />
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Body Temple</h1>
-          <p className="text-slate-300 text-lg">Professional Portal</p>
+          <h1 className="text-3xl font-bold text-white mb-2">{businessInfo.name}</h1>
+          <p className="text-slate-300 text-lg">{businessInfo.slogan}</p>
           <div className="flex items-center justify-center gap-2 mt-2">
             <Sparkles className="h-4 w-4 text-yellow-400" />
-            <Badge className="bg-yellow-600 text-white">Luxury Spa</Badge>
+            <Badge className="bg-yellow-600 text-white">Professional Portal</Badge>
             <Sparkles className="h-4 w-4 text-yellow-400" />
           </div>
         </div>
