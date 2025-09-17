@@ -452,7 +452,11 @@ export default function ProBookingsModule() {
 
   const filteredBookings = bookings.filter(booking => {
     const matchesStatus = statusFilter === 'all' || booking.status === statusFilter
-    return matchesStatus
+    const matchesProfessional = professionalFilter === 'all' || booking.professionalId === professionalFilter
+    const matchesRoom = roomFilter === 'all' || booking.roomId === roomFilter
+    const matchesDate = !dateFilter || new Date(booking.date).toISOString().split('T')[0] === dateFilter
+    
+    return matchesStatus && matchesProfessional && matchesRoom && matchesDate
   })
 
   return (
