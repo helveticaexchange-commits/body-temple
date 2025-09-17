@@ -27,12 +27,37 @@ export default function HomePage() {
   const [currentLanguage, setCurrentLanguage] = useState('fr')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   
+  // Business Info for Dynamic Branding
+  const [businessInfo, setBusinessInfo] = useState({
+    name: 'Body Temple',
+    slogan: 'Massage & Spa',
+    logoUrl: '',
+    copyright: '© 2025 Body Temple Massage & Spa – All Rights Reserved'
+  })
+  
   // Sample data - in production, this would come from API
   const [classicTreatments, setClassicTreatments] = useState([])
   const [expressTreatments, setExpressTreatments] = useState([])
   const [rituals, setRituals] = useState([])
   const [memberships, setMemberships] = useState([])
   const [offers, setOffers] = useState([])
+
+  useEffect(() => {
+    loadData()
+    loadBusinessInfo()
+  }, [])
+
+  const loadBusinessInfo = async () => {
+    try {
+      const response = await fetch('/api/business-info')
+      if (response.ok) {
+        const data = await response.json()
+        setBusinessInfo(data)
+      }
+    } catch (error) {
+      console.error('Error loading business info:', error)
+    }
+  }
 
   // Translation function
   const t = (key) => {
