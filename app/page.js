@@ -677,7 +677,7 @@ export default function HomePage() {
                 <a href="#express" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.express')}</a>
                 <a href="#rituals" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.rituals')}</a>
                 <a href="#offers" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.offers')}</a>
-                <a href="#professionals" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.professionals')}</a>
+                <a href="/pro/login" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.professionals')}</a>
                 <a href="#contact" className="nav-link text-sm py-2" onClick={() => setMobileMenuOpen(false)}>{t('nav.contact')}</a>
               </div>
             </div>
