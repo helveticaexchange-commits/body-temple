@@ -367,6 +367,127 @@ export default function ProBookingsModule() {
           <TabsTrigger value="calendar">Calendar View</TabsTrigger>
         </TabsList>
         
+        <TabsContent value="rooms" className="space-y-4">
+          {/* Room Management Section */}
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Room Management</h2>
+              <p className="text-gray-600">Manage professional therapy rooms and their capacity</p>
+            </div>
+            <Button 
+              className="text-white" 
+              style={{ backgroundColor: '#046A38' }}
+              onClick={() => setShowRoomForm(true)}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Room
+            </Button>
+          </div>
+
+          {/* Rooms Grid */}
+          {rooms.length === 0 ? (
+            <Card>
+              <CardContent className="p-12 text-center">
+                <MapPin className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No rooms yet</h3>
+                <p className="text-gray-600 mb-6">Create your first therapy room</p>
+                <Button 
+                  className="text-white" 
+                  style={{ backgroundColor: '#046A38' }}
+                  onClick={() => setShowRoomForm(true)}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create First Room
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {rooms.map((room) => (
+                <Card key={room.id} className="hover:shadow-lg transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h3 className="font-semibold text-lg text-gray-900">{room.name}</h3>
+                        <div className="flex items-center space-x-2 mt-1">
+                          <Badge variant="outline">
+                            <User className="h-3 w-3 mr-1" />
+                            Capacity: {room.capacity || 1}
+                          </Badge>
+                          {room.isActive ? (
+                            <Badge className="bg-green-500 text-white">Active</Badge>
+                          ) : (
+                            <Badge className="bg-gray-500 text-white">Inactive</Badge>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {room.description && (
+                      <p className="text-sm text-gray-600 mb-4">{room.description}</p>
+                    )}
+
+                    <div className="space-y-2 mb-4">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-gray-600">Hourly Rate:</span>
+                        <span className="font-medium">CHF {room.hourlyRateCHF || 40}</span>
+                      </div>
+                      
+                      {room.features && room.features.length > 0 && (
+                        <div>
+                          <span className="text-sm text-gray-600">Features:</span>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {room.features.slice(0, 3).map((feature, index) => (
+                              <Badge key={index} variant="outline" className="text-xs">
+                                {feature}
+                              </Badge>
+                            ))}
+                            {room.features.length > 3 && (
+                              <Badge variant="outline" className="text-xs">
+                                +{room.features.length - 3} more
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex justify-between items-center space-x-2">
+                      <div className="flex space-x-2 flex-1">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => editRoom(room)}
+                          className="flex-1"
+                        >
+                          <Edit className="h-3 w-3 mr-1" />
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => toggleRoomStatus(room)}
+                          className="flex-1"
+                        >
+                          {room.isActive ? 'Disable' : 'Enable'}
+                        </Button>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDeleteRoom(room.id)}
+                        className="text-red-600 hover:text-red-700 px-2"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
         <TabsContent value="bookings" className="space-y-4">
           {/* Filters */}
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
