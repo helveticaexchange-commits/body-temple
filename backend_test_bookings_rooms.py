@@ -290,48 +290,37 @@ def test_bookings_rooms_module():
     # Test 9: Test Overlap Prevention (Double Booking Prevention)
     print("\n9️⃣ TESTING: Overlap Prevention - Double Booking Prevention")
     try:
-        if 'test_professional_id' in globals() and 'test_booking_id' in globals():
-            # Get the room ID from the first successful booking
-            rooms_response = requests.get(f"{API_BASE}/admin/rooms")
-            if rooms_response.status_code == 200:
-                rooms = rooms_response.json()
-                if rooms:
-                    first_room_id = rooms[0].get('id')
-                    
-                    # Try to create overlapping booking
-                    tomorrow = datetime.now() + timedelta(days=1)
-                    booking_date = tomorrow.strftime('%Y-%m-%d')
-                    start_time = "15:00"  # Overlaps with previous booking (14:00-16:00)
-                    end_time = "16:00"
-                    
-                    overlapping_booking_data = {
-                        "professionalId": test_professional_id,
-                        "roomId": first_room_id,
-                        "date": booking_date,
-                        "startTime": start_time,
-                        "endTime": end_time,
-                        "purpose": "Overlapping Booking Test",
-                        "notes": "This should be blocked due to overlap"
-                    }
-                    
-                    response = requests.post(f"{API_BASE}/admin/probookings", json=overlapping_booking_data)
-                    if response.status_code == 409:  # Conflict expected
-                        print("✅ SUCCESS: Overlap prevention working - booking blocked with 409 Conflict")
-                        test_results.append(("Overlap Prevention", True, "Overlapping booking correctly blocked with 409 Conflict"))
-                    elif response.status_code == 400:  # Bad request also acceptable
-                        print("✅ SUCCESS: Overlap prevention working - booking blocked with 400 Bad Request")
-                        test_results.append(("Overlap Prevention", True, "Overlapping booking correctly blocked with 400 Bad Request"))
-                    else:
-                        print(f"❌ FAILED: Overlapping booking was allowed - Status {response.status_code}")
-                        test_results.append(("Overlap Prevention", False, f"Overlapping booking allowed - HTTP {response.status_code}"))
-                else:
-                    print("⚠️ SKIPPED: No rooms available")
-                    test_results.append(("Overlap Prevention", False, "No rooms available"))
+        if 'test_booking_id' in globals() and 'test_room_for_booking' in globals():
+            # Try to create overlapping booking with same professional and room
+            tomorrow = datetime.now() + timedelta(days=1)
+            booking_date = tomorrow.strftime('%Y-%m-%d')
+            start_time = "15:00"  # Overlaps with previous booking (14:00-16:00)
+            end_time = "16:00"
+            
+            overlapping_booking_data = {
+                "professionalId": test_professional_id,
+                "roomId": test_room_for_booking,
+                "date": booking_date,
+                "startTime": start_time,
+                "endTime": end_time,
+                "purpose": "Overlapping Booking Test",
+                "notes": "This should be blocked due to overlap"
+            }
+            
+            response = requests.post(f"{API_BASE}/admin/probookings", json=overlapping_booking_data)
+            if response.status_code == 409:  # Conflict expected
+                print("✅ SUCCESS: Overlap prevention working - booking blocked with 409 Conflict")
+                test_results.append(("Overlap Prevention", True, "Overlapping booking correctly blocked with 409 Conflict"))
+            elif response.status_code == 400:  # Bad request also acceptable
+                print("✅ SUCCESS: Overlap prevention working - booking blocked with 400 Bad Request")
+                test_results.append(("Overlap Prevention", True, "Overlapping booking correctly blocked with 400 Bad Request"))
             else:
-                print("⚠️ SKIPPED: Could not retrieve rooms")
-                test_results.append(("Overlap Prevention", False, "Could not retrieve rooms"))
+                print(f"❌ FAILED: Overlapping booking was allowed - Status {response.status_code}")
+                if response.text:
+                    print(f"Response: {response.text}")
+                test_results.append(("Overlap Prevention", False, f"Overlapping booking allowed - HTTP {response.status_code}"))
         else:
-            print("⚠️ SKIPPED: Missing professional ID or booking not created")
+            print("⚠️ SKIPPED: Missing booking or room information")
             test_results.append(("Overlap Prevention", False, "Missing prerequisites"))
     except Exception as e:
         print(f"❌ ERROR: {str(e)}")
