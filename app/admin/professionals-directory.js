@@ -526,7 +526,6 @@ export default function ProfessionalsDirectory() {
                   <AdminImageUpload
                     value={formData.photoUrl}
                     onChange={(url) => setFormData(prev => ({ ...prev, photoUrl: url }))}
-                    label="Professional Photo"
                     maxSize={2 * 1024 * 1024} // 2MB
                   />
                 </div>
