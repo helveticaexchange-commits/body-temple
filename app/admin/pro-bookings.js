@@ -938,6 +938,139 @@ export default function ProBookingsModule() {
         </DialogContent>
       </Dialog>
 
+      {/* Room Form Dialog */}
+      <Dialog open={showRoomForm} onOpenChange={setShowRoomForm}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingRoom ? 'Edit Room' : 'Add New Room'}
+            </DialogTitle>
+            <DialogDescription>
+              {editingRoom ? 'Update room details and capacity' : 'Create a new therapy room for professionals'}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleRoomSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Room Name *</Label>
+                <Input
+                  value={roomFormData.name}
+                  onChange={(e) => setRoomFormData(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="e.g., Emerald Room 1"
+                  required
+                />
+              </div>
+              
+              <div>
+                <Label>Capacity *</Label>
+                <Input
+                  type="number"
+                  value={roomFormData.capacity}
+                  onChange={(e) => setRoomFormData(prev => ({ ...prev, capacity: parseInt(e.target.value) || 1 }))}
+                  min="1"
+                  max="10"
+                  required
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Number of simultaneous bookings allowed
+                </p>
+              </div>
+            </div>
+            
+            <div>
+              <Label>Description</Label>
+              <Textarea
+                value={roomFormData.description}
+                onChange={(e) => setRoomFormData(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Room description and amenities..."
+                rows={3}
+              />
+            </div>
+            
+            <div>
+              <Label>Hourly Rate (CHF)</Label>
+              <Input
+                type="number"
+                value={roomFormData.hourlyRateCHF}
+                onChange={(e) => setRoomFormData(prev => ({ ...prev, hourlyRateCHF: parseFloat(e.target.value) || 40 }))}
+                min="0"
+                step="0.50"
+              />
+            </div>
+            
+            <div>
+              <Label>Features</Label>
+              <div className="space-y-2">
+                <div className="flex space-x-2">
+                  <Input
+                    placeholder="Add a feature (e.g., Massage Table)"
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        addFeature(e.target.value)
+                        e.target.value = ''
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={(e) => {
+                      const input = e.target.parentElement.querySelector('input')
+                      addFeature(input.value)
+                      input.value = ''
+                    }}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+                
+                <div className="flex flex-wrap gap-2">
+                  {roomFormData.features.map((feature, index) => (
+                    <Badge key={index} variant="outline" className="flex items-center space-x-1">
+                      <span>{feature}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeFeature(feature)}
+                        className="ml-1 hover:text-red-600"
+                      >
+                        <XCircle className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                checked={roomFormData.isActive}
+                onCheckedChange={(checked) => setRoomFormData(prev => ({ ...prev, isActive: checked }))}
+              />
+              <Label>Active Room</Label>
+            </div>
+            
+            <div className="flex justify-end space-x-3 pt-4 border-t">
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={() => {
+                  setShowRoomForm(false)
+                  setEditingRoom(null)
+                  resetRoomForm()
+                }}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="text-white" style={{ backgroundColor: '#046A38' }}>
+                {editingRoom ? 'Update Room' : 'Create Room'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       {/* Credit Validation Dialog */}
       <Dialog open={creditValidation.show} onOpenChange={(open) => !open && setCreditValidation({ show: false, professional: null, requiredHours: 0, availableHours: 0, insufficient: false })}>
         <DialogContent>
