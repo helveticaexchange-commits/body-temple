@@ -3290,6 +3290,107 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(businessInfo))
     }
 
+    // PRO DASHBOARD DATA - Real professional data for dashboard
+    if (route === '/pro/dashboard/data' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      const token = authHeader.substring(7)
+      
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get professional bookings
+        const bookingsCollection = database.collection('proBookings')
+        const now = new Date()
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+        
+        // Get upcoming bookings
+        const upcomingBookings = await bookingsCollection.find({
+          professionalId,
+          date: { $gte: now },
+          status: { $in: ['booked', 'confirmed'] }
+        }).sort({ date: 1, startTime: 1 }).limit(5).toArray()
+        
+        // Get this month's bookings count
+        const thisMonthBookings = await bookingsCollection.countDocuments({
+          professionalId,
+          date: { $gte: startOfMonth },
+          status: { $in: ['booked', 'confirmed'] }
+        })
+        
+        // Get today's bookings
+        const todayStart = new Date()
+        todayStart.setHours(0, 0, 0, 0)
+        const todayEnd = new Date()
+        todayEnd.setHours(23, 59, 59, 999)
+        
+        const todayBookings = await bookingsCollection.countDocuments({
+          professionalId,
+          date: { $gte: todayStart, $lte: todayEnd },
+          status: { $in: ['booked', 'confirmed'] }
+        })
+        
+        // Get rooms collection for booking names
+        const roomsCollection = database.collection('rooms')
+        const rooms = await roomsCollection.find({}).toArray()
+        
+        // Enrich bookings with room names
+        const enrichedUpcomingBookings = upcomingBookings.map(booking => {
+          const room = rooms.find(r => r.id === booking.roomId)
+          return {
+            ...booking,
+            roomName: room ? room.name : 'Unknown Room'
+          }
+        })
+        
+        const dashboardData = {
+          professional: {
+            id: professional.id,
+            nameFirst: professional.nameFirst,
+            nameLast: professional.nameLast,
+            proCode: professional.proCode,
+            photo: professional.photo || professional.photoUrl || '',
+            ledgerBalanceHours: professional.ledgerBalanceHours || 0,
+            status: professional.status
+          },
+          stats: {
+            availableCredits: professional.ledgerBalanceHours || 0,
+            thisMonthBookings: thisMonthBookings,
+            todayBookings: todayBookings,
+            status: professional.status
+          },
+          upcomingBookings: enrichedUpcomingBookings
+        }
+        
+        return handleCORS(NextResponse.json(dashboardData))
+        
+      } catch (error) {
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid token' },
+          { status: 401 }
+        ))
+      }
+    }
+
     // ========== PROFESSIONAL PORTAL AUTHENTICATION ==========
     
     // PROFESSIONAL LOGIN
