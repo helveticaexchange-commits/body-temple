@@ -175,7 +175,7 @@ def test_credit_adjustment_fix():
             
             if dashboard_response_after.status_code == 200:
                 dashboard_data_after = dashboard_response_after.json()
-                pro_dashboard_credits_after = dashboard_data_after.get('professional', {}).get('credits', 0)
+                pro_dashboard_credits_after = dashboard_data_after.get('professional', {}).get('ledgerBalanceHours', 0)
                 print(f"✅ Pro Dashboard API Credits (after): {pro_dashboard_credits_after}h")
             else:
                 pro_dashboard_credits_after = "ERROR"
