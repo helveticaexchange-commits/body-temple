@@ -9,6 +9,28 @@ import { Crown, Users, User, ArrowRight, Sparkles, Settings } from 'lucide-react
 
 export default function UnifiedLoginPage() {
   const router = useRouter()
+  const [businessInfo, setBusinessInfo] = useState({
+    name: 'Body Temple',
+    slogan: 'Massage & Spa',
+    logoUrl: '',
+    copyright: '© 2025 Body Temple Massage & Spa – All Rights Reserved'
+  })
+
+  useEffect(() => {
+    loadBusinessInfo()
+  }, [])
+
+  const loadBusinessInfo = async () => {
+    try {
+      const response = await fetch('/api/business-info')
+      if (response.ok) {
+        const data = await response.json()
+        setBusinessInfo(data)
+      }
+    } catch (error) {
+      console.error('Error loading business info:', error)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900 flex items-center justify-center p-4">
