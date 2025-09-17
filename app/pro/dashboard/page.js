@@ -348,6 +348,20 @@ export default function ProDashboard() {
           </CardContent>
         </Card>
       </main>
+
+      {/* Footer with Dynamic Business Info */}
+      <footer className="bg-white/95 border-t border-emerald-200 mt-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <p className="text-slate-600 text-sm">{businessInfo.slogan}</p>
+            </div>
+            <div>
+              <p className="text-slate-600 text-sm">{businessInfo.copyright}</p>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }
