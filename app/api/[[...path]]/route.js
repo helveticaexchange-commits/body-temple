@@ -2258,10 +2258,38 @@ async function handleRoute(request, { params }) {
       }
     }
 
-    // PROFESSIONAL CREDIT ADJUSTMENTS (must come before general professionals route)
+    // MANUAL CREDIT ADJUSTMENT ENDPOINT
     if (route.startsWith('/admin/professionals/') && route.endsWith('/credits')) {
-      const professionalId = route.split('/')[3]
-      const ledgerCollection = database.collection('proCreditLedger')
+      const pathParts = route.split('/')
+      const professionalIdentifier = pathParts[3] // Could be ProCode or Database ID
+      
+      if (method === 'GET') {
+        // Get credit ledger entries for the professional
+        const ledgerCollection = database.collection('proCreditLedger')
+        
+        // First, try to find professional by database ID, then by ProCode
+        const professionalsCollection = database.collection('professionals')
+        let professional = await professionalsCollection.findOne({ id: professionalIdentifier })
+        
+        if (!professional) {
+          // Try to find by ProCode (for URLs like /admin/professionals/BODY-MD78AB12/credits)
+          professional = await professionalsCollection.findOne({ proCode: professionalIdentifier.toUpperCase() })
+        }
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Use the database ID for ledger lookup
+        const ledgerEntries = await ledgerCollection.find({ 
+          professionalId: professional.id 
+        }).sort({ createdAt: -1 }).toArray()
+        
+        return handleCORS(NextResponse.json(ledgerEntries))
+      }
       
       if (method === 'POST') {
         const body = await request.json()
@@ -2269,30 +2297,53 @@ async function handleRoute(request, { params }) {
         
         if (!deltaHours || !reason) {
           return handleCORS(NextResponse.json(
-            { error: 'Delta hours and reason are required' },
+            { error: 'deltaHours and reason are required' },
             { status: 400 }
           ))
         }
         
-        const ledgerEntry = {
-          id: 'ledger-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
-          professionalId,
-          purchaseId: null,
-          bookingId: null,
-          deltaHours: parseFloat(deltaHours),
-          reason: reason.toUpperCase(),
-          note: note?.trim() || '',
-          createdAt: new Date()
+        // First, try to find professional by database ID, then by ProCode
+        const professionalsCollection = database.collection('professionals')
+        let professional = await professionalsCollection.findOne({ id: professionalIdentifier })
+        
+        if (!professional) {
+          // Try to find by ProCode (for URLs like /admin/professionals/BODY-MD78AB12/credits)  
+          professional = await professionalsCollection.findOne({ proCode: professionalIdentifier.toUpperCase() })
         }
         
-        await ledgerCollection.insertOne(ledgerEntry)
-        return handleCORS(NextResponse.json(ledgerEntry))
-      }
-      
-      if (method === 'GET') {
-        // Get credit history for a professional
-        const ledgerEntries = await ledgerCollection.find({ professionalId }).sort({ createdAt: -1 }).toArray()
-        return handleCORS(NextResponse.json(ledgerEntries))
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        const ledgerCollection = database.collection('proCreditLedger')
+        
+        const newEntry = {
+          id: `ledger-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          professionalId: professional.id, // CRITICAL FIX: Use database ID, not ProCode
+          deltaHours: parseFloat(deltaHours),
+          reason: reason,
+          note: note || '',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        const result = await ledgerCollection.insertOne(newEntry)
+        
+        console.log('✅ CREDIT ADJUSTMENT APPLIED:', {
+          professionalProCode: professional.proCode,
+          professionalId: professional.id, // This is the key fix
+          deltaHours: deltaHours,
+          reason: reason
+        })
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          ledgerEntry: newEntry,
+          message: 'Credit adjustment applied successfully'
+        }))
       }
     }
 
