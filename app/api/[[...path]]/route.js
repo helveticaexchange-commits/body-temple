@@ -2675,7 +2675,20 @@ async function handleRoute(request, { params }) {
           ))
         }
         
-        // Check for room availability (no overlapping bookings)
+        // Get room details to check capacity
+        const roomsCollection = database.collection('rooms')
+        const room = await roomsCollection.findOne({ id: roomId })
+        
+        if (!room) {
+          return handleCORS(NextResponse.json(
+            { error: 'Room not found' },
+            { status: 404 }
+          ))
+        }
+        
+        const roomCapacity = parseInt(room.capacity) || 1
+        
+        // Check for room capacity (count overlapping bookings)
         const overlappingBookings = await bookingsCollection.find({
           roomId,
           date: bookingDate,
@@ -2688,9 +2701,10 @@ async function handleRoute(request, { params }) {
           ]
         }).toArray()
         
-        if (overlappingBookings.length > 0) {
+        // Check if booking would exceed room capacity
+        if (overlappingBookings.length >= roomCapacity) {
           return handleCORS(NextResponse.json(
-            { error: 'Room is not available during the selected time' },
+            { error: `Room capacity exceeded. Room "${room.name}" has capacity of ${roomCapacity} but already has ${overlappingBookings.length} confirmed booking(s) during this time slot.` },
             { status: 409 }
           ))
         }
