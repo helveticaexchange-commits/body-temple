@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Crown, Users, User, ArrowRight, Sparkles } from 'lucide-react'
+import { Crown, Users, User, ArrowRight, Sparkles, Settings } from 'lucide-react'
 
 export default function UnifiedLoginPage() {
   const router = useRouter()
