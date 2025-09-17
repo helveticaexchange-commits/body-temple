@@ -361,8 +361,9 @@ export default function ProBookingsModule() {
 
       {/* Tabs for different views */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="bookings">Bookings Table</TabsTrigger>
+          <TabsTrigger value="rooms">Room Management</TabsTrigger>
           <TabsTrigger value="calendar">Calendar View</TabsTrigger>
         </TabsList>
         
