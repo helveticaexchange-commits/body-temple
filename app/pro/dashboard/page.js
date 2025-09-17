@@ -129,10 +129,10 @@ export default function ProDashboard() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
         <div className="mb-8">
-          <h2 className="text-3xl font-bold text-white mb-2">
+          <h2 className="text-3xl font-bold text-slate-100 mb-2">
             Welcome back, {professional.nameFirst}! 👋
           </h2>
-          <p className="text-emerald-300">
+          <p className="text-slate-300">
             Manage your room reservations and access all professional services
           </p>
         </div>
