@@ -311,31 +311,32 @@ export default function ProDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg border border-emerald-100">
-                  <div className="flex items-center space-x-3">
-                    <Clock className="h-4 w-4 text-emerald-600" />
-                    <div>
-                      <p className="text-slate-900 text-sm font-medium">Today, 2:00 PM</p>
-                      <p className="text-slate-600 text-xs">Emerald Room 1</p>
+                {dashboardData?.upcomingBookings?.length > 0 ? (
+                  dashboardData.upcomingBookings.map((booking, index) => (
+                    <div key={booking.id || index} className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+                      <div className="flex items-center space-x-3">
+                        <Clock className="h-4 w-4 text-emerald-600" />
+                        <div>
+                          <p className="text-slate-900 text-sm font-medium">
+                            {new Date(booking.date).toLocaleDateString('fr-FR', { 
+                              day: 'numeric',
+                              month: 'long'
+                            })}, {booking.startTime}
+                          </p>
+                          <p className="text-slate-600 text-xs">{booking.roomName}</p>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50">
+                        {booking.creditsConsumedHours || (booking.durationMinutes / 60).toFixed(1)}h
+                      </Badge>
                     </div>
+                  ))
+                ) : (
+                  <div className="text-center py-4">
+                    <Clock className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-slate-600 text-sm">Aucune réservation à venir</p>
                   </div>
-                  <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50">
-                    2h
-                  </Badge>
-                </div>
-                
-                <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg border border-emerald-100">
-                  <div className="flex items-center space-x-3">
-                    <Clock className="h-4 w-4 text-emerald-600" />
-                    <div>
-                      <p className="text-slate-900 text-sm font-medium">Tomorrow, 10:00 AM</p>
-                      <p className="text-slate-600 text-xs">Wellness Studio</p>
-                    </div>
-                  </div>
-                  <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50">
-                    1.5h
-                  </Badge>
-                </div>
+                )}
               </div>
               
               <Button 
