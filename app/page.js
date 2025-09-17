@@ -1270,14 +1270,14 @@ export default function HomePage() {
                   <Phone className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
                   <div>
                     <p className="contact-label text-sm md:text-base mb-2">Téléphone</p>
-                    <p className="contact-text text-sm md:text-base">+41 XX XXX XX XX</p>
+                    <p className="contact-text text-sm md:text-base">{businessInfo.phone || '+41 XX XXX XX XX'}</p>
                   </div>
                 </div>
                 <div className="flex items-start contact-spacing">
                   <Mail className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
                   <div>
                     <p className="contact-label text-sm md:text-base mb-2">Email</p>
-                    <p className="contact-text text-sm md:text-base">info@bodytemple.com</p>
+                    <p className="contact-text text-sm md:text-base">{businessInfo.email || 'info@bodytemple.com'}</p>
                   </div>
                 </div>
                 <div className="flex items-start contact-spacing">
