@@ -446,8 +446,18 @@ export default function ProSettingsModule() {
                 max="10"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Number of strikes before automatic suspension
+                Nombre de strikes avant suspension automatique
               </p>
+            </div>
+            
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <h4 className="font-medium text-blue-800 mb-2">📋 Comment fonctionnent les Règles Business :</h4>
+              <ul className="text-sm text-blue-700 space-y-1">
+                <li>• <strong>Auto-Suspend :</strong> Suspend automatiquement les professionnels avec crédits négatifs</li>
+                <li>• <strong>Strikes :</strong> No-shows et retards de paiement ajoutent des strikes</li>
+                <li>• <strong>Require Approval :</strong> Nouveaux professionnels doivent être approuvés par admin</li>
+                <li>• <strong>Appliquer Règles :</strong> Vérifie et applique les règles à tous les professionnels</li>
+              </ul>
             </div>
           </CardContent>
         </Card>
