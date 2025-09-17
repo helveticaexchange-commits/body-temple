@@ -763,6 +763,54 @@ test_plan:
           agent: "main"
           comment: "Create limited profile management interface allowing updates to photo, bio, and email only. ProCode and identity fields should be read-only."
 
+  - task: "Business Logo Display Issues - URGENT USER REPORT"
+    implemented: true
+    working: false
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "🚨 CRITICAL LOGO DISPLAY BUG IDENTIFIED! Created backend_test_logo_photo_issues.py for comprehensive testing. ROOT CAUSE FOUND: /api/business-info endpoint (lines 3275-3290) has HARDCODED logo URL instead of using saved configuration. Evidence: ✅ Admin saves logo as '/uploads/logos/test-logo.jpg' successfully ✅ Logo file serving works perfectly (all /uploads/logos/* paths accessible) ❌ BUT business-info ALWAYS returns hardcoded 'https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg' ❌ This explains why user reports 'logo NOT displaying despite successful saves' - the business-info endpoint ignores saved configuration and returns fixed URL. URGENT FIX NEEDED: Update business-info endpoint to use config.businessInfo.logoUrl instead of hardcoded URL."
+
+  - task: "Professional Photo Integration - Marie Dubois (BODY-MD78AB12)"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ PROFESSIONAL PHOTO INTEGRATION WORKING! Found BODY-MD78AB12 professional with photoUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&crop=face'. Professional authentication system correctly includes photo data. Minor issue: Professional has empty firstName/lastName fields but photoUrl field is present and accessible. Marie Dubois not found in therapists list (available: 'Feri mafa', 'Marcus Chen', 'Updated Admin') but BODY-MD78AB12 exists in professionals collection with working photo integration."
+
+  - task: "Admin Configuration Business Info Endpoints"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ ADMIN CONFIGURATION ENDPOINTS WORKING PERFECTLY! GET /api/admin/configuration returns complete config with businessInfo.logoUrl field. PUT /api/admin/configuration successfully saves logo data (verified: saved '/uploads/logos/test-logo.jpg' correctly). Configuration persistence working flawlessly. The issue is NOT in admin configuration - it's in the business-info endpoint that ignores saved configuration."
+
+  - task: "Logo File Serving - uploads/logos/ Path"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ LOGO FILE SERVING WORKING PERFECTLY! All tested paths accessible: /uploads/logos/logo.jpg, /uploads/logos/body-temple-logo.jpg, /uploads/logos/test-logo.jpg, /uploads/logo.png - all return 200 status with proper image/jpeg content-type and 244KB file size. File serving mechanism (lines 3247-3270) correctly redirects to working logo URL. No issues with file serving infrastructure."
+
 agent_communication:
     - agent: "testing"
       message: "Comprehensive backend API testing completed. Created backend_test.py with 23 test cases covering all major endpoints. Database setup successful with Prisma + PostgreSQL. Test results: 17/23 tests passed (73.9% success rate). The 6 failing tests are due to Python requests library connection issues, not API problems - manual curl tests confirm all endpoints work correctly. All core functionality is working: CRUD operations, bilingual support, error handling, CORS, and booking system."
@@ -771,7 +819,9 @@ agent_communication:
     - agent: "main"
       message: "🏢 PROFESSIONAL MODULE PHASE 1 - BOOKINGS & ROOMS COMPLETION: Starting implementation of final missing pieces: 1) Room capacity enforcement fix (allow simultaneous bookings up to room capacity instead of blocking all overlaps) 2) Calendar view implementation (replace Coming Soon) 3) Credit deduction & anti-abuse cancellation rules 4) Sorting & UI alignment improvements. Priority focus on room capacity enforcement as core business logic."
     - agent: "testing"
-      message: "Backend testing completed after UI/UX transformation. Implemented comprehensive fallback data system for database connectivity issues. Test results: 10/18 tests passed (55.6% success rate). ✅ WORKING: Root endpoint, Treatments (with fallback data + localization), Therapists/Cabins/Rituals/Memberships/Bookings (empty array fallbacks), CORS, Error handling, Bilingual support. ❌ ISSUES: PostgreSQL database not running (expected), POST operations require database, Availability/Users endpoints need database connection. Fallback system working as intended - core GET endpoints serve static data when database unavailable."
+      message: "Backend testing completed after UI/UX transformation. Implemented comprehensive fallback data system for database connectivity issues. Test results: 10/18 tests passed (55.6% success rate). ✅ WORKING: Root endpoint, Treatments (with fallback data + localization), Therapists/Cabins/Rituals/Memberships/Bookings (empty"
+    - agent: "testing"
+      message: "🚨 URGENT LOGO DISPLAY ISSUE INVESTIGATION COMPLETED! Created backend_test_logo_photo_issues.py with comprehensive testing of user-reported logo and photo display problems. CRITICAL BUG IDENTIFIED: /api/business-info endpoint has HARDCODED logo URL instead of using saved configuration from admin panel. This explains why user reports 'logo NOT displaying despite successful saves'. ✅ Admin configuration endpoints working perfectly ✅ Logo file serving working perfectly ✅ Professional photo integration working (BODY-MD78AB12 has photoUrl) ❌ Business-info endpoint ignores saved logo and returns fixed URL. URGENT FIX REQUIRED: Update business-info endpoint to use config.businessInfo.logoUrl instead of hardcoded URL." array fallbacks), CORS, Error handling, Bilingual support. ❌ ISSUES: PostgreSQL database not running (expected), POST operations require database, Availability/Users endpoints need database connection. Fallback system working as intended - core GET endpoints serve static data when database unavailable."
     - agent: "testing"
       message: "🎉 SYSTÈME MONGODB COMPLÈTEMENT TESTÉ ET VALIDÉ! Test results: 10/10 tests passed (100% success rate). ✅ CRITICAL VALIDATIONS: 11 treatments with 5 categories ✅ 3 therapists with specialties ✅ Anti-double-booking system working perfectly ✅ Exact calculations (Massage 60min + Sauna 30min = 90min total, CHF 120 + CHF 50 = CHF 170) ✅ MongoDB persistence with CONFIRMED status ✅ Bilingual FR/EN support ✅ No-preference booking ✅ VIP rituals with fixed pricing ✅ Real-time availability with 19 slots. SYSTÈME PRÊT POUR STRIPE ET DASHBOARD ADMIN!"
     - agent: "testing"
