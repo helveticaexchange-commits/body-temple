@@ -399,12 +399,41 @@ export default function ProSettingsModule() {
               <Label>Require Admin Approval for New Professionals</Label>
             </div>
             
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                checked={settings.autoSuspendNegativeCredits}
-                onCheckedChange={(checked) => handleInputChange('autoSuspendNegativeCredits', checked)}
-              />
-              <Label>Auto-Suspend on Negative Credits</Label>
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  checked={settings.autoSuspendNegativeCredits}
+                  onCheckedChange={(checked) => handleInputChange('autoSuspendNegativeCredits', checked)}
+                />
+                <Label>Auto-Suspend on Negative Credits</Label>
+              </div>
+              
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    const response = await fetch('/api/admin/pro-business-rules/enforce', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' }
+                    })
+                    
+                    if (response.ok) {
+                      const result = await response.json()
+                      alert(`Règles appliquées avec succès. ${result.updatedCount} professionnels mis à jour.`)
+                    } else {
+                      alert('Erreur lors de l\'application des règles')
+                    }
+                  } catch (error) {
+                    console.error('Error enforcing rules:', error)
+                    alert('Erreur lors de l\'application des règles')
+                  }
+                }}
+                className="text-sm"
+              >
+                <Shield className="h-4 w-4 mr-2" />
+                Appliquer les Règles Maintenant
+              </Button>
             </div>
             
             <div>
