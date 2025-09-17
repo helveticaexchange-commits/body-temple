@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
 """
-Professional Module Bookings & Rooms - Comprehensive Backend Testing
-Focus: Room Capacity Enforcement, Room Management CRUD, Professional Bookings API, Calendar View Data
+Professional Module Bookings & Rooms - CRITICAL BUG FIXES TESTING
+Focus: Filter Functionality Fix, Booking Edit Persistence Fix, Room Capacity Enforcement
+Testing the two critical bug fixes as requested in review:
+1. Filter Functionality Fix (Professional filter, Room filter, combined filters)
+2. Booking Edit Persistence Fix (room changes, capacity validation, success messages)
 """
 
 import requests
 import json
 import time
+import os
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = "https://roomrental-spa.preview.emergentagent.com/api"
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://roomrental-spa.preview.emergentagent.com')
+API_BASE = f"{BASE_URL}/api"
 HEADERS = {"Content-Type": "application/json"}
 
 def test_api_endpoint(endpoint, method="GET", data=None, expected_status=200):
