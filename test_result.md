@@ -578,10 +578,15 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Professional Module - Credit Deduction & Cancellation Anti-abuse Rules"
-  stuck_tasks: []
+    - "Phase 2 Pro Portal - Professional Dashboard"
+  stuck_tasks: 
+    - "Phase 2 Pro Portal - Professional Dashboard"
   test_all: false
   test_priority: "high_first"
+
+agent_communication:
+    - agent: "main"  
+      message: "🚨 CRITICAL ISSUE IDENTIFIED: Marie Dubois (BODY-MD78AB12) shows 0h credits on Pro Dashboard instead of expected 31h. Dashboard fetches from two endpoints: /api/pro/auth/verify and /api/pro/dashboard/data - both return professional.ledgerBalanceHours || 0. Need backend testing to investigate Marie's actual database credit balance and verify credit calculation logic. Possible issues: 1) Missing ledgerBalanceHours field, 2) Credit calculation logic error, 3) Data not properly seeded/updated."
 
   - task: "Bookings & Rooms Module - Filter Functionality Fix"
     implemented: true
