@@ -659,6 +659,12 @@ export default function HomePage() {
                 Admin
               </Button>
               <Button 
+                onClick={() => window.location.href = '/pro/login'}
+                className="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-md border border-emerald-500"
+              >
+                Espace Pro
+              </Button>
+              <Button 
                 variant="ghost"
                 size="sm"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
