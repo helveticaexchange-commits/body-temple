@@ -94,32 +94,59 @@ export default function ProDashboard() {
       <header className="bg-white/95 backdrop-blur-sm border-b border-emerald-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
+            {/* Business Info - Dynamic Logo + Name + Slogan */}
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#046A38' }}>
+                <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#046A38' }}>
                   {businessInfo.logoUrl ? (
                     <img 
-                      src={businessInfo.logoUrl} 
+                      src={`/api/uploads/${businessInfo.logoUrl}`}
                       alt={businessInfo.name}
-                      className="w-8 h-8 object-contain rounded-full"
+                      className="w-10 h-10 object-contain rounded-full"
+                      onError={(e) => {
+                        e.target.style.display = 'none'
+                        e.target.nextSibling.style.display = 'block'
+                      }}
                     />
-                  ) : (
-                    <Crown className="h-6 w-6 text-white" />
-                  )}
+                  ) : null}
+                  <Crown className="h-6 w-6 text-white" style={{ display: businessInfo.logoUrl ? 'none' : 'block' }} />
                 </div>
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">{businessInfo.name}</h1>
-                  <p className="text-emerald-700 text-sm">Professional Portal</p>
+                  <p className="text-emerald-700 text-sm">{businessInfo.slogan}</p>
                 </div>
               </div>
             </div>
             
+            {/* Professional Info with Profile Photo */}
             <div className="flex items-center space-x-4">
-              <div className="text-right">
-                <p className="text-slate-900 font-medium">
-                  {professional.nameFirst} {professional.nameLast}
-                </p>
-                <p className="text-emerald-700 text-sm">{professional.proCode}</p>
+              <div className="flex items-center space-x-3">
+                {/* Professional Profile Photo */}
+                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-200">
+                  {professional.photo ? (
+                    <img 
+                      src={professional.photo}
+                      alt={`${professional.nameFirst} ${professional.nameLast}`}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.target.style.display = 'none'
+                        e.target.nextSibling.style.display = 'flex'
+                      }}
+                    />
+                  ) : null}
+                  <div 
+                    className="w-full h-full bg-emerald-100 flex items-center justify-center"
+                    style={{ display: professional.photo ? 'none' : 'flex' }}
+                  >
+                    <User className="h-5 w-5 text-emerald-600" />
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-slate-900 font-medium">
+                    {professional.nameFirst} {professional.nameLast}
+                  </p>
+                  <p className="text-emerald-700 text-sm">{professional.proCode}</p>
+                </div>
               </div>
               <Button
                 variant="outline"
