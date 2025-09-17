@@ -38,14 +38,25 @@ export default function UnifiedLoginPage() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_25%,rgba(4,106,56,0.1)_0%,transparent_25%),radial-gradient(circle_at_75%_75%,rgba(212,175,55,0.1)_0%,transparent_25%)]"></div>
       
       <div className="relative z-10 w-full max-w-4xl">
-        {/* Logo/Header */}
+        {/* Logo/Header - DYNAMIC FROM DATABASE */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6" 
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 overflow-hidden" 
                style={{ backgroundColor: '#046A38' }}>
-            <Crown className="h-10 w-10 text-white" />
+            {businessInfo.logoUrl ? (
+              <img 
+                src={businessInfo.logoUrl}
+                alt={businessInfo.name}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.style.display = 'none'
+                  e.target.nextSibling.style.display = 'block'
+                }}
+              />
+            ) : null}
+            <Crown className="h-10 w-10 text-white" style={{ display: businessInfo.logoUrl ? 'none' : 'block' }} />
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">Body Temple</h1>
-          <p className="text-slate-300 text-xl">Access Portal</p>
+          <h1 className="text-4xl font-bold text-white mb-2">{businessInfo.name}</h1>
+          <p className="text-slate-300 text-xl">{businessInfo.slogan}</p>
           <div className="flex items-center justify-center gap-2 mt-3">
             <Sparkles className="h-5 w-5 text-yellow-400" />
             <Badge className="bg-yellow-600 text-white px-4 py-1">Luxury Spa Platform</Badge>
