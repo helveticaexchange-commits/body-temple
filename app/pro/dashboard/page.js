@@ -97,10 +97,18 @@ export default function ProDashboard() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: '#046A38' }}>
-                  <Crown className="h-6 w-6 text-white" />
+                  {businessInfo.logoUrl ? (
+                    <img 
+                      src={businessInfo.logoUrl} 
+                      alt={businessInfo.name}
+                      className="w-8 h-8 object-contain rounded-full"
+                    />
+                  ) : (
+                    <Crown className="h-6 w-6 text-white" />
+                  )}
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-slate-900">Body Temple</h1>
+                  <h1 className="text-xl font-bold text-slate-900">{businessInfo.name}</h1>
                   <p className="text-emerald-700 text-sm">Professional Portal</p>
                 </div>
               </div>
