@@ -587,6 +587,8 @@ test_plan:
 agent_communication:
     - agent: "main"  
       message: "🚨 CRITICAL ISSUE IDENTIFIED: Marie Dubois (BODY-MD78AB12) shows 0h credits on Pro Dashboard instead of expected 31h. Dashboard fetches from two endpoints: /api/pro/auth/verify and /api/pro/dashboard/data - both return professional.ledgerBalanceHours || 0. Need backend testing to investigate Marie's actual database credit balance and verify credit calculation logic. Possible issues: 1) Missing ledgerBalanceHours field, 2) Credit calculation logic error, 3) Data not properly seeded/updated."
+    - agent: "main"
+      message: "✅ CRITICAL FIX APPLIED: Root cause identified through backend testing - authentication endpoints used different credit retrieval logic than admin API. Implemented calculateProfessionalCredits() helper function matching admin API credit calculation from proCreditLedger collection. Updated /api/pro/auth/login, /api/pro/auth/verify, and /api/pro/dashboard/data endpoints to use calculated credits. Ready for verification testing."
     - agent: "testing"
       message: "🎯 CRITICAL BUG FOUND & ROOT CAUSE IDENTIFIED! Investigation complete: Database has CORRECT data (Marie: 31h credits), but authentication APIs return WRONG data (0h). ISSUE: Professional record retrieval in authentication endpoints (/api/pro/auth/login, /api/pro/auth/verify, /api/pro/dashboard/data) not properly fetching ledgerBalanceHours field from database. Admin API (/api/admin/professionals) correctly returns 31h, but auth APIs return 0h. Bug is in professional data fetching logic in authentication endpoints, NOT in database or credit calculation. MAIN AGENT: Fix professional record retrieval in auth endpoints to match admin endpoint behavior."
 
