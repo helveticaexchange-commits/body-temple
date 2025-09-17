@@ -3370,6 +3370,48 @@ async function handleRoute(request, { params }) {
         message: 'Logged out successfully'
       }))
     }
+    
+    // PROFESSIONAL ACCESS REQUEST
+    if (route === '/pro/auth/request-access' && method === 'POST') {
+      const body = await request.json()
+      const { firstName, lastName, email, phone, expertise, experience, message } = body
+      
+      if (!firstName || !lastName || !email || !expertise || !experience) {
+        return handleCORS(NextResponse.json(
+          { error: 'First name, last name, email, expertise, and experience are required' },
+          { status: 400 }
+        ))
+      }
+      
+      // Store the request in the database
+      const requestsCollection = database.collection('professionalRequests')
+      
+      const accessRequest = {
+        id: 'req-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone?.trim() || '',
+        expertise: expertise.trim(),
+        experience: experience.trim(),
+        message: message?.trim() || '',
+        status: 'pending',
+        submittedAt: new Date(),
+        createdAt: new Date()
+      }
+      
+      await requestsCollection.insertOne(accessRequest)
+      
+      // TODO: Send email notification to admin (using Resend)
+      // For now, we'll just log the request
+      console.log('🆕 NEW PROFESSIONAL ACCESS REQUEST:', accessRequest.email, accessRequest.firstName, accessRequest.lastName)
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Access request submitted successfully',
+        requestId: accessRequest.id
+      }))
+    }
 
     // Route non trouvée
     return handleCORS(NextResponse.json(
