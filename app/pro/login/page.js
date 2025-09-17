@@ -18,6 +18,16 @@ export default function ProLoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [showRequestForm, setShowRequestForm] = useState(false)
+  const [requestFormData, setRequestFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    expertise: '',
+    experience: '',
+    message: ''
+  })
 
   const handleSubmit = async (e) => {
     e.preventDefault()
