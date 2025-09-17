@@ -2646,7 +2646,7 @@ async function handleRoute(request, { params }) {
           filter.date = { $gte: startOfDay, $lte: endOfDay }
         }
         
-        const bookings = await bookingsCollection.find(filter).sort({ date: -1, startTime: -1 }).toArray()
+        const bookings = await bookingsCollection.find(filter).sort({ date: 1, startTime: 1 }).toArray()
         return handleCORS(NextResponse.json(bookings))
       }
       
