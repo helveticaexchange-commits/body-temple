@@ -26,6 +26,24 @@ function handleCORS(response) {
   return response
 }
 
+// Helper function to calculate professional credits from ledger (matching admin API logic)
+async function calculateProfessionalCredits(database, professionalId) {
+  try {
+    const ledgerCollection = database.collection('proCreditLedger')
+    const ledgerEntries = await ledgerCollection.find({ professionalId }).toArray()
+    
+    let totalCredits = 0
+    for (const entry of ledgerEntries) {
+      totalCredits += (entry.deltaHours || 0)
+    }
+    
+    return Math.max(0, totalCredits) // Don't show negative credits
+  } catch (error) {
+    console.error('Error calculating professional credits:', error)
+    return 0
+  }
+}
+
 // Fonction principale de routage
 async function handleRoute(request, { params }) {
   const { method } = request
