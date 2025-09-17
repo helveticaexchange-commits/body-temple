@@ -459,30 +459,32 @@ export default function ProfessionalsDirectory() {
                   </div>
                 </div>
 
-                <div className="flex space-x-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setViewingProfessional(professional)}
-                    className="flex-1"
-                  >
-                    <Eye className="h-3 w-3 mr-1" />
-                    View
-                  </Button>
-                  <Button
-                    size="sm" 
-                    variant="outline"
-                    onClick={() => editProfessional(professional)}
-                    className="flex-1"
-                  >
-                    <Edit className="h-3 w-3 mr-1" />
-                    Edit
-                  </Button>
+                <div className="flex justify-between items-center space-x-2">
+                  <div className="flex space-x-2 flex-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setViewingProfessional(professional)}
+                      className="flex-1"
+                    >
+                      <Eye className="h-3 w-3 mr-1" />
+                      View
+                    </Button>
+                    <Button
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => editProfessional(professional)}
+                      className="flex-1"
+                    >
+                      <Edit className="h-3 w-3 mr-1" />
+                      Edit
+                    </Button>
+                  </div>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => handleDelete(professional.id)}
-                    className="text-red-600 hover:text-red-700"
+                    className="text-red-600 hover:text-red-700 px-2"
                   >
                     <Trash2 className="h-3 w-3" />
                   </Button>
