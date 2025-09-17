@@ -722,6 +722,9 @@ agent_communication:
         - working: false
           agent: "main"
           comment: "🚨 CRITICAL DASHBOARD DATA ISSUE: Marie Dubois shows 0h credits instead of expected 31h. Dashboard fetches from both /api/pro/auth/verify and /api/pro/dashboard/data endpoints. Both return ledgerBalanceHours || 0. Need to investigate Marie's actual database credit balance and fix credit calculation logic."
+        - working: false
+          agent: "testing"
+          comment: "🚨 ROOT CAUSE IDENTIFIED! Database has CORRECT data (Marie has 31h credits), but authentication APIs return WRONG data (0h). Issue: Professional record retrieval in authentication endpoints (/api/pro/auth/login, /api/pro/auth/verify, /api/pro/dashboard/data) not properly getting ledgerBalanceHours field from database. Admin API correctly returns 31h, but auth APIs return 0h. Bug is in professional data fetching logic in authentication endpoints, NOT in database or credit calculation."
 
   - task: "Phase 2 Pro Portal - Self-Service Booking System"
     implemented: false
