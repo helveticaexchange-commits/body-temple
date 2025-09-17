@@ -1336,21 +1336,17 @@ export default function HomePage() {
                   <img 
                     src={businessInfo.logoUrl}
                     alt={businessInfo.name}
-                    className="h-8 w-8 md:h-10 md:w-10 object-contain"
+                    className="h-10 w-10 md:h-14 md:w-14 object-contain"
                   />
                 ) : (
-                  <div className="h-8 w-8 md:h-10 md:w-10 bg-emerald-800 rounded-full flex items-center justify-center">
-                    <span className="text-white font-bold text-xs">BT</span>
+                  <div className="h-10 w-10 md:h-14 md:w-14 bg-emerald-800 rounded-full flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">BT</span>
                   </div>
                 )}
                 <div className="flex flex-col">
                   <span className="text-lg md:text-xl font-luxury heading-gold">{businessInfo.name}</span>
-                  <span className="text-xs md:text-sm font-prestige heading-gold opacity-80">{businessInfo.slogan}</span>
                 </div>
               </div>
-              <p className="text-luxury text-xs md:text-sm">
-                {businessInfo.slogan}
-              </p>
             </div>
             
             <div>
