@@ -211,15 +211,16 @@ def test_bookings_rooms_module():
                 
                 # Create booking for tomorrow to avoid timezone issues
                 tomorrow = datetime.now() + timedelta(days=1)
-                start_time = tomorrow.replace(hour=14, minute=0, second=0, microsecond=0)
-                end_time = start_time + timedelta(hours=2)  # 2-hour booking
+                booking_date = tomorrow.strftime('%Y-%m-%d')
+                start_time = "14:00"  # 2 PM
+                end_time = "16:00"    # 4 PM (2-hour booking)
                 
                 booking_data = {
                     "professionalId": test_professional_id,
                     "roomId": test_room_id,
-                    "startTime": start_time.isoformat(),
-                    "endTime": end_time.isoformat(),
-                    "duration": 2.0,  # 2 hours
+                    "date": booking_date,
+                    "startTime": start_time,
+                    "endTime": end_time,
                     "purpose": "Client Meeting - Bookings Module Test",
                     "notes": "Test booking created during Bookings & Rooms module testing"
                 }
