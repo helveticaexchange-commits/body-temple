@@ -123,8 +123,12 @@ export default function ProDashboard() {
                   <Crown className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-slate-900">{businessInfo.name}</h1>
-                  <p className="text-emerald-700 text-sm">{businessInfo.slogan}</p>
+                  <h1 className="text-xl font-bold text-slate-900">
+                    {businessInfo.name || 'Body Temple'}
+                  </h1>
+                  <p className="text-emerald-700 text-sm">
+                    {businessInfo.slogan || 'Professional Portal'}
+                  </p>
                 </div>
               </div>
             </div>
