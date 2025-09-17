@@ -830,6 +830,13 @@ export default function AdminPanel() {
                       <p className="text-gray-600 text-sm">Create and assign hour packs and subscriptions</p>
                     </CardContent>
                   </Card>
+                  <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setActiveSection('pro-bookings')}>
+                    <CardContent className="p-6 text-center">
+                      <Calendar className="h-12 w-12 mx-auto mb-4" style={{ color: '#046A38' }} />
+                      <h3 className="font-semibold text-lg mb-2">Bookings</h3>
+                      <p className="text-gray-600 text-sm">Manage room reservations and availability</p>
+                    </CardContent>
+                  </Card>
                   <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setActiveSection('pro-settings')}>
                     <CardContent className="p-6 text-center">
                       <Settings className="h-12 w-12 mx-auto mb-4" style={{ color: '#046A38' }} />
