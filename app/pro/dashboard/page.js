@@ -107,20 +107,20 @@ export default function ProDashboard() {
             {/* Business Info - Dynamic Logo + Name + Slogan */}
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#046A38' }}>
-                  {businessInfo.logoUrl ? (
-                    <img 
-                      src={businessInfo.logoUrl}
-                      alt={businessInfo.name}
-                      className="w-10 h-10 object-contain rounded-full"
-                      onError={(e) => {
-                        console.log('Logo failed to load, using fallback:', businessInfo.logoUrl)
-                        e.target.style.display = 'none'
-                        e.target.nextSibling.style.display = 'block'
-                      }}
-                    />
-                  ) : null}
-                  <Crown className="h-6 w-6 text-white" style={{ display: businessInfo.logoUrl ? 'none' : 'block' }} />
+                {/* Business Logo - FORCE DISPLAY */}
+                <div className="w-12 h-12 rounded-full flex items-center justify-center overflow-hidden" style={{ backgroundColor: '#046A38' }}>
+                  <img 
+                    src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg"
+                    alt={businessInfo.name}
+                    className="w-full h-full object-cover"
+                    onLoad={() => console.log('Logo loaded successfully')}
+                    onError={(e) => {
+                      console.log('Logo failed to load, showing Crown fallback')
+                      e.target.style.display = 'none'
+                      e.target.nextSibling.style.display = 'block'
+                    }}
+                  />
+                  <Crown className="h-6 w-6 text-white" style={{ display: 'none' }} />
                 </div>
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">
