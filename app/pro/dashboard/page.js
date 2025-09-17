@@ -89,7 +89,7 @@ export default function ProDashboard() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900">
       {/* Header */}
-      <header className="bg-black/30 backdrop-blur-sm border-b border-emerald-500/20">
+      <header className="bg-white/95 backdrop-blur-sm border-b border-emerald-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             <div className="flex items-center space-x-4">
@@ -98,24 +98,24 @@ export default function ProDashboard() {
                   <Crown className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-white">Body Temple</h1>
-                  <p className="text-emerald-300 text-sm">Professional Portal</p>
+                  <h1 className="text-xl font-bold text-slate-900">Body Temple</h1>
+                  <p className="text-emerald-700 text-sm">Professional Portal</p>
                 </div>
               </div>
             </div>
             
             <div className="flex items-center space-x-4">
               <div className="text-right">
-                <p className="text-white font-medium">
+                <p className="text-slate-900 font-medium">
                   {professional.nameFirst} {professional.nameLast}
                 </p>
-                <p className="text-emerald-300 text-sm">{professional.proCode}</p>
+                <p className="text-emerald-700 text-sm">{professional.proCode}</p>
               </div>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleLogout}
-                className="border-red-500/50 text-red-400 hover:bg-red-500/10"
+                className="border-red-300 text-red-600 hover:bg-red-50"
               >
                 <LogOut className="h-4 w-4 mr-2" />
                 Logout
@@ -128,61 +128,61 @@ export default function ProDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-slate-100 mb-2">
+        <div className="mb-8 bg-white/95 rounded-lg p-6 shadow-lg border border-emerald-200">
+          <h2 className="text-3xl font-bold text-slate-900 mb-2">
             Welcome back, {professional.nameFirst}! 👋
           </h2>
-          <p className="text-slate-300">
+          <p className="text-slate-700 text-lg">
             Manage your room reservations and access all professional services
           </p>
         </div>
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
+          <Card className="bg-white/95 border-emerald-200 shadow-lg">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-emerald-300 text-sm">Available Credits</p>
-                  <p className="text-2xl font-bold text-white">24.5h</p>
+                  <p className="text-slate-600 text-sm font-medium">Available Credits</p>
+                  <p className="text-2xl font-bold text-slate-900">24.5h</p>
                 </div>
-                <CreditCard className="h-8 w-8 text-emerald-400" />
+                <CreditCard className="h-8 w-8 text-emerald-600" />
               </div>
             </CardContent>
           </Card>
           
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
+          <Card className="bg-white/95 border-emerald-200 shadow-lg">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-emerald-300 text-sm">This Month</p>
-                  <p className="text-2xl font-bold text-white">12</p>
+                  <p className="text-slate-600 text-sm font-medium">This Month</p>
+                  <p className="text-2xl font-bold text-slate-900">12</p>
                 </div>
-                <Calendar className="h-8 w-8 text-blue-400" />
+                <Calendar className="h-8 w-8 text-blue-600" />
               </div>
             </CardContent>
           </Card>
           
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
+          <Card className="bg-white/95 border-emerald-200 shadow-lg">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-emerald-300 text-sm">Next Booking</p>
-                  <p className="text-2xl font-bold text-white">Today</p>
+                  <p className="text-slate-600 text-sm font-medium">Next Booking</p>
+                  <p className="text-2xl font-bold text-slate-900">Today</p>
                 </div>
-                <Clock className="h-8 w-8 text-yellow-400" />
+                <Clock className="h-8 w-8" style={{ color: '#D4AF37' }} />
               </div>
             </CardContent>
           </Card>
           
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
+          <Card className="bg-white/95 border-emerald-200 shadow-lg">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-emerald-300 text-sm">Status</p>
+                  <p className="text-slate-600 text-sm font-medium">Status</p>
                   <Badge className="bg-green-500 text-white">Active</Badge>
                 </div>
-                <User className="h-8 w-8 text-green-400" />
+                <User className="h-8 w-8 text-green-600" />
               </div>
             </CardContent>
           </Card>
@@ -191,13 +191,13 @@ export default function ProDashboard() {
         {/* Main Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Quick Book Room */}
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
+          <Card className="bg-white/95 border-emerald-200 shadow-lg">
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
+              <CardTitle className="text-slate-900 flex items-center gap-2">
                 <Plus className="h-5 w-5" style={{ color: '#D4AF37' }} />
                 Quick Room Booking
               </CardTitle>
-              <CardDescription className="text-emerald-300">
+              <CardDescription className="text-slate-600">
                 Book a room for your next session
               </CardDescription>
             </CardHeader>
@@ -214,40 +214,40 @@ export default function ProDashboard() {
           </Card>
 
           {/* Upcoming Bookings */}
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
+          <Card className="bg-white/95 border-emerald-200 shadow-lg">
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
+              <CardTitle className="text-slate-900 flex items-center gap-2">
                 <Calendar className="h-5 w-5" style={{ color: '#D4AF37' }} />
                 Upcoming Bookings
               </CardTitle>
-              <CardDescription className="text-emerald-300">
+              <CardDescription className="text-slate-600">
                 Your next scheduled sessions
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg border border-emerald-100">
                   <div className="flex items-center space-x-3">
-                    <Clock className="h-4 w-4 text-emerald-400" />
+                    <Clock className="h-4 w-4 text-emerald-600" />
                     <div>
-                      <p className="text-white text-sm">Today, 2:00 PM</p>
-                      <p className="text-emerald-300 text-xs">Emerald Room 1</p>
+                      <p className="text-slate-900 text-sm font-medium">Today, 2:00 PM</p>
+                      <p className="text-slate-600 text-xs">Emerald Room 1</p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-emerald-300 border-emerald-300">
+                  <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50">
                     2h
                   </Badge>
                 </div>
                 
-                <div className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg border border-emerald-100">
                   <div className="flex items-center space-x-3">
-                    <Clock className="h-4 w-4 text-emerald-400" />
+                    <Clock className="h-4 w-4 text-emerald-600" />
                     <div>
-                      <p className="text-white text-sm">Tomorrow, 10:00 AM</p>
-                      <p className="text-emerald-300 text-xs">Wellness Studio</p>
+                      <p className="text-slate-900 text-sm font-medium">Tomorrow, 10:00 AM</p>
+                      <p className="text-slate-600 text-xs">Wellness Studio</p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-emerald-300 border-emerald-300">
+                  <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50">
                     1.5h
                   </Badge>
                 </div>
@@ -255,7 +255,7 @@ export default function ProDashboard() {
               
               <Button 
                 variant="outline" 
-                className="w-full mt-4 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/10"
+                className="w-full mt-4 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
                 onClick={() => router.push('/pro/calendar')}
               >
                 View All Bookings
@@ -267,46 +267,46 @@ export default function ProDashboard() {
         {/* Navigation Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
           <Card 
-            className="bg-white/10 border-emerald-500/30 backdrop-blur-sm cursor-pointer hover:bg-white/20 transition-all"
+            className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
             onClick={() => router.push('/pro/calendar')}
           >
             <CardContent className="p-6 text-center">
-              <Calendar className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
-              <h3 className="text-white font-semibold">Calendar</h3>
-              <p className="text-emerald-300 text-sm">View your schedule</p>
+              <Calendar className="h-12 w-12 text-emerald-600 mx-auto mb-4" />
+              <h3 className="text-slate-900 font-semibold">Calendar</h3>
+              <p className="text-slate-600 text-sm">View your schedule</p>
             </CardContent>
           </Card>
           
           <Card 
-            className="bg-white/10 border-emerald-500/30 backdrop-blur-sm cursor-pointer hover:bg-white/20 transition-all"
+            className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
             onClick={() => router.push('/pro/billing')}
           >
             <CardContent className="p-6 text-center">
-              <CreditCard className="h-12 w-12 text-yellow-400 mx-auto mb-4" />
-              <h3 className="text-white font-semibold">Billing</h3>
-              <p className="text-emerald-300 text-sm">Credits & invoices</p>
+              <CreditCard className="h-12 w-12" style={{ color: '#D4AF37' }} />
+              <h3 className="text-slate-900 font-semibold">Billing</h3>
+              <p className="text-slate-600 text-sm">Credits & invoices</p>
             </CardContent>
           </Card>
           
           <Card 
-            className="bg-white/10 border-emerald-500/30 backdrop-blur-sm cursor-pointer hover:bg-white/20 transition-all"
+            className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
             onClick={() => router.push('/pro/profile')}
           >
             <CardContent className="p-6 text-center">
-              <Settings className="h-12 w-12 text-blue-400 mx-auto mb-4" />
-              <h3 className="text-white font-semibold">Profile</h3>
-              <p className="text-emerald-300 text-sm">Manage settings</p>
+              <Settings className="h-12 w-12 text-blue-600" />
+              <h3 className="text-slate-900 font-semibold">Profile</h3>
+              <p className="text-slate-600 text-sm">Manage settings</p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Coming Soon Notice */}
-        <Card className="mt-8 bg-gradient-to-r from-emerald-900/30 to-yellow-900/30 border-yellow-500/30">
+        {/* Development Status */}
+        <Card className="mt-8 bg-gradient-to-r from-emerald-50 to-yellow-50 border-emerald-200 shadow-lg">
           <CardContent className="p-6 text-center">
-            <Sparkles className="h-8 w-8 text-yellow-400 mx-auto mb-4" />
-            <h3 className="text-white font-semibold mb-2">Full Portal Coming Soon</h3>
-            <p className="text-emerald-300 text-sm">
-              This is a preview of your professional dashboard. Complete booking, billing, and profile management features are being finalized.
+            <Sparkles className="h-8 w-8 text-yellow-600 mx-auto mb-4" />
+            <h3 className="text-slate-900 font-semibold mb-2">Enhanced Features Coming Soon</h3>
+            <p className="text-slate-700 text-sm">
+              Self-service booking, detailed billing, and advanced calendar features are being finalized.
             </p>
           </CardContent>
         </Card>
