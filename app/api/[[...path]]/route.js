@@ -2819,6 +2819,86 @@ async function handleRoute(request, { params }) {
           }
           
           await ledgerCollection.insertOne(refundEntry)
+          
+          return handleCORS(NextResponse.json({ success: true }))
+        }
+        
+        // Handle general booking updates (room, time, etc.)
+        const { professionalId, roomId, date, startTime, endTime, serviceId, note } = body
+        
+        // Calculate new duration if time changed
+        const bookingDate = date ? new Date(date) : new Date(existingBooking.date)
+        const newStartTime = startTime || existingBooking.startTime
+        const newEndTime = endTime || existingBooking.endTime
+        const startDateTime = new Date(`${bookingDate.toISOString().split('T')[0]}T${newStartTime}`)
+        const endDateTime = new Date(`${bookingDate.toISOString().split('T')[0]}T${newEndTime}`)
+        const durationMinutes = (endDateTime - startDateTime) / (1000 * 60)
+        const durationHours = durationMinutes / 60
+        
+        // Check if room or time changed - need to validate capacity
+        const roomChanged = roomId && roomId !== existingBooking.roomId
+        const timeChanged = (startTime && startTime !== existingBooking.startTime) || 
+                           (endTime && endTime !== existingBooking.endTime) ||
+                           (date && new Date(date).getTime() !== new Date(existingBooking.date).getTime())
+        
+        if (roomChanged || timeChanged) {
+          const targetRoomId = roomId || existingBooking.roomId
+          
+          // Get room details for capacity validation
+          const roomsCollection = database.collection('rooms')
+          const room = await roomsCollection.findOne({ id: targetRoomId })
+          
+          if (!room) {
+            return handleCORS(NextResponse.json(
+              { error: 'Room not found' },
+              { status: 404 }
+            ))
+          }
+          
+          const roomCapacity = parseInt(room.capacity) || 1
+          
+          // Check for overlapping bookings (excluding current booking)
+          const overlappingBookings = await bookingsCollection.find({
+            id: { $ne: bookingId }, // Exclude current booking
+            roomId: targetRoomId,
+            date: bookingDate,
+            status: { $in: ['booked', 'confirmed'] },
+            $or: [
+              { 
+                startTime: { $lt: newEndTime },
+                endTime: { $gt: newStartTime }
+              }
+            ]
+          }).toArray()
+          
+          // Check if update would exceed room capacity
+          if (overlappingBookings.length >= roomCapacity) {
+            return handleCORS(NextResponse.json(
+              { error: `Room capacity exceeded. "${room.name}" (capacity ${roomCapacity}) already has ${overlappingBookings.length} confirmed booking(s) for this time.` },
+              { status: 409 }
+            ))
+          }
+        }
+        
+        // Update booking
+        const updateData = {
+          professionalId: professionalId || existingBooking.professionalId,
+          roomId: roomId || existingBooking.roomId,
+          serviceId: serviceId || existingBooking.serviceId,
+          date: bookingDate,
+          startTime: newStartTime,
+          endTime: newEndTime,
+          durationMinutes,
+          note: note !== undefined ? note : existingBooking.note,
+          updatedAt: new Date()
+        }
+        
+        await bookingsCollection.updateOne(
+          { id: bookingId },
+          { $set: updateData }
+        )
+        
+        return handleCORS(NextResponse.json({ success: true, message: 'Booking updated successfully' }))
         }
         
         return handleCORS(NextResponse.json({ success: true }))
