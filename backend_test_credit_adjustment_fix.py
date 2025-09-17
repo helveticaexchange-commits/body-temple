@@ -228,8 +228,7 @@ def test_credit_adjustment_fix():
         # Get ledger entries to verify the adjustment was recorded correctly
         ledger_response = requests.get(f"{API_BASE}/admin/professionals/{MARIE_PROCODE}/credits")
         if ledger_response.status_code == 200:
-            ledger_data = ledger_response.json()
-            ledger_entries = ledger_data.get('ledgerEntries', [])
+            ledger_entries = ledger_response.json()
             
             # Find the most recent adjustment entry
             recent_adjustments = [entry for entry in ledger_entries if entry.get('reason') == 'ADJUSTMENT']
