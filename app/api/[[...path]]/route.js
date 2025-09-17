@@ -3517,6 +3517,9 @@ async function handleRoute(request, { params }) {
         ))
       }
       
+      // Calculate actual credits from ledger (matching admin API logic)
+      const actualCredits = await calculateProfessionalCredits(database, professional.id)
+      
       return handleCORS(NextResponse.json({
         valid: true,
         professional: {
@@ -3529,8 +3532,8 @@ async function handleRoute(request, { params }) {
           photoUrl: professional.photoUrl || professional.photo || '',
           bio: professional.bio,
           status: professional.status,
-          ledgerBalanceHours: professional.ledgerBalanceHours || 0,
-          credits: professional.ledgerBalanceHours || 0 // Force credits to match ledgerBalanceHours
+          ledgerBalanceHours: actualCredits, // Use calculated credits instead of professional.ledgerBalanceHours
+          credits: actualCredits // Force credits to match calculated value
         }
       }))
         
