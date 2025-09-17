@@ -160,7 +160,7 @@ def test_credit_adjustment_fix():
         
         if login_response_after.status_code == 200:
             login_data_after = login_response_after.json()
-            pro_login_credits_after = login_data_after.get('professional', {}).get('credits', 0)
+            pro_login_credits_after = login_data_after.get('professional', {}).get('ledgerBalanceHours', 0)
             jwt_token_after = login_data_after.get('token', '')
             print(f"✅ Pro Login API Credits (after): {pro_login_credits_after}h")
         else:
