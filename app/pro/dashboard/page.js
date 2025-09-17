@@ -214,14 +214,16 @@ export default function ProDashboard() {
           </p>
         </div>
 
-        {/* Quick Stats */}
+        {/* Quick Stats - REAL DATA */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="bg-white/95 border-emerald-200 shadow-lg">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-slate-600 text-sm font-medium">Available Credits</p>
-                  <p className="text-2xl font-bold text-slate-900">{professional.ledgerBalanceHours || professional.credits || 0}h</p>
+                  <p className="text-2xl font-bold text-slate-900">
+                    {dashboardData?.stats?.availableCredits || professional?.ledgerBalanceHours || 0}h
+                  </p>
                 </div>
                 <CreditCard className="h-8 w-8 text-emerald-600" />
               </div>
@@ -233,7 +235,9 @@ export default function ProDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-slate-600 text-sm font-medium">This Month</p>
-                  <p className="text-2xl font-bold text-slate-900">12</p>
+                  <p className="text-2xl font-bold text-slate-900">
+                    {dashboardData?.stats?.thisMonthBookings || 0}
+                  </p>
                 </div>
                 <Calendar className="h-8 w-8 text-blue-600" />
               </div>
@@ -244,8 +248,10 @@ export default function ProDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-600 text-sm font-medium">Next Booking</p>
-                  <p className="text-2xl font-bold text-slate-900">Today</p>
+                  <p className="text-slate-600 text-sm font-medium">Today</p>
+                  <p className="text-2xl font-bold text-slate-900">
+                    {dashboardData?.stats?.todayBookings || 0}
+                  </p>
                 </div>
                 <Clock className="h-8 w-8" style={{ color: '#D4AF37' }} />
               </div>
@@ -257,7 +263,9 @@ export default function ProDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-slate-600 text-sm font-medium">Status</p>
-                  <Badge className="bg-green-500 text-white">Active</Badge>
+                  <Badge className="bg-green-500 text-white">
+                    {dashboardData?.professional?.status || professional?.status || 'Active'}
+                  </Badge>
                 </div>
                 <User className="h-8 w-8 text-green-600" />
               </div>
