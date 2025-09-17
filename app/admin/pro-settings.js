@@ -565,12 +565,12 @@ export default function ProSettingsModule() {
       {/* Save Button (Bottom) */}
       <div className="flex justify-center pt-6">
         <Button 
-          className="text-white px-8 py-3" 
+          className="text-white px-6 py-2" 
           style={{ backgroundColor: '#046A38' }}
           onClick={saveSettings}
           disabled={loading}
         >
-          <Save className="h-5 w-5 mr-2" />
+          <Save className="h-4 w-4 mr-2" />
           {loading ? 'Saving...' : 'Save All Settings'}
         </Button>
       </div>
