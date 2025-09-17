@@ -636,13 +636,13 @@ export default function HomePage() {
               <a href="#contact" className="nav-link text-sm">Contact</a>
             </div>
 
-            {/* CTA & Language Buttons + Admin Access */}
-            <div className="flex items-center space-x-2 md:space-x-3">
+            {/* CTA & Language Buttons + Access Buttons */}
+            <div className="flex items-center space-x-2">
               <Button 
                 variant="ghost" 
                 size="sm"
                 onClick={() => setCurrentLanguage(currentLanguage === 'fr' ? 'en' : 'fr')}
-                className="nav-link text-xs md:text-sm px-2 py-1"
+                className="nav-link text-xs px-2 py-1.5 min-w-[32px]"
               >
                 {currentLanguage === 'fr' ? 'EN' : 'FR'}
               </Button>
@@ -653,22 +653,22 @@ export default function HomePage() {
                 {t('booking.cta')}
               </Button>
               <Button 
+                onClick={() => window.location.href = '/login'}
+                className="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-md border border-emerald-500"
+              >
+                Login
+              </Button>
+              <Button 
                 onClick={() => window.location.href = '/admin'}
                 className="btn-spa-refined-emerald text-xs px-3 py-1.5"
               >
                 Admin
               </Button>
               <Button 
-                onClick={() => window.location.href = '/pro/login'}
-                className="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-md border border-emerald-500"
-              >
-                Espace Pro
-              </Button>
-              <Button 
                 variant="ghost"
                 size="sm"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden text-gold-prestige p-1"
+                className="lg:hidden text-gold-prestige p-1 ml-2"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </Button>
