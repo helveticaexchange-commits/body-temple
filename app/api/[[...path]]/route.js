@@ -2312,22 +2312,17 @@ async function handleRoute(request, { params }) {
           const purchasesCollection = database.collection('proPurchases')
           const ledgerCollection = database.collection('proCreditLedger')
           
-          // Get active purchases
-          const activePurchases = await purchasesCollection.find({
-            professionalId: pro.id,
-            status: 'active',
-            endDate: { $gt: new Date() }
-          }).toArray()
-          
-          // Calculate total credits
+          // Calculate total credits from ledger (more accurate)
+          const ledgerEntries = await ledgerCollection.find({ professionalId: pro.id }).toArray()
           let totalCredits = 0
-          for (const purchase of activePurchases) {
-            totalCredits += (purchase.creditsRemainingHours || 0)
+          
+          for (const entry of ledgerEntries) {
+            totalCredits += (entry.deltaHours || 0)
           }
           
           return {
             ...pro,
-            ledgerBalanceHours: totalCredits
+            ledgerBalanceHours: Math.max(0, totalCredits) // Don't show negative credits
           }
         }))
         
