@@ -141,12 +141,13 @@ def test_credit_adjustment_fix():
         print(f"\n🔄 TEST 3: VERIFY REAL-TIME SYNCHRONIZATION")
         print("-" * 50)
         
-        # Re-check Admin API credits
+        # Re-check Admin API credits (calculate from ledger entries)
         admin_response_after = requests.get(f"{API_BASE}/admin/professionals/{MARIE_PROCODE}/credits")
         if admin_response_after.status_code == 200:
-            admin_data_after = admin_response_after.json()
-            admin_credits_after = admin_data_after.get('totalCredits', 0)
-            print(f"✅ Admin API Credits (after): {admin_credits_after}h")
+            ledger_entries_after = admin_response_after.json()
+            # Calculate total credits from ledger entries
+            admin_credits_after = sum(entry.get('deltaHours', 0) for entry in ledger_entries_after)
+            print(f"✅ Admin API Credits (after): {admin_credits_after}h (calculated from {len(ledger_entries_after)} ledger entries)")
         else:
             admin_credits_after = "ERROR"
             print(f"❌ Admin API Error (after): {admin_response_after.status_code}")
