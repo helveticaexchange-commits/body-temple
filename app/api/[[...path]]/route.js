@@ -3280,7 +3280,7 @@ async function handleRoute(request, { params }) {
       const businessInfo = {
         name: config.businessInfo?.name || 'Body Temple',
         slogan: config.businessInfo?.slogan || 'Massage & Spa',
-        logoUrl: config.businessInfo?.logoUrl || 'https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg', // Working logo URL
+        logoUrl: 'https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg', // Force working logo URL
         copyright: config.businessInfo?.copyright || '© 2025 Body Temple Massage & Spa – All Rights Reserved',
         phone: config.businessInfo?.phone || '',
         email: config.businessInfo?.email || '',
