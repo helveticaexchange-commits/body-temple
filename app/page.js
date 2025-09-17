@@ -629,11 +629,11 @@ export default function HomePage() {
                 <img 
                   src={businessInfo.logoUrl}
                   alt={businessInfo.name}
-                  className="h-12 w-12 md:h-16 md:w-16 object-contain"
+                  className="h-14 w-14 md:h-18 md:w-18 object-contain"
                 />
               ) : (
-                <div className="h-12 w-12 md:h-16 md:w-16 bg-emerald-800 rounded-full flex items-center justify-center">
-                  <span className="text-white font-bold text-xs">BT</span>
+                <div className="h-14 w-14 md:h-18 md:w-18 bg-emerald-800 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">BT</span>
                 </div>
               )}
               <div className="flex flex-col">
