@@ -1,0 +1,784 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Calendar,
+  Plus,
+  Search,
+  Edit,
+  Eye,
+  Trash2,
+  Clock,
+  MapPin,
+  User,
+  CreditCard,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+  Filter,
+  CalendarDays,
+  Package
+} from 'lucide-react'
+
+export default function ProBookingsModule() {
+  const [bookings, setBookings] = useState([])
+  const [professionals, setProfessionals] = useState([])
+  const [rooms, setRooms] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [showBookingForm, setShowBookingForm] = useState(false)
+  const [editingBooking, setEditingBooking] = useState(null)
+  const [viewingBooking, setViewingBooking] = useState(null)
+  const [activeTab, setActiveTab] = useState('bookings')
+
+  // Filters
+  const [professionalFilter, setProfessionalFilter] = useState('all')
+  const [roomFilter, setRoomFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [dateFilter, setDateFilter] = useState('')
+
+  // Form state
+  const [formData, setFormData] = useState({
+    professionalId: '',
+    roomId: '',
+    date: '',
+    startTime: '',
+    endTime: '',
+    durationMinutes: 60,
+    serviceId: '',
+    note: ''
+  })
+
+  // Credit validation state
+  const [creditValidation, setCreditValidation] = useState({
+    show: false,
+    professional: null,
+    requiredHours: 0,
+    availableHours: 0,
+    insufficient: false
+  })
+
+  useEffect(() => {
+    loadBookings()
+    loadProfessionals()
+    loadRooms()
+  }, [])
+
+  const loadBookings = async () => {
+    setLoading(true)
+    try {
+      let url = '/api/admin/probookings?'
+      const params = new URLSearchParams()
+      
+      if (professionalFilter !== 'all') params.append('professionalId', professionalFilter)
+      if (roomFilter !== 'all') params.append('roomId', roomFilter)
+      if (dateFilter) params.append('date', dateFilter)
+      
+      const response = await fetch(url + params.toString())
+      if (response.ok) {
+        const data = await response.json()
+        setBookings(data)
+      }
+    } catch (error) {
+      console.error('Error loading bookings:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const loadProfessionals = async () => {
+    try {
+      const response = await fetch('/api/admin/professionals?status=active')
+      if (response.ok) {
+        const data = await response.json()
+        setProfessionals(data.filter(p => p.status === 'active'))
+      }
+    } catch (error) {
+      console.error('Error loading professionals:', error)
+    }
+  }
+
+  const loadRooms = async () => {
+    try {
+      const response = await fetch('/api/admin/rooms')
+      if (response.ok) {
+        const data = await response.json()
+        setRooms(data.filter(r => r.isActive))
+      }
+    } catch (error) {
+      console.error('Error loading rooms:', error)
+    }
+  }
+
+  const validateCredits = async (professionalId, durationHours) => {
+    const professional = professionals.find(p => p.id === professionalId)
+    if (!professional) return false
+
+    const availableCredits = professional.ledgerBalanceHours || 0
+    
+    setCreditValidation({
+      show: availableCredits < durationHours,
+      professional,
+      requiredHours: durationHours,
+      availableHours: availableCredits,
+      insufficient: availableCredits < durationHours
+    })
+
+    return availableCredits >= durationHours
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    
+    if (!formData.professionalId || !formData.roomId || !formData.date || !formData.startTime || !formData.endTime) {
+      alert('Veuillez remplir tous les champs obligatoires')
+      return
+    }
+
+    const durationHours = formData.durationMinutes / 60
+    
+    // Validate credits first
+    const hasEnoughCredits = await validateCredits(formData.professionalId, durationHours)
+    
+    if (!hasEnoughCredits) {
+      return // Credit validation dialog will show
+    }
+
+    try {
+      const url = editingBooking 
+        ? `/api/admin/probookings/${editingBooking.id}`
+        : '/api/admin/probookings'
+      
+      const method = editingBooking ? 'PUT' : 'POST'
+      
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          serviceId: formData.serviceId || null
+        })
+      })
+      
+      if (response.ok) {
+        await loadBookings()
+        await loadProfessionals() // Refresh credits
+        setShowBookingForm(false)
+        setEditingBooking(null)
+        resetForm()
+        alert('Réservation créée avec succès!')
+      } else {
+        const error = await response.json()
+        alert(`Erreur: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error saving booking:', error)
+      alert('Erreur lors de la sauvegarde')
+    }
+  }
+
+  const handleCancelBooking = async (bookingId) => {
+    if (!confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')) return
+    
+    try {
+      const response = await fetch(`/api/admin/probookings/${bookingId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'canceled' })
+      })
+      
+      if (response.ok) {
+        await loadBookings()
+        await loadProfessionals() // Refresh credits after refund
+        alert('Réservation annulée et crédits remboursés')
+      } else {
+        const error = await response.json()
+        alert(`Erreur: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error canceling booking:', error)
+      alert('Erreur lors de l\'annulation')
+    }
+  }
+
+  const handleTopUp = () => {
+    // Navigate to pro packs assignment
+    setCreditValidation({ show: false, professional: null, requiredHours: 0, availableHours: 0, insufficient: false })
+    alert('Redirection vers l\'attribution de pack - fonctionnalité à implémenter')
+  }
+
+  const resetForm = () => {
+    setFormData({
+      professionalId: '',
+      roomId: '',
+      date: '',
+      startTime: '',
+      endTime: '',
+      durationMinutes: 60,
+      serviceId: '',
+      note: ''
+    })
+  }
+
+  const editBooking = (booking) => {
+    setFormData({
+      professionalId: booking.professionalId,
+      roomId: booking.roomId,
+      date: booking.date.split('T')[0], // Convert to YYYY-MM-DD
+      startTime: booking.startTime,
+      endTime: booking.endTime,
+      durationMinutes: booking.durationMinutes,
+      serviceId: booking.serviceId || '',
+      note: booking.note || ''
+    })
+    setEditingBooking(booking)
+    setShowBookingForm(true)
+  }
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'booked': 
+      case 'confirmed': return 'bg-green-500 text-white'
+      case 'pending': return 'bg-yellow-500 text-white'
+      case 'canceled': return 'bg-red-500 text-white'
+      case 'completed': return 'bg-blue-500 text-white'
+      case 'noshow': return 'bg-gray-500 text-white'
+      default: return 'bg-gray-400 text-white'
+    }
+  }
+
+  const getStatusIcon = (status) => {
+    switch (status) {
+      case 'booked':
+      case 'confirmed': return <CheckCircle className="h-3 w-3" />
+      case 'pending': return <Clock className="h-3 w-3" />
+      case 'canceled': return <XCircle className="h-3 w-3" />
+      default: return <AlertTriangle className="h-3 w-3" />
+    }
+  }
+
+  // Calculate duration when start/end time changes
+  const updateDuration = (startTime, endTime) => {
+    if (startTime && endTime) {
+      const start = new Date(`2000-01-01T${startTime}`)
+      const end = new Date(`2000-01-01T${endTime}`)
+      const diffMs = end - start
+      const diffMinutes = diffMs / (1000 * 60)
+      
+      if (diffMinutes > 0) {
+        setFormData(prev => ({ ...prev, durationMinutes: diffMinutes }))
+      }
+    }
+  }
+
+  const filteredBookings = bookings.filter(booking => {
+    const matchesStatus = statusFilter === 'all' || booking.status === statusFilter
+    return matchesStatus
+  })
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Bookings & Rooms</h1>
+          <p className="text-gray-600">Manage professional room reservations and availability</p>
+        </div>
+        <Button 
+          className="text-white" 
+          style={{ backgroundColor: '#046A38' }}
+          onClick={() => {
+            resetForm()
+            setEditingBooking(null)
+            setShowBookingForm(true)
+          }}
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          New Booking
+        </Button>
+      </div>
+
+      {/* Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Total Bookings</p>
+                <p className="text-2xl font-bold">{bookings.length}</p>
+              </div>
+              <Calendar className="h-8 w-8 text-gray-400" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Confirmed</p>
+                <p className="text-2xl font-bold text-green-600">
+                  {bookings.filter(b => b.status === 'booked' || b.status === 'confirmed').length}
+                </p>
+              </div>
+              <CheckCircle className="h-8 w-8 text-green-400" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Today</p>
+                <p className="text-2xl font-bold text-blue-600">
+                  {bookings.filter(b => {
+                    const today = new Date().toISOString().split('T')[0]
+                    return b.date?.split('T')[0] === today
+                  }).length}
+                </p>
+              </div>
+              <CalendarDays className="h-8 w-8 text-blue-400" />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-600">Active Rooms</p>
+                <p className="text-2xl font-bold text-purple-600">{rooms.length}</p>
+              </div>
+              <MapPin className="h-8 w-8 text-purple-400" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabs for different views */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="bookings">Bookings Table</TabsTrigger>
+          <TabsTrigger value="calendar">Calendar View</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="bookings" className="space-y-4">
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="flex gap-2">
+              <Select value={professionalFilter} onValueChange={setProfessionalFilter}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="All Professionals" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Professionals</SelectItem>
+                  {professionals.map(pro => (
+                    <SelectItem key={pro.id} value={pro.id}>
+                      {pro.nameFirst} {pro.nameLast}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <Select value={roomFilter} onValueChange={setRoomFilter}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="All Rooms" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Rooms</SelectItem>
+                  {rooms.map(room => (
+                    <SelectItem key={room.id} value={room.id}>
+                      {room.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="booked">Confirmed</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="canceled">Cancelled</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                </SelectContent>
+              </Select>
+              
+              <Input
+                type="date"
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value)}
+                className="w-40"
+              />
+              
+              <Button variant="outline" onClick={loadBookings}>
+                <Filter className="h-4 w-4 mr-2" />
+                Apply
+              </Button>
+            </div>
+          </div>
+
+          {/* Bookings Table */}
+          {loading ? (
+            <div className="text-center py-12">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+              <p className="text-gray-600 mt-2">Loading bookings...</p>
+            </div>
+          ) : filteredBookings.length === 0 ? (
+            <Card>
+              <CardContent className="p-12 text-center">
+                <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No bookings found</h3>
+                <p className="text-gray-600 mb-6">Create your first professional room booking</p>
+                <Button 
+                  className="text-white" 
+                  style={{ backgroundColor: '#046A38' }}
+                  onClick={() => {
+                    resetForm()
+                    setEditingBooking(null)
+                    setShowBookingForm(true)
+                  }}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create First Booking
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse border border-gray-200">
+                <thead>
+                  <tr className="bg-gray-50">
+                    <th className="border border-gray-200 px-4 py-3 text-left">Professional</th>
+                    <th className="border border-gray-200 px-4 py-3 text-left">Room</th>
+                    <th className="border border-gray-200 px-4 py-3 text-left">Date</th>
+                    <th className="border border-gray-200 px-4 py-3 text-left">Time</th>
+                    <th className="border border-gray-200 px-4 py-3 text-left">Duration</th>
+                    <th className="border border-gray-200 px-4 py-3 text-left">Credits</th>
+                    <th className="border border-gray-200 px-4 py-3 text-left">Status</th>
+                    <th className="border border-gray-200 px-4 py-3 text-left">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredBookings.map((booking) => {
+                    const professional = professionals.find(p => p.id === booking.professionalId)
+                    const room = rooms.find(r => r.id === booking.roomId)
+                    
+                    return (
+                      <tr key={booking.id} className="hover:bg-gray-50">
+                        <td className="border border-gray-200 px-4 py-3">
+                          <div className="flex items-center space-x-2">
+                            <User className="h-4 w-4 text-gray-400" />
+                            <span>{professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Unknown'}</span>
+                          </div>
+                        </td>
+                        <td className="border border-gray-200 px-4 py-3">
+                          <div className="flex items-center space-x-2">
+                            <MapPin className="h-4 w-4 text-gray-400" />
+                            <span>{room ? room.name : 'Unknown'}</span>
+                          </div>
+                        </td>
+                        <td className="border border-gray-200 px-4 py-3">
+                          {new Date(booking.date).toLocaleDateString('fr-FR')}
+                        </td>
+                        <td className="border border-gray-200 px-4 py-3">
+                          {booking.startTime} - {booking.endTime}
+                        </td>
+                        <td className="border border-gray-200 px-4 py-3">
+                          <div className="flex items-center space-x-1">
+                            <Clock className="h-4 w-4 text-gray-400" />
+                            <span>{booking.durationMinutes}min</span>
+                          </div>
+                        </td>
+                        <td className="border border-gray-200 px-4 py-3">
+                          <div className="flex items-center space-x-1">
+                            <CreditCard className="h-4 w-4 text-gray-400" />
+                            <span>{booking.creditsConsumedHours}h</span>
+                          </div>
+                        </td>
+                        <td className="border border-gray-200 px-4 py-3">
+                          <Badge className={getStatusColor(booking.status)}>
+                            {getStatusIcon(booking.status)}
+                            <span className="ml-1 capitalize">{booking.status}</span>
+                          </Badge>
+                        </td>
+                        <td className="border border-gray-200 px-4 py-3">
+                          <div className="flex justify-between items-center space-x-2">
+                            <div className="flex space-x-2 flex-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setViewingBooking(booking)}
+                                className="flex-1"
+                              >
+                                <Eye className="h-3 w-3 mr-1" />
+                                View
+                              </Button>
+                              <Button
+                                size="sm" 
+                                variant="outline"
+                                onClick={() => editBooking(booking)}
+                                className="flex-1"
+                                disabled={booking.status === 'canceled' || booking.status === 'completed'}
+                              >
+                                <Edit className="h-3 w-3 mr-1" />
+                                Edit
+                              </Button>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleCancelBooking(booking.id)}
+                              className="text-red-600 hover:text-red-700 px-2"
+                              disabled={booking.status === 'canceled' || booking.status === 'completed'}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </TabsContent>
+        
+        <TabsContent value="calendar" className="space-y-4">
+          <Card>
+            <CardContent className="p-12 text-center">
+              <CalendarDays className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Calendar View</h3>
+              <p className="text-gray-600 mb-6">Interactive calendar coming soon - for now use the bookings table</p>
+              <Button variant="outline" onClick={() => setActiveTab('bookings')}>
+                <Calendar className="h-4 w-4 mr-2" />
+                View Bookings Table
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* New/Edit Booking Dialog */}
+      <Dialog open={showBookingForm} onOpenChange={setShowBookingForm}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingBooking ? 'Edit Booking' : 'New Room Booking'}
+            </DialogTitle>
+            <DialogDescription>
+              {editingBooking ? 'Update booking details' : 'Create a new room reservation for a professional'}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Professional *</Label>
+                <Select value={formData.professionalId} onValueChange={(value) => setFormData(prev => ({ ...prev, professionalId: value }))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select professional..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {professionals.map(pro => (
+                      <SelectItem key={pro.id} value={pro.id}>
+                        {pro.nameFirst} {pro.nameLast} ({pro.ledgerBalanceHours || 0}h available)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div>
+                <Label>Room *</Label>
+                <Select value={formData.roomId} onValueChange={(value) => setFormData(prev => ({ ...prev, roomId: value }))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select room..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {rooms.map(room => (
+                      <SelectItem key={room.id} value={room.id}>
+                        {room.name} (Capacity: {room.capacity})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label>Date *</Label>
+                <Input
+                  type="date"
+                  value={formData.date}
+                  onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
+                  min={new Date().toISOString().split('T')[0]}
+                  required
+                />
+              </div>
+              
+              <div>
+                <Label>Start Time *</Label>
+                <Input
+                  type="time"
+                  value={formData.startTime}
+                  onChange={(e) => {
+                    const newStartTime = e.target.value
+                    setFormData(prev => ({ ...prev, startTime: newStartTime }))
+                    updateDuration(newStartTime, formData.endTime)
+                  }}
+                  required
+                />
+              </div>
+              
+              <div>
+                <Label>End Time *</Label>
+                <Input
+                  type="time"
+                  value={formData.endTime}
+                  onChange={(e) => {
+                    const newEndTime = e.target.value
+                    setFormData(prev => ({ ...prev, endTime: newEndTime }))
+                    updateDuration(formData.startTime, newEndTime)
+                  }}
+                  required
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label>Duration</Label>
+              <div className="flex items-center space-x-2">
+                <Input
+                  type="number"
+                  value={formData.durationMinutes}
+                  onChange={(e) => setFormData(prev => ({ ...prev, durationMinutes: parseInt(e.target.value) || 60 }))}
+                  min="15"
+                  step="15"
+                  className="w-32"
+                />
+                <span className="text-sm text-gray-600">
+                  minutes ({(formData.durationMinutes / 60).toFixed(1)}h = {(formData.durationMinutes / 60).toFixed(1)} credits)
+                </span>
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-3 pt-4 border-t">
+              <Button type="button" variant="outline" onClick={() => setShowBookingForm(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" className="text-white" style={{ backgroundColor: '#046A38' }}>
+                {editingBooking ? 'Update Booking' : 'Create Booking'}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Credit Validation Dialog */}
+      <Dialog open={creditValidation.show} onOpenChange={(open) => !open && setCreditValidation({ show: false, professional: null, requiredHours: 0, availableHours: 0, insufficient: false })}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <AlertTriangle className="h-5 w-5 text-yellow-500" />
+              <span>Insufficient Credits</span>
+            </DialogTitle>
+            <DialogDescription>
+              The selected professional doesn't have enough credits for this booking.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="bg-yellow-50 p-4 rounded-lg">
+              <div className="space-y-2">
+                <p><strong>Professional:</strong> {creditValidation.professional?.nameFirst} {creditValidation.professional?.nameLast}</p>
+                <p><strong>Required:</strong> {creditValidation.requiredHours} hours</p>
+                <p><strong>Available:</strong> {creditValidation.availableHours} hours</p>
+                <p className="text-red-600"><strong>Shortage:</strong> {(creditValidation.requiredHours - creditValidation.availableHours).toFixed(1)} hours</p>
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-3">
+              <Button variant="outline" onClick={() => setCreditValidation({ show: false, professional: null, requiredHours: 0, availableHours: 0, insufficient: false })}>
+                Cancel Booking
+              </Button>
+              <Button 
+                onClick={handleTopUp}
+                className="text-white"
+                style={{ backgroundColor: '#046A38' }}
+              >
+                <Package className="h-4 w-4 mr-2" />
+                Top Up Now
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* View Booking Dialog */}
+      {viewingBooking && (
+        <Dialog open={!!viewingBooking} onOpenChange={() => setViewingBooking(null)}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Booking Details</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label>Professional</Label>
+                  <p className="font-medium">
+                    {professionals.find(p => p.id === viewingBooking.professionalId)?.nameFirst} {professionals.find(p => p.id === viewingBooking.professionalId)?.nameLast}
+                  </p>
+                </div>
+                <div>
+                  <Label>Room</Label>
+                  <p className="font-medium">{rooms.find(r => r.id === viewingBooking.roomId)?.name}</p>
+                </div>
+                <div>
+                  <Label>Date</Label>
+                  <p className="font-medium">{new Date(viewingBooking.date).toLocaleDateString('fr-FR')}</p>
+                </div>
+                <div>
+                  <Label>Time</Label>
+                  <p className="font-medium">{viewingBooking.startTime} - {viewingBooking.endTime}</p>
+                </div>
+                <div>
+                  <Label>Duration</Label>
+                  <p className="font-medium">{viewingBooking.durationMinutes} minutes</p>
+                </div>
+                <div>
+                  <Label>Credits Used</Label>
+                  <p className="font-medium">{viewingBooking.creditsConsumedHours} hours</p>
+                </div>
+              </div>
+              
+              <div>
+                <Label>Status</Label>
+                <div className="mt-1">
+                  <Badge className={getStatusColor(viewingBooking.status)}>
+                    {getStatusIcon(viewingBooking.status)}
+                    <span className="ml-1 capitalize">{viewingBooking.status}</span>
+                  </Badge>
+                </div>
+              </div>
+              
+              <div className="text-sm text-gray-500">
+                <p>Created: {new Date(viewingBooking.createdAt).toLocaleString('fr-FR')}</p>
+                <p>Updated: {new Date(viewingBooking.updatedAt).toLocaleString('fr-FR')}</p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </div>
+  )
+}
