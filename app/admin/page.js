@@ -1153,24 +1153,6 @@ export default function AdminPanel() {
                           </p>
                         </div>
                       </div>
-                      
-                      <div>
-                        <Label>QR Code Base URL</Label>
-                        <Input
-                          placeholder="https://bodytempelgeneva.ch"
-                          value={configuration.giftCardSettings?.qrCodeBaseUrl || ''}
-                          onChange={(e) => setConfiguration(prev => ({
-                            ...prev,
-                            giftCardSettings: { 
-                              ...prev.giftCardSettings, 
-                              qrCodeBaseUrl: e.target.value 
-                            }
-                          }))}
-                        />
-                        <p className="text-gray-600 text-xs mt-1">
-                          This URL will be used for QR codes in gift cards and professional applications
-                        </p>
-                      </div>
                       <Button 
                         className="text-white" 
                         style={{ backgroundColor: '#046A38' }}
