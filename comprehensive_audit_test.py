@@ -25,7 +25,7 @@ import os
 import pytz
 
 # Configuration
-BASE_URL = "https://spa-admin-portal-1.preview.emergentagent.com/api"
+BASE_URL = "https://roomrental-spa.preview.emergentagent.com/api"
 HEADERS_FR = {"Accept-Language": "fr", "Content-Type": "application/json"}
 HEADERS_EN = {"Accept-Language": "en", "Content-Type": "application/json"}
 

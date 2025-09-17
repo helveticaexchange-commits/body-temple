@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Configuration
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://spa-admin-portal-1.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://roomrental-spa.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
 def test_api_call(method, endpoint, data=None, headers=None):
