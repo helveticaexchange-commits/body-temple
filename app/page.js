@@ -1384,7 +1384,7 @@ export default function HomePage() {
           </div>
           
           <div className="border-t border-gold-prestige/20 pt-6 md:pt-8 text-center text-luxury text-xs md:text-sm">
-            <p>&copy; 2024 {t('hero.title')} {t('hero.subtitle')}. {t('footer.rights')}.</p>
+            <p>{businessInfo.copyright}</p>
           </div>
         </div>
       </footer>
