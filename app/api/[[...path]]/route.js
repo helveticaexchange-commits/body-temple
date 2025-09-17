@@ -3116,11 +3116,14 @@ async function handleRoute(request, { params }) {
       if (method === 'PUT') {
         const body = await request.json()
         
+        // Remove MongoDB internal fields to prevent immutable field errors
+        const { _id, id, ...cleanBody } = body
+        
         await configCollection.updateOne(
           { type: 'spa_settings' },
           { 
             $set: { 
-              ...body, 
+              ...cleanBody, 
               type: 'spa_settings',
               updatedAt: new Date() 
             } 
