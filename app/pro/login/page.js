@@ -23,6 +23,12 @@ export default function ProLoginPage() {
   const [showRequestForm, setShowRequestForm] = useState(false)
   const [requestLoading, setRequestLoading] = useState(false)
   const [requestSuccess, setRequestSuccess] = useState(false)
+  const [businessInfo, setBusinessInfo] = useState({
+    name: 'Body Temple',
+    slogan: 'Massage & Spa',
+    logoUrl: '',
+    copyright: '© 2025 Body Temple Massage & Spa – All Rights Reserved'
+  })
   const [requestFormData, setRequestFormData] = useState({
     firstName: '',
     lastName: '',
@@ -32,6 +38,22 @@ export default function ProLoginPage() {
     experience: '',
     message: ''
   })
+
+  useEffect(() => {
+    loadBusinessInfo()
+  }, [])
+
+  const loadBusinessInfo = async () => {
+    try {
+      const response = await fetch('/api/business-info')
+      if (response.ok) {
+        const data = await response.json()
+        setBusinessInfo(data)
+      }
+    } catch (error) {
+      console.error('Error loading business info:', error)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
