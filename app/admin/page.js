@@ -815,7 +815,7 @@ export default function AdminPanel() {
               <div className="text-center">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Professional Module</h2>
                 <p className="text-gray-600 mb-6">Choose a section to manage your professional room rental system</p>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 max-w-6xl mx-auto">
                   <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setActiveSection('professionals-directory')}>
                     <CardContent className="p-6 text-center">
                       <Users className="h-12 w-12 mx-auto mb-4" style={{ color: '#046A38' }} />
