@@ -122,9 +122,18 @@ export default function ProLoginPage() {
       <div className="relative z-10 w-full max-w-md">
         {/* Logo/Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" 
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 overflow-hidden" 
                style={{ backgroundColor: '#046A38' }}>
-            <Crown className="h-8 w-8 text-white" />
+            <img 
+              src="https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg"
+              alt="Body Temple"
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.target.style.display = 'none'
+                e.target.nextSibling.style.display = 'block'
+              }}
+            />
+            <Crown className="h-8 w-8 text-white" style={{ display: 'none' }} />
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Body Temple</h1>
           <p className="text-slate-300 text-lg">Professional Portal</p>
