@@ -1332,18 +1332,24 @@ export default function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-6 md:mb-8">
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center space-x-3 mb-4">
-                <img 
-                  src={images.logo} 
-                  alt="Body Temple Logo" 
-                  className="h-8 w-8 md:h-10 md:w-10 object-contain"
-                />
+                {businessInfo.logoUrl ? (
+                  <img 
+                    src={businessInfo.logoUrl}
+                    alt={businessInfo.name}
+                    className="h-8 w-8 md:h-10 md:w-10 object-contain"
+                  />
+                ) : (
+                  <div className="h-8 w-8 md:h-10 md:w-10 bg-emerald-800 rounded-full flex items-center justify-center">
+                    <span className="text-white font-bold text-xs">BT</span>
+                  </div>
+                )}
                 <div className="flex flex-col">
-                  <span className="text-lg md:text-xl font-luxury heading-gold">{t('hero.title')}</span>
-                  <span className="text-xs md:text-sm font-prestige heading-gold opacity-80">{t('hero.subtitle')}</span>
+                  <span className="text-lg md:text-xl font-luxury heading-gold">{businessInfo.name}</span>
+                  <span className="text-xs md:text-sm font-prestige heading-gold opacity-80">{businessInfo.slogan}</span>
                 </div>
               </div>
               <p className="text-luxury text-xs md:text-sm">
-                {t('hero.slogan')}
+                {businessInfo.slogan}
               </p>
             </div>
             
