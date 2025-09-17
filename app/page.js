@@ -1347,6 +1347,18 @@ export default function HomePage() {
                   <span className="text-lg md:text-xl font-luxury heading-gold">{businessInfo.name}</span>
                 </div>
               </div>
+              <p className="text-luxury text-xs md:text-sm mb-3">
+                {businessInfo.slogan}
+              </p>
+            </div>
+            
+            <div>
+              <h4 className="font-medium mb-3 md:mb-4 heading-gold text-sm md:text-base">Contact</h4>
+              <div className="space-y-2 text-luxury text-xs md:text-sm">
+                <p>{businessInfo.phone || '+41 XX XXX XX XX'}</p>
+                <p>{businessInfo.email || 'info@bodytemple.com'}</p>
+                <p>{businessInfo.address || 'Chemin Louis-Hébert 2, 1213 Petit-Lancy, 4ème étage'}</p>
+              </div>
             </div>
             
             <div>
