@@ -3353,30 +3353,37 @@ async function handleRoute(request, { params }) {
       try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
         
-        // Get fresh professional data
-        const professionalsCollection = database.collection('professionals')
-        const professional = await professionalsCollection.findOne({ id: decoded.professionalId })
-        
-        if (!professional || professional.status !== 'active') {
-          return handleCORS(NextResponse.json(
-            { error: 'Invalid or inactive professional' },
-            { status: 401 }
-          ))
+      // Get QR code base URL from configuration
+      const configCollection = database.collection('configuration')
+      const config = await configCollection.findOne({}) || {}
+      const baseUrl = config.giftCardSettings?.qrCodeBaseUrl || 'https://bodytempelgeneva.ch'
+      
+      // Get fresh professional data with photo
+      const professionalsCollection = database.collection('professionals')
+      const professional = await professionalsCollection.findOne({ id: decoded.professionalId })
+      
+      if (!professional || professional.status !== 'active') {
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid or inactive professional' },
+          { status: 401 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        valid: true,
+        professional: {
+          id: professional.id,
+          proCode: professional.proCode,
+          nameFirst: professional.nameFirst,
+          nameLast: professional.nameLast,
+          email: professional.email,
+          photo: professional.photo || professional.photoUrl || '',
+          photoUrl: professional.photoUrl || professional.photo || '',
+          bio: professional.bio,
+          status: professional.status,
+          ledgerBalanceHours: professional.ledgerBalanceHours || 0
         }
-        
-        return handleCORS(NextResponse.json({
-          valid: true,
-          professional: {
-            id: professional.id,
-            proCode: professional.proCode,
-            nameFirst: professional.nameFirst,
-            nameLast: professional.nameLast,
-            email: professional.email,
-            photo: professional.photo,
-            bio: professional.bio,
-            status: professional.status
-          }
-        }))
+      }))
         
       } catch (error) {
         return handleCORS(NextResponse.json(
