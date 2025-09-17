@@ -1345,11 +1345,9 @@ export default function HomePage() {
                 )}
                 <div className="flex flex-col">
                   <span className="text-lg md:text-xl font-luxury heading-gold">{businessInfo.name}</span>
+                  <span className="text-xs md:text-sm font-prestige heading-gold opacity-80">{businessInfo.slogan}</span>
                 </div>
               </div>
-              <p className="text-luxury text-xs md:text-sm mb-3">
-                {businessInfo.slogan}
-              </p>
             </div>
             
             <div>
@@ -1357,7 +1355,19 @@ export default function HomePage() {
               <div className="space-y-2 text-luxury text-xs md:text-sm">
                 <p>{businessInfo.phone || '+41 XX XXX XX XX'}</p>
                 <p>{businessInfo.email || 'info@bodytemple.com'}</p>
-                <p>{businessInfo.address || 'Chemin Louis-Hébert 2, 1213 Petit-Lancy, 4ème étage'}</p>
+                <div className="leading-relaxed">
+                  {businessInfo.address ? (
+                    businessInfo.address.split(',').map((line, index) => (
+                      <div key={index}>{line.trim()}</div>
+                    ))
+                  ) : (
+                    <>
+                      <div>Chemin Louis-Hébert 2</div>
+                      <div>1213 Petit-Lancy</div>
+                      <div>4ème étage</div>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
             
