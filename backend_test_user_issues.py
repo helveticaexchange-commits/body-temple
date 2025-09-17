@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 import pytz
 
 # Configuration
-BASE_URL = "https://roomrental-spa.preview.emergentagent.com/api"
+BASE_URL = "https://spa-management-1.preview.emergentagent.com/api"
 
 def test_timezone_availability_critical():
     """
