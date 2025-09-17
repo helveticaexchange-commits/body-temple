@@ -100,7 +100,7 @@ export default function ProDashboard() {
                 <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#046A38' }}>
                   {businessInfo.logoUrl ? (
                     <img 
-                      src={`/api/uploads/${businessInfo.logoUrl}`}
+                      src={businessInfo.logoUrl.startsWith('http') ? businessInfo.logoUrl : `/${businessInfo.logoUrl}`}
                       alt={businessInfo.name}
                       className="w-10 h-10 object-contain rounded-full"
                       onError={(e) => {
