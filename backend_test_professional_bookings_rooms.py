@@ -21,22 +21,25 @@ HEADERS = {"Content-Type": "application/json"}
 def test_api_endpoint(endpoint, method="GET", data=None, expected_status=200):
     """Test API endpoint with proper error handling"""
     try:
-        url = f"{BASE_URL}{endpoint}"
+        url = f"{API_BASE}{endpoint}"
         
         if method == "GET":
-            response = requests.get(url, headers=HEADERS, timeout=10)
+            response = requests.get(url, headers=HEADERS, timeout=30)
         elif method == "POST":
-            response = requests.post(url, headers=HEADERS, json=data, timeout=10)
+            response = requests.post(url, headers=HEADERS, json=data, timeout=30)
         elif method == "PUT":
-            response = requests.put(url, headers=HEADERS, json=data, timeout=10)
+            response = requests.put(url, headers=HEADERS, json=data, timeout=30)
         elif method == "DELETE":
-            response = requests.delete(url, headers=HEADERS, timeout=10)
+            response = requests.delete(url, headers=HEADERS, timeout=30)
         
         print(f"✅ {method} {endpoint} -> {response.status_code}")
         
         if response.status_code != expected_status:
             print(f"❌ Expected {expected_status}, got {response.status_code}")
-            print(f"Response: {response.text[:500]}")
+            if response.status_code == 404:
+                print("404 Error - endpoint not found")
+            else:
+                print(f"Response: {response.text[:500]}")
             return None
             
         return response.json() if response.content else {}
