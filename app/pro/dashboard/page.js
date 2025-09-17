@@ -22,6 +22,7 @@ import {
 export default function ProDashboard() {
   const router = useRouter()
   const [professional, setProfessional] = useState(null)
+  const [dashboardData, setDashboardData] = useState(null)
   const [businessInfo, setBusinessInfo] = useState({
     name: 'Body Temple',
     slogan: 'Massage & Spa',
@@ -33,7 +34,28 @@ export default function ProDashboard() {
   useEffect(() => {
     checkAuth()
     loadBusinessInfo()
+    loadDashboardData()
   }, [])
+
+  const loadDashboardData = async () => {
+    const token = localStorage.getItem('pro_token')
+    if (!token) return
+
+    try {
+      const response = await fetch('/api/pro/dashboard/data', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      
+      if (response.ok) {
+        const data = await response.json()
+        console.log('Dashboard Data Loaded:', data)
+        setDashboardData(data)
+        setProfessional(data.professional) // Update with fresh data including credits
+      }
+    } catch (error) {
+      console.error('Error loading dashboard data:', error)
+    }
+  }
 
   const loadBusinessInfo = async () => {
     try {
