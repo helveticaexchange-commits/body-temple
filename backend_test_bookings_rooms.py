@@ -231,7 +231,7 @@ def test_bookings_rooms_module():
                     print(f"✅ SUCCESS: Booking created with ID: {booking_result.get('id', 'Unknown')}")
                     print(f"📋 Room: {test_room.get('name', 'Unknown')}")
                     print(f"📋 Duration: 2 hours")
-                    print(f"📋 Time: {start_time.strftime('%Y-%m-%d %H:%M')} - {end_time.strftime('%H:%M')}")
+                    print(f"📋 Time: {booking_date} {start_time} - {end_time}")
                     test_results.append(("Pro Bookings POST - Create Booking", True, f"Created 2-hour booking in {test_room.get('name')}"))
                     
                     # Store booking ID for later tests
