@@ -3448,7 +3448,7 @@ async function handleRoute(request, { params }) {
         { expiresIn: '7d' }
       )
       
-      // Return token and professional info
+      // Return token and professional info with credits
       return handleCORS(NextResponse.json({
         success: true,
         token,
@@ -3458,9 +3458,11 @@ async function handleRoute(request, { params }) {
           nameFirst: professional.nameFirst,
           nameLast: professional.nameLast,
           email: professional.email,
-          photo: professional.photo,
+          photo: professional.photo || professional.photoUrl || '',
+          photoUrl: professional.photoUrl || professional.photo || '',
           bio: professional.bio,
-          status: professional.status
+          status: professional.status,
+          ledgerBalanceHours: professional.ledgerBalanceHours || 0
         }
       }))
     }
