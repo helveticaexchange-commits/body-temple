@@ -3336,6 +3336,9 @@ async function handleRoute(request, { params }) {
           ))
         }
         
+        // Calculate actual credits from ledger (matching admin API logic)
+        const actualCredits = await calculateProfessionalCredits(database, professional.id)
+        
         // Get professional bookings
         const bookingsCollection = database.collection('proBookings')
         const now = new Date()
