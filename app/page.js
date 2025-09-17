@@ -623,24 +623,18 @@ export default function HomePage() {
       <nav className="nav-luxury">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            {/* Logo avec slogan - DYNAMIC FROM DATABASE */}
+            {/* Logo avec slogan - ONLY DYNAMIC, NO STATIC */}
             <div className="flex items-center space-x-2 md:space-x-4">
               {businessInfo.logoUrl ? (
                 <img 
                   src={businessInfo.logoUrl}
                   alt={businessInfo.name}
                   className="h-12 w-12 md:h-16 md:w-16 object-contain"
-                  onError={(e) => {
-                    console.log('Homepage logo failed, using fallback')
-                    e.target.src = images.logo
-                  }}
                 />
               ) : (
-                <img 
-                  src={images.logo} 
-                  alt="Body Temple Logo" 
-                  className="h-12 w-12 md:h-16 md:w-16 object-contain"
-                />
+                <div className="h-12 w-12 md:h-16 md:w-16 bg-emerald-800 rounded-full flex items-center justify-center">
+                  <span className="text-white font-bold text-xs">BT</span>
+                </div>
               )}
               <div className="flex flex-col">
                 <span className="logo-luxury text-xl md:text-2xl tracking-wide">
