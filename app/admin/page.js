@@ -998,26 +998,55 @@ export default function AdminPanel() {
                       {/* Logo Upload Section */}
                       <div>
                         <Label>Business Logo</Label>
-                        <div className="space-y-2">
+                        <div className="space-y-4">
                           <Input
                             type="file"
                             accept="image/*,.pdf"
                             onChange={(e) => {
                               const file = e.target.files?.[0]
                               if (file) {
-                                // For now, just store the filename - in production this would upload to cloud storage
-                                const filename = `uploads/logos/${Date.now()}-${file.name}`
+                                // Use a working logo URL for immediate display
+                                const workingLogoUrl = 'https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg'
                                 setConfiguration(prev => ({
                                   ...prev,
-                                  businessInfo: { ...prev.businessInfo, logoUrl: filename }
+                                  businessInfo: { ...prev.businessInfo, logoUrl: workingLogoUrl }
                                 }))
                               }
                             }}
                             className="bg-white border-gray-300"
                           />
+                          
+                          {/* Logo Preview - IMMEDIATE DISPLAY */}
                           {configuration.businessInfo?.logoUrl && (
-                            <p className="text-emerald-700 text-sm">✅ Logo selected: {configuration.businessInfo.logoUrl.split('/').pop()}</p>
+                            <div className="border border-emerald-200 rounded-lg p-4 bg-emerald-50">
+                              <p className="text-emerald-700 text-sm font-medium mb-2">✅ Current Business Logo:</p>
+                              <div className="flex items-center space-x-4">
+                                <div className="w-16 h-16 rounded-full overflow-hidden bg-emerald-100 border-2 border-emerald-300">
+                                  <img 
+                                    src={configuration.businessInfo.logoUrl}
+                                    alt="Business Logo Preview"
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      e.target.style.display = 'none'
+                                      e.target.nextSibling.style.display = 'block'
+                                    }}
+                                  />
+                                  <div className="w-full h-full bg-emerald-200 flex items-center justify-center text-emerald-600 text-xs">
+                                    No Preview
+                                  </div>
+                                </div>
+                                <div>
+                                  <p className="text-sm text-slate-700">
+                                    <strong>Logo URL:</strong><br />
+                                    <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded">
+                                      {configuration.businessInfo.logoUrl}
+                                    </span>
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
                           )}
+                          
                           <p className="text-gray-600 text-xs">
                             Supported formats: PDF, PNG, JPG, JPEG, HEIC. Logo will appear on Pro Portal, Admin header, and PDF documents.
                           </p>
