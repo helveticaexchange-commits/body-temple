@@ -704,16 +704,19 @@ test_plan:
           comment: "🎯 CRITICAL USER CREDENTIALS INVESTIGATION COMPLETED! User reported successful login with ProCode 'BODY-UNION-EG72KE07' / Password 'BODY2025' but frontend shows failures. COMPREHENSIVE TESTING RESULTS: ❌ User's exact credentials DON'T WORK - ProCode 'BODY-UNION-EG72KE07' does NOT exist in database. ✅ AUTHENTICATION SYSTEM IS WORKING PERFECTLY - Found 6 active professionals, all authenticate successfully with 'body2025' (lowercase). 🔍 ROOT CAUSE IDENTIFIED: TWO ISSUES: 1) Wrong ProCode: 'BODY-UNION-EG72KE07' vs actual 'BODY-EG72KE07' (missing 'UNION-' part), 2) Wrong password case: 'BODY2025' vs 'body2025' (case-sensitive comparison). ✅ WORKING ALTERNATIVE FOUND: ProCode 'BODY-EG72KE07' + Password 'body2025' works perfectly with full JWT token generation and verification. 🎯 CONCLUSION: Authentication system working correctly, issue is credential mismatch not system failure. User needs correct ProCode format and lowercase password."
 
   - task: "Phase 2 Pro Portal - Professional Dashboard"
-    implemented: false
-    working: "NA"
+    implemented: true
+    working: false
     file: "app/pro/dashboard/page.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
     needs_retesting: true
     status_history:
         - working: "NA"
           agent: "main"
           comment: "Create professional dashboard showing real-time credit balance, upcoming bookings, and quick 'Book a Room' CTA button at /pro/dashboard route."
+        - working: false
+          agent: "main"
+          comment: "🚨 CRITICAL DASHBOARD DATA ISSUE: Marie Dubois shows 0h credits instead of expected 31h. Dashboard fetches from both /api/pro/auth/verify and /api/pro/dashboard/data endpoints. Both return ledgerBalanceHours || 0. Need to investigate Marie's actual database credit balance and fix credit calculation logic."
 
   - task: "Phase 2 Pro Portal - Self-Service Booking System"
     implemented: false
