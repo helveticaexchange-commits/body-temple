@@ -255,7 +255,7 @@ def test_bookings_rooms_module():
     # Test 8: Verify Credit Deduction After Booking
     print("\n8️⃣ TESTING: Verify Credit Deduction After Booking")
     try:
-        if 'initial_credits' in globals() and 'test_professional_id' in globals():
+        if 'initial_credits' in globals() and 'test_professional_id' in globals() and 'test_booking_id' in globals():
             response = requests.get(f"{API_BASE}/admin/professionals/{test_professional_id}/credits")
             if response.status_code == 200:
                 credit_history = response.json()
@@ -277,7 +277,7 @@ def test_bookings_rooms_module():
                 print(f"❌ FAILED: Could not retrieve credits - Status {response.status_code}")
                 test_results.append(("Credit Deduction Verification", False, f"HTTP {response.status_code}"))
         else:
-            print("⚠️ SKIPPED: Missing initial credits or professional ID")
+            print("⚠️ SKIPPED: Missing initial credits, professional ID, or booking not created")
             test_results.append(("Credit Deduction Verification", False, "Missing prerequisites"))
     except Exception as e:
         print(f"❌ ERROR: {str(e)}")
