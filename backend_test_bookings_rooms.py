@@ -391,9 +391,9 @@ def test_bookings_rooms_module():
             insufficient_credit_booking = {
                 "professionalId": low_credit_prof_id,
                 "roomId": test_room_id if 'test_room_id' in globals() else rooms[0].get('id'),
-                "startTime": start_time.isoformat(),
-                "endTime": end_time.isoformat(),
-                "duration": 5.0,
+                "date": start_time.strftime('%Y-%m-%d'),
+                "startTime": "16:00",
+                "endTime": "21:00",  # 5-hour booking
                 "purpose": "Insufficient Credit Test",
                 "notes": "This should be blocked due to insufficient credits"
             }
