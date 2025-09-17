@@ -536,6 +536,7 @@ export default function AdminPanel() {
                 {activeSection === 'professionals' && 'Professional room rental system overview'}
                 {activeSection === 'professionals-directory' && 'Manage professional directory and profiles'}
                 {activeSection === 'pro-packs' && 'Manage hour packs and subscriptions for professionals'}
+                {activeSection === 'pro-bookings' && 'Manage room bookings and availability calendar'}
                 {activeSection === 'pro-settings' && 'Configure professional booking rules and settings'}
                 {activeSection === 'configuration' && 'System settings and configuration'}
               </p>
