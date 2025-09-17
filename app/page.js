@@ -1212,7 +1212,19 @@ export default function HomePage() {
                   <MapPin className="h-5 w-5 md:h-6 md:w-6 contact-icon mr-4 mt-1 flex-shrink-0" />
                   <div className="flex-1">
                     <p className="contact-label text-sm md:text-base mb-2">Adresse</p>
-                    <p className="contact-text text-sm md:text-base mb-3">Chemin Louis-Hébert 2<br />1213 Petit-Lancy<br />au 4ème étage</p>
+                    <div className="contact-text text-sm md:text-base mb-3 leading-relaxed">
+                      {businessInfo.address ? (
+                        businessInfo.address.split(/[\n,]+/).map((line, index) => (
+                          <div key={index} className="mb-1">{line.trim()}</div>
+                        ))
+                      ) : (
+                        <>
+                          <div>Chemin Louis-Hébert 2</div>
+                          <div>1213 Petit-Lancy</div>
+                          <div>au 4ème étage</div>
+                        </>
+                      )}
+                    </div>
                     
                     {/* MAP INTÉGRÉE */}
                     <div className="mb-4 rounded-lg overflow-hidden border border-gold-prestige/20">
