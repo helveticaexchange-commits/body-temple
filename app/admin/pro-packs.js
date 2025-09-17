@@ -384,33 +384,35 @@ export default function ProPacksModule() {
                   )}
                 </div>
                 
-                <div className="flex space-x-2 pt-4 border-t">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setSelectedPack(pack)
-                      setShowAssignDialog(true)
-                    }}
-                    className="flex-1"
-                  >
-                    <Gift className="h-3 w-3 mr-1" />
-                    Assign
-                  </Button>
-                  <Button
-                    size="sm" 
-                    variant="outline"
-                    onClick={() => editPack(pack)}
-                    className="flex-1"
-                  >
-                    <Edit className="h-3 w-3 mr-1" />
-                    Edit
-                  </Button>
+                <div className="flex justify-between items-center space-x-2 pt-4 border-t">
+                  <div className="flex space-x-2 flex-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedPack(pack)
+                        setShowAssignDialog(true)
+                      }}
+                      className="flex-1"
+                    >
+                      <Gift className="h-3 w-3 mr-1" />
+                      Assign
+                    </Button>
+                    <Button
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => editPack(pack)}
+                      className="flex-1"
+                    >
+                      <Edit className="h-3 w-3 mr-1" />
+                      Edit
+                    </Button>
+                  </div>
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => handleDelete(pack.id)}
-                    className="text-red-600 hover:text-red-700"
+                    className="text-red-600 hover:text-red-700 px-2"
                   >
                     <Trash2 className="h-3 w-3" />
                   </Button>
