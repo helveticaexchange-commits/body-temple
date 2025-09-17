@@ -410,6 +410,44 @@ export default function ProBookingsModule() {
     }
   }
 
+  // Helper function to generate calendar view data
+  const generateCalendarView = () => {
+    if (!dateFilter) {
+      // If no date filter, show next 7 days
+      const days = []
+      const today = new Date()
+      
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(today)
+        date.setDate(today.getDate() + i)
+        const dateStr = date.toISOString().split('T')[0]
+        
+        const dayBookings = bookings.filter(booking => {
+          const bookingDate = new Date(booking.date).toISOString().split('T')[0]
+          return bookingDate === dateStr
+        })
+        
+        days.push({
+          date: dateStr,
+          bookings: dayBookings
+        })
+      }
+      
+      return days
+    } else {
+      // Show specific date
+      const dayBookings = bookings.filter(booking => {
+        const bookingDate = new Date(booking.date).toISOString().split('T')[0]
+        return bookingDate === dateFilter
+      })
+      
+      return [{
+        date: dateFilter,
+        bookings: dayBookings
+      }]
+    }
+  }
+
   const filteredBookings = bookings.filter(booking => {
     const matchesStatus = statusFilter === 'all' || booking.status === statusFilter
     return matchesStatus
