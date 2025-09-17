@@ -558,7 +558,7 @@ export default function ProPacksModule() {
               </div>
             )}
             
-            <div className="flex justify-end space-x-4 pt-4 border-t">
+            <div className="flex justify-end space-x-3 pt-4 border-t">
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancel
               </Button>
