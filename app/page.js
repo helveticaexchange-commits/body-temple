@@ -1380,15 +1380,6 @@ export default function HomePage() {
                 <li><a href="#" className="hover:text-gold-prestige transition-colors">Conditions générales</a></li>
               </ul>
             </div>
-            
-            <div>
-              <h4 className="font-medium mb-3 md:mb-4 heading-gold text-sm md:text-base">Contact</h4>
-              <div className="space-y-2 text-luxury text-xs md:text-sm">
-                <p>+41 XX XXX XX XX</p>
-                <p>info@bodytemple.com</p>
-                <p>Chemin Louis-Hébert 2<br />1213 Petit-Lancy, 4ème étage</p>
-              </div>
-            </div>
           </div>
           
           <div className="border-t border-gold-prestige/20 pt-6 md:pt-8 text-center text-luxury text-xs md:text-sm">
