@@ -432,28 +432,40 @@ def test_bookings_rooms_module():
     print("\n1️⃣2️⃣ TESTING: Business Logic - Past Booking Prevention")
     try:
         if 'test_professional_id' in globals():
-            # Try to create booking in the past
-            yesterday = datetime.now() - timedelta(days=1)
-            start_time = yesterday.replace(hour=14, minute=0, second=0, microsecond=0)
-            end_time = start_time + timedelta(hours=1)
-            
-            past_booking_data = {
-                "professionalId": test_professional_id,
-                "roomId": test_room_id if 'test_room_id' in globals() else rooms[0].get('id'),
-                "date": start_time.strftime('%Y-%m-%d'),
-                "startTime": "14:00",
-                "endTime": "15:00",
-                "purpose": "Past Booking Test",
-                "notes": "This should be blocked as it's in the past"
-            }
-            
-            response = requests.post(f"{API_BASE}/admin/probookings", json=past_booking_data)
-            if response.status_code == 400:  # Bad request expected for past booking
-                print("✅ SUCCESS: Past booking prevention working - booking blocked")
-                test_results.append(("Past Booking Prevention", True, "Past booking correctly blocked"))
+            # Get available room
+            rooms_response = requests.get(f"{API_BASE}/admin/rooms")
+            if rooms_response.status_code == 200:
+                rooms = rooms_response.json()
+                if rooms:
+                    room_id = rooms[0].get('id')
+                    
+                    # Try to create booking in the past
+                    yesterday = datetime.now() - timedelta(days=1)
+                    past_date = yesterday.strftime('%Y-%m-%d')
+                    
+                    past_booking_data = {
+                        "professionalId": test_professional_id,
+                        "roomId": room_id,
+                        "date": past_date,
+                        "startTime": "14:00",
+                        "endTime": "15:00",
+                        "purpose": "Past Booking Test",
+                        "notes": "This should be blocked as it's in the past"
+                    }
+                    
+                    response = requests.post(f"{API_BASE}/admin/probookings", json=past_booking_data)
+                    if response.status_code == 400:  # Bad request expected for past booking
+                        print("✅ SUCCESS: Past booking prevention working - booking blocked")
+                        test_results.append(("Past Booking Prevention", True, "Past booking correctly blocked"))
+                    else:
+                        print(f"❌ FAILED: Past booking was allowed - Status {response.status_code}")
+                        test_results.append(("Past Booking Prevention", False, f"Past booking allowed - HTTP {response.status_code}"))
+                else:
+                    print("⚠️ SKIPPED: No rooms available")
+                    test_results.append(("Past Booking Prevention", False, "No rooms available"))
             else:
-                print(f"❌ FAILED: Past booking was allowed - Status {response.status_code}")
-                test_results.append(("Past Booking Prevention", False, f"Past booking allowed - HTTP {response.status_code}"))
+                print("⚠️ SKIPPED: Could not retrieve rooms")
+                test_results.append(("Past Booking Prevention", False, "Could not retrieve rooms"))
         else:
             print("⚠️ SKIPPED: Missing professional ID")
             test_results.append(("Past Booking Prevention", False, "Missing professional ID"))
