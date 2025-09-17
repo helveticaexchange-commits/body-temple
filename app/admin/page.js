@@ -1060,6 +1060,22 @@ export default function AdminPanel() {
                           />
                         </div>
                       </div>
+                      
+                      <div>
+                        <Label htmlFor="copyright">Copyright Notice</Label>
+                        <Input
+                          id="copyright"
+                          placeholder="© 2025 Body Temple Massage & Spa – All Rights Reserved"
+                          value={configuration.businessInfo?.copyright || ''}
+                          onChange={(e) => setConfiguration(prev => ({
+                            ...prev,
+                            businessInfo: { ...prev.businessInfo, copyright: e.target.value }
+                          }))}
+                        />
+                        <p className="text-gray-600 text-xs mt-1">
+                          This copyright notice will appear in footers across all pages
+                        </p>
+                      </div>
                       <Button 
                         className="text-white" 
                         style={{ backgroundColor: '#046A38' }}
