@@ -2813,6 +2813,74 @@ async function handleRoute(request, { params }) {
       }
     }
 
+    // PROFESSIONAL BUSINESS RULES ENFORCEMENT 
+    if (route.startsWith('/admin/pro-business-rules')) {
+      const professionalsCollection = database.collection('professionals')
+      const purchasesCollection = database.collection('proPurchases')
+      const configCollection = database.collection('configuration')
+      
+      if (method === 'POST' && route.endsWith('/enforce')) {
+        try {
+          // Get current pro settings
+          const config = await configCollection.findOne({}) || {}
+          const proSettings = config.proSettings || {}
+          
+          const autoSuspendNegativeCredits = proSettings.autoSuspendNegativeCredits || false
+          const maxStrikes = proSettings.maxStrikes || 3
+          
+          let updatedCount = 0
+          
+          if (autoSuspendNegativeCredits) {
+            // Get all active professionals
+            const activeProfessionals = await professionalsCollection.find({ status: 'active' }).toArray()
+            
+            for (const professional of activeProfessionals) {
+              // Calculate total remaining credits
+              const activePurchases = await purchasesCollection.find({
+                professionalId: professional.id,
+                status: 'active',
+                endDate: { $gt: new Date() }
+              }).toArray()
+              
+              let totalCredits = 0
+              for (const purchase of activePurchases) {
+                totalCredits += (purchase.creditsRemainingHours || 0)
+              }
+              
+              // Auto-suspend if negative credits or excessive strikes
+              if (totalCredits < 0 || professional.strikes >= maxStrikes) {
+                await professionalsCollection.updateOne(
+                  { id: professional.id },
+                  { 
+                    $set: { 
+                      status: 'suspended',
+                      suspensionReason: totalCredits < 0 ? 'Negative credits' : 'Excessive strikes',
+                      suspendedAt: new Date(),
+                      updatedAt: new Date()
+                    } 
+                  }
+                )
+                updatedCount++
+              }
+            }
+          }
+          
+          return handleCORS(NextResponse.json({
+            success: true,
+            message: `Business rules enforced. ${updatedCount} professionals updated.`,
+            updatedCount
+          }))
+          
+        } catch (error) {
+          console.error('Error enforcing business rules:', error)
+          return handleCORS(NextResponse.json(
+            { error: 'Failed to enforce business rules' },
+            { status: 500 }
+          ))
+        }
+      }
+    }
+
     // GIFT CARD CATEGORIES MANAGEMENT
     if (route.startsWith('/admin/giftcard-categories')) {
       const categoriesCollection = database.collection('giftcard_categories')
