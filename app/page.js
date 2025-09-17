@@ -636,7 +636,7 @@ export default function HomePage() {
               <a href="#contact" className="nav-link text-sm">Contact</a>
             </div>
 
-            {/* CTA & Language Buttons + Access Buttons */}
+            {/* CTA & Language Buttons + Login Button */}
             <div className="flex items-center space-x-2">
               <Button 
                 variant="ghost" 
@@ -657,12 +657,6 @@ export default function HomePage() {
                 className="btn-spa-refined-emerald text-xs px-3 py-1.5"
               >
                 Login
-              </Button>
-              <Button 
-                onClick={() => window.location.href = '/admin'}
-                className="btn-spa-refined-emerald text-xs px-3 py-1.5"
-              >
-                Admin
               </Button>
               <Button 
                 variant="ghost"
