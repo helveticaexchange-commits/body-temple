@@ -124,6 +124,28 @@ export default function UnifiedLoginPage() {
           </Card>
         </div>
 
+        {/* Admin Login - Smaller, Internal Use */}
+        <div className="mt-8">
+          <Card className="backdrop-blur-sm bg-gray-50/95 border-gray-200 shadow-lg max-w-md mx-auto">
+            <CardContent className="p-6 text-center">
+              <div className="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center bg-gray-600">
+                <Settings className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="text-lg font-semibold text-slate-900 mb-2">Admin Access</h3>
+              <p className="text-slate-600 text-sm mb-4">Internal administration panel</p>
+              <Button
+                onClick={() => router.push('/admin')}
+                variant="outline"
+                className="border-gray-300 text-gray-700 hover:bg-gray-100"
+                size="sm"
+              >
+                <Settings className="h-4 w-4 mr-2" />
+                Admin Login
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Back to Homepage */}
         <div className="text-center mt-8">
           <Button
