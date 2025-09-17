@@ -624,19 +624,30 @@ export default function HomePage() {
       <nav className="nav-luxury">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            {/* Logo avec slogan */}
+            {/* Logo avec slogan - DYNAMIC */}
             <div className="flex items-center space-x-2 md:space-x-4">
-              <img 
-                src={images.logo} 
-                alt="Body Temple Logo" 
-                className="h-12 w-12 md:h-16 md:w-16 object-contain"
-              />
+              {businessInfo.logoUrl ? (
+                <img 
+                  src={businessInfo.logoUrl.startsWith('http') ? businessInfo.logoUrl : `/${businessInfo.logoUrl}`}
+                  alt={businessInfo.name}
+                  className="h-12 w-12 md:h-16 md:w-16 object-contain"
+                  onError={(e) => {
+                    e.target.src = images.logo
+                  }}
+                />
+              ) : (
+                <img 
+                  src={images.logo} 
+                  alt={businessInfo.name}
+                  className="h-12 w-12 md:h-16 md:w-16 object-contain"
+                />
+              )}
               <div className="flex flex-col">
                 <span className="logo-luxury text-xl md:text-2xl tracking-wide">
-                  {t('hero.title')}
+                  {businessInfo.name}
                 </span>
                 <span className="logo-luxury text-xs md:text-sm font-prestige tracking-wide opacity-90">
-                  {t('hero.subtitle')}
+                  {businessInfo.slogan}
                 </span>
               </div>
             </div>
