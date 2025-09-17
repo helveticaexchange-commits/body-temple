@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { useBusinessInfo } from '@/lib/useBusinessInfo'
 import { 
   Crown, 
   Calendar, 
@@ -23,43 +22,54 @@ import {
 export default function ProDashboard() {
   const router = useRouter()
   const [professional, setProfessional] = useState(null)
+  const [businessInfo, setBusinessInfo] = useState({
+    name: 'Body Temple',
+    slogan: 'Massage & Spa',
+    logoUrl: '',
+    copyright: '© 2025 Body Temple Massage & Spa – All Rights Reserved'
+  })
   const [loading, setLoading] = useState(true)
-  const { businessInfo, loading: businessLoading } = useBusinessInfo()
 
   useEffect(() => {
     checkAuth()
+    loadBusinessInfo()
   }, [])
+
+  const loadBusinessInfo = async () => {
+    try {
+      const response = await fetch('/api/business-info')
+      if (response.ok) {
+        const data = await response.json()
+        console.log('Business Info Loaded:', data)
+        setBusinessInfo(data)
+      }
+    } catch (error) {
+      console.error('Error loading business info:', error)
+    }
+  }
 
   const checkAuth = async () => {
     const token = localStorage.getItem('pro_token')
-    const userData = localStorage.getItem('pro_user')
-
-    if (!token || !userData) {
+    if (!token) {
       router.push('/pro/login')
       return
     }
 
     try {
-      // Verify token is still valid
       const response = await fetch('/api/pro/auth/verify', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: { 'Authorization': `Bearer ${token}` }
       })
 
       if (response.ok) {
         const data = await response.json()
+        console.log('Professional Data:', data.professional)
         setProfessional(data.professional)
       } else {
-        // Token invalid, redirect to login
-        localStorage.removeItem('pro_token')
-        localStorage.removeItem('pro_user')
         router.push('/pro/login')
         return
       }
     } catch (error) {
-      console.error('Auth check failed:', error)
       router.push('/pro/login')
       return
     }
@@ -78,7 +88,7 @@ export default function ProDashboard() {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400 mx-auto mb-4"></div>
-          <p className="text-emerald-300">Loading your professional portal...</p>
+          <p className="text-white">Loading your professional portal...</p>
         </div>
       </div>
     )
@@ -90,7 +100,7 @@ export default function ProDashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900">
-      {/* Header */}
+      {/* Header with Dynamic Business Info */}
       <header className="bg-white/95 backdrop-blur-sm border-b border-emerald-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
@@ -104,12 +114,13 @@ export default function ProDashboard() {
                       alt={businessInfo.name}
                       className="w-10 h-10 object-contain rounded-full"
                       onError={(e) => {
+                        console.log('Logo failed to load:', businessInfo.logoUrl)
                         e.target.style.display = 'none'
                         e.target.nextSibling.style.display = 'block'
                       }}
                     />
                   ) : null}
-                  <Crown className="h-6 w-6 text-white" style={{ display: businessInfo.logoUrl ? 'none' : 'block' }} />
+                  <Crown className="h-6 w-6 text-white" />
                 </div>
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">{businessInfo.name}</h1>
@@ -122,13 +133,14 @@ export default function ProDashboard() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
                 {/* Professional Profile Photo */}
-                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-200">
-                  {professional.photo ? (
+                <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-200 bg-emerald-100">
+                  {professional.photo || professional.photoUrl ? (
                     <img 
-                      src={professional.photo}
+                      src={professional.photo || professional.photoUrl}
                       alt={`${professional.nameFirst} ${professional.nameLast}`}
                       className="w-full h-full object-cover"
                       onError={(e) => {
+                        console.log('Professional photo failed to load:', professional.photo || professional.photoUrl)
                         e.target.style.display = 'none'
                         e.target.nextSibling.style.display = 'flex'
                       }}
@@ -136,7 +148,6 @@ export default function ProDashboard() {
                   ) : null}
                   <div 
                     className="w-full h-full bg-emerald-100 flex items-center justify-center"
-                    style={{ display: professional.photo ? 'none' : 'flex' }}
                   >
                     <User className="h-5 w-5 text-emerald-600" />
                   </div>
@@ -181,7 +192,7 @@ export default function ProDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-slate-600 text-sm font-medium">Available Credits</p>
-                  <p className="text-2xl font-bold text-slate-900">24.5h</p>
+                  <p className="text-2xl font-bold text-slate-900">{professional.ledgerBalanceHours || 0}h</p>
                 </div>
                 <CreditCard className="h-8 w-8 text-emerald-600" />
               </div>
@@ -350,7 +361,7 @@ export default function ProDashboard() {
       </main>
 
       {/* Footer with Dynamic Business Info */}
-      <footer className="bg-white/95 border-t border-emerald-200 mt-8">
+      <footer className="bg-white/95 border-t border-emerald-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <div>
