@@ -1357,8 +1357,8 @@ export default function HomePage() {
                 <p>{businessInfo.email || 'info@bodytemple.com'}</p>
                 <div className="leading-relaxed">
                   {businessInfo.address ? (
-                    businessInfo.address.split(',').map((line, index) => (
-                      <div key={index}>{line.trim()}</div>
+                    businessInfo.address.split(/[\n,]+/).map((line, index) => (
+                      <div key={index} className="mb-1">{line.trim()}</div>
                     ))
                   ) : (
                     <>
