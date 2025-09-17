@@ -718,7 +718,7 @@ agent_communication:
     implemented: true
     working: true
     file: "app/pro/dashboard/page.js"
-    stuck_count: 1
+    stuck_count: 0
     priority: "high"
     needs_retesting: false
     status_history:
@@ -731,6 +731,12 @@ agent_communication:
         - working: true
           agent: "main"
           comment: "✅ CRITICAL FIX APPLIED: Implemented calculateProfessionalCredits() helper function matching admin API logic. Updated all three authentication endpoints (/api/pro/auth/login, /api/pro/auth/verify, /api/pro/dashboard/data) to use calculated credits from proCreditLedger instead of professional.ledgerBalanceHours. This matches the working admin API credit calculation. Credit balance should now show 31h correctly."
+        - working: true
+          agent: "testing"
+          comment: "✅ CREDIT BALANCE FIX VERIFIED! Backend testing confirmed all authentication endpoints now return 31h credits correctly. Marie Dubois login/verify/dashboard APIs all working."
+        - working: true
+          agent: "main"
+          comment: "🎉 FRONTEND VERIFICATION COMPLETE! Pro Dashboard screenshot shows Marie Dubois successfully logged in with 'Available Credits: 31h' displayed correctly (not 0h). All dashboard components working: stats (31h/1/0/active), upcoming bookings ('18 septembre, 10:00 Capacity Test Room 2h'), 'Book a Room Now' button functional. Pro Dashboard fully operational."
         - working: false
           agent: "testing"
           comment: "🚨 ROOT CAUSE IDENTIFIED! Database has CORRECT data (Marie has 31h credits), but authentication APIs return WRONG data (0h). Issue: Professional record retrieval in authentication endpoints (/api/pro/auth/login, /api/pro/auth/verify, /api/pro/dashboard/data) not properly getting ledgerBalanceHours field from database. Admin API correctly returns 31h, but auth APIs return 0h. Bug is in professional data fetching logic in authentication endpoints, NOT in database or credit calculation."
