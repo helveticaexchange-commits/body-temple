@@ -999,21 +999,30 @@ export default function AdminPanel() {
                       {/* Logo Upload Section */}
                       <div>
                         <Label>Business Logo</Label>
-                        <AdminImageUpload 
-                          onUpload={(url) => setConfiguration(prev => ({
-                            ...prev,
-                            businessInfo: { ...prev.businessInfo, logoUrl: url }
-                          }))}
-                          currentImage={configuration.businessInfo?.logoUrl}
-                          placeholder="Upload your business logo (PDF, PNG, JPG, JPEG, HEIC)"
-                          acceptedFormats="image/*,.pdf"
-                        />
-                        {configuration.businessInfo?.logoUrl && (
-                          <p className="text-emerald-700 text-sm mt-2">✅ Logo uploaded successfully</p>
-                        )}
-                        <p className="text-gray-600 text-xs mt-1">
-                          This logo will appear on Pro Portal pages, Admin header, and PDF documents (invoices, gift cards)
-                        </p>
+                        <div className="space-y-2">
+                          <Input
+                            type="file"
+                            accept="image/*,.pdf"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0]
+                              if (file) {
+                                // For now, just store the filename - in production this would upload to cloud storage
+                                const filename = `uploads/logos/${Date.now()}-${file.name}`
+                                setConfiguration(prev => ({
+                                  ...prev,
+                                  businessInfo: { ...prev.businessInfo, logoUrl: filename }
+                                }))
+                              }
+                            }}
+                            className="bg-white border-gray-300"
+                          />
+                          {configuration.businessInfo?.logoUrl && (
+                            <p className="text-emerald-700 text-sm">✅ Logo selected: {configuration.businessInfo.logoUrl.split('/').pop()}</p>
+                          )}
+                          <p className="text-gray-600 text-xs">
+                            Supported formats: PDF, PNG, JPG, JPEG, HEIC. Logo will appear on Pro Portal, Admin header, and PDF documents.
+                          </p>
+                        </div>
                       </div>
                       
                       <div>
