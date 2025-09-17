@@ -2220,6 +2220,9 @@ async function handleRoute(request, { params }) {
           updatedAt: new Date()
         }
         
+        // Remove MongoDB internal fields
+        delete updateData._id
+        
         await roomsCollection.updateOne(
           { id: roomId },
           { $set: updateData }
