@@ -151,7 +151,7 @@ export default function UnifiedLoginPage() {
           <Button
             variant="outline"
             onClick={() => router.push('/')}
-            className="border-white/30 text-white hover:bg-white/10"
+            className="border-white text-white hover:bg-white/20 hover:text-white bg-white/10 px-6 py-2"
           >
             ← Return to Homepage
           </Button>
