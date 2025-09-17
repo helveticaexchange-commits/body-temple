@@ -226,6 +226,126 @@ export default function ProBookingsModule() {
     alert('Redirection vers l\'attribution de pack - fonctionnalité à implémenter')
   }
 
+  // Room Management Functions
+  const handleRoomSubmit = async (e) => {
+    e.preventDefault()
+    
+    try {
+      const url = editingRoom 
+        ? `/api/admin/rooms/${editingRoom.id}`
+        : '/api/admin/rooms'
+      
+      const method = editingRoom ? 'PUT' : 'POST'
+      
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(roomFormData)
+      })
+      
+      if (response.ok) {
+        await loadRooms()
+        setShowRoomForm(false)
+        setEditingRoom(null)
+        resetRoomForm()
+        alert(editingRoom ? 'Salle mise à jour avec succès!' : 'Salle créée avec succès!')
+      } else {
+        const error = await response.json()
+        alert(`Erreur: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error saving room:', error)
+      alert('Erreur lors de la sauvegarde')
+    }
+  }
+
+  const editRoom = (room) => {
+    setRoomFormData({
+      name: room.name || '',
+      capacity: room.capacity || 1,
+      features: room.features || [],
+      description: room.description || '',
+      hourlyRateCHF: room.hourlyRateCHF || 40,
+      isActive: room.isActive !== false
+    })
+    setEditingRoom(room)
+    setShowRoomForm(true)
+  }
+
+  const toggleRoomStatus = async (room) => {
+    try {
+      const response = await fetch(`/api/admin/rooms/${room.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...room,
+          isActive: !room.isActive
+        })
+      })
+      
+      if (response.ok) {
+        await loadRooms()
+        alert(`Salle ${room.isActive ? 'désactivée' : 'activée'} avec succès`)
+      } else {
+        const error = await response.json()
+        alert(`Erreur: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error toggling room status:', error)
+      alert('Erreur lors du changement de statut')
+    }
+  }
+
+  const handleDeleteRoom = async (roomId) => {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer cette salle ? Cette action ne peut pas être annulée.')) {
+      return
+    }
+    
+    try {
+      const response = await fetch(`/api/admin/rooms/${roomId}`, {
+        method: 'DELETE'
+      })
+      
+      if (response.ok) {
+        await loadRooms()
+        alert('Salle supprimée avec succès')
+      } else {
+        const error = await response.json()
+        alert(`Impossible de supprimer: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error deleting room:', error)
+      alert('Erreur lors de la suppression')
+    }
+  }
+
+  const resetRoomForm = () => {
+    setRoomFormData({
+      name: '',
+      capacity: 1,
+      features: [],
+      description: '',
+      hourlyRateCHF: 40,
+      isActive: true
+    })
+  }
+
+  const addFeature = (feature) => {
+    if (feature.trim() && !roomFormData.features.includes(feature.trim())) {
+      setRoomFormData(prev => ({
+        ...prev,
+        features: [...prev.features, feature.trim()]
+      }))
+    }
+  }
+
+  const removeFeature = (feature) => {
+    setRoomFormData(prev => ({
+      ...prev,
+      features: prev.features.filter(f => f !== feature)
+    }))
+  }
+
   const resetForm = () => {
     setFormData({
       professionalId: '',
