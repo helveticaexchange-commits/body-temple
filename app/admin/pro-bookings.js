@@ -187,7 +187,7 @@ export default function ProBookingsModule() {
         setShowBookingForm(false)
         setEditingBooking(null)
         resetForm()
-        alert('Réservation créée avec succès!')
+        alert(editingBooking ? 'Réservation mise à jour avec succès!' : 'Réservation créée avec succès!')
       } else {
         const error = await response.json()
         alert(`Erreur: ${error.error}`)
