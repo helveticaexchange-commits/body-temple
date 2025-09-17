@@ -994,6 +994,27 @@ export default function AdminPanel() {
                           />
                         </div>
                       </div>
+                      
+                      {/* Logo Upload Section */}
+                      <div>
+                        <Label>Business Logo</Label>
+                        <AdminImageUpload 
+                          onUpload={(url) => setConfiguration(prev => ({
+                            ...prev,
+                            businessInfo: { ...prev.businessInfo, logoUrl: url }
+                          }))}
+                          currentImage={configuration.businessInfo?.logoUrl}
+                          placeholder="Upload your business logo (PDF, PNG, JPG, JPEG, HEIC)"
+                          acceptedFormats="image/*,.pdf"
+                        />
+                        {configuration.businessInfo?.logoUrl && (
+                          <p className="text-emerald-700 text-sm mt-2">✅ Logo uploaded successfully</p>
+                        )}
+                        <p className="text-gray-600 text-xs mt-1">
+                          This logo will appear on Pro Portal pages, Admin header, and PDF documents (invoices, gift cards)
+                        </p>
+                      </div>
+                      
                       <div>
                         <Label htmlFor="address">Address</Label>
                         <Textarea
