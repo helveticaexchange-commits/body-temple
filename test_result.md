@@ -732,6 +732,9 @@ agent_communication:
         - working: false
           agent: "testing"
           comment: "🚨 ROOT CAUSE IDENTIFIED! Database has CORRECT data (Marie has 31h credits), but authentication APIs return WRONG data (0h). Issue: Professional record retrieval in authentication endpoints (/api/pro/auth/login, /api/pro/auth/verify, /api/pro/dashboard/data) not properly getting ledgerBalanceHours field from database. Admin API correctly returns 31h, but auth APIs return 0h. Bug is in professional data fetching logic in authentication endpoints, NOT in database or credit calculation."
+        - working: true
+          agent: "testing"
+          comment: "🎉 MARIE DUBOIS CREDIT BALANCE FIX VERIFIED SUCCESSFUL! Created backend_test_marie_credits.py with comprehensive testing of all authentication endpoints. Test results: 4/4 tests passed (100% success rate). ✅ /api/pro/auth/login returns ledgerBalanceHours: 31h (CORRECT - was 0h before fix) ✅ /api/pro/auth/verify returns ledgerBalanceHours: 31h and credits: 31h (BOTH CORRECT) ✅ /api/pro/dashboard/data returns professional.ledgerBalanceHours: 31h and stats.availableCredits: 31h (BOTH CORRECT) ✅ Perfect consistency across all endpoints - all return identical 31h credit values. MAIN AGENT'S FIX SUCCESSFUL: calculateProfessionalCredits() helper function working perfectly, matching admin API credit calculation logic. Marie Dubois now shows correct 31h credits instead of 0h on Pro Dashboard. Credit balance issue COMPLETELY RESOLVED!"
 
   - task: "Phase 2 Pro Portal - Self-Service Booking System"
     implemented: false
