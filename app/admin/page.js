@@ -1097,14 +1097,70 @@ export default function AdminPanel() {
                         </div>
                         <div>
                           <Label>Timezone</Label>
-                          <Input
+                          <Select 
                             value={configuration.bookingSettings.timezone}
-                            onChange={(e) => setConfiguration(prev => ({
+                            onValueChange={(value) => setConfiguration(prev => ({
                               ...prev,
-                              bookingSettings: { ...prev.bookingSettings, timezone: e.target.value }
+                              bookingSettings: { ...prev.bookingSettings, timezone: value }
                             }))}
-                          />
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select timezone..." />
+                            </SelectTrigger>
+                            <SelectContent className="max-h-60">
+                              {/* European Timezones */}
+                              <SelectItem value="Europe/Zurich">Europe/Zurich (UTC+1/+2)</SelectItem>
+                              <SelectItem value="Europe/Paris">Europe/Paris (UTC+1/+2)</SelectItem>
+                              <SelectItem value="Europe/London">Europe/London (UTC+0/+1)</SelectItem>
+                              <SelectItem value="Europe/Berlin">Europe/Berlin (UTC+1/+2)</SelectItem>
+                              <SelectItem value="Europe/Rome">Europe/Rome (UTC+1/+2)</SelectItem>
+                              <SelectItem value="Europe/Madrid">Europe/Madrid (UTC+1/+2)</SelectItem>
+                              <SelectItem value="Europe/Amsterdam">Europe/Amsterdam (UTC+1/+2)</SelectItem>
+                              <SelectItem value="Europe/Vienna">Europe/Vienna (UTC+1/+2)</SelectItem>
+                              
+                              {/* American Timezones */}
+                              <SelectItem value="America/New_York">America/New_York (UTC-5/-4)</SelectItem>
+                              <SelectItem value="America/Los_Angeles">America/Los_Angeles (UTC-8/-7)</SelectItem>
+                              <SelectItem value="America/Chicago">America/Chicago (UTC-6/-5)</SelectItem>
+                              <SelectItem value="America/Denver">America/Denver (UTC-7/-6)</SelectItem>
+                              <SelectItem value="America/Toronto">America/Toronto (UTC-5/-4)</SelectItem>
+                              <SelectItem value="America/Vancouver">America/Vancouver (UTC-8/-7)</SelectItem>
+                              
+                              {/* Asian Timezones */}
+                              <SelectItem value="Asia/Tokyo">Asia/Tokyo (UTC+9)</SelectItem>
+                              <SelectItem value="Asia/Shanghai">Asia/Shanghai (UTC+8)</SelectItem>
+                              <SelectItem value="Asia/Dubai">Asia/Dubai (UTC+4)</SelectItem>
+                              <SelectItem value="Asia/Singapore">Asia/Singapore (UTC+8)</SelectItem>
+                              <SelectItem value="Asia/Hong_Kong">Asia/Hong_Kong (UTC+8)</SelectItem>
+                              
+                              {/* Other Major Timezones */}
+                              <SelectItem value="Australia/Sydney">Australia/Sydney (UTC+10/+11)</SelectItem>
+                              <SelectItem value="Pacific/Auckland">Pacific/Auckland (UTC+12/+13)</SelectItem>
+                              <SelectItem value="UTC">UTC (UTC+0)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <p className="text-gray-600 text-xs mt-1">
+                            Current browser timezone: {Intl.DateTimeFormat().resolvedOptions().timeZone}
+                          </p>
                         </div>
+                      </div>
+                      
+                      <div>
+                        <Label>QR Code Base URL</Label>
+                        <Input
+                          placeholder="https://bodytempelgeneva.ch"
+                          value={configuration.giftCardSettings?.qrCodeBaseUrl || ''}
+                          onChange={(e) => setConfiguration(prev => ({
+                            ...prev,
+                            giftCardSettings: { 
+                              ...prev.giftCardSettings, 
+                              qrCodeBaseUrl: e.target.value 
+                            }
+                          }))}
+                        />
+                        <p className="text-gray-600 text-xs mt-1">
+                          This URL will be used for QR codes in gift cards and professional applications
+                        </p>
                       </div>
                       <Button 
                         className="text-white" 
