@@ -110,17 +110,17 @@ export default function ProDashboard() {
                 <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: '#046A38' }}>
                   {businessInfo.logoUrl ? (
                     <img 
-                      src={businessInfo.logoUrl.startsWith('http') ? businessInfo.logoUrl : `/${businessInfo.logoUrl}`}
+                      src={businessInfo.logoUrl}
                       alt={businessInfo.name}
                       className="w-10 h-10 object-contain rounded-full"
                       onError={(e) => {
-                        console.log('Logo failed to load:', businessInfo.logoUrl)
+                        console.log('Logo failed to load, using fallback:', businessInfo.logoUrl)
                         e.target.style.display = 'none'
                         e.target.nextSibling.style.display = 'block'
                       }}
                     />
                   ) : null}
-                  <Crown className="h-6 w-6 text-white" />
+                  <Crown className="h-6 w-6 text-white" style={{ display: businessInfo.logoUrl ? 'none' : 'block' }} />
                 </div>
                 <div>
                   <h1 className="text-xl font-bold text-slate-900">
