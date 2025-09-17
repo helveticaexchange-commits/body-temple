@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { Eye, EyeOff, LogIn, Lock, User, Crown, Sparkles } from 'lucide-react'
+import { Textarea } from '@/components/ui/textarea'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Eye, EyeOff, LogIn, Lock, User, Crown, Sparkles, Mail, Phone, UserPlus } from 'lucide-react'
 
 export default function ProLoginPage() {
   const router = useRouter()
@@ -19,6 +21,8 @@ export default function ProLoginPage() {
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showRequestForm, setShowRequestForm] = useState(false)
+  const [requestLoading, setRequestLoading] = useState(false)
+  const [requestSuccess, setRequestSuccess] = useState(false)
   const [requestFormData, setRequestFormData] = useState({
     firstName: '',
     lastName: '',
@@ -60,6 +64,43 @@ export default function ProLoginPage() {
       console.error('Login error:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleRequestSubmit = async (e) => {
+    e.preventDefault()
+    setRequestLoading(true)
+
+    try {
+      const response = await fetch('/api/pro/auth/request-access', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestFormData)
+      })
+
+      if (response.ok) {
+        setRequestSuccess(true)
+        // Reset form
+        setRequestFormData({
+          firstName: '',
+          lastName: '',
+          email: '',
+          phone: '',
+          expertise: '',
+          experience: '',
+          message: ''
+        })
+      } else {
+        const errorData = await response.json()
+        alert(errorData.error || 'Request failed. Please try again.')
+      }
+    } catch (error) {
+      alert('Network error. Please try again.')
+      console.error('Request error:', error)
+    } finally {
+      setRequestLoading(false)
     }
   }
 
@@ -217,13 +258,158 @@ export default function ProLoginPage() {
                 onClick={() => setShowRequestForm(true)}
                 className="border-yellow-500/50 text-yellow-300 hover:bg-yellow-500/10 w-full"
               >
-                <User className="h-4 w-4 mr-2" />
+                <UserPlus className="h-4 w-4 mr-2" />
                 Request Professional Access
               </Button>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Request Access Dialog */}
+      <Dialog open={showRequestForm} onOpenChange={setShowRequestForm}>
+        <DialogContent className="bg-slate-900 border-emerald-500/30 text-white max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-emerald-300">
+              <UserPlus className="h-5 w-5" />
+              Request Professional Access
+            </DialogTitle>
+            <DialogDescription className="text-emerald-200">
+              Fill out this form to request access to the Body Temple professional portal
+            </DialogDescription>
+          </DialogHeader>
+          
+          {requestSuccess ? (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <UserPlus className="h-8 w-8 text-green-400" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-2">Request Submitted!</h3>
+              <p className="text-emerald-300 mb-4">
+                Your application has been sent to our administrators. You'll receive an email confirmation shortly.
+              </p>
+              <Button 
+                onClick={() => {
+                  setShowRequestForm(false)
+                  setRequestSuccess(false)
+                }}
+                className="text-white"
+                style={{ backgroundColor: '#046A38' }}
+              >
+                Close
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleRequestSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-emerald-200">First Name *</Label>
+                  <Input
+                    value={requestFormData.firstName}
+                    onChange={(e) => setRequestFormData(prev => ({ ...prev, firstName: e.target.value }))}
+                    className="bg-white/10 border-emerald-500/30 text-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-emerald-200">Last Name *</Label>
+                  <Input
+                    value={requestFormData.lastName}
+                    onChange={(e) => setRequestFormData(prev => ({ ...prev, lastName: e.target.value }))}
+                    className="bg-white/10 border-emerald-500/30 text-white"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-emerald-200">Email *</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-3 h-4 w-4 text-emerald-400" />
+                    <Input
+                      type="email"
+                      value={requestFormData.email}
+                      onChange={(e) => setRequestFormData(prev => ({ ...prev, email: e.target.value }))}
+                      className="pl-10 bg-white/10 border-emerald-500/30 text-white"
+                      required
+                    />
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-emerald-200">Phone</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-3 h-4 w-4 text-emerald-400" />
+                    <Input
+                      value={requestFormData.phone}
+                      onChange={(e) => setRequestFormData(prev => ({ ...prev, phone: e.target.value }))}
+                      className="pl-10 bg-white/10 border-emerald-500/30 text-white"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <Label className="text-emerald-200">Expertise/Specialization *</Label>
+                <Input
+                  placeholder="e.g., Swedish Massage, Deep Tissue, Aromatherapy..."
+                  value={requestFormData.expertise}
+                  onChange={(e) => setRequestFormData(prev => ({ ...prev, expertise: e.target.value }))}
+                  className="bg-white/10 border-emerald-500/30 text-white"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label className="text-emerald-200">Years of Experience *</Label>
+                <Input
+                  placeholder="e.g., 3 years, 5+ years, 10 years..."
+                  value={requestFormData.experience}
+                  onChange={(e) => setRequestFormData(prev => ({ ...prev, experience: e.target.value }))}
+                  className="bg-white/10 border-emerald-500/30 text-white"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label className="text-emerald-200">Additional Message</Label>
+                <Textarea
+                  placeholder="Tell us about your background, certifications, or why you'd like to join Body Temple..."
+                  value={requestFormData.message}
+                  onChange={(e) => setRequestFormData(prev => ({ ...prev, message: e.target.value }))}
+                  className="bg-white/10 border-emerald-500/30 text-white min-h-20"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowRequestForm(false)}
+                  className="border-gray-500 text-gray-300"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={requestLoading}
+                  className="text-white"
+                  style={{ backgroundColor: '#046A38' }}
+                >
+                  {requestLoading ? (
+                    <div className="flex items-center gap-2">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      Submitting...
+                    </div>
+                  ) : (
+                    'Submit Request'
+                  )}
+                </Button>
+              </div>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
