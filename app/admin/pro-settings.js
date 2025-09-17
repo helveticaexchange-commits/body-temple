@@ -140,7 +140,7 @@ export default function ProSettingsModule() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
-              <DollarSign className="h-5 w-5" />
+              <span className="h-5 w-5 text-center font-bold text-green-600">CHF</span>
               <span>Default Rates</span>
             </CardTitle>
             <CardDescription>Set default pricing for new professionals</CardDescription>
