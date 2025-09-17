@@ -139,16 +139,29 @@ export default function ProfessionalsDirectory() {
       })
       
       if (response.ok) {
+        // Reload professionals data to refresh credits
         await loadProfessionals()
+        
+        // Update the viewing professional's credits immediately
+        if (viewingProfessional && viewingProfessional.id === professionalId) {
+          const updatedProfessionals = await fetch(`/api/admin/professionals?query=&status=all&public=all`)
+          const professionalsData = await updatedProfessionals.json()
+          const updatedProfessional = professionalsData.find(p => p.id === professionalId)
+          if (updatedProfessional) {
+            setViewingProfessional(updatedProfessional)
+          }
+        }
+        
+        // Reset form
         setCreditAdjustment({ deltaHours: '', reason: 'ADJUSTMENT', note: '' })
-        alert('Credit adjustment applied successfully')
+        alert('Crédit ajustement appliqué avec succès!')
       } else {
         const error = await response.json()
-        alert(`Error: ${error.error}`)
+        alert(`Erreur: ${error.error}`)
       }
     } catch (error) {
       console.error('Error adjusting credits:', error)
-      alert('Error adjusting credits')
+      alert('Erreur lors de l\'ajustement des crédits')
     }
   }
 
