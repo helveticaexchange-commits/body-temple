@@ -3242,6 +3242,33 @@ async function handleRoute(request, { params }) {
       }
     }
 
+    // ========== FILE SERVING FOR UPLOADS ==========
+    
+    // SERVE UPLOADED FILES (logos, photos, documents)
+    if (route.startsWith('/uploads/') && method === 'GET') {
+      try {
+        // For now, return a placeholder since we don't have actual file storage
+        // In production, this would serve from cloud storage or local filesystem
+        const filename = route.replace('/uploads/', '')
+        
+        // Return a default logo URL for testing
+        if (filename.includes('logo')) {
+          // Redirect to a working logo URL from the assets
+          return handleCORS(NextResponse.redirect('https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg'))
+        }
+        
+        return handleCORS(NextResponse.json(
+          { error: 'File not found' },
+          { status: 404 }
+        ))
+      } catch (error) {
+        return handleCORS(NextResponse.json(
+          { error: 'File serving error' },
+          { status: 500 }
+        ))
+      }
+    }
+
     // ========== BUSINESS INFO API FOR DYNAMIC BRANDING ==========
     
     // PUBLIC BUSINESS INFO - for all pages to use dynamic branding
