@@ -24,6 +24,7 @@ export default function ProDashboard() {
   const router = useRouter()
   const [professional, setProfessional] = useState(null)
   const [loading, setLoading] = useState(true)
+  const { businessInfo, loading: businessLoading } = useBusinessInfo()
 
   useEffect(() => {
     checkAuth()
