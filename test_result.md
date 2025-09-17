@@ -578,7 +578,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Professional Module - Comprehensive Backend Testing COMPLETED"
+    - "Bookings & Rooms Module - Comprehensive Testing COMPLETED"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
