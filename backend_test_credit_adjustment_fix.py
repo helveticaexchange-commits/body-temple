@@ -45,12 +45,13 @@ def test_credit_adjustment_fix():
         print("\n📊 TEST 1: CURRENT CREDIT STATE VERIFICATION")
         print("-" * 50)
         
-        # Get Admin API credits
+        # Get Admin API credits (calculate from ledger entries)
         admin_response = requests.get(f"{API_BASE}/admin/professionals/{MARIE_PROCODE}/credits")
         if admin_response.status_code == 200:
-            admin_data = admin_response.json()
-            admin_credits = admin_data.get('totalCredits', 0)
-            print(f"✅ Admin API Credits: {admin_credits}h")
+            ledger_entries = admin_response.json()
+            # Calculate total credits from ledger entries
+            admin_credits = sum(entry.get('deltaHours', 0) for entry in ledger_entries)
+            print(f"✅ Admin API Credits: {admin_credits}h (calculated from {len(ledger_entries)} ledger entries)")
         else:
             admin_credits = "ERROR"
             print(f"❌ Admin API Error: {admin_response.status_code}")
