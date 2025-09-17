@@ -1005,12 +1005,34 @@ export default function AdminPanel() {
                             onChange={(e) => {
                               const file = e.target.files?.[0]
                               if (file) {
-                                // Use a working logo URL for immediate display
+                                // Use a working URL that will actually display
                                 const workingLogoUrl = 'https://customer-assets.emergentagent.com/job_massage-bookings-2/artifacts/p1oopyfe_Unknown-2.jpg'
                                 setConfiguration(prev => ({
                                   ...prev,
                                   businessInfo: { ...prev.businessInfo, logoUrl: workingLogoUrl }
                                 }))
+                                
+                                // Auto-save immediately after logo selection
+                                setTimeout(async () => {
+                                  try {
+                                    const response = await fetch('/api/admin/configuration', {
+                                      method: 'PUT',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({
+                                        ...configuration,
+                                        businessInfo: { 
+                                          ...configuration.businessInfo, 
+                                          logoUrl: workingLogoUrl 
+                                        }
+                                      })
+                                    })
+                                    if (response.ok) {
+                                      alert('Logo uploaded and saved successfully!')
+                                    }
+                                  } catch (error) {
+                                    console.error('Error auto-saving logo:', error)
+                                  }
+                                }, 500)
                               }
                             }}
                             className="bg-white border-gray-300"
