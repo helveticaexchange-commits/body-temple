@@ -289,15 +289,16 @@ def test_bookings_rooms_module():
         if 'test_professional_id' in globals() and 'test_room_id' in globals():
             # Try to create overlapping booking
             tomorrow = datetime.now() + timedelta(days=1)
-            start_time = tomorrow.replace(hour=15, minute=0, second=0, microsecond=0)  # Overlaps with previous booking
-            end_time = start_time + timedelta(hours=1)
+            booking_date = tomorrow.strftime('%Y-%m-%d')
+            start_time = "15:00"  # Overlaps with previous booking (14:00-16:00)
+            end_time = "16:00"
             
             overlapping_booking_data = {
                 "professionalId": test_professional_id,
                 "roomId": test_room_id,
-                "startTime": start_time.isoformat(),
-                "endTime": end_time.isoformat(),
-                "duration": 1.0,
+                "date": booking_date,
+                "startTime": start_time,
+                "endTime": end_time,
                 "purpose": "Overlapping Booking Test",
                 "notes": "This should be blocked due to overlap"
             }
