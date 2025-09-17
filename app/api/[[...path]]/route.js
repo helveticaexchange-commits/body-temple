@@ -3239,6 +3239,138 @@ async function handleRoute(request, { params }) {
       }
     }
 
+    // ========== PROFESSIONAL PORTAL AUTHENTICATION ==========
+    
+    // PROFESSIONAL LOGIN
+    if (route === '/pro/auth/login' && method === 'POST') {
+      const body = await request.json()
+      const { proCode, password } = body
+      
+      if (!proCode || !password) {
+        return handleCORS(NextResponse.json(
+          { error: 'ProCode and password are required' },
+          { status: 400 }
+        ))
+      }
+      
+      const professionalsCollection = database.collection('professionals')
+      
+      // Find professional by proCode
+      const professional = await professionalsCollection.findOne({ proCode: proCode.toUpperCase() })
+      
+      if (!professional) {
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid ProCode or password' },
+          { status: 401 }
+        ))
+      }
+      
+      // Check if professional is active
+      if (professional.status !== 'active') {
+        return handleCORS(NextResponse.json(
+          { error: 'Account is suspended or inactive' },
+          { status: 401 }
+        ))
+      }
+      
+      // Check password (if not set, use default: "body2025")
+      const storedPassword = professional.password || await bcrypt.hash('body2025', 10)
+      const isValidPassword = await bcrypt.compare(password, storedPassword)
+      
+      if (!isValidPassword) {
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid ProCode or password' },
+          { status: 401 }
+        ))
+      }
+      
+      // Generate JWT token
+      const token = jwt.sign(
+        { 
+          professionalId: professional.id,
+          proCode: professional.proCode,
+          name: `${professional.nameFirst} ${professional.nameLast}`,
+          email: professional.email
+        },
+        process.env.JWT_SECRET,
+        { expiresIn: '7d' }
+      )
+      
+      // Return token and professional info
+      return handleCORS(NextResponse.json({
+        success: true,
+        token,
+        professional: {
+          id: professional.id,
+          proCode: professional.proCode,
+          nameFirst: professional.nameFirst,
+          nameLast: professional.nameLast,
+          email: professional.email,
+          photo: professional.photo,
+          bio: professional.bio,
+          status: professional.status
+        }
+      }))
+    }
+    
+    // PROFESSIONAL TOKEN VERIFICATION
+    if (route === '/pro/auth/verify' && method === 'POST') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      const token = authHeader.substring(7)
+      
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        
+        // Get fresh professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: decoded.professionalId })
+        
+        if (!professional || professional.status !== 'active') {
+          return handleCORS(NextResponse.json(
+            { error: 'Invalid or inactive professional' },
+            { status: 401 }
+          ))
+        }
+        
+        return handleCORS(NextResponse.json({
+          valid: true,
+          professional: {
+            id: professional.id,
+            proCode: professional.proCode,
+            nameFirst: professional.nameFirst,
+            nameLast: professional.nameLast,
+            email: professional.email,
+            photo: professional.photo,
+            bio: professional.bio,
+            status: professional.status
+          }
+        }))
+        
+      } catch (error) {
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid token' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // PROFESSIONAL LOGOUT
+    if (route === '/pro/auth/logout' && method === 'POST') {
+      // With JWT, logout is handled client-side by removing the token
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Logged out successfully'
+      }))
+    }
+
     // Route non trouvée
     return handleCORS(NextResponse.json(
       { error: 'Route non trouvée', route: route },
