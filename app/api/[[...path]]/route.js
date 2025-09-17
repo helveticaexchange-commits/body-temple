@@ -2899,7 +2899,6 @@ async function handleRoute(request, { params }) {
         )
         
         return handleCORS(NextResponse.json({ success: true, message: 'Booking updated successfully' }))
-        }
         
         return handleCORS(NextResponse.json({ success: true }))
       }
