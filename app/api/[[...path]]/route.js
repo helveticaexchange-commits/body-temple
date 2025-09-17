@@ -2455,44 +2455,6 @@ async function handleRoute(request, { params }) {
       }
     }
 
-    // PROFESSIONAL CREDIT ADJUSTMENTS
-    if (route.startsWith('/admin/professionals/') && route.endsWith('/credits')) {
-      const professionalId = route.split('/')[3]
-      const ledgerCollection = database.collection('proCreditLedger')
-      
-      if (method === 'POST') {
-        const body = await request.json()
-        const { deltaHours, reason, note } = body
-        
-        if (!deltaHours || !reason) {
-          return handleCORS(NextResponse.json(
-            { error: 'Delta hours and reason are required' },
-            { status: 400 }
-          ))
-        }
-        
-        const ledgerEntry = {
-          id: 'ledger-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
-          professionalId,
-          purchaseId: null,
-          bookingId: null,
-          deltaHours: parseFloat(deltaHours),
-          reason: reason.toUpperCase(),
-          note: note?.trim() || '',
-          createdAt: new Date()
-        }
-        
-        await ledgerCollection.insertOne(ledgerEntry)
-        return handleCORS(NextResponse.json(ledgerEntry))
-      }
-      
-      if (method === 'GET') {
-        // Get credit history for a professional
-        const ledgerEntries = await ledgerCollection.find({ professionalId }).sort({ createdAt: -1 }).toArray()
-        return handleCORS(NextResponse.json(ledgerEntries))
-      }
-    }
-
     // PRO PACKS MANAGEMENT
     if (route.startsWith('/admin/propacks')) {
       const proPacksCollection = database.collection('proPacks')
