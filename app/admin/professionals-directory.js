@@ -777,7 +777,7 @@ export default function ProfessionalsDirectory() {
               {/* Credit Adjustment */}
               <div className="border-t pt-4">
                 <h4 className="font-medium mb-3">Manual Credit Adjustment</h4>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-3">
                   <Input
                     type="number"
                     placeholder="Hours (+/-)"
