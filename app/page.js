@@ -43,7 +43,6 @@ export default function HomePage() {
   const [offers, setOffers] = useState([])
 
   useEffect(() => {
-    loadData()
     loadBusinessInfo()
   }, [])
 
