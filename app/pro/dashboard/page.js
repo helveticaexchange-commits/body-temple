@@ -138,13 +138,13 @@ export default function ProDashboard() {
               <div className="flex items-center space-x-3">
                 {/* Professional Profile Photo */}
                 <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-emerald-200 bg-emerald-100">
-                  {professional.photo || professional.photoUrl ? (
+                  {(professional.photo || professional.photoUrl) ? (
                     <img 
-                      src={professional.photo || professional.photoUrl}
+                      src={professional.photoUrl || professional.photo}
                       alt={`${professional.nameFirst} ${professional.nameLast}`}
                       className="w-full h-full object-cover"
                       onError={(e) => {
-                        console.log('Professional photo failed to load:', professional.photo || professional.photoUrl)
+                        console.log('Professional photo failed to load:', professional.photoUrl || professional.photo)
                         e.target.style.display = 'none'
                         e.target.nextSibling.style.display = 'flex'
                       }}
@@ -152,6 +152,7 @@ export default function ProDashboard() {
                   ) : null}
                   <div 
                     className="w-full h-full bg-emerald-100 flex items-center justify-center"
+                    style={{ display: (professional.photo || professional.photoUrl) ? 'none' : 'flex' }}
                   >
                     <User className="h-5 w-5 text-emerald-600" />
                   </div>
