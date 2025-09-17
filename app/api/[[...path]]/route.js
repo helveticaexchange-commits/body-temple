@@ -3242,6 +3242,27 @@ async function handleRoute(request, { params }) {
       }
     }
 
+    // ========== BUSINESS INFO API FOR DYNAMIC BRANDING ==========
+    
+    // PUBLIC BUSINESS INFO - for all pages to use dynamic branding
+    if (route === '/business-info' && method === 'GET') {
+      const configCollection = database.collection('configuration')
+      const config = await configCollection.findOne({ type: 'spa_settings' }) || {}
+      
+      // Return only business info with defaults
+      const businessInfo = {
+        name: config.businessInfo?.name || 'Body Temple',
+        slogan: config.businessInfo?.slogan || 'Massage & Spa',
+        logoUrl: config.businessInfo?.logoUrl || '',
+        copyright: config.businessInfo?.copyright || '© 2025 Body Temple Massage & Spa – All Rights Reserved',
+        phone: config.businessInfo?.phone || '',
+        email: config.businessInfo?.email || '',
+        address: config.businessInfo?.address || ''
+      }
+      
+      return handleCORS(NextResponse.json(businessInfo))
+    }
+
     // ========== PROFESSIONAL PORTAL AUTHENTICATION ==========
     
     // PROFESSIONAL LOGIN
