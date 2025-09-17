@@ -193,6 +193,26 @@ export default function ProLoginPage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Request Access Section */}
+        <Card className="mt-4 backdrop-blur-sm bg-yellow-900/20 border-yellow-500/30">
+          <CardContent className="pt-4">
+            <div className="text-center">
+              <h3 className="text-yellow-200 font-medium mb-2">New Professional?</h3>
+              <p className="text-yellow-300 text-sm mb-4">
+                Request access to join our professional network
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => setShowRequestForm(true)}
+                className="border-yellow-500/50 text-yellow-300 hover:bg-yellow-500/10 w-full"
+              >
+                <User className="h-4 w-4 mr-2" />
+                Request Professional Access
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
