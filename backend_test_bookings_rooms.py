@@ -237,6 +237,10 @@ def test_bookings_rooms_module():
                     # Store booking ID for later tests
                     global test_booking_id
                     test_booking_id = booking_result.get('id')
+                    
+                    # Store room ID for later tests
+                    global test_room_for_booking
+                    test_room_for_booking = test_room_id
                 else:
                     print(f"❌ FAILED: Status {response.status_code}")
                     if response.text:
