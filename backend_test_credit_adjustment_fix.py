@@ -32,7 +32,7 @@ def test_credit_adjustment_fix():
     
     # Marie Dubois identifiers
     MARIE_PROCODE = "BODY-MD78AB12"
-    MARIE_PASSWORD = "marie2025"
+    MARIE_PASSWORD = "body2025"  # Default password for all professionals
     
     results = {
         'tests_passed': 0,
