@@ -646,17 +646,41 @@ test_plan:
           agent: "testing"
           comment: "✅ CALENDAR VIEW DATA WORKING PERFECTLY! GET /admin/probookings API returns bookings sorted chronologically (earliest first) with complete data structure: date, room, professional, booking times, status. Tested with 11 bookings showing proper sorting from 10:00 to 16:00. All required fields present for calendar display: startTime, endTime, roomId, professionalId, status. API supports filtering by date, room, and professional. Data structure ready for frontend calendar implementation."
 
-  - task: "Professional Module - Credit Deduction & Cancellation Anti-abuse Rules"
+  - task: "Phase 2 Pro Portal - Navigation & Discoverability Fixes"
     implemented: false
     working: "NA"
-    file: "app/api/[[...path]]/route.js, app/admin/pro-settings.js"
+    file: "app/page.js, app/pro/apply/page.js"
     stuck_count: 0
-    priority: "medium"
+    priority: "high"
     needs_retesting: true
     status_history:
         - working: "NA"
           agent: "main"
-          comment: "Need to implement configurable anti-abuse rules: track cancellation frequency, send warning alerts via email/dashboard, auto-suspend after configurable number of cancellations, settings configurable in Pro Settings module."
+          comment: "CRITICAL UX: User tested authentication successfully (BODY-UNION-EG72KE07 / BODY2025) but portal not discoverable from public site. Need visible 'Professional Login' links in header/footer, dedicated /pro/apply page, and better navigation structure."
+
+  - task: "Phase 2 Pro Portal - Dashboard Navigation & JWT Guards"
+    implemented: false
+    working: "NA"
+    file: "app/pro/dashboard/page.js, app/pro/bookings/page.js, app/pro/calendar/page.js, app/pro/billing/page.js, app/pro/profile/page.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Dashboard buttons don't navigate correctly. Need to create missing pro pages (/pro/bookings, /pro/calendar, /pro/billing, /pro/profile) with JWT guards and proper routing."
+
+  - task: "Phase 2 Pro Portal - Readability & Contrast Fixes"
+    implemented: false
+    working: "NA"
+    file: "app/pro/login/page.js, app/pro/dashboard/page.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "ACCESSIBILITY ISSUE: All-green text on dark background hard to read. Need high-contrast text (white/slate-100) for body copy, emerald/gold only for accents, follow WCAG 4.5:1 contrast guidelines."
 
   - task: "Phase 2 Pro Portal - Authentication System"
     implemented: true
