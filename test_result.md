@@ -578,7 +578,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Bookings & Rooms Module - Comprehensive Testing COMPLETED"
+    - "Professional Module - Credit Deduction & Cancellation Anti-abuse Rules"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
