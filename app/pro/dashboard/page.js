@@ -199,7 +199,7 @@ export default function ProDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-slate-600 text-sm font-medium">Available Credits</p>
-                  <p className="text-2xl font-bold text-slate-900">{professional.ledgerBalanceHours || 0}h</p>
+                  <p className="text-2xl font-bold text-slate-900">{professional.ledgerBalanceHours || professional.credits || 0}h</p>
                 </div>
                 <CreditCard className="h-8 w-8 text-emerald-600" />
               </div>
