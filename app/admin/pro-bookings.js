@@ -37,6 +37,18 @@ export default function ProBookingsModule() {
   const [editingBooking, setEditingBooking] = useState(null)
   const [viewingBooking, setViewingBooking] = useState(null)
   const [activeTab, setActiveTab] = useState('bookings')
+  
+  // Room management states
+  const [showRoomForm, setShowRoomForm] = useState(false)
+  const [editingRoom, setEditingRoom] = useState(null)
+  const [roomFormData, setRoomFormData] = useState({
+    name: '',
+    capacity: 1,
+    features: [],
+    description: '',
+    hourlyRateCHF: 40,
+    isActive: true
+  })
 
   // Filters
   const [professionalFilter, setProfessionalFilter] = useState('all')
