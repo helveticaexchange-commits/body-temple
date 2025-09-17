@@ -859,6 +859,11 @@ export default function AdminPanel() {
             <ProPacksModule />
           )}
 
+          {/* Pro Bookings & Rooms */}
+          {activeSection === 'pro-bookings' && (
+            <ProBookingsModule />
+          )}
+
           {/* Pro Settings & Rules */}
           {activeSection === 'pro-settings' && (
             <ProSettingsModule />
