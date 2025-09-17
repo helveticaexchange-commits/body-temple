@@ -807,17 +807,145 @@ export default function ProBookingsModule() {
         </TabsContent>
         
         <TabsContent value="calendar" className="space-y-4">
-          <Card>
-            <CardContent className="p-12 text-center">
-              <CalendarDays className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Calendar View</h3>
-              <p className="text-gray-600 mb-6">Interactive calendar coming soon - for now use the bookings table</p>
-              <Button variant="outline" onClick={() => setActiveTab('bookings')}>
-                <Calendar className="h-4 w-4 mr-2" />
-                View Bookings Table
-              </Button>
-            </CardContent>
-          </Card>
+          {/* Calendar View */}
+          <div>
+            <div className="flex justify-between items-center mb-4">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900">Calendar View</h2>
+                <p className="text-gray-600">Professional bookings schedule</p>
+              </div>
+              <div className="flex space-x-2">
+                <Input
+                  type="date"
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                  className="w-40"
+                />
+                <Button variant="outline" onClick={loadBookings}>
+                  <CalendarDays className="h-4 w-4 mr-2" />
+                  Refresh
+                </Button>
+              </div>
+            </div>
+
+            {/* Calendar Grid */}
+            {loading ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+                <p className="text-gray-600 mt-2">Loading calendar...</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {/* Time slots grid */}
+                {generateCalendarView().map((dayData) => (
+                  <Card key={dayData.date} className="overflow-hidden">
+                    <CardHeader className="pb-3" style={{ backgroundColor: '#046A38', color: 'white' }}>
+                      <CardTitle className="text-lg flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <CalendarDays className="h-5 w-5" />
+                          <span>{new Date(dayData.date).toLocaleDateString('fr-FR', { 
+                            weekday: 'long', 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                          })}</span>
+                        </div>
+                        <Badge variant="secondary" className="bg-white/20 text-white">
+                          {dayData.bookings.length} booking{dayData.bookings.length !== 1 ? 's' : ''}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {dayData.bookings.length === 0 ? (
+                        <div className="p-6 text-center text-gray-500">
+                          <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-2" />
+                          <p>No bookings for this day</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-0">
+                          {dayData.bookings
+                            .sort((a, b) => a.startTime.localeCompare(b.startTime))
+                            .map((booking, index) => {
+                              const professional = professionals.find(p => p.id === booking.professionalId)
+                              const room = rooms.find(r => r.id === booking.roomId)
+                              
+                              return (
+                                <div key={booking.id} className={`p-4 border-b ${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-gray-100 transition-colors`}>
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-4">
+                                      <div className="flex items-center space-x-2">
+                                        <Clock className="h-4 w-4 text-gray-400" />
+                                        <span className="font-medium text-gray-900">
+                                          {booking.startTime} - {booking.endTime}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center space-x-2">
+                                        <MapPin className="h-4 w-4 text-blue-500" />
+                                        <span className="text-blue-600 font-medium">
+                                          {room ? room.name : 'Unknown Room'}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center space-x-2">
+                                        <User className="h-4 w-4 text-green-500" />
+                                        <span className="text-green-600">
+                                          {professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Unknown Professional'}
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center space-x-3">
+                                      <Badge className={getStatusColor(booking.status)}>
+                                        {getStatusIcon(booking.status)}
+                                        <span className="ml-1 capitalize">{booking.status}</span>
+                                      </Badge>
+                                      <div className="flex items-center space-x-1">
+                                        <CreditCard className="h-4 w-4 text-gray-400" />
+                                        <span className="text-sm text-gray-600">{booking.creditsConsumedHours}h</span>
+                                      </div>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => setViewingBooking(booking)}
+                                        className="ml-2"
+                                      >
+                                        <Eye className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </div>
+                              )
+                            })}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+                
+                {generateCalendarView().length === 0 && (
+                  <Card>
+                    <CardContent className="p-12 text-center">
+                      <CalendarDays className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">No bookings found</h3>
+                      <p className="text-gray-600 mb-6">
+                        {dateFilter ? `No bookings for ${new Date(dateFilter).toLocaleDateString('fr-FR')}` : 'Select a date or create your first booking'}
+                      </p>
+                      <Button 
+                        className="text-white" 
+                        style={{ backgroundColor: '#046A38' }}
+                        onClick={() => {
+                          resetForm()
+                          setEditingBooking(null)
+                          setShowBookingForm(true)
+                        }}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Create First Booking
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )}
+          </div>
         </TabsContent>
       </Tabs>
 
