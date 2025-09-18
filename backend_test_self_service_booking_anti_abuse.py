@@ -215,7 +215,7 @@ class SelfServiceBookingTester:
             # Create a booking for tomorrow
             tomorrow = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
             booking_data = {
-                "roomId": "emerald-room-1",
+                "roomId": "room-wellness",
                 "date": tomorrow,
                 "startTime": "14:00",
                 "durationHours": 2,
