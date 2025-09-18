@@ -487,23 +487,29 @@ export default function ProCalendar() {
                         ))}
                         
                         {/* Continuous booking blocks - Positioned absolutely */}
-                        {getDayBookings(currentDate).map(booking => (
-                          <div
-                            key={booking.id}
-                            style={getBookingStyle(booking)}
-                            className="bg-blue-600 text-white rounded-md shadow-lg border border-blue-700 flex flex-col justify-center px-3"
-                          >
-                            <div className="font-bold text-sm text-center truncate">{booking.roomName}</div>
-                            <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
-                              <User className="h-3 w-3" />
-                              <span className="truncate">{booking.professionalName}</span>
+                        {getDayBookings(currentDate).length > 0 ? (
+                          getDayBookings(currentDate).map(booking => (
+                            <div
+                              key={booking.id}
+                              style={getBookingStyle(booking)}
+                              className="bg-blue-600 text-white rounded-md shadow-lg border border-blue-700 flex flex-col justify-center px-3"
+                            >
+                              <div className="font-bold text-sm text-center truncate">{booking.roomName}</div>
+                              <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
+                                <User className="h-3 w-3" />
+                                <span className="truncate">{booking.professionalName}</span>
+                              </div>
+                              <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                <span>{booking.startTime} ({booking.durationHours}h)</span>
+                              </div>
                             </div>
-                            <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
-                              <Clock className="h-3 w-3" />
-                              <span>{booking.startTime} ({booking.durationHours}h)</span>
-                            </div>
+                          ))
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <p className="text-gray-500 text-sm">No bookings for this day</p>
                           </div>
-                        ))}
+                        )}
                       </div>
                     </div>
                   ) : (
