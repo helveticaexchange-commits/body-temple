@@ -205,6 +205,7 @@ export default function ProCalendar() {
     }
   }
 
+  // Week view helper to get bookings for specific time slot
   const getBookingsForTimeSlot = (date, timeSlot) => {
     const dateStr = date.toISOString().split('T')[0]
     return bookings.filter(booking => {
