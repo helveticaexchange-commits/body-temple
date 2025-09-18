@@ -68,7 +68,7 @@ export default function ProCalendar() {
         setRooms(data)
       }
     } catch (error) {
-      console.error('Failed to fetch rooms:', error)
+      // Handle error silently
     }
   }
 
