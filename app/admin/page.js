@@ -426,7 +426,8 @@ export default function AdminPanel() {
       subSections: [
         { id: 'professionals-directory', label: 'Directory', icon: Users },
         { id: 'pro-packs', label: 'Pro Packs & Subscriptions', icon: Package },
-        { id: 'pro-bookings', label: 'Bookings & Rooms', icon: Calendar },
+        { id: 'rooms', label: 'Rooms Management', icon: Building },
+        { id: 'pro-bookings', label: 'Bookings & Calendar', icon: Calendar },
         { id: 'pro-settings', label: 'Pro Settings & Rules', icon: Settings }
       ]
     },
