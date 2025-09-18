@@ -105,12 +105,27 @@ export default function ProBookings() {
 
   const handleTimeSlotSelection = (roomId, timeSlot) => {
     const roomData = roomsAvailability.find(room => room.id === roomId)
-    setFinalSelection({ roomId, timeSlot, roomData })
     
-    // Auto-advance to confirmation
-    setTimeout(() => {
-      setStep(3)
-    }, 300)
+    // FIXED: Ensure all required data is properly stored
+    const completeSelection = { 
+      roomId, 
+      timeSlot, 
+      roomData: roomData || null 
+    }
+    
+    console.log('Setting finalSelection:', completeSelection)
+    setFinalSelection(completeSelection)
+    
+    // FIXED: Add validation before auto-advance
+    if (roomId && timeSlot && roomData) {
+      // Auto-advance to confirmation
+      setTimeout(() => {
+        console.log('Auto-advancing to step 3 with selection:', completeSelection)
+        setStep(3)
+      }, 300)
+    } else {
+      console.error('Incomplete selection data:', { roomId, timeSlot, roomData })
+    }
   }
 
   const goToStep = (stepNumber) => {
