@@ -3587,33 +3587,33 @@ async function handleRoute(request, { params }) {
           }
         })
         
-        // Check each time slot for availability with room capacity
-        const slotAvailability = {}
+      // FIXED: Check each time slot for availability with ROBUST overlap detection
+      for (const slot of allTimeSlots) {
+        const [slotHour, slotMinute] = slot.split(':').map(Number)
+        const slotStartMinutes = slotHour * 60 + slotMinute
+        const slotEndMinutes = slotStartMinutes + (duration * 60)
         
-        for (const slot of allTimeSlots) {
-          const [slotHour, slotMinute] = slot.split(':').map(Number)
-          const slotStartMinutes = slotHour * 60 + slotMinute
-          const slotEndMinutes = slotStartMinutes + (duration * 60)
+        // Check if this slot overlaps with ANY existing booking
+        let hasOverlap = false
+        
+        for (const booking of roomBookings) {
+          const [bookingHour, bookingMinute] = booking.startTime.split(':').map(Number)
+          const bookingStartMinutes = bookingHour * 60 + bookingMinute
+          const bookingEndMinutes = bookingStartMinutes + (booking.durationHours * 60)
           
-          // Count how many bookings overlap with this slot
-          let overlappingCount = 0
-          
-          for (const booking of roomBookings) {
-            const [bookingHour, bookingMinute] = booking.startTime.split(':').map(Number)
-            const bookingStartMinutes = bookingHour * 60 + bookingMinute
-            const bookingEndMinutes = bookingStartMinutes + (booking.durationHours * 60)
-            
-            // Check overlap using [start, end) logic
-            if (slotStartMinutes < bookingEndMinutes && slotEndMinutes > bookingStartMinutes) {
-              overlappingCount++
-            }
-          }
-          
-          // Slot is available if overlapping bookings < room capacity
-          if (overlappingCount < room.capacity) {
-            availableSlots.push(slot)
+          // CRITICAL FIX: Proper overlap detection [start, end)
+          // If slot starts before booking ends AND slot ends after booking starts → OVERLAP
+          if (slotStartMinutes < bookingEndMinutes && slotEndMinutes > bookingStartMinutes) {
+            hasOverlap = true
+            break // Stop checking, this slot is definitely unavailable
           }
         }
+        
+        // Only add slot if NO overlap detected
+        if (!hasOverlap) {
+          availableSlots.push(slot)
+        }
+      }
         
         return {
           id: room.id,
