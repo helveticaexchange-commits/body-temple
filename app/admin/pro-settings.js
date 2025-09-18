@@ -64,7 +64,15 @@ export default function ProSettingsModule() {
     timezone: 'Europe/Zurich',
     currency: 'CHF',
     dateFormat: 'DD/MM/YYYY',
-    timeFormat: '24h'
+    timeFormat: '24h',
+    
+    // Anti-Abuse System
+    antiAbuse: {
+      enabled: true,
+      warningThreshold: 2,
+      maxCancellationsPerMonth: 3,
+      suspensionDuration: 7
+    }
   })
 
   useEffect(() => {
