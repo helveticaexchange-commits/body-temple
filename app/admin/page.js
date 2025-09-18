@@ -48,6 +48,7 @@ import {
   Mail,
   MapPin,
   Globe,
+  Building,
   ChevronDown,
   ChevronRight
 } from 'lucide-react'
