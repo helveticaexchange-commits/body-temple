@@ -3473,6 +3473,204 @@ async function handleRoute(request, { params }) {
 
     // ========== PROFESSIONAL BOOKING SYSTEM WITH ANTI-ABUSE ==========
     
+    // GET CALENDAR DATA FOR PROFESSIONAL PORTAL (All bookings with room details)
+    if (route === '/pro/calendar/bookings' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const { searchParams } = url
+        const startDate = searchParams.get('startDate')
+        const endDate = searchParams.get('endDate')
+        const roomId = searchParams.get('roomId')
+        
+        if (!startDate || !endDate) {
+          return handleCORS(NextResponse.json(
+            { error: 'startDate and endDate are required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Get all professional bookings within date range
+        const bookingsCollection = database.collection('proBookings')
+        const roomsCollection = database.collection('rooms')
+        const professionalsCollection = database.collection('professionals')
+        
+        let filter = {
+          date: {
+            $gte: new Date(startDate),
+            $lte: new Date(endDate)
+          },
+          status: { $in: ['booked', 'confirmed'] }
+        }
+        
+        // Add room filter if specified
+        if (roomId) {
+          filter.roomId = roomId
+        }
+        
+        const bookings = await bookingsCollection.find(filter).sort({ date: 1, startTime: 1 }).toArray()
+        
+        // Enrich bookings with room and professional details
+        const enrichedBookings = []
+        for (const booking of bookings) {
+          const room = await roomsCollection.findOne({ id: booking.roomId })
+          const professional = await professionalsCollection.findOne({ id: booking.professionalId })
+          
+          enrichedBookings.push({
+            ...booking,
+            roomName: room?.name || 'Unknown Room',
+            roomPhoto: room?.photoUrl || '',
+            professionalName: professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Unknown Professional',
+            professionalCode: professional?.proCode || ''
+          })
+        }
+        
+        return handleCORS(NextResponse.json(enrichedBookings))
+        
+      } catch (error) {
+        console.error('Calendar bookings error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // GET AVAILABLE ROOMS FOR CALENDAR FILTERING
+    if (route === '/pro/calendar/rooms' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const roomsCollection = database.collection('rooms')
+        const rooms = await roomsCollection.find({ 
+          isActive: true 
+        }).sort({ name: 1 }).toArray()
+        
+        // Return simplified room data for filtering
+        const roomsForFilter = rooms.map(room => ({
+          id: room.id,
+          name: room.name,
+          photoUrl: room.photoUrl || '',
+          capacity: room.capacity || 1
+        }))
+        
+        return handleCORS(NextResponse.json(roomsForFilter))
+        
+      } catch (error) {
+        console.error('Calendar rooms error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // GENERATE ICAL EXPORT FOR PROFESSIONAL CALENDAR
+    if (route === '/pro/calendar/export/ical' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const { searchParams } = url
+        const startDate = searchParams.get('startDate')
+        const endDate = searchParams.get('endDate')
+        const roomId = searchParams.get('roomId')
+        
+        if (!startDate || !endDate) {
+          return handleCORS(NextResponse.json(
+            { error: 'startDate and endDate are required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Get bookings data
+        const bookingsCollection = database.collection('proBookings')
+        const roomsCollection = database.collection('rooms')
+        const professionalsCollection = database.collection('professionals')
+        
+        let filter = {
+          date: {
+            $gte: new Date(startDate),
+            $lte: new Date(endDate)
+          },
+          status: { $in: ['booked', 'confirmed'] }
+        }
+        
+        if (roomId) {
+          filter.roomId = roomId
+        }
+        
+        const bookings = await bookingsCollection.find(filter).toArray()
+        
+        // Generate iCal format
+        let icalContent = 'BEGIN:VCALENDAR\r\n'
+        icalContent += 'VERSION:2.0\r\n'
+        icalContent += 'PRODID:-//Body Temple//Professional Calendar//EN\r\n'
+        icalContent += 'CALSCALE:GREGORIAN\r\n'
+        
+        for (const booking of bookings) {
+          const room = await roomsCollection.findOne({ id: booking.roomId })
+          const professional = await professionalsCollection.findOne({ id: booking.professionalId })
+          
+          const startDateTime = new Date(`${booking.date.toISOString().split('T')[0]}T${booking.startTime}:00`)
+          const endDateTime = new Date(startDateTime.getTime() + (booking.durationHours * 60 * 60 * 1000))
+          
+          const formatDateTime = (date) => {
+            return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+          }
+          
+          icalContent += 'BEGIN:VEVENT\r\n'
+          icalContent += `UID:booking-${booking.id}@bodytemple.ch\r\n`
+          icalContent += `DTSTART:${formatDateTime(startDateTime)}\r\n`
+          icalContent += `DTEND:${formatDateTime(endDateTime)}\r\n`
+          icalContent += `SUMMARY:${room?.name || 'Room'} - ${professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Professional'}\r\n`
+          icalContent += `DESCRIPTION:Duration: ${booking.durationHours}h\\nRoom: ${room?.name || 'Unknown'}\\nProfessional: ${professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Unknown'}\r\n`
+          icalContent += `LOCATION:Body Temple - ${room?.name || 'Room'}\r\n`
+          icalContent += `STATUS:CONFIRMED\r\n`
+          icalContent += 'END:VEVENT\r\n'
+        }
+        
+        icalContent += 'END:VCALENDAR\r\n'
+        
+        return new Response(icalContent, {
+          headers: {
+            'Content-Type': 'text/calendar',
+            'Content-Disposition': 'attachment; filename="body-temple-calendar.ics"',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          }
+        })
+        
+      } catch (error) {
+        console.error('iCal export error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Export failed' },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // GET ROOMS AVAILABILITY FOR SPECIFIC DATE (CORRECTED LOGIC)
     if (route === '/pro/rooms-availability' && method === 'GET') {
       const { searchParams } = url
