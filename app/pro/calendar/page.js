@@ -511,7 +511,7 @@ export default function ProCalendar() {
                           ))}
                           
                           {/* Continuous booking blocks for this day */}
-                          {getUniqueDayBookings(day).map(booking => (
+                          {getDayBookings(day).map(booking => (
                             <div
                               key={booking.id}
                               style={getBookingStyle(booking)}
