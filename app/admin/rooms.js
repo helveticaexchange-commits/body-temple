@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Switch } from '@/components/ui/switch'
 import AdminImageUpload from '@/components/AdminImageUpload'
 import { 
-  MapPin,
+  Building,
   Plus,
   Edit,
   Trash2,
@@ -21,14 +21,12 @@ import {
   Star,
   Users,
   DollarSign,
-  Settings,
-  PlusCircle,
-  Minus,
+  Clock,
   Image as ImageIcon,
   Loader2,
-  Camera,
-  CheckCircle,
-  Building
+  Settings,
+  PlusCircle,
+  Minus
 } from 'lucide-react'
 
 export default function RoomsModule() {
@@ -39,7 +37,7 @@ export default function RoomsModule() {
   const [showForm, setShowForm] = useState(false)
   const [statusUpdating, setStatusUpdating] = useState(null)
 
-  // Form state - matching Service Manager structure
+  // Form state - EXACT same structure as Service Manager
   const [roomForm, setRoomForm] = useState({
     id: null,
     name: '',
@@ -50,8 +48,8 @@ export default function RoomsModule() {
     photoUrl: '',
     isActive: true,
     isPopular: false,
-    displayOrder: 0,
-    appearOnWebsite: true
+    appearOnWebsite: true,
+    displayOrder: 0
   })
 
   // Load data on component mount
@@ -86,8 +84,8 @@ export default function RoomsModule() {
       photoUrl: '',
       isActive: true,
       isPopular: false,
-      displayOrder: 0,
-      appearOnWebsite: true
+      appearOnWebsite: true,
+      displayOrder: 0
     })
     setShowForm(true)
   }
@@ -104,8 +102,8 @@ export default function RoomsModule() {
       photoUrl: room.photoUrl || '',
       isActive: room.isActive !== false,
       isPopular: room.isPopular || false,
-      displayOrder: room.displayOrder || 0,
-      appearOnWebsite: room.appearOnWebsite !== false
+      appearOnWebsite: room.appearOnWebsite !== false,
+      displayOrder: room.displayOrder || 0
     })
     setShowForm(true)
   }
@@ -213,7 +211,7 @@ export default function RoomsModule() {
     }))
   }
 
-  // Filter rooms based on search
+  // Filter rooms based on search - SAME as Service Manager
   const filteredRooms = rooms.filter(room => {
     const matchesSearch = !searchTerm || 
       room.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -239,7 +237,7 @@ export default function RoomsModule() {
         </Button>
       </div>
 
-      {/* Search and Filters */}
+      {/* Search and Filters - EXACT same as Service Manager */}
       <div className="flex justify-between items-center gap-4">
         <div className="flex items-center space-x-4">
           <div className="relative">
@@ -265,12 +263,12 @@ export default function RoomsModule() {
         </div>
       </div>
 
-      {/* Rooms Grid - Exactly like Services Grid */}
+      {/* Rooms Grid - EXACT same layout as Service Manager */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredRooms.map(room => (
           <Card key={room.id} className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
-              {/* Room Image - Same style as Service Manager */}
+              {/* Room Image - EXACT same as Service Manager */}
               <div className="mb-4">
                 {room.photoUrl ? (
                   <img
@@ -280,12 +278,12 @@ export default function RoomsModule() {
                   />
                 ) : (
                   <div className="w-full h-32 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <Camera className="h-8 w-8 text-gray-400" />
+                    <Building className="h-8 w-8 text-gray-400" />
                   </div>
                 )}
               </div>
 
-              {/* Room Info - Same structure as Service Manager */}
+              {/* Room Info - EXACT same structure as Service Manager */}
               <div className="mb-4">
                 <div className="flex items-start justify-between mb-2">
                   <h4 className="font-semibold text-lg">{room.name}</h4>
@@ -297,13 +295,11 @@ export default function RoomsModule() {
                   )}
                 </div>
                 
-                {/* Room Capacity */}
-                <div className="flex items-center mb-2">
-                  <Badge variant="secondary" className="flex items-center space-x-1">
-                    <Users className="h-3 w-3" />
-                    <span>Capacity: {room.capacity}</span>
-                  </Badge>
-                </div>
+                {/* Capacity Badge - similar to category badge in Service Manager */}
+                <Badge variant="secondary" className="mb-2">
+                  <Users className="h-3 w-3 mr-1" />
+                  Capacity: {room.capacity}
+                </Badge>
                 
                 {room.description && (
                   <p className="text-sm text-gray-600 mb-3 line-clamp-2">
@@ -312,7 +308,7 @@ export default function RoomsModule() {
                 )}
               </div>
 
-              {/* Hourly Rate & Features - Same style as Duration & Pricing */}
+              {/* Hourly Rate & Features - EXACT same style as Duration & Pricing */}
               <div className="mb-4">
                 <Label className="text-xs text-gray-500 uppercase tracking-wide">Rate & Features</Label>
                 <div className="space-y-1 mt-1">
@@ -326,23 +322,25 @@ export default function RoomsModule() {
                     </span>
                   </div>
                   {room.features && room.features.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {room.features.slice(0, 3).map((feature, idx) => (
-                        <Badge key={idx} variant="outline" className="text-xs">
-                          {feature}
-                        </Badge>
-                      ))}
-                      {room.features.length > 3 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{room.features.length - 3} more
-                        </Badge>
-                      )}
+                    <div className="mt-2">
+                      <div className="flex flex-wrap gap-1">
+                        {room.features.slice(0, 2).map((feature, idx) => (
+                          <Badge key={idx} variant="outline" className="text-xs">
+                            {feature}
+                          </Badge>
+                        ))}
+                        {room.features.length > 2 && (
+                          <Badge variant="outline" className="text-xs">
+                            +{room.features.length - 2} more
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
               </div>
 
-              {/* Status and Actions - EXACT same style as Service Manager */}
+              {/* Status and Actions - EXACT same as Service Manager */}
               <div className="flex justify-between items-center pt-4 border-t">
                 <div className="flex items-center space-x-2">
                   {statusUpdating === room.id ? (
@@ -384,7 +382,7 @@ export default function RoomsModule() {
         ))}
       </div>
 
-      {/* Empty State - Same as Service Manager */}
+      {/* Empty State - EXACT same as Service Manager */}
       {filteredRooms.length === 0 && (
         <Card>
           <CardContent className="p-12 text-center">
@@ -412,7 +410,7 @@ export default function RoomsModule() {
         </Card>
       )}
 
-      {/* Add/Edit Room Modal - Same structure as Service Manager */}
+      {/* Add/Edit Room Modal - EXACT same structure as Service Manager */}
       {showForm && (
         <Dialog open={showForm} onOpenChange={() => setShowForm(false)}>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -495,7 +493,7 @@ export default function RoomsModule() {
                 </p>
               </div>
 
-              {/* Features */}
+              {/* Features - similar to Service Manager duration options */}
               <div>
                 <div className="flex justify-between items-center mb-3">
                   <Label>Room Features</Label>
@@ -533,7 +531,7 @@ export default function RoomsModule() {
                 </div>
               </div>
 
-              {/* Status Settings - Same as Service Manager */}
+              {/* Status Settings - EXACT same as Service Manager */}
               <div className="border-t pt-6">
                 <h3 className="text-lg font-semibold mb-4">Status & Visibility</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -583,7 +581,7 @@ export default function RoomsModule() {
                 </div>
               </div>
 
-              {/* Form Actions */}
+              {/* Form Actions - EXACT same as Service Manager */}
               <div className="flex justify-end space-x-3 pt-6 border-t">
                 <Button 
                   type="button" 
