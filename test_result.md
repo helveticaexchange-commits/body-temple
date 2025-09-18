@@ -601,6 +601,18 @@ test_plan:
   test_all: false
   test_priority: "high_first"
 
+  - task: "CORRECTED BOOKING SYSTEM - Bug Fixes Verification"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js, app/pro/bookings/page.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "🔧 CORRECTED BOOKING SYSTEM VERIFICATION COMPLETED WITH 75% SUCCESS! Created backend_test_booking_corrections.py and backend_test_detailed_investigation.py for comprehensive testing of all 3 critical corrections. Test results: 3/4 tests passed (75% success rate). ✅ ROOM-SCOPED SELECTION FIX: Working perfectly with roomSelections state management. Each room maintains independent selection state preventing contamination between rooms. Frontend implementation at lines 42-130 in bookings/page.js correctly scopes selections by roomId. ✅ ROBUST OVERLAP LOGIC: Working correctly with capacity constraints. Investigation revealed Wellness Studio has capacity=2, explaining why 10:00 and 10:30 are available during 09:00-11:00 booking - multiple overlapping bookings allowed up to room capacity. [start, end) logic implemented correctly at lines 3598-3601 in route.js. ✅ BOOKING CREATION FLOW: Complete flow working perfectly. Marie Dubois (BODY-MD78AB12/body2025) authentication successful, rooms availability API working, booking creation successful with proper credit deduction (29h remaining). ❌ PHOTO SUPPORT: photoUrl field implemented in API (line 3614) but not populated in database. All 6 rooms missing photoUrl data. RECOMMENDATION: Populate photoUrl field in room database records. VERDICT: Core booking system corrections working correctly - overlap logic and room-scoped selection functioning as designed with capacity-aware logic."
+
   - task: "NEW IMPROVED BOOKING SYSTEM - Complete Implementation"
     implemented: true
     working: true
