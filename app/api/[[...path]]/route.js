@@ -2216,6 +2216,7 @@ async function handleRoute(request, { params }) {
           capacity: parseInt(body.capacity) || 1,
           features: body.features || [],
           description: body.description?.trim() || '',
+          photoUrl: body.photoUrl?.trim() || '',
           hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
           isActive: body.isActive !== false,
           createdAt: new Date(),
