@@ -4166,43 +4166,39 @@ async function handleRoute(request, { params }) {
       try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
         
-      // Get QR code base URL from configuration
-      const configCollection = database.collection('configuration')
-      const config = await configCollection.findOne({}) || {}
-      const baseUrl = config.giftCardSettings?.qrCodeBaseUrl || 'https://bodytempelgeneva.ch'
-      
-      // Get fresh professional data with photo
-      const professionalsCollection = database.collection('professionals')
-      const professional = await professionalsCollection.findOne({ id: decoded.professionalId })
-      
-      if (!professional || professional.status !== 'active') {
-        return handleCORS(NextResponse.json(
-          { error: 'Invalid or inactive professional' },
-          { status: 401 }
-        ))
-      }
-      
-      // Calculate actual credits from ledger (matching admin API logic)
-      const actualCredits = await calculateProfessionalCredits(database, professional.id)
-      
-      return handleCORS(NextResponse.json({
-        valid: true,
-        professional: {
-          id: professional.id,
-          proCode: professional.proCode,
-          nameFirst: professional.nameFirst,
-          nameLast: professional.nameLast,
-          email: professional.email,
-          photo: professional.photo || professional.photoUrl || '',
-          photoUrl: professional.photoUrl || professional.photo || '',
-          bio: professional.bio,
-          status: professional.status,
-          ledgerBalanceHours: actualCredits, // Use calculated credits instead of professional.ledgerBalanceHours
-          credits: actualCredits // Force credits to match calculated value
+        // Get fresh professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: decoded.professionalId })
+        
+        if (!professional || professional.status !== 'active') {
+          return handleCORS(NextResponse.json(
+            { error: 'Invalid or inactive professional' },
+            { status: 401 }
+          ))
         }
-      }))
+        
+        // Calculate actual credits from ledger (matching admin API logic)
+        const actualCredits = await calculateProfessionalCredits(database, professional.id)
+        
+        return handleCORS(NextResponse.json({
+          valid: true,
+          professional: {
+            id: professional.id,
+            proCode: professional.proCode,
+            nameFirst: professional.nameFirst,
+            nameLast: professional.nameLast,
+            email: professional.email,
+            photo: professional.photo || professional.photoUrl || '',
+            photoUrl: professional.photoUrl || professional.photo || '',
+            bio: professional.bio,
+            status: professional.status,
+            ledgerBalanceHours: actualCredits,
+            credits: actualCredits
+          }
+        }))
         
       } catch (error) {
+        console.error('JWT verification error:', error)
         return handleCORS(NextResponse.json(
           { error: 'Invalid token' },
           { status: 401 }
