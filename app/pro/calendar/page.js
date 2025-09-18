@@ -175,6 +175,36 @@ export default function ProCalendar() {
     return days
   }
 
+  // Helper function to get unique bookings for day view
+  const getUniqueDayBookings = (date) => {
+    const dateStr = date.toISOString().split('T')[0]
+    return bookings.filter(booking => {
+      const bookingDate = new Date(booking.date).toISOString().split('T')[0]
+      return bookingDate === dateStr
+    })
+  }
+
+  // Helper function to calculate booking position and height
+  const getBookingStyle = (booking, view) => {
+    const [startHour, startMinute] = booking.startTime.split(':').map(Number)
+    const totalStartMinutes = startHour * 60 + startMinute
+    const durationMinutes = booking.durationHours * 60
+    
+    // Calculate position from 8:00 AM (480 minutes from midnight)
+    const baseMinutes = 8 * 60 // 8:00 AM
+    const topOffset = ((totalStartMinutes - baseMinutes) / 30) * 60 // 60px per 30-min slot
+    const height = (durationMinutes / 30) * 60 // Height based on duration
+    
+    return {
+      position: 'absolute',
+      top: `${topOffset}px`,
+      left: '4px',
+      right: '4px',
+      height: `${height - 2}px`, // -2px for gap between bookings
+      zIndex: 10
+    }
+  }
+
   const getBookingsForTimeSlot = (date, timeSlot) => {
     const dateStr = date.toISOString().split('T')[0]
     return bookings.filter(booking => {
