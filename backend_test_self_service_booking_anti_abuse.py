@@ -286,10 +286,10 @@ class SelfServiceBookingTester:
         try:
             tomorrow = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
             
-            # Test booking in Emerald Room 1 (capacity 2)
+            # Test booking in Wellness Studio (capacity 2)
             # Try to create multiple overlapping bookings to test capacity
             booking_data_1 = {
-                "roomId": "emerald-room-1",
+                "roomId": "room-wellness",
                 "date": tomorrow,
                 "startTime": "10:00",
                 "durationHours": 2,
@@ -297,7 +297,7 @@ class SelfServiceBookingTester:
             }
             
             booking_data_2 = {
-                "roomId": "emerald-room-1", 
+                "roomId": "room-wellness", 
                 "date": tomorrow,
                 "startTime": "10:30",  # Overlapping time
                 "durationHours": 2,
@@ -305,7 +305,7 @@ class SelfServiceBookingTester:
             }
             
             booking_data_3 = {
-                "roomId": "emerald-room-1",
+                "roomId": "room-wellness",
                 "date": tomorrow, 
                 "startTime": "11:00",  # Overlapping time - should exceed capacity
                 "durationHours": 2,
