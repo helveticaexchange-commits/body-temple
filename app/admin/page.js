@@ -60,6 +60,7 @@ import ProfessionalsDirectory from './professionals-directory'
 import ProPacksModule from './pro-packs'
 import ProBookingsModule from './pro-bookings'
 import ProSettingsModule from './pro-settings'
+import RoomsModule from './rooms'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
