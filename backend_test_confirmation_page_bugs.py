@@ -35,7 +35,7 @@ def test_marie_dubois_authentication():
             "password": "body2025"
         }
         
-        response = requests.post(f"{API_BASE}/pro/login", json=login_data)
+        response = requests.post(f"{API_BASE}/pro/auth/login", json=login_data)
         print(f"Login Status: {response.status_code}")
         
         if response.status_code == 200:
