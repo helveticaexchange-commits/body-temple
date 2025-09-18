@@ -499,7 +499,7 @@ export default function ProBookings() {
                                   <h3 className="text-white font-bold text-2xl">{room.name}</h3>
                                   <div className="flex items-center text-slate-200 text-base mt-1">
                                     <Users className="h-5 w-5 mr-2" />
-                                    Capacité: {room.capacity} • {formatTime(room.hourlyRateCHF || 40)} CHF/h
+                                    Capacité: {room.capacity} • {room.hourlyRateCHF || 40} CHF/h
                                   </div>
                                 </div>
                                 <Badge 
