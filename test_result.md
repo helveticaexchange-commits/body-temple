@@ -596,7 +596,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "CORRECTED BOOKING SYSTEM - Bug Fixes Verification"
+    - "ROOM PHOTOS SETUP & DYNAMIC BOOKING SYSTEM - COMPLETED"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
