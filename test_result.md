@@ -410,9 +410,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "ELEGANT BOOKING PAGE - DESIGN & AVAILABILITY LOGIC FIXES"
+    - "CONFIRMATION PAGE BUGS - STATE MANAGEMENT FIX"
   stuck_tasks:
-    - "ELEGANT BOOKING PAGE - DESIGN & AVAILABILITY LOGIC FIXES"
+    - "CONFIRMATION PAGE BUGS - STATE MANAGEMENT FIX"
   test_all: false
   test_priority: "high_first"
 
