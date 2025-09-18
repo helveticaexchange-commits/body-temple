@@ -608,7 +608,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "NEW ROOM MANAGER SYSTEM - Service Manager Style Implementation"
+    - "BOOKING FLOW FIXES VERIFICATION - All Critical Issues"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
