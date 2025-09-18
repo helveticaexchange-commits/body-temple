@@ -3621,7 +3621,7 @@ async function handleRoute(request, { params }) {
         
         // Verify room exists and is active
         const roomsCollection = database.collection('rooms')
-        const room = await roomsCollection.findOne({ id: roomId, status: 'active' })
+        const room = await roomsCollection.findOne({ id: roomId, isActive: true })
         
         if (!room) {
           return handleCORS(NextResponse.json(
