@@ -549,7 +549,7 @@ class SelfServiceBookingTester:
             yesterday = (datetime.now() - timedelta(days=1)).strftime('%Y-%m-%d')
             
             past_booking = {
-                "roomId": "emerald-room-1",
+                "roomId": "room-wellness",
                 "date": yesterday,
                 "startTime": "14:00",
                 "durationHours": 1,
