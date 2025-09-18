@@ -489,7 +489,7 @@ class SelfServiceBookingTester:
                 tomorrow = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
                 
                 excessive_booking = {
-                    "roomId": "wellness-studio",
+                    "roomId": "room-wellness",
                     "date": tomorrow,
                     "startTime": "09:00",
                     "durationHours": excessive_hours,
