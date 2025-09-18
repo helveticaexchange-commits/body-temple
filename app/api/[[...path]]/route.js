@@ -3463,7 +3463,316 @@ async function handleRoute(request, { params }) {
       }
     }
 
-    // ========== PROFESSIONAL PORTAL AUTHENTICATION ==========
+    // ========== PROFESSIONAL BOOKING SYSTEM WITH ANTI-ABUSE ==========
+    
+    // GET AVAILABLE BOOKING SLOTS FOR PROFESSIONALS
+    if (route === '/pro/booking-slots' && method === 'GET') {
+      const { searchParams } = url
+      const roomId = searchParams.get('roomId')
+      const date = searchParams.get('date')
+      const duration = parseFloat(searchParams.get('duration') || '1')
+      
+      if (!roomId || !date) {
+        return handleCORS(NextResponse.json(
+          { error: 'roomId and date are required' },
+          { status: 400 }
+        ))
+      }
+      
+      // Get room information
+      const roomsCollection = database.collection('rooms')
+      const room = await roomsCollection.findOne({ id: roomId })
+      
+      if (!room) {
+        return handleCORS(NextResponse.json(
+          { error: 'Room not found' },
+          { status: 404 }
+        ))
+      }
+      
+      // Generate time slots for the day (9:00 - 18:00)
+      const slots = []
+      const bookingDate = new Date(date)
+      const now = new Date()
+      
+      // Check if it's today and apply time filtering
+      const isToday = bookingDate.toDateString() === now.toDateString()
+      const currentHour = now.getHours()
+      const currentMinute = now.getMinutes()
+      
+      for (let hour = 9; hour <= 17; hour++) {
+        for (let minute = 0; minute < 60; minute += 30) {
+          const slotTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
+          
+          // Skip past times if it's today
+          if (isToday && (hour < currentHour || (hour === currentHour && minute <= currentMinute + 30))) {
+            continue
+          }
+          
+          // Check if this slot would end before 18:00
+          const endHour = hour + Math.floor(duration)
+          const endMinute = minute + ((duration % 1) * 60)
+          
+          if (endHour > 18 || (endHour === 18 && endMinute > 0)) {
+            continue
+          }
+          
+          slots.push({
+            startTime: slotTime,
+            duration: duration,
+            available: true // We'll check conflicts later
+          })
+        }
+      }
+      
+      // Check for existing bookings that would conflict
+      const bookingsCollection = database.collection('proBookings')
+      const dayStart = new Date(date)
+      dayStart.setHours(0, 0, 0, 0)
+      const dayEnd = new Date(date)
+      dayEnd.setHours(23, 59, 59, 999)
+      
+      const existingBookings = await bookingsCollection.find({
+        roomId: roomId,
+        date: { $gte: dayStart, $lte: dayEnd },
+        status: { $in: ['booked', 'confirmed'] }
+      }).toArray()
+      
+      // Filter out conflicting slots based on room capacity
+      const availableSlots = []
+      
+      for (const slot of slots) {
+        const [slotHour, slotMinute] = slot.startTime.split(':').map(Number)
+        const slotStart = slotHour * 60 + slotMinute
+        const slotEnd = slotStart + (duration * 60)
+        
+        // Count overlapping bookings
+        let overlappingBookings = 0
+        
+        for (const booking of existingBookings) {
+          const [bookingHour, bookingMinute] = booking.startTime.split(':').map(Number)
+          const bookingStart = bookingHour * 60 + bookingMinute
+          const bookingEnd = bookingStart + (booking.durationHours * 60)
+          
+          // Check if there's any overlap
+          if (slotStart < bookingEnd && slotEnd > bookingStart) {
+            overlappingBookings++
+          }
+        }
+        
+        // Add slot if room capacity allows
+        if (overlappingBookings < room.capacity) {
+          availableSlots.push(slot)
+        }
+      }
+      
+      return handleCORS(NextResponse.json(availableSlots))
+    }
+    
+    // CREATE PROFESSIONAL BOOKING WITH ANTI-ABUSE CHECKS
+    if (route === '/pro/bookings' && method === 'POST') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      const token = authHeader.substring(7)
+      
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Get professional data with updated credits
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional || professional.status !== 'active') {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found or inactive' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get current credits
+        const actualCredits = await calculateProfessionalCredits(database, professional.id)
+        
+        const body = await request.json()
+        const { roomId, date, startTime, durationHours, notes } = body
+        
+        // Validate required fields
+        if (!roomId || !date || !startTime || !durationHours) {
+          return handleCORS(NextResponse.json(
+            { error: 'roomId, date, startTime, and durationHours are required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Check if professional has sufficient credits
+        if (actualCredits < durationHours) {
+          return handleCORS(NextResponse.json(
+            { error: `Insufficient credits. You have ${actualCredits}h, but ${durationHours}h are required.` },
+            { status: 400 }
+          ))
+        }
+        
+        // Verify room exists and is active
+        const roomsCollection = database.collection('rooms')
+        const room = await roomsCollection.findOne({ id: roomId, status: 'active' })
+        
+        if (!room) {
+          return handleCORS(NextResponse.json(
+            { error: 'Room not found or inactive' },
+            { status: 404 }
+          ))
+        }
+        
+        // Check for booking conflicts and room capacity
+        const bookingsCollection = database.collection('proBookings')
+        const bookingDate = new Date(date)
+        const dayStart = new Date(date)
+        dayStart.setHours(0, 0, 0, 0)
+        const dayEnd = new Date(date)
+        dayEnd.setHours(23, 59, 59, 999)
+        
+        const [startHour, startMinute] = startTime.split(':').map(Number)
+        const newBookingStart = startHour * 60 + startMinute
+        const newBookingEnd = newBookingStart + (durationHours * 60)
+        
+        // Get existing bookings for the same room and date
+        const existingBookings = await bookingsCollection.find({
+          roomId: roomId,
+          date: { $gte: dayStart, $lte: dayEnd },
+          status: { $in: ['booked', 'confirmed'] }
+        }).toArray()
+        
+        // Count overlapping bookings
+        let overlappingCount = 0
+        for (const booking of existingBookings) {
+          const [bookingHour, bookingMinute] = booking.startTime.split(':').map(Number)
+          const existingStart = bookingHour * 60 + bookingMinute
+          const existingEnd = existingStart + (booking.durationHours * 60)
+          
+          if (newBookingStart < existingEnd && newBookingEnd > existingStart) {
+            overlappingCount++
+          }
+        }
+        
+        // Check room capacity
+        if (overlappingCount >= room.capacity) {
+          return handleCORS(NextResponse.json(
+            { error: `Room is at full capacity (${room.capacity}) for this time slot` },
+            { status: 409 }
+          ))
+        }
+        
+        // ========== ANTI-ABUSE SYSTEM CHECK ==========
+        
+        // Get professional's recent cancellation history (last 30 days)
+        const thirtyDaysAgo = new Date()
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+        
+        const recentCancellations = await bookingsCollection.find({
+          professionalId: professionalId,
+          status: 'cancelled',
+          updatedAt: { $gte: thirtyDaysAgo }
+        }).sort({ updatedAt: -1 }).limit(10).toArray()
+        
+        // Load anti-abuse settings from configuration
+        const configCollection = database.collection('configuration')
+        const config = await configCollection.findOne({}) || {}
+        const antiAbuseSettings = config.proSettings?.antiAbuse || {
+          maxCancellationsPerMonth: 3,
+          warningThreshold: 2,
+          suspensionDuration: 7, // days
+          enabled: true
+        }
+        
+        // Check if professional should be warned or suspended
+        const recentCancellationCount = recentCancellations.length
+        let warningMessage = null
+        
+        if (antiAbuseSettings.enabled && recentCancellationCount >= antiAbuseSettings.warningThreshold) {
+          if (recentCancellationCount >= antiAbuseSettings.maxCancellationsPerMonth) {
+            // Should be suspended - prevent booking
+            return handleCORS(NextResponse.json(
+              { error: `Your account is temporarily restricted due to frequent cancellations (${recentCancellationCount} in the last 30 days). Please contact administration.` },
+              { status: 403 }
+            ))
+          } else {
+            // Warning message
+            warningMessage = `Warning: You have cancelled ${recentCancellationCount} bookings in the last 30 days. Further cancellations may result in temporary restrictions.`
+          }
+        }
+        
+        // Create the booking
+        const bookingId = `PRO-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`
+        
+        const newBooking = {
+          id: bookingId,
+          professionalId: professionalId,
+          roomId: roomId,
+          date: bookingDate,
+          startTime: startTime,
+          endTime: `${Math.floor((newBookingStart + durationHours * 60) / 60).toString().padStart(2, '0')}:${((newBookingStart + durationHours * 60) % 60).toString().padStart(2, '0')}`,
+          durationHours: durationHours,
+          status: 'confirmed',
+          notes: notes || '',
+          creditsConsumedHours: durationHours,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await bookingsCollection.insertOne(newBooking)
+        
+        // Deduct credits from professional's ledger
+        const ledgerCollection = database.collection('proCreditLedger')
+        const ledgerEntry = {
+          id: `ledger-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+          professionalId: professionalId,
+          bookingId: bookingId,
+          deltaHours: -durationHours, // Negative for deduction
+          reason: 'BOOKING',
+          note: `Room booking: ${room.name} - ${date} ${startTime}`,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+        
+        await ledgerCollection.insertOne(ledgerEntry)
+        
+        const remainingCredits = actualCredits - durationHours
+        
+        console.log('✅ PROFESSIONAL BOOKING CREATED:', {
+          bookingId,
+          professional: professional.proCode,
+          room: room.name,
+          date,
+          startTime,
+          duration: durationHours,
+          creditsRemaining: remainingCredits
+        })
+        
+        const response = {
+          success: true,
+          booking: newBooking,
+          creditsRemaining: remainingCredits,
+          message: `Booking confirmed! Room ${room.name} reserved for ${date} at ${startTime}.`,
+          antiAbuseWarning: warningMessage
+        }
+        
+        return handleCORS(NextResponse.json(response))
+        
+      } catch (error) {
+        console.error('Error creating professional booking:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid token or booking creation failed' },
+          { status: 401 }
+        ))
+      }
+    }
     
     // PROFESSIONAL LOGIN
     if (route === '/pro/auth/login' && method === 'POST') {
