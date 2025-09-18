@@ -11,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { 
   Calendar, 
-  Plus, 
   Clock, 
   MapPin, 
   ArrowLeft, 
@@ -32,20 +31,18 @@ export default function ProBookings() {
   const [loading, setLoading] = useState(true)
   const [bookingLoading, setBookingLoading] = useState(false)
   
-  // CORRECTED BOOKING FLOW STATE
+  // Booking flow state
   const [selectedDate, setSelectedDate] = useState('')
   const [durationHours, setDurationHours] = useState(1)
   const [roomsAvailability, setRoomsAvailability] = useState([])
   const [availabilityLoading, setAvailabilityLoading] = useState(false)
   
-  // FIXED: Room-scoped selection state 
-  const [roomSelections, setRoomSelections] = useState({}) 
+  // Room-scoped selection state
   const [finalSelection, setFinalSelection] = useState({ roomId: null, timeSlot: null, roomData: null })
-  
   const [notes, setNotes] = useState('')
   
-  // UI state with INTERACTIVE step navigation
-  const [step, setStep] = useState(1) // 1: Date+Duration, 2: Room+Time, 3: Confirmation, 4: Result
+  // UI state
+  const [step, setStep] = useState(1)
   const [bookingResult, setBookingResult] = useState(null)
   const [error, setError] = useState('')
 
@@ -91,7 +88,6 @@ export default function ProBookings() {
     if (!selectedDate || !durationHours) return
     
     setAvailabilityLoading(true)
-    setRoomSelections({})
     setFinalSelection({ roomId: null, timeSlot: null, roomData: null })
     
     try {
@@ -107,26 +103,16 @@ export default function ProBookings() {
     }
   }
 
-  // FIXED: Auto-advance to next step when time slot selected
   const handleTimeSlotSelection = (roomId, timeSlot) => {
-    setRoomSelections(prev => ({
-      ...prev,
-      [roomId]: {
-        selectedSlot: timeSlot,
-        expanded: prev[roomId]?.expanded || false
-      }
-    }))
-    
     const roomData = roomsAvailability.find(room => room.id === roomId)
     setFinalSelection({ roomId, timeSlot, roomData })
     
-    // AUTO-ADVANCE: Move to confirmation step when slot is selected
+    // Auto-advance to confirmation
     setTimeout(() => {
       setStep(3)
-    }, 500) // Small delay for visual feedback
+    }, 300)
   }
 
-  // INTERACTIVE step navigation
   const goToStep = (stepNumber) => {
     if (stepNumber === 1) {
       setStep(1)
@@ -134,15 +120,12 @@ export default function ProBookings() {
       setStep(2)
     } else if (stepNumber === 3 && finalSelection.roomId && finalSelection.timeSlot) {
       setStep(3)
-    } else if (stepNumber === 4 && bookingResult) {
-      setStep(4)
     }
   }
 
   const handleBooking = async () => {
-    // FIXED: Better validation with detailed error
     if (!finalSelection.roomId || !finalSelection.timeSlot || !finalSelection.roomData) {
-      setError('Erreur de sélection : Veuillez recommencer la sélection de cabine et horaire')
+      setError('Veuillez sélectionner une cabine et un horaire')
       return
     }
 
@@ -185,7 +168,7 @@ export default function ProBookings() {
         })
         setStep(4)
         
-        // Refresh professional data to show updated credits
+        // Refresh professional data
         const verifyResponse = await fetch('/api/pro/auth/verify', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` }
@@ -212,7 +195,6 @@ export default function ProBookings() {
   const resetBooking = () => {
     setSelectedDate('')
     setDurationHours(1)
-    setRoomSelections({})
     setFinalSelection({ roomId: null, timeSlot: null, roomData: null })
     setNotes('')
     setError('')
@@ -236,49 +218,49 @@ export default function ProBookings() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-400 mx-auto mb-4"></div>
-          <p className="text-white">Loading your booking portal...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 mx-auto mb-3"></div>
+          <p className="text-gray-600">Chargement...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900">
-      {/* Header with Better Contrast */}
-      <header className="bg-black/50 backdrop-blur-md border-b border-emerald-300/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+    <div className="min-h-screen bg-gray-50">
+      {/* Clean, Minimal Header */}
+      <header className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-4xl mx-auto px-6 py-4">
+          <div className="flex justify-between items-center">
             <div className="flex items-center space-x-4">
               <Button
+                variant="outline"
                 onClick={() => router.push('/pro/dashboard')}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium border-0 shadow-lg"
+                className="text-gray-700 border-gray-300 hover:bg-gray-50"
               >
-                <Home className="h-4 w-4 mr-2" />
+                <ArrowLeft className="h-4 w-4 mr-2" />
                 Dashboard
               </Button>
-              <div className="flex items-center space-x-3">
-                <Crown className="h-6 w-6 text-emerald-400" />
-                <div>
-                  <h1 className="text-xl font-bold text-white">Réserver une Cabine</h1>
-                  <p className="text-emerald-300 text-sm">Système de réservation professionnel</p>
-                </div>
+              <div>
+                <h1 className="text-xl font-semibold text-gray-900">Réserver une Cabine</h1>
+                <p className="text-sm text-gray-500">Portail professionnel</p>
               </div>
             </div>
             <div className="flex items-center space-x-4">
               <div className="text-right">
-                <p className="text-white font-medium">
+                <p className="font-medium text-gray-900">
                   {professional?.nameFirst} {professional?.nameLast}
                 </p>
-                <p className="text-emerald-300 text-sm">{professional?.proCode}</p>
+                <p className="text-sm text-gray-500">{professional?.proCode}</p>
               </div>
-              <div className="flex items-center bg-emerald-700/60 px-4 py-2 rounded-lg border border-emerald-300/50">
-                <CreditCard className="h-4 w-4 text-emerald-200 mr-2" />
-                <span className="text-white font-bold text-lg">
-                  {professional?.ledgerBalanceHours || 0}h
-                </span>
+              <div className="bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200">
+                <div className="flex items-center space-x-2">
+                  <CreditCard className="h-4 w-4 text-emerald-600" />
+                  <span className="font-semibold text-emerald-900 text-lg">
+                    {professional?.ledgerBalanceHours || 0}h
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -286,476 +268,459 @@ export default function ProBookings() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-4xl mx-auto px-6 py-8">
         
-        {/* INTERACTIVE Step Progress */}
+        {/* Elegant Step Progress */}
         <div className="flex items-center justify-center mb-8">
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-6">
             <div 
-              className={`flex items-center space-x-2 cursor-pointer transition-all ${step >= 1 ? 'text-emerald-400' : 'text-gray-500'}`}
+              className={`flex items-center space-x-3 cursor-pointer transition-all ${step >= 1 ? 'text-emerald-600' : 'text-gray-400'}`}
               onClick={() => goToStep(1)}
             >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg border-2 transition-all ${
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
                 step >= 1 
-                  ? 'bg-emerald-500 text-white border-emerald-400 shadow-lg' 
-                  : 'bg-gray-700 text-gray-400 border-gray-600 hover:bg-gray-600'
+                  ? 'bg-emerald-600 text-white' 
+                  : 'bg-gray-200 text-gray-500 hover:bg-gray-300'
               }`}>
                 1
               </div>
               <span className="text-sm font-medium">Date & Durée</span>
             </div>
-            <div className="h-px w-8 bg-gray-600"></div>
+            <div className="h-px w-8 bg-gray-300"></div>
             <div 
-              className={`flex items-center space-x-2 cursor-pointer transition-all ${step >= 2 ? 'text-emerald-400' : 'text-gray-500'} ${selectedDate ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+              className={`flex items-center space-x-3 cursor-pointer transition-all ${step >= 2 ? 'text-emerald-600' : 'text-gray-400'} ${selectedDate ? 'cursor-pointer' : 'cursor-not-allowed'}`}
               onClick={() => selectedDate && goToStep(2)}
             >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg border-2 transition-all ${
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
                 step >= 2 
-                  ? 'bg-emerald-500 text-white border-emerald-400 shadow-lg' 
+                  ? 'bg-emerald-600 text-white' 
                   : selectedDate 
-                    ? 'bg-gray-700 text-gray-400 border-gray-600 hover:bg-gray-600' 
-                    : 'bg-gray-800 text-gray-500 border-gray-700'
+                    ? 'bg-gray-200 text-gray-500 hover:bg-gray-300' 
+                    : 'bg-gray-100 text-gray-400'
               }`}>
                 2
               </div>
-              <span className="text-sm font-medium">Cabine & Horaire</span>
+              <span className="text-sm font-medium">Cabines</span>
             </div>
-            <div className="h-px w-8 bg-gray-600"></div>
+            <div className="h-px w-8 bg-gray-300"></div>
             <div 
-              className={`flex items-center space-x-2 cursor-pointer transition-all ${step >= 3 ? 'text-emerald-400' : 'text-gray-500'} ${finalSelection.roomId ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+              className={`flex items-center space-x-3 cursor-pointer transition-all ${step >= 3 ? 'text-emerald-600' : 'text-gray-400'} ${finalSelection.roomId ? 'cursor-pointer' : 'cursor-not-allowed'}`}
               onClick={() => finalSelection.roomId && finalSelection.timeSlot && goToStep(3)}
             >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg border-2 transition-all ${
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-all ${
                 step >= 3 
-                  ? 'bg-emerald-500 text-white border-emerald-400 shadow-lg' 
+                  ? 'bg-emerald-600 text-white' 
                   : finalSelection.roomId 
-                    ? 'bg-gray-700 text-gray-400 border-gray-600 hover:bg-gray-600' 
-                    : 'bg-gray-800 text-gray-500 border-gray-700'
+                    ? 'bg-gray-200 text-gray-500 hover:bg-gray-300' 
+                    : 'bg-gray-100 text-gray-400'
               }`}>
                 3
               </div>
               <span className="text-sm font-medium">Confirmation</span>
             </div>
-            <div className="h-px w-8 bg-gray-600"></div>
-            <div 
-              className={`flex items-center space-x-2 ${step >= 4 ? 'text-emerald-400' : 'text-gray-500'} ${bookingResult ? 'cursor-pointer' : 'cursor-not-allowed'}`}
-              onClick={() => bookingResult && goToStep(4)}
-            >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg border-2 transition-all ${
-                step >= 4 
-                  ? 'bg-emerald-500 text-white border-emerald-400 shadow-lg' 
-                  : 'bg-gray-800 text-gray-500 border-gray-700'
-              }`}>
-                4
-              </div>
-              <span className="text-sm font-medium">Résultat</span>
-            </div>
           </div>
         </div>
 
-        {/* IMPROVED Error Display */}
+        {/* Error Display */}
         {error && (
-          <Card className="bg-red-800/40 border-red-400/70 mb-6 shadow-lg">
-            <CardContent className="p-4">
-              <div className="flex items-center space-x-2">
-                <AlertTriangle className="h-6 w-6 text-red-300" />
-                <p className="text-red-100 font-medium text-lg">{error}</p>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div className="flex items-center space-x-2">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
+              <p className="text-red-800 font-medium">{error}</p>
+            </div>
+          </div>
         )}
 
-        {/* Step 1: Date & Duration Selection - IMPROVED CONTRAST */}
+        {/* Step 1: Date & Duration - Elegant & Minimal */}
         {step === 1 && (
-          <Card className="bg-white/20 border-emerald-300/60 backdrop-blur-md shadow-xl">
-            <CardHeader>
-              <CardTitle className="text-white flex items-center space-x-2 text-2xl">
-                <Calendar className="h-7 w-7" />
-                <span>Étape 1 : Choisissez Date & Durée</span>
-              </CardTitle>
-              <CardDescription className="text-slate-100 text-lg">
-                Sélectionnez d'abord la date et la durée de votre session
-              </CardDescription>
+          <Card className="shadow-sm border-gray-200">
+            <CardHeader className="pb-4">
+              <div className="flex items-center space-x-3">
+                <Calendar className="h-5 w-5 text-emerald-600" />
+                <div>
+                  <CardTitle className="text-lg font-semibold text-gray-900">Choisissez votre créneau</CardTitle>
+                  <CardDescription className="text-gray-600">Date et durée de votre session</CardDescription>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-8">
+            <CardContent className="space-y-6">
               
-              {/* IMPROVED Date Selection with Better Contrast */}
+              {/* Date Selection - Clean Style */}
               <div>
-                <Label className="text-white mb-4 block text-lg font-semibold">Date de réservation</Label>
+                <Label className="text-gray-700 font-medium mb-2 block">Date</Label>
                 <Input
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
-                  className="bg-white/30 border-emerald-300/70 text-black text-xl p-6 h-14 font-medium focus:bg-white/50 focus:border-emerald-200 shadow-md"
+                  className="h-11 text-gray-900 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
                 />
               </div>
 
-              {/* Duration Selection */}
+              {/* Duration Selection - Neutral Style */}
               <div>
-                <Label className="text-white mb-4 block text-lg font-semibold">Durée de la session</Label>
+                <Label className="text-gray-700 font-medium mb-2 block">Durée</Label>
                 <Select value={durationHours.toString()} onValueChange={(value) => setDurationHours(parseFloat(value))}>
-                  <SelectTrigger className="bg-white/30 border-emerald-300/70 text-black h-14 text-lg font-medium focus:bg-white/50">
+                  <SelectTrigger className="h-11 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-800 border-emerald-400/50">
-                    <SelectItem value="0.5" className="text-white hover:bg-emerald-600/30 text-base">30 minutes</SelectItem>
-                    <SelectItem value="1" className="text-white hover:bg-emerald-600/30 text-base">1 heure</SelectItem>
-                    <SelectItem value="1.5" className="text-white hover:bg-emerald-600/30 text-base">1h30</SelectItem>
-                    <SelectItem value="2" className="text-white hover:bg-emerald-600/30 text-base">2 heures</SelectItem>
-                    <SelectItem value="2.5" className="text-white hover:bg-emerald-600/30 text-base">2h30</SelectItem>
-                    <SelectItem value="3" className="text-white hover:bg-emerald-600/30 text-base">3 heures</SelectItem>
-                    <SelectItem value="4" className="text-white hover:bg-emerald-600/30 text-base">4 heures</SelectItem>
+                  <SelectContent className="border-gray-200">
+                    <SelectItem value="0.5">30 minutes</SelectItem>
+                    <SelectItem value="1">1 heure</SelectItem>
+                    <SelectItem value="1.5">1h30</SelectItem>
+                    <SelectItem value="2">2 heures</SelectItem>
+                    <SelectItem value="2.5">2h30</SelectItem>
+                    <SelectItem value="3">3 heures</SelectItem>
+                    <SelectItem value="4">4 heures</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-emerald-200 text-base mt-3 font-medium">
-                  💳 Coût: <span className="font-bold text-emerald-100">{durationHours}h crédit{durationHours !== 1 ? 's' : ''}</span> seront déduits après confirmation finale
+                <p className="text-sm text-gray-600 mt-2">
+                  Coût : <span className="font-semibold text-lg text-gray-900">{durationHours}h</span> de vos crédits
                 </p>
               </div>
 
-              {/* IMPROVED Navigation with High Contrast */}
-              <div className="flex justify-between pt-8">
+              {/* Clean Navigation */}
+              <div className="flex justify-between pt-4">
                 <Button
+                  variant="outline"
                   onClick={() => router.push('/pro/dashboard')}
-                  className="bg-red-600/80 hover:bg-red-600 text-white font-bold px-6 py-3 text-base border border-red-400/50 shadow-lg"
+                  className="text-gray-700 border-gray-300 hover:bg-gray-50"
                 >
-                  <ArrowLeft className="h-5 w-5 mr-2" />
                   Annuler
                 </Button>
                 <Button
                   onClick={() => setStep(2)}
                   disabled={!selectedDate}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 text-base shadow-lg disabled:bg-gray-600 disabled:text-gray-300"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white disabled:bg-gray-300"
                 >
-                  Voir les Disponibilités
-                  <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
+                  Voir les disponibilités
                 </Button>
               </div>
             </CardContent>
           </Card>
         )}
 
-        {/* Step 2: Room & Time Selection - FIXED Occupied Slots */}
+        {/* Step 2: Room Selection - Elegant Timeline */}
         {step === 2 && (
-          <Card className="bg-white/20 border-emerald-300/60 backdrop-blur-md shadow-xl">
-            <CardHeader>
-              <CardTitle className="text-white flex items-center space-x-2 text-2xl">
-                <MapPin className="h-7 w-7" />
-                <span>Étape 2 : Cabines Disponibles - {formatDate(selectedDate)}</span>
-              </CardTitle>
-              <CardDescription className="text-slate-100 text-lg">
-                Durée: <span className="font-bold text-emerald-200">{durationHours}h</span> - Sélectionnez une cabine (clic automatique vers confirmation)
-              </CardDescription>
+          <Card className="shadow-sm border-gray-200">
+            <CardHeader className="pb-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <MapPin className="h-5 w-5 text-emerald-600" />
+                  <div>
+                    <CardTitle className="text-lg font-semibold text-gray-900">Cabines disponibles</CardTitle>
+                    <CardDescription className="text-gray-600">
+                      {formatDate(selectedDate)} • {durationHours}h
+                    </CardDescription>
+                  </div>
+                </div>
+                <Badge variant="secondary" className="text-gray-700">
+                  {availabilityLoading ? 'Chargement...' : `${roomsAvailability.length} cabines`}
+                </Badge>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-8">
+            <CardContent>
               
               {availabilityLoading ? (
-                <div className="flex items-center justify-center py-16">
-                  <RefreshCw className="h-10 w-10 animate-spin text-emerald-400 mr-4" />
-                  <span className="text-white text-xl">Chargement des disponibilités...</span>
+                <div className="flex items-center justify-center py-12">
+                  <RefreshCw className="h-5 w-5 animate-spin text-emerald-600 mr-2" />
+                  <span className="text-gray-600">Chargement des disponibilités...</span>
                 </div>
               ) : (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {roomsAvailability.length > 0 ? (
-                    roomsAvailability.map((room) => {
-                      const roomSelection = roomSelections[room.id] || {}
-                      const isSelected = finalSelection.roomId === room.id
-                      
-                      return (
-                        <div
-                          key={room.id}
-                          className={`border-2 rounded-xl p-6 transition-all duration-300 ${
-                            isSelected
-                              ? 'border-emerald-300 bg-emerald-800/40 shadow-xl shadow-emerald-500/20'
-                              : 'border-gray-500 bg-gray-800/40 hover:border-emerald-400/70 hover:bg-gray-700/40'
-                          }`}
-                        >
-                          <div className="flex items-start space-x-6">
-                            {/* Room Photo - FIXED with actual photos */}
-                            <div className="w-24 h-24 rounded-xl overflow-hidden border-2 border-emerald-300/50 bg-emerald-800/30 flex-shrink-0">
-                              {room.photoUrl ? (
-                                <img 
-                                  src={room.photoUrl}
-                                  alt={room.name}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    e.target.style.display = 'none'
-                                    e.target.nextSibling.style.display = 'flex'
-                                  }}
-                                />
-                              ) : null}
-                              <div 
-                                className="w-full h-full bg-emerald-800/50 flex items-center justify-center"
-                                style={{ display: room.photoUrl ? 'none' : 'flex' }}
-                              >
-                                <Camera className="h-8 w-8 text-emerald-300" />
-                              </div>
-                            </div>
-                            
-                            {/* Room Info & Timeline */}
-                            <div className="flex-1">
-                              <div className="flex justify-between items-start mb-4">
-                                <div>
-                                  <h3 className="text-white font-bold text-2xl">{room.name}</h3>
-                                  <div className="flex items-center text-slate-200 text-base mt-1">
-                                    <Users className="h-5 w-5 mr-2" />
-                                    Capacité: {room.capacity} • {room.hourlyRateCHF || 40} CHF/h
-                                  </div>
-                                </div>
-                                <Badge 
-                                  className={`text-base px-4 py-2 font-semibold ${
-                                    room.availableSlots.length > 0 
-                                      ? 'bg-green-600 text-white border-green-400 shadow-md' 
-                                      : 'bg-red-600 text-white border-red-400 shadow-md'
-                                  }`}
-                                >
-                                  {room.availableSlots.length > 0 
-                                    ? `${room.availableSlots.length} créneaux libres`
-                                    : 'Complet'
-                                  }
-                                </Badge>
-                              </div>
-
-                              {/* FIXED: Occupied Slots - Non-clickable and Red */}
-                              {room.occupiedSlots.length > 0 && (
-                                <div className="mb-4">
-                                  <p className="text-red-300 text-base mb-3 font-semibold">🔴 Créneaux occupés (non disponibles):</p>
-                                  <div className="flex flex-wrap gap-2">
-                                    {room.occupiedSlots.map((slot, index) => (
-                                      <div
-                                        key={index}
-                                        className="text-sm bg-red-700/60 border-2 border-red-400/70 text-red-100 px-4 py-2 rounded-lg font-medium cursor-not-allowed opacity-80"
-                                      >
-                                        {formatTime(slot.start)} - {formatTime(slot.end)}
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )}
-
-                              {/* FIXED: Available Time Slots - Only show truly available slots */}
-                              {room.availableSlots.length > 0 ? (
-                                <div>
-                                  <p className="text-green-300 text-base mb-4 font-semibold">🟢 Créneaux disponibles ({durationHours}h) - Cliquez pour sélectionner:</p>
-                                  <div className="grid grid-cols-6 gap-3">
-                                    {room.availableSlots.map((slot, index) => (
-                                      <Button
-                                        key={`${room.id}-${slot}-${index}`}
-                                        variant={roomSelection.selectedSlot === slot && isSelected ? "default" : "outline"}
-                                        size="lg"
-                                        className={`text-sm font-bold transition-all py-3 ${
-                                          roomSelection.selectedSlot === slot && isSelected
-                                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-300 shadow-lg' 
-                                            : 'border-emerald-300/70 text-emerald-100 hover:bg-emerald-500/30 hover:border-emerald-200 bg-emerald-800/20'
-                                        }`}
-                                        onClick={() => handleTimeSlotSelection(room.id, slot)}
-                                      >
-                                        {formatTime(slot)}
-                                      </Button>
-                                    ))}
-                                  </div>
-                                </div>
-                              ) : (
-                                <div className="text-center py-8">
-                                  <Clock className="h-10 w-10 text-gray-500 mx-auto mb-3" />
-                                  <p className="text-gray-400 text-lg">Aucun créneau libre pour cette durée</p>
-                                </div>
-                              )}
+                    roomsAvailability.map((room) => (
+                      <div
+                        key={room.id}
+                        className="border border-gray-200 rounded-lg p-5 hover:border-gray-300 transition-all"
+                      >
+                        <div className="flex items-start space-x-4">
+                          {/* Room Photo - Small & Elegant */}
+                          <div className="w-16 h-16 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 flex-shrink-0">
+                            {room.photoUrl ? (
+                              <img 
+                                src={room.photoUrl}
+                                alt={room.name}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  e.target.style.display = 'none'
+                                  e.target.nextSibling.style.display = 'flex'
+                                }}
+                              />
+                            ) : null}
+                            <div 
+                              className="w-full h-full bg-gray-100 flex items-center justify-center"
+                              style={{ display: room.photoUrl ? 'none' : 'flex' }}
+                            >
+                              <Camera className="h-6 w-6 text-gray-400" />
                             </div>
                           </div>
+                          
+                          {/* Room Info & Availability */}
+                          <div className="flex-1">
+                            <div className="flex justify-between items-start mb-3">
+                              <div>
+                                <h3 className="font-semibold text-gray-900">{room.name}</h3>
+                                <div className="flex items-center space-x-3 text-sm text-gray-600 mt-1">
+                                  <span className="flex items-center">
+                                    <Users className="h-4 w-4 mr-1" />
+                                    {room.capacity} pers.
+                                  </span>
+                                  <span>{room.hourlyRateCHF || 40} CHF/h</span>
+                                </div>
+                              </div>
+                              <Badge 
+                                className={room.availableSlots.length > 0 
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-200' 
+                                  : 'bg-red-100 text-red-800 border-red-200'
+                                }
+                              >
+                                {room.availableSlots.length > 0 
+                                  ? `${room.availableSlots.length} créneaux`
+                                  : 'Complet'
+                                }
+                              </Badge>
+                            </div>
+
+                            {/* Occupied Periods - Subtle Display */}
+                            {room.occupiedSlots.length > 0 && (
+                              <div className="mb-3">
+                                <p className="text-xs text-gray-500 mb-2">Occupé :</p>
+                                <div className="flex flex-wrap gap-1">
+                                  {room.occupiedSlots.map((slot, index) => (
+                                    <span
+                                      key={index}
+                                      className="text-xs bg-red-50 text-red-700 px-2 py-1 rounded border border-red-200"
+                                    >
+                                      {formatTime(slot.start)}-{formatTime(slot.end)}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Available Time Slots - Clean & Readable */}
+                            {room.availableSlots.length > 0 ? (
+                              <div>
+                                <p className="text-xs text-gray-500 mb-2">Disponible :</p>
+                                <div className="grid grid-cols-6 gap-2">
+                                  {room.availableSlots.map((slot, index) => (
+                                    <Button
+                                      key={`${room.id}-${slot}-${index}`}
+                                      variant="outline"
+                                      size="sm"
+                                      className={`text-sm h-8 transition-all ${
+                                        finalSelection.timeSlot === slot && finalSelection.roomId === room.id
+                                          ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700' 
+                                          : 'border-gray-300 text-gray-700 hover:bg-emerald-50 hover:border-emerald-300'
+                                      }`}
+                                      onClick={() => handleTimeSlotSelection(room.id, slot)}
+                                    >
+                                      {formatTime(slot)}
+                                    </Button>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="text-center py-4">
+                                <p className="text-sm text-gray-500">Aucun créneau disponible</p>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      )
-                    })
+                      </div>
+                    ))
                   ) : (
-                    <div className="text-center py-16">
-                      <Calendar className="h-20 w-20 text-gray-500 mx-auto mb-6" />
-                      <p className="text-gray-400 text-xl">Aucune cabine disponible pour cette date et durée</p>
+                    <div className="text-center py-12">
+                      <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                      <p className="text-gray-600">Aucune cabine disponible pour cette date et durée</p>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* IMPROVED Navigation */}
-              <div className="flex justify-between pt-8">
+              {/* Clean Navigation */}
+              <div className="flex justify-between pt-6 border-t border-gray-200">
                 <Button
+                  variant="outline"
                   onClick={() => setStep(1)}
-                  className="bg-gray-600/80 hover:bg-gray-600 text-white font-bold px-6 py-3 text-base border border-gray-400/50 shadow-lg"
+                  className="text-gray-700 border-gray-300 hover:bg-gray-50"
                 >
-                  <ArrowLeft className="h-5 w-5 mr-2" />
+                  <ArrowLeft className="h-4 w-4 mr-2" />
                   Retour
                 </Button>
-                <div className="text-emerald-200 text-base font-medium py-3">
-                  Sélectionnez un créneau pour continuer automatiquement
+                <div className="text-sm text-gray-500 flex items-center">
+                  Sélectionnez un créneau pour continuer
                 </div>
               </div>
             </CardContent>
           </Card>
         )}
 
-        {/* Step 3: Confirmation - FIXED with Room Photo and Complete Details */}
+        {/* Step 3: Confirmation - Clean & Complete */}
         {step === 3 && (
-          <Card className="bg-white/20 border-emerald-300/60 backdrop-blur-md shadow-xl">
-            <CardHeader>
-              <CardTitle className="text-white flex items-center space-x-2 text-2xl">
-                <CheckCircle className="h-7 w-7" />
-                <span>Étape 3 : Confirmer votre Réservation</span>
-              </CardTitle>
-              <CardDescription className="text-slate-100 text-lg">
-                Vérifiez tous les détails avant validation finale
-              </CardDescription>
+          <Card className="shadow-sm border-gray-200">
+            <CardHeader className="pb-4">
+              <div className="flex items-center space-x-3">
+                <CheckCircle className="h-5 w-5 text-emerald-600" />
+                <div>
+                  <CardTitle className="text-lg font-semibold text-gray-900">Confirmer la réservation</CardTitle>
+                  <CardDescription className="text-gray-600">Vérifiez les détails avant confirmation</CardDescription>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-8">
+            <CardContent className="space-y-6">
               
-              {/* FIXED: Booking Summary with Room Photo Display */}
-              <div className="bg-emerald-800/40 border border-emerald-300/50 rounded-xl p-8 space-y-6">
-                <h3 className="text-emerald-100 font-bold text-xl">📋 Résumé Complet de la Réservation</h3>
-                
-                <div className="flex items-start space-x-6">
-                  {/* FIXED: Room Photo Display (was empty placeholder) */}
-                  <div className="w-32 h-32 rounded-xl overflow-hidden border-2 border-emerald-300/50 bg-emerald-800/40 flex-shrink-0">
+              {/* Booking Summary - Clean Layout */}
+              <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
+                <div className="flex items-start space-x-4">
+                  {/* Room Photo */}
+                  <div className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 flex-shrink-0">
                     {finalSelection.roomData?.photoUrl ? (
                       <img 
                         src={finalSelection.roomData.photoUrl}
                         alt={finalSelection.roomData.name}
                         className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.target.style.display = 'none'
-                          e.target.nextSibling.style.display = 'flex'
-                        }}
                       />
-                    ) : null}
-                    <div 
-                      className="w-full h-full bg-emerald-800/60 flex items-center justify-center"
-                      style={{ display: finalSelection.roomData?.photoUrl ? 'none' : 'flex' }}
-                    >
-                      <Camera className="h-10 w-10 text-emerald-300" />
-                    </div>
+                    ) : (
+                      <div className="w-full h-full bg-gray-100 flex items-center justify-center">
+                        <Camera className="h-6 w-6 text-gray-400" />
+                      </div>
+                    )}
                   </div>
                   
-                  {/* FIXED: Complete Booking Details */}
-                  <div className="flex-1 grid grid-cols-2 gap-6 text-lg">
-                    <div>
-                      <span className="text-emerald-300 font-semibold">Date:</span>
-                      <p className="text-white font-bold">{formatDate(selectedDate)}</p>
-                    </div>
-                    <div>
-                      <span className="text-emerald-300 font-semibold">Horaire:</span>
-                      <p className="text-white font-bold">{formatTime(finalSelection.timeSlot)}</p>
-                    </div>
-                    <div>
-                      <span className="text-emerald-300 font-semibold">Cabine:</span>
-                      <p className="text-white font-bold">{finalSelection.roomData?.name}</p>
-                    </div>
-                    <div>
-                      <span className="text-emerald-300 font-semibold">Durée:</span>
-                      <p className="text-white font-bold">{durationHours}h</p>
+                  {/* Booking Details - Readable */}
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-900 mb-3">Détails de la réservation</h3>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="text-gray-600">Date :</span>
+                        <p className="font-medium text-gray-900">{formatDate(selectedDate)}</p>
+                      </div>
+                      <div>
+                        <span className="text-gray-600">Heure :</span>
+                        <p className="font-medium text-gray-900">{formatTime(finalSelection.timeSlot)}</p>
+                      </div>
+                      <div>
+                        <span className="text-gray-600">Cabine :</span>
+                        <p className="font-medium text-gray-900">{finalSelection.roomData?.name}</p>
+                      </div>
+                      <div>
+                        <span className="text-gray-600">Durée :</span>
+                        <p className="font-medium text-gray-900">{durationHours}h</p>
+                      </div>
                     </div>
                   </div>
                 </div>
-
-                {notes && (
-                  <div className="border-t border-emerald-300/20 pt-6">
-                    <span className="text-emerald-300 font-semibold">Notes:</span>
-                    <p className="text-white mt-2 text-base">{notes}</p>
-                  </div>
-                )}
               </div>
 
-              {/* Credit Information */}
-              <div className="bg-blue-800/40 border border-blue-300/50 rounded-xl p-8 space-y-4">
-                <h3 className="text-blue-100 font-bold text-xl flex items-center space-x-2">
-                  <CreditCard className="h-6 w-6" />
-                  <span>💳 Information Crédits</span>
+              {/* Credit Information - Clean & Readable */}
+              <div className="bg-blue-50 rounded-lg p-5 border border-blue-200">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+                  <CreditCard className="h-4 w-4 mr-2 text-blue-600" />
+                  Vos crédits
                 </h3>
-                <div className="grid grid-cols-3 gap-8 text-lg">
-                  <div>
-                    <span className="text-blue-300 font-semibold">Crédits actuels:</span>
-                    <p className="text-white font-bold text-2xl">{professional?.ledgerBalanceHours || 0}h</p>
+                <div className="grid grid-cols-3 gap-6">
+                  <div className="text-center">
+                    <p className="text-xs text-gray-600 mb-1">Actuels</p>
+                    <p className="text-2xl font-bold text-gray-900">{professional?.ledgerBalanceHours || 0}h</p>
                   </div>
-                  <div>
-                    <span className="text-blue-300 font-semibold">Coût:</span>
-                    <p className="text-white font-bold text-2xl">-{durationHours}h</p>
+                  <div className="text-center">
+                    <p className="text-xs text-gray-600 mb-1">Coût</p>
+                    <p className="text-2xl font-bold text-red-600">-{durationHours}h</p>
                   </div>
-                  <div>
-                    <span className="text-blue-300 font-semibold">Restants après:</span>
-                    <p className="text-white font-bold text-2xl">{(professional?.ledgerBalanceHours || 0) - durationHours}h</p>
+                  <div className="text-center">
+                    <p className="text-xs text-gray-600 mb-1">Restants</p>
+                    <p className="text-2xl font-bold text-emerald-600">{(professional?.ledgerBalanceHours || 0) - durationHours}h</p>
                   </div>
                 </div>
               </div>
 
-              {/* Notes Input */}
-              <div className="bg-slate-800/50 border border-slate-600/50 rounded-xl p-6">
-                <Label className="text-white mb-4 block text-lg font-semibold">Notes (optionnel)</Label>
+              {/* Notes */}
+              <div>
+                <Label className="text-gray-700 font-medium mb-2 block">Notes (optionnel)</Label>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Ajoutez des exigences particulières ou des notes..."
-                  className="bg-white/20 border-slate-400/50 text-white placeholder:text-slate-300 text-base"
-                  rows={4}
+                  placeholder="Ajoutez des informations particulières..."
+                  className="border-gray-300 focus:border-emerald-500 focus:ring-emerald-500"
+                  rows={3}
                 />
               </div>
 
-              {/* Anti-Abuse Warning */}
-              <div className="bg-amber-800/40 border border-amber-400/50 rounded-xl p-6">
-                <div className="flex items-start space-x-3">
-                  <Info className="h-6 w-6 text-amber-300 mt-1" />
+              {/* Anti-Abuse Warning - Subtle */}
+              <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
+                <div className="flex items-start space-x-2">
+                  <Info className="h-4 w-4 text-amber-600 mt-0.5" />
                   <div>
-                    <h3 className="text-amber-200 font-bold text-lg">⚠️ Politique d'Annulation</h3>
-                    <p className="text-amber-100 text-base mt-2 leading-relaxed">
-                      Les annulations fréquentes peuvent entraîner des avertissements ou une suspension temporaire. 
-                      <strong> Veuillez ne réserver que si vous êtes certain de pouvoir vous présenter.</strong>
+                    <p className="text-sm text-amber-800">
+                      <span className="font-medium">Politique d'annulation :</span> Les annulations fréquentes peuvent entraîner des restrictions temporaires.
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Navigation */}
-              <div className="flex justify-between pt-8">
+              {/* Clean Navigation */}
+              <div className="flex justify-between pt-6 border-t border-gray-200">
                 <Button
-                  onClick={() => setStep(1)}
-                  className="bg-gray-600/80 hover:bg-gray-600 text-white font-bold px-6 py-3 text-base border border-gray-400/50 shadow-lg"
+                  variant="outline"
+                  onClick={() => setStep(2)}
+                  className="text-gray-700 border-gray-300 hover:bg-gray-50"
                 >
-                  <ArrowLeft className="h-5 w-5 mr-2" />
-                  Retour Date
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Modifier
                 </Button>
                 <Button
-                  onClick={() => setStep(3)}
-                  disabled={!finalSelection.roomId || !finalSelection.timeSlot}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 text-base shadow-lg disabled:bg-gray-600 disabled:text-gray-300"
+                  onClick={handleBooking}
+                  disabled={bookingLoading}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white disabled:bg-gray-300"
                 >
-                  Étape Suivante
-                  <CheckCircle className="h-5 w-5 ml-2" />
+                  {bookingLoading ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      Confirmation...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      Confirmer la réservation
+                    </>
+                  )}
                 </Button>
               </div>
             </CardContent>
           </Card>
         )}
 
-        {/* Step 4: Result */}
+        {/* Step 4: Result - Clean Success */}
         {step === 4 && bookingResult && (
-          <Card className={`bg-white/20 backdrop-blur-md shadow-xl ${bookingResult.success ? 'border-green-300/60' : 'border-red-300/60'}`}>
-            <CardHeader>
-              <CardTitle className={`flex items-center space-x-2 text-2xl ${bookingResult.success ? 'text-green-300' : 'text-red-300'}`}>
+          <Card className={`shadow-sm ${bookingResult.success ? 'border-emerald-200' : 'border-red-200'}`}>
+            <CardHeader className="pb-4">
+              <div className="flex items-center space-x-3">
                 {bookingResult.success ? (
-                  <CheckCircle className="h-7 w-7" />
+                  <CheckCircle className="h-5 w-5 text-emerald-600" />
                 ) : (
-                  <AlertTriangle className="h-7 w-7" />
+                  <AlertTriangle className="h-5 w-5 text-red-600" />
                 )}
-                <span>{bookingResult.success ? '🎉 Réservation Confirmée !' : '❌ Réservation Échouée'}</span>
-              </CardTitle>
-              <CardDescription className="text-slate-100 text-lg">
-                {bookingResult.message}
-              </CardDescription>
+                <div>
+                  <CardTitle className={`text-lg font-semibold ${bookingResult.success ? 'text-gray-900' : 'text-red-900'}`}>
+                    {bookingResult.success ? 'Réservation confirmée' : 'Erreur de réservation'}
+                  </CardTitle>
+                  <CardDescription className={bookingResult.success ? 'text-gray-600' : 'text-red-600'}>
+                    {bookingResult.message}
+                  </CardDescription>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-8">
+            <CardContent className="space-y-6">
               
               {bookingResult.success && bookingResult.booking && (
-                <div className="bg-green-800/40 border border-green-300/50 rounded-xl p-8 space-y-6">
-                  <h3 className="text-green-200 font-bold text-xl">✅ Détails de la Réservation</h3>
+                <div className="bg-emerald-50 rounded-lg p-5 border border-emerald-200">
+                  <h3 className="font-semibold text-gray-900 mb-4">Détails de la réservation</h3>
                   
-                  <div className="flex items-start space-x-6">
-                    {/* Room Photo in Result */}
-                    <div className="w-24 h-24 rounded-xl overflow-hidden border-2 border-green-300/50">
+                  <div className="flex items-start space-x-4">
+                    {/* Room Photo */}
+                    <div className="w-16 h-16 rounded-lg overflow-hidden border border-emerald-200">
                       {finalSelection.roomData?.photoUrl ? (
                         <img 
                           src={finalSelection.roomData.photoUrl}
@@ -763,71 +728,68 @@ export default function ProBookings() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full bg-green-800/50 flex items-center justify-center">
-                          <Camera className="h-8 w-8 text-green-300" />
+                        <div className="w-full h-full bg-emerald-100 flex items-center justify-center">
+                          <Camera className="h-5 w-5 text-emerald-600" />
                         </div>
                       )}
                     </div>
                     
-                    <div className="flex-1 grid grid-cols-2 gap-6 text-lg">
+                    <div className="flex-1 grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <span className="text-green-400 font-semibold">ID Réservation:</span>
-                        <p className="text-white font-mono text-base">{bookingResult.booking.id}</p>
+                        <span className="text-gray-600">ID :</span>
+                        <p className="font-mono text-gray-900">{bookingResult.booking.id}</p>
                       </div>
                       <div>
-                        <span className="text-green-400 font-semibold">Cabine:</span>
-                        <p className="text-white font-bold">{finalSelection.roomData?.name}</p>
+                        <span className="text-gray-600">Cabine :</span>
+                        <p className="font-medium text-gray-900">{finalSelection.roomData?.name}</p>
                       </div>
                       <div>
-                        <span className="text-green-400 font-semibold">Date & Heure:</span>
-                        <p className="text-white font-bold">
-                          {formatDate(bookingResult.booking.date)} à {formatTime(bookingResult.booking.startTime)}
+                        <span className="text-gray-600">Date :</span>
+                        <p className="font-medium text-gray-900">
+                          {formatDate(bookingResult.booking.date)}
                         </p>
                       </div>
                       <div>
-                        <span className="text-green-400 font-semibold">Durée:</span>
-                        <p className="text-white font-bold">{bookingResult.booking.durationHours}h</p>
+                        <span className="text-gray-600">Heure :</span>
+                        <p className="font-medium text-gray-900">{formatTime(bookingResult.booking.startTime)}</p>
                       </div>
                     </div>
                   </div>
                   
-                  <div className="border-t border-green-300/20 pt-6">
-                    <span className="text-green-400 font-semibold text-lg">Crédits restants:</span>
-                    <p className="text-green-200 font-bold text-3xl">{bookingResult.creditsRemaining}h</p>
+                  <div className="border-t border-emerald-200 pt-4 mt-4">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Crédits restants :</span>
+                      <span className="text-xl font-bold text-emerald-600">{bookingResult.creditsRemaining}h</span>
+                    </div>
                   </div>
                 </div>
               )}
 
-              {/* Anti-abuse warning if any */}
+              {/* Anti-abuse warning */}
               {bookingResult.antiAbuseWarning && (
-                <div className="bg-amber-800/40 border border-amber-400/50 rounded-xl p-6">
-                  <div className="flex items-start space-x-3">
-                    <AlertTriangle className="h-6 w-6 text-amber-300 mt-1" />
-                    <div>
-                      <h3 className="text-amber-200 font-bold text-lg">⚠️ Avertissement Anti-Abus</h3>
-                      <p className="text-amber-100 text-base mt-2 leading-relaxed">
-                        {bookingResult.antiAbuseWarning}
-                      </p>
-                    </div>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <div className="flex items-start space-x-2">
+                    <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
+                    <p className="text-sm text-amber-800">{bookingResult.antiAbuseWarning}</p>
                   </div>
                 </div>
               )}
 
               {/* Navigation */}
-              <div className="flex justify-between pt-8">
+              <div className="flex justify-between pt-6 border-t border-gray-200">
                 <Button
+                  variant="outline"
                   onClick={resetBooking}
-                  className="bg-emerald-600/80 hover:bg-emerald-600 text-white font-bold px-6 py-3 text-base border border-emerald-400/50 shadow-lg"
+                  className="text-gray-700 border-gray-300 hover:bg-gray-50"
                 >
-                  <Plus className="h-5 w-5 mr-2" />
-                  Nouvelle Réservation
+                  Nouvelle réservation
                 </Button>
                 <Button
                   onClick={() => router.push('/pro/dashboard')}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 text-base shadow-lg"
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
-                  <Home className="h-5 w-5 mr-2" />
-                  Retour au Dashboard
+                  <Home className="h-4 w-4 mr-2" />
+                  Retour au dashboard
                 </Button>
               </div>
             </CardContent>
