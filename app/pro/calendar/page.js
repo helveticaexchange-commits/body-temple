@@ -235,7 +235,7 @@ export default function ProCalendar() {
         window.URL.revokeObjectURL(url)
       }
     } catch (error) {
-      console.error('Export failed:', error)
+      // Handle error silently
     }
   }
 
