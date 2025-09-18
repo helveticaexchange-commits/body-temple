@@ -330,7 +330,8 @@ export default function ProBookingsModule() {
       features: [],
       description: '',
       hourlyRateCHF: 40,
-      isActive: true
+      isActive: true,
+      photoUrl: ''
     })
   }
 
