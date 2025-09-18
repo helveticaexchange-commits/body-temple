@@ -201,9 +201,9 @@ class SelfServiceBookingTester:
         
         try:
             # Get current credits before booking
-            verify_response = self.session.get(
+            verify_response = self.session.post(
                 f"{self.base_url}/pro/auth/verify",
-                headers={'Authorization': f'Bearer {self.jwt_token}'}
+                headers={'Authorization': f'Bearer {self.jwt_token}', 'Content-Type': 'application/json'}
             )
             
             if verify_response.status_code != 200:
