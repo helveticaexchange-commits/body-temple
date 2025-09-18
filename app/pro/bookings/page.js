@@ -662,15 +662,6 @@ export default function ProBookings() {
             </CardHeader>
             <CardContent className="space-y-6">
               
-              {/* DEBUG INFO - Remove after fixing */}
-              {process.env.NODE_ENV === 'development' && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded p-3 text-xs">
-                  <p><strong>DEBUG finalSelection:</strong> {JSON.stringify(finalSelection, null, 2)}</p>
-                  <p><strong>DEBUG selectedDate:</strong> {selectedDate}</p>
-                  <p><strong>DEBUG durationHours:</strong> {durationHours}</p>
-                </div>
-              )}
-              
               {/* Booking Summary - Clean Layout */}
               <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
                 <div className="flex items-start space-x-4">
