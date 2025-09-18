@@ -2219,6 +2219,9 @@ async function handleRoute(request, { params }) {
           photoUrl: body.photoUrl?.trim() || '',
           hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
           isActive: body.isActive !== false,
+          isPopular: body.isPopular || false,
+          displayOrder: parseInt(body.displayOrder) || 0,
+          appearOnWebsite: body.appearOnWebsite !== false,
           createdAt: new Date(),
           updatedAt: new Date()
         }
