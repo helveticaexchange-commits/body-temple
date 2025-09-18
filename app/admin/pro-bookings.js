@@ -1218,6 +1218,45 @@ export default function ProBookingsModule() {
               </div>
             </div>
             
+            {/* Room Photo Upload */}
+            <div>
+              <Label>Room Photo</Label>
+              <div className="space-y-3">
+                <Input
+                  value={roomFormData.photoUrl}
+                  onChange={(e) => setRoomFormData(prev => ({ ...prev, photoUrl: e.target.value }))}
+                  placeholder="https://example.com/room-photo.jpg or /uploads/rooms/room1.jpg"
+                />
+                <p className="text-xs text-gray-500">
+                  Enter photo URL or upload an image. This photo will be displayed in the booking interface.
+                </p>
+                
+                {/* Photo Preview */}
+                {roomFormData.photoUrl && (
+                  <div className="mt-3">
+                    <Label className="text-sm text-gray-600">Preview:</Label>
+                    <div className="w-24 h-24 rounded-lg overflow-hidden border-2 border-gray-200 bg-gray-100 mt-2">
+                      <img 
+                        src={roomFormData.photoUrl}
+                        alt="Room preview"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.target.style.display = 'none'
+                          e.target.nextSibling.style.display = 'flex'
+                        }}
+                      />
+                      <div 
+                        className="w-full h-full bg-gray-200 flex items-center justify-center"
+                        style={{ display: 'none' }}
+                      >
+                        <span className="text-gray-500 text-xs">Image not found</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+            
             <div className="flex items-center space-x-2">
               <Checkbox
                 checked={roomFormData.isActive}
