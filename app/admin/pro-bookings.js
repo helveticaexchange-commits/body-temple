@@ -269,7 +269,8 @@ export default function ProBookingsModule() {
       features: room.features || [],
       description: room.description || '',
       hourlyRateCHF: room.hourlyRateCHF || 40,
-      isActive: room.isActive !== false
+      isActive: room.isActive !== false,
+      photoUrl: room.photoUrl || ''
     })
     setEditingRoom(room)
     setShowRoomForm(true)
