@@ -588,39 +588,61 @@ export default function ProBookings() {
             </CardHeader>
             <CardContent className="space-y-6">
               
+              {/* DEBUG INFO - Remove after fixing */}
+              {process.env.NODE_ENV === 'development' && (
+                <div className="bg-yellow-50 border border-yellow-200 rounded p-3 text-xs">
+                  <p><strong>DEBUG finalSelection:</strong> {JSON.stringify(finalSelection, null, 2)}</p>
+                  <p><strong>DEBUG selectedDate:</strong> {selectedDate}</p>
+                  <p><strong>DEBUG durationHours:</strong> {durationHours}</p>
+                </div>
+              )}
+              
               {/* Booking Summary - Clean Layout */}
               <div className="bg-gray-50 rounded-lg p-5 border border-gray-200">
                 <div className="flex items-start space-x-4">
-                  {/* Room Photo */}
+                  {/* Room Photo - FIXED */}
                   <div className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 flex-shrink-0">
                     {finalSelection.roomData?.photoUrl ? (
                       <img 
                         src={finalSelection.roomData.photoUrl}
                         alt={finalSelection.roomData.name}
                         className="w-full h-full object-cover"
+                        onError={(e) => {
+                          console.log('Photo failed to load:', finalSelection.roomData.photoUrl)
+                          e.target.style.display = 'none'
+                          e.target.nextSibling.style.display = 'flex'
+                        }}
                       />
-                    ) : (
-                      <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                        <Camera className="h-6 w-6 text-gray-400" />
-                      </div>
-                    )}
+                    ) : null}
+                    <div 
+                      className="w-full h-full bg-gray-100 flex items-center justify-center"
+                      style={{ display: finalSelection.roomData?.photoUrl ? 'none' : 'flex' }}
+                    >
+                      <Camera className="h-6 w-6 text-gray-400" />
+                    </div>
                   </div>
                   
-                  {/* Booking Details - Readable */}
+                  {/* FIXED: Booking Details with fallback values */}
                   <div className="flex-1">
                     <h3 className="font-semibold text-gray-900 mb-3">Détails de la réservation</h3>
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
                         <span className="text-gray-600">Date :</span>
-                        <p className="font-medium text-gray-900">{formatDate(selectedDate)}</p>
+                        <p className="font-medium text-gray-900">
+                          {selectedDate ? formatDate(selectedDate) : 'Date non sélectionnée'}
+                        </p>
                       </div>
                       <div>
                         <span className="text-gray-600">Heure :</span>
-                        <p className="font-medium text-gray-900">{formatTime(finalSelection.timeSlot)}</p>
+                        <p className="font-medium text-gray-900">
+                          {finalSelection.timeSlot ? formatTime(finalSelection.timeSlot) : 'Heure non sélectionnée'}
+                        </p>
                       </div>
                       <div>
                         <span className="text-gray-600">Cabine :</span>
-                        <p className="font-medium text-gray-900">{finalSelection.roomData?.name}</p>
+                        <p className="font-medium text-gray-900">
+                          {finalSelection.roomData?.name || 'Cabine non sélectionnée'}
+                        </p>
                       </div>
                       <div>
                         <span className="text-gray-600">Durée :</span>
