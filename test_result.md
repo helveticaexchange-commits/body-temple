@@ -596,7 +596,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Credit Synchronization Bug Investigation - Marie Dubois"
+    - "NEW IMPROVED BOOKING SYSTEM - Complete Testing"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
