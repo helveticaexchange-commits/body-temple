@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Configuration
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://spa-management-1.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://roomrental-pro.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
 def test_timezone_functionality():

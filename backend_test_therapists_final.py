@@ -8,7 +8,7 @@ import requests
 import json
 import os
 
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://spa-management-1.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://roomrental-pro.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
 print("🎯 FINAL THERAPISTS MODULE VALIDATION")

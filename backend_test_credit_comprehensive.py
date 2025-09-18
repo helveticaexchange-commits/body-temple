@@ -16,7 +16,7 @@ import sys
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://spa-management-1.preview.emergentagent.com/api"
+BASE_URL = "https://roomrental-pro.preview.emergentagent.com/api"
 MARIE_DUBOIS_ID = "pro-marie-dubois"
 MARIE_CREDENTIALS = {
     "proCode": "BODY-MD78AB12",

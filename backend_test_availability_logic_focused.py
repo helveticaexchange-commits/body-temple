@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 import sys
 
 # Configuration
-BASE_URL = "https://spa-management-1.preview.emergentagent.com/api"
+BASE_URL = "https://roomrental-pro.preview.emergentagent.com/api"
 HEADERS = {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
