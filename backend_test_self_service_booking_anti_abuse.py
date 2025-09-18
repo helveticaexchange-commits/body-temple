@@ -181,7 +181,7 @@ class SelfServiceBookingTester:
                 
             else:
                 self.log_test(
-                    "Booking Slots API - Emerald Room 1", 
+                    "Booking Slots API - Wellness Studio", 
                     False, 
                     f"Status: {slots_response.status_code}, Response: {slots_response.text[:200]}"
                 )
