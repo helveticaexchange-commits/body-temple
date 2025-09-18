@@ -341,7 +341,13 @@ def main():
     
     success, rooms_result = test_api_endpoint(f'/pro/rooms-availability?date={tomorrow_str}&duration=1')
     if success and rooms_result:
-        rooms = rooms_result.get('rooms', [])
+        if isinstance(rooms_result, dict) and 'rooms' in rooms_result:
+            rooms = rooms_result.get('rooms', [])
+        elif isinstance(rooms_result, list):
+            # Handle case where API returns list directly
+            rooms = rooms_result
+        else:
+            rooms = []
         
         if len(rooms) > 0:
             rooms_with_photos = 0
