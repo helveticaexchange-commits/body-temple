@@ -596,7 +596,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "NEW IMPROVED BOOKING SYSTEM - Complete Testing"
+    - "CORRECTED BOOKING SYSTEM - Bug Fixes Verification"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
