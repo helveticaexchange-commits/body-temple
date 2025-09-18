@@ -260,18 +260,46 @@ export default function ProCalendar() {
     )
   }
 
+  // Helper function to get unique bookings for day view
+  const getUniqueDayBookings = (date) => {
+    const dateStr = date.toISOString().split('T')[0]
+    return bookings.filter(booking => {
+      const bookingDate = new Date(booking.date).toISOString().split('T')[0]
+      return bookingDate === dateStr
+    })
+  }
+
+  // Helper function to calculate booking position and height
+  const getBookingStyle = (booking, view) => {
+    const [startHour, startMinute] = booking.startTime.split(':').map(Number)
+    const totalStartMinutes = startHour * 60 + startMinute
+    const durationMinutes = booking.durationHours * 60
+    
+    // Calculate position from 8:00 AM (480 minutes from midnight)
+    const baseMinutes = 8 * 60 // 8:00 AM
+    const topOffset = ((totalStartMinutes - baseMinutes) / 30) * 60 // 60px per 30-min slot
+    const height = (durationMinutes / 30) * 60 // Height based on duration
+    
+    return {
+      position: 'absolute',
+      top: `${topOffset}px`,
+      left: '4px',
+      right: '4px',
+      height: `${height - 2}px`, // -2px for gap between bookings
+      zIndex: 10
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900">
       {/* Header */}
       <header className="bg-black/30 backdrop-blur-sm border-b border-emerald-500/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
+        <div className="max-w-5xl mx-auto px-4 py-4">
+          <div className="flex justify-between items-center">
             <div className="flex items-center space-x-4">
               <Button
-                variant="outline"
-                size="sm"
                 onClick={() => router.push('/pro/dashboard')}
-                className="border-emerald-500/50 text-white hover:bg-emerald-500/10"
+                className="bg-gray-800 hover:bg-gray-700 text-white border-gray-600 border px-4 py-2 rounded-md transition-colors"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Dashboard
@@ -279,7 +307,7 @@ export default function ProCalendar() {
               <div className="flex items-center space-x-3">
                 <Crown className="h-6 w-6 text-emerald-400" />
                 <div>
-                  <h1 className="text-lg font-bold text-white">Professional Calendar</h1>
+                  <h1 className="text-xl font-bold text-white">Professional Calendar</h1>
                   <p className="text-emerald-300 text-sm">
                     {view === 'day' ? formatDate(currentDate) : formatWeekRange()}
                   </p>
@@ -297,53 +325,51 @@ export default function ProCalendar() {
       </header>
 
       {/* Controls */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-4 py-6">
+        <div className="flex flex-wrap items-center justify-center gap-4 mb-6">
           {/* View Toggle */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 bg-gray-800 rounded-lg p-1">
             <Button
-              variant={view === 'day' ? 'default' : 'outline'}
-              size="sm"
               onClick={() => setView('day')}
-              className={view === 'day' ? 'bg-emerald-600 hover:bg-emerald-700' : 'border-emerald-500/50 text-white hover:bg-emerald-500/10'}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                view === 'day' 
+                  ? 'bg-emerald-600 text-white shadow-md' 
+                  : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+              }`}
             >
               Day
             </Button>
             <Button
-              variant={view === 'week' ? 'default' : 'outline'}
-              size="sm"
               onClick={() => setView('week')}
-              className={view === 'week' ? 'bg-emerald-600 hover:bg-emerald-700' : 'border-emerald-500/50 text-white hover:bg-emerald-500/10'}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                view === 'week' 
+                  ? 'bg-emerald-600 text-white shadow-md' 
+                  : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+              }`}
             >
               Week
             </Button>
           </div>
 
           {/* Navigation */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
             <Button
-              variant="outline"
-              size="sm"
               onClick={() => navigateDate('prev')}
-              className="border-emerald-500/50 text-white hover:bg-emerald-500/10"
+              className="bg-gray-800 hover:bg-gray-700 text-white border-gray-600 border px-3 py-2 rounded-md transition-colors"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
             
             <Button
-              variant="outline"
-              size="sm"
               onClick={() => setCurrentDate(new Date())}
-              className="border-emerald-500/50 text-white hover:bg-emerald-500/10"
+              className="bg-gray-800 hover:bg-gray-700 text-white border-gray-600 border px-4 py-2 rounded-md transition-colors"
             >
               Today
             </Button>
             
             <Button
-              variant="outline"
-              size="sm"
               onClick={() => navigateDate('next')}
-              className="border-emerald-500/50 text-white hover:bg-emerald-500/10"
+              className="bg-gray-800 hover:bg-gray-700 text-white border-gray-600 border px-3 py-2 rounded-md transition-colors"
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -352,33 +378,29 @@ export default function ProCalendar() {
           {/* Filters and Export */}
           <div className="flex items-center space-x-2">
             <Button
-              variant="outline"
-              size="sm"
               onClick={() => setShowFilters(!showFilters)}
-              className="border-emerald-500/50 text-white hover:bg-emerald-500/10"
+              className="bg-gray-800 hover:bg-gray-700 text-white border-gray-600 border px-4 py-2 rounded-md transition-colors flex items-center"
             >
               <Filter className="h-4 w-4 mr-2" />
               Filters
               {selectedRooms.length > 0 && (
-                <Badge className="ml-2 bg-emerald-600 text-white">{selectedRooms.length}</Badge>
+                <span className="ml-2 bg-emerald-600 text-white px-2 py-1 rounded-full text-xs">
+                  {selectedRooms.length}
+                </span>
               )}
             </Button>
             
             <Button
-              variant="outline"
-              size="sm"
               onClick={exportToICal}
-              className="border-emerald-500/50 text-white hover:bg-emerald-500/10"
+              className="bg-gray-800 hover:bg-gray-700 text-white border-gray-600 border px-4 py-2 rounded-md transition-colors flex items-center"
             >
               <Download className="h-4 w-4 mr-2" />
               iCal
             </Button>
             
             <Button
-              variant="outline"
-              size="sm"
               onClick={exportToGoogleCalendar}
-              className="border-emerald-500/50 text-white hover:bg-emerald-500/10"
+              className="bg-gray-800 hover:bg-gray-700 text-white border-gray-600 border px-4 py-2 rounded-md transition-colors flex items-center"
             >
               <Calendar className="h-4 w-4 mr-2" />
               Google
@@ -388,32 +410,29 @@ export default function ProCalendar() {
 
         {/* Room Filters */}
         {showFilters && (
-          <Card className="mt-4 bg-white/10 border-emerald-500/30 backdrop-blur-sm">
+          <Card className="mt-4 bg-white/90 border-gray-300 shadow-lg">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-white font-medium">Filter by Rooms</h3>
+                <h3 className="text-gray-800 font-medium">Filter by Rooms</h3>
                 {selectedRooms.length > 0 && (
                   <Button
-                    variant="ghost"
-                    size="sm"
                     onClick={clearAllFilters}
-                    className="text-emerald-400 hover:text-emerald-300"
+                    className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-1 rounded-md transition-colors"
                   >
                     Clear All
                   </Button>
                 )}
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                 {rooms.map(room => (
                   <Button
                     key={room.id}
-                    variant={selectedRooms.includes(room.id) ? 'default' : 'outline'}
-                    size="sm"
                     onClick={() => handleRoomFilter(room.id)}
-                    className={selectedRooms.includes(room.id) 
-                      ? 'bg-emerald-600 hover:bg-emerald-700' 
-                      : 'border-emerald-500/50 text-white hover:bg-emerald-500/10'
-                    }
+                    className={`px-3 py-2 rounded-md transition-colors flex items-center ${
+                      selectedRooms.includes(room.id) 
+                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white' 
+                        : 'bg-gray-200 hover:bg-gray-300 text-gray-700 border border-gray-300'
+                    }`}
                   >
                     <Building2 className="h-4 w-4 mr-2" />
                     {room.name}
@@ -426,34 +445,34 @@ export default function ProCalendar() {
       </div>
 
       {/* Calendar Grid */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-        <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
+      <main className="max-w-5xl mx-auto px-4 pb-8">
+        <Card className="bg-white shadow-lg border border-gray-200">
           <CardContent className="p-0">
             {loadingBookings ? (
               <div className="p-12 text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-400 mx-auto mb-4"></div>
-                <p className="text-white">Loading calendar...</p>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-500 mx-auto mb-4"></div>
+                <p className="text-gray-600">Loading calendar...</p>
               </div>
             ) : (
               <div className="overflow-auto">
                 {/* Calendar Header */}
-                <div className="grid grid-cols-8 border-b border-emerald-500/20">
-                  <div className="p-3 text-center">
-                    <span className="text-white font-medium">Time</span>
+                <div className={`grid ${view === 'day' ? 'grid-cols-2' : 'grid-cols-8'} border-b border-gray-300 bg-gray-50`}>
+                  <div className="p-3 text-center border-r border-gray-300">
+                    <span className="text-gray-800 font-semibold">Time</span>
                   </div>
                   {view === 'day' ? (
-                    <div className="col-span-7 p-3 text-center border-l border-emerald-500/20">
-                      <span className="text-white font-medium">
+                    <div className="p-3 text-center">
+                      <span className="text-gray-800 font-semibold">
                         {formatDate(currentDate)}
                       </span>
                     </div>
                   ) : (
                     getDaysInWeek().map((day, index) => (
-                      <div key={index} className="p-3 text-center border-l border-emerald-500/20">
-                        <div className="text-white font-medium">
+                      <div key={index} className="p-3 text-center border-l border-gray-300">
+                        <div className="text-gray-800 font-semibold">
                           {day.toLocaleDateString('en-US', { weekday: 'short' })}
                         </div>
-                        <div className="text-emerald-300 text-sm">
+                        <div className="text-gray-600 text-sm">
                           {day.getDate()}
                         </div>
                       </div>
@@ -462,94 +481,110 @@ export default function ProCalendar() {
                 </div>
 
                 {/* Calendar Body */}
-                <div className="min-h-[600px]">
-                  {getTimeSlots().map(timeSlot => (
-                    <div key={timeSlot} className="grid grid-cols-8 border-b border-emerald-500/10 min-h-[60px]">
-                      <div className="p-2 text-center border-r border-emerald-500/20 bg-black/20">
-                        <span className="text-emerald-300 text-sm font-mono">{timeSlot}</span>
-                      </div>
-                      {view === 'day' ? (
-                        <div className="col-span-7 p-1 border-l border-emerald-500/10 relative">
-                          {getBookingsForTimeSlot(currentDate, timeSlot).map(booking => (
+                <div className="relative">
+                  {view === 'day' ? (
+                    // Day View - Single column with continuous blocks
+                    <div>
+                      {/* Time slots grid */}
+                      <div className="grid grid-cols-2">
+                        <div className="border-r border-gray-300">
+                          {getTimeSlots().map(timeSlot => (
+                            <div key={timeSlot} className="h-[60px] p-2 border-b border-gray-200 bg-gray-50 flex items-center justify-center">
+                              <span className="text-gray-700 text-sm font-mono">{timeSlot}</span>
+                            </div>
+                          ))}
+                        </div>
+                        
+                        {/* Booking area */}
+                        <div className="relative bg-gray-50">
+                          {/* Background time slots */}
+                          {getTimeSlots().map(timeSlot => (
+                            <div key={timeSlot} className="h-[60px] border-b border-gray-200"></div>
+                          ))}
+                          
+                          {/* Continuous booking blocks */}
+                          {getUniqueDayBookings(currentDate).map(booking => (
                             <div
                               key={booking.id}
-                              className="mb-1 p-2 bg-emerald-600/80 rounded border-l-4 border-emerald-400 backdrop-blur-sm"
+                              style={getBookingStyle(booking, 'day')}
+                              className="bg-blue-500 text-white rounded-md shadow-md border border-blue-600 flex flex-col justify-center px-3"
                             >
-                              <div className="text-white text-sm font-medium">{booking.roomName}</div>
-                              <div className="text-emerald-100 text-xs flex items-center gap-2">
+                              <div className="font-semibold text-sm truncate">{booking.roomName}</div>
+                              <div className="text-xs opacity-90 flex items-center gap-1">
                                 <User className="h-3 w-3" />
-                                {booking.professionalName}
-                                <Clock className="h-3 w-3 ml-2" />
-                                {booking.durationHours}h
+                                <span className="truncate">{booking.professionalName}</span>
+                              </div>
+                              <div className="text-xs opacity-90 flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                <span>{booking.startTime} - {booking.durationHours}h</span>
                               </div>
                             </div>
                           ))}
                         </div>
-                      ) : (
-                        getDaysInWeek().map((day, dayIndex) => (
-                          <div key={dayIndex} className="p-1 border-l border-emerald-500/10 relative min-h-[58px]">
-                            {getBookingsForTimeSlot(day, timeSlot).map(booking => (
+                      </div>
+                    </div>
+                  ) : (
+                    // Week View
+                    <div className="grid grid-cols-8">
+                      {/* Time column */}
+                      <div className="border-r border-gray-300">
+                        {getTimeSlots().map(timeSlot => (
+                          <div key={timeSlot} className="h-[60px] p-2 border-b border-gray-200 bg-gray-50 flex items-center justify-center">
+                            <span className="text-gray-700 text-sm font-mono">{timeSlot}</span>
+                          </div>
+                        ))}
+                      </div>
+                      
+                      {/* Day columns */}
+                      {getDaysInWeek().map((day, dayIndex) => (
+                        <div key={dayIndex} className="border-l border-gray-300 relative">
+                          {/* Background time slots */}
+                          {getTimeSlots().map(timeSlot => (
+                            <div key={timeSlot} className="h-[60px] border-b border-gray-200 bg-gray-50"></div>
+                          ))}
+                          
+                          {/* Booking blocks for this day */}
+                          {getBookingsForTimeSlot(day, getTimeSlots()[0]).length > 0 && 
+                            getUniqueDayBookings(day).map(booking => (
                               <div
                                 key={booking.id}
-                                className="mb-1 p-1 bg-emerald-600/80 rounded text-xs border-l-2 border-emerald-400 backdrop-blur-sm"
+                                style={getBookingStyle(booking, 'week')}
+                                className="bg-blue-500 text-white rounded-sm shadow-sm border border-blue-600 flex flex-col justify-center px-2"
                               >
-                                <div className="text-white font-medium truncate">{booking.roomName}</div>
-                                <div className="text-emerald-100 truncate">{booking.professionalCode}</div>
-                                <div className="text-emerald-200 text-xs">{booking.durationHours}h</div>
+                                <div className="font-semibold text-xs truncate">{booking.roomName}</div>
+                                <div className="text-xs opacity-90 truncate">{booking.professionalCode}</div>
+                                <div className="text-xs opacity-90">{booking.durationHours}h</div>
                               </div>
-                            ))}
-                          </div>
-                        ))
-                      )}
+                            ))
+                          }
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Stats */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center">
-                <CalendarDays className="h-8 w-8 text-emerald-400" />
-                <div className="ml-3">
-                  <p className="text-white font-medium">{bookings.length}</p>
-                  <p className="text-emerald-300 text-sm">Total Bookings</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center">
-                <Building2 className="h-8 w-8 text-emerald-400" />
-                <div className="ml-3">
-                  <p className="text-white font-medium">
-                    {selectedRooms.length > 0 ? selectedRooms.length : rooms.length}
-                  </p>
-                  <p className="text-emerald-300 text-sm">
-                    {selectedRooms.length > 0 ? 'Filtered Rooms' : 'Total Rooms'}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white/10 border-emerald-500/30 backdrop-blur-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center">
-                <Eye className="h-8 w-8 text-emerald-400" />
-                <div className="ml-3">
-                  <p className="text-white font-medium capitalize">{view} View</p>
-                  <p className="text-emerald-300 text-sm">Calendar Mode</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Compact Stats */}
+        <div className="mt-6 flex justify-center">
+          <div className="flex items-center space-x-6 bg-white/90 rounded-lg px-6 py-3 shadow-md">
+            <div className="flex items-center space-x-2">
+              <CalendarDays className="h-5 w-5 text-emerald-600" />
+              <span className="text-gray-700 font-medium">{bookings.length} Bookings</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Building2 className="h-5 w-5 text-blue-600" />
+              <span className="text-gray-700 font-medium">
+                {selectedRooms.length > 0 ? `${selectedRooms.length} Filtered` : `${rooms.length} Rooms`}
+              </span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Eye className="h-5 w-5 text-purple-600" />
+              <span className="text-gray-700 font-medium capitalize">{view} View</span>
+            </div>
+          </div>
         </div>
       </main>
     </div>
