@@ -381,14 +381,14 @@ export default function ProSettingsModule() {
           </CardContent>
         </Card>
 
-        {/* Business Rules */}
+        {/* Business Rules with Anti-Abuse System */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <Building className="h-5 w-5" />
-              <span>Business Rules</span>
+              <span>Business Rules & Anti-Abuse</span>
             </CardTitle>
-            <CardDescription>Configure professional management policies</CardDescription>
+            <CardDescription>Configure professional management policies and anti-abuse system</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center space-x-2">
@@ -450,12 +450,90 @@ export default function ProSettingsModule() {
               </p>
             </div>
             
+            {/* Anti-Abuse System Settings */}
+            <div className="bg-red-50 p-4 rounded-lg space-y-4">
+              <h4 className="font-medium text-red-800 mb-2 flex items-center space-x-2">
+                <AlertTriangle className="h-4 w-4" />
+                <span>🚨 Anti-Abuse System</span>
+              </h4>
+              
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  checked={settings.antiAbuse?.enabled !== false}
+                  onCheckedChange={(checked) => handleInputChange('antiAbuse', { ...settings.antiAbuse, enabled: checked })}
+                />
+                <Label>Enable Anti-Abuse System</Label>
+              </div>
+              
+              <div>
+                <Label>Warning Threshold (Cancellations per Month)</Label>
+                <Input
+                  type="number"
+                  value={settings.antiAbuse?.warningThreshold || 2}
+                  onChange={(e) => handleInputChange('antiAbuse', { 
+                    ...settings.antiAbuse, 
+                    warningThreshold: parseInt(e.target.value) || 2 
+                  })}
+                  min="1"
+                  max="10"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Number of cancellations before showing warnings
+                </p>
+              </div>
+              
+              <div>
+                <Label>Max Cancellations per Month (Before Suspension)</Label>
+                <Input
+                  type="number"
+                  value={settings.antiAbuse?.maxCancellationsPerMonth || 3}
+                  onChange={(e) => handleInputChange('antiAbuse', { 
+                    ...settings.antiAbuse, 
+                    maxCancellationsPerMonth: parseInt(e.target.value) || 3 
+                  })}
+                  min="2"
+                  max="20"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Maximum cancellations before temporary suspension
+                </p>
+              </div>
+              
+              <div>
+                <Label>Suspension Duration (Days)</Label>
+                <Input
+                  type="number"
+                  value={settings.antiAbuse?.suspensionDuration || 7}
+                  onChange={(e) => handleInputChange('antiAbuse', { 
+                    ...settings.antiAbuse, 
+                    suspensionDuration: parseInt(e.target.value) || 7 
+                  })}
+                  min="1"
+                  max="30"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Days of booking restriction after exceeding limit
+                </p>
+              </div>
+              
+              <div className="bg-red-100 p-3 rounded-lg">
+                <h5 className="font-medium text-red-800 text-sm mb-2">📋 Anti-Abuse Rules:</h5>
+                <ul className="text-sm text-red-700 space-y-1">
+                  <li>• <strong>Warning:</strong> Alert professionals when they approach cancellation limit</li>
+                  <li>• <strong>Suspension:</strong> Temporarily block bookings after too many cancellations</li>
+                  <li>• <strong>Tracking:</strong> Count cancellations over the last 30 days</li>
+                  <li>• <strong>Automatic:</strong> System prevents abuse without manual intervention</li>
+                </ul>
+              </div>
+            </div>
+            
             <div className="bg-blue-50 p-4 rounded-lg">
               <h4 className="font-medium text-blue-800 mb-2">📋 Comment fonctionnent les Règles Business :</h4>
               <ul className="text-sm text-blue-700 space-y-1">
                 <li>• <strong>Auto-Suspend :</strong> Suspend automatiquement les professionnels avec crédits négatifs</li>
                 <li>• <strong>Strikes :</strong> No-shows et retards de paiement ajoutent des strikes</li>
                 <li>• <strong>Require Approval :</strong> Nouveaux professionnels doivent être approuvés par admin</li>
+                <li>• <strong>Anti-Abuse :</strong> Prevent frequent cancellations with automatic warnings and suspensions</li>
                 <li>• <strong>Appliquer Règles :</strong> Vérifie et applique les règles à tous les professionnels</li>
               </ul>
             </div>
