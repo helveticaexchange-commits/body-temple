@@ -3473,6 +3473,367 @@ async function handleRoute(request, { params }) {
 
     // ========== PROFESSIONAL BOOKING SYSTEM WITH ANTI-ABUSE ==========
     
+    // ========== PROFESSIONAL BILLING SYSTEM ==========
+    
+    // GET PROFESSIONAL CREDIT LEDGER HISTORY
+    if (route === '/pro/billing/credit-history' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional || professional.status !== 'active') {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found or inactive' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get complete credit ledger history
+        const ledgerCollection = database.collection('proCreditLedger')
+        const ledgerEntries = await ledgerCollection.find({ 
+          professionalId 
+        }).sort({ createdAt: -1 }).toArray()
+        
+        // Enrich entries with additional details
+        const enrichedEntries = []
+        let runningBalance = 0
+        
+        // Calculate running balance from oldest to newest, then reverse for display
+        const sortedEntries = [...ledgerEntries].reverse()
+        for (const entry of sortedEntries) {
+          runningBalance += (entry.deltaHours || 0)
+          enrichedEntries.unshift({
+            ...entry,
+            runningBalance: runningBalance.toFixed(1)
+          })
+        }
+        
+        return handleCORS(NextResponse.json({
+          entries: enrichedEntries,
+          currentBalance: await calculateProfessionalCredits(database, professionalId),
+          totalPurchases: sortedEntries.filter(e => e.type === 'PURCHASE').reduce((sum, e) => sum + (e.deltaHours || 0), 0),
+          totalUsage: sortedEntries.filter(e => e.type === 'BOOKING').reduce((sum, e) => sum + Math.abs(e.deltaHours || 0), 0),
+          totalAdjustments: sortedEntries.filter(e => e.type === 'ADJUSTMENT').reduce((sum, e) => sum + (e.deltaHours || 0), 0)
+        }))
+        
+      } catch (error) {
+        console.error('Credit history error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // GET PROFESSIONAL INVOICES
+    if (route === '/pro/billing/invoices' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional || professional.status !== 'active') {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found or inactive' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get all pack purchases (these will be our invoices)
+        const purchasesCollection = database.collection('proPurchases')
+        const purchases = await purchasesCollection.find({ 
+          professionalId 
+        }).sort({ purchaseDate: -1 }).toArray()
+        
+        // Get pack details for each purchase
+        const proPacksCollection = database.collection('proPacks')
+        const invoices = []
+        
+        for (const purchase of purchases) {
+          const pack = await proPacksCollection.findOne({ id: purchase.packId })
+          
+          if (pack) {
+            invoices.push({
+              id: purchase.id,
+              invoiceNumber: `INV-${purchase.id.substring(purchase.id.length - 8).toUpperCase()}`,
+              date: purchase.purchaseDate,
+              packName: pack.name,
+              packType: pack.type,
+              hoursIncluded: pack.hoursIncluded,
+              priceCHF: pack.priceCHF,
+              status: 'PAID',
+              description: `${pack.name} - ${pack.hoursIncluded}h credit package`
+            })
+          }
+        }
+        
+        return handleCORS(NextResponse.json({
+          invoices,
+          totalInvoices: invoices.length,
+          totalAmount: invoices.reduce((sum, inv) => sum + inv.priceCHF, 0)
+        }))
+        
+      } catch (error) {
+        console.error('Invoices error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // GENERATE PDF INVOICE
+    if (route.startsWith('/pro/billing/invoice/') && route.endsWith('/pdf') && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Extract invoice ID from route
+        const invoiceId = route.split('/')[4]
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get purchase details
+        const purchasesCollection = database.collection('proPurchases')
+        const purchase = await purchasesCollection.findOne({ 
+          id: invoiceId,
+          professionalId 
+        })
+        
+        if (!purchase) {
+          return handleCORS(NextResponse.json(
+            { error: 'Invoice not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get pack details
+        const proPacksCollection = database.collection('proPacks')
+        const pack = await proPacksCollection.findOne({ id: purchase.packId })
+        
+        if (!pack) {
+          return handleCORS(NextResponse.json(
+            { error: 'Pack not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Generate PDF content
+        const invoiceNumber = `INV-${purchase.id.substring(purchase.id.length - 8).toUpperCase()}`
+        const date = new Date(purchase.purchaseDate).toLocaleDateString('fr-FR')
+        
+        const pdfContent = `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources <<
+/Font <<
+/F1 5 0 R
+>>
+>>
+>>
+endobj
+
+4 0 obj
+<<
+/Length 1200
+>>
+stream
+BT
+/F1 18 Tf
+50 750 Td
+(BODY TEMPLE MASSAGE & SPA) Tj
+0 -30 Td
+/F1 12 Tf
+(Facture / Invoice) Tj
+0 -40 Td
+(Numéro: ${invoiceNumber}) Tj
+0 -20 Td
+(Date: ${date}) Tj
+0 -40 Td
+(Facturé à:) Tj
+0 -20 Td
+(${professional.nameFirst} ${professional.nameLast}) Tj
+0 -20 Td
+(Code: ${professional.proCode}) Tj
+0 -20 Td
+(Email: ${professional.email || 'N/A'}) Tj
+0 -60 Td
+(DÉTAILS:) Tj
+0 -30 Td
+(Article: ${pack.name}) Tj
+0 -20 Td
+(Type: ${pack.type}) Tj
+0 -20 Td
+(Crédits: ${pack.hoursIncluded}h) Tj
+0 -20 Td
+(Prix: CHF ${pack.priceCHF}) Tj
+0 -40 Td
+(TOTAL: CHF ${pack.priceCHF}) Tj
+0 -60 Td
+(Statut: PAYÉ) Tj
+0 -40 Td
+/F1 10 Tf
+(© Body Temple Massage & Spa) Tj
+0 -20 Td
+(Chemin Louis-Hébert 2, 1213 Petit-Lancy) Tj
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+xref
+0 6
+0000000000 65535 f 
+0000000010 00000 n 
+0000000053 00000 n 
+0000000110 00000 n 
+0000000251 00000 n 
+0000001504 00000 n 
+trailer
+<<
+/Size 6
+/Root 1 0 R
+>>
+startxref
+1565
+%%EOF`
+        
+        return new Response(pdfContent, {
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': `attachment; filename="invoice-${invoiceNumber}.pdf"`,
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          }
+        })
+        
+      } catch (error) {
+        console.error('PDF generation error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'PDF generation failed' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // DOWNLOAD ALL INVOICES AS ZIP
+    if (route === '/pro/billing/download-all' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // For now, return a simple response indicating the feature is ready
+        // In a real implementation, you would use a ZIP library like JSZip
+        return handleCORS(NextResponse.json({
+          message: 'ZIP download feature ready',
+          professionalCode: professional.proCode,
+          downloadUrl: `/api/pro/billing/download-all/zip`,
+          note: 'This endpoint will generate a ZIP file containing all invoices'
+        }))
+        
+      } catch (error) {
+        console.error('Download all error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
     // GET CALENDAR DATA FOR PROFESSIONAL PORTAL (All bookings with room details)
     if (route === '/pro/calendar/bookings' && method === 'GET') {
       const authHeader = request.headers.get('authorization')
