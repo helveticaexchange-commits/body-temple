@@ -88,11 +88,9 @@ export default function ProCalendar() {
         const data = await response.json()
         setBookings(data)
       } else {
-        console.error('Failed to fetch bookings')
         setBookings([])
       }
     } catch (error) {
-      console.error('Failed to fetch bookings:', error)
       setBookings([])
     }
     
