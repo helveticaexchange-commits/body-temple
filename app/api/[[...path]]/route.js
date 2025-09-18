@@ -3465,67 +3465,65 @@ async function handleRoute(request, { params }) {
 
     // ========== PROFESSIONAL BOOKING SYSTEM WITH ANTI-ABUSE ==========
     
-    // GET AVAILABLE BOOKING SLOTS FOR PROFESSIONALS
-    if (route === '/pro/booking-slots' && method === 'GET') {
+    // GET ROOMS AVAILABILITY FOR SPECIFIC DATE (NEW LOGIC)
+    if (route === '/pro/rooms-availability' && method === 'GET') {
       const { searchParams } = url
-      const roomId = searchParams.get('roomId')
       const date = searchParams.get('date')
       const duration = parseFloat(searchParams.get('duration') || '1')
       
-      if (!roomId || !date) {
+      if (!date) {
         return handleCORS(NextResponse.json(
-          { error: 'roomId and date are required' },
+          { error: 'date is required' },
           { status: 400 }
         ))
       }
       
-      // Get room information
+      // Get all active rooms
       const roomsCollection = database.collection('rooms')
-      const room = await roomsCollection.findOne({ id: roomId })
+      const rooms = await roomsCollection.find({ isActive: true }).toArray()
       
-      if (!room) {
-        return handleCORS(NextResponse.json(
-          { error: 'Room not found' },
-          { status: 404 }
-        ))
+      if (rooms.length === 0) {
+        return handleCORS(NextResponse.json([]))
       }
       
       // Generate time slots for the day (9:00 - 18:00)
-      const slots = []
-      const bookingDate = new Date(date)
-      const now = new Date()
-      
-      // Check if it's today and apply time filtering
-      const isToday = bookingDate.toDateString() === now.toDateString()
-      const currentHour = now.getHours()
-      const currentMinute = now.getMinutes()
-      
-      for (let hour = 9; hour <= 17; hour++) {
-        for (let minute = 0; minute < 60; minute += 30) {
-          const slotTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
-          
-          // Skip past times if it's today
-          if (isToday && (hour < currentHour || (hour === currentHour && minute <= currentMinute + 30))) {
-            continue
+      const generateTimeSlots = () => {
+        const slots = []
+        const bookingDate = new Date(date)
+        const now = new Date()
+        
+        // Check if it's today and apply time filtering
+        const isToday = bookingDate.toDateString() === now.toDateString()
+        const currentHour = now.getHours()
+        const currentMinute = now.getMinutes()
+        
+        for (let hour = 9; hour <= 17; hour++) {
+          for (let minute = 0; minute < 60; minute += 30) {
+            const slotTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
+            
+            // Skip past times if it's today
+            if (isToday && (hour < currentHour || (hour === currentHour && minute <= currentMinute + 30))) {
+              continue
+            }
+            
+            // Check if this slot would end before 18:00
+            const endHour = hour + Math.floor(duration)
+            const endMinute = minute + ((duration % 1) * 60)
+            
+            if (endHour > 18 || (endHour === 18 && endMinute > 0)) {
+              continue
+            }
+            
+            slots.push(slotTime)
           }
-          
-          // Check if this slot would end before 18:00
-          const endHour = hour + Math.floor(duration)
-          const endMinute = minute + ((duration % 1) * 60)
-          
-          if (endHour > 18 || (endHour === 18 && endMinute > 0)) {
-            continue
-          }
-          
-          slots.push({
-            startTime: slotTime,
-            duration: duration,
-            available: true // We'll check conflicts later
-          })
         }
+        
+        return slots
       }
       
-      // Check for existing bookings that would conflict
+      const allTimeSlots = generateTimeSlots()
+      
+      // Get existing bookings for the date
       const bookingsCollection = database.collection('proBookings')
       const dayStart = new Date(date)
       dayStart.setHours(0, 0, 0, 0)
@@ -3533,40 +3531,77 @@ async function handleRoute(request, { params }) {
       dayEnd.setHours(23, 59, 59, 999)
       
       const existingBookings = await bookingsCollection.find({
-        roomId: roomId,
         date: { $gte: dayStart, $lte: dayEnd },
         status: { $in: ['booked', 'confirmed'] }
       }).toArray()
       
-      // Filter out conflicting slots based on room capacity
-      const availableSlots = []
-      
-      for (const slot of slots) {
-        const [slotHour, slotMinute] = slot.startTime.split(':').map(Number)
-        const slotStart = slotHour * 60 + slotMinute
-        const slotEnd = slotStart + (duration * 60)
+      // Process each room's availability
+      const roomsWithAvailability = rooms.map(room => {
+        const roomBookings = existingBookings.filter(booking => booking.roomId === room.id)
+        const availableSlots = []
+        const occupiedSlots = []
         
-        // Count overlapping bookings
-        let overlappingBookings = 0
-        
-        for (const booking of existingBookings) {
-          const [bookingHour, bookingMinute] = booking.startTime.split(':').map(Number)
-          const bookingStart = bookingHour * 60 + bookingMinute
-          const bookingEnd = bookingStart + (booking.durationHours * 60)
+        // Check each time slot for availability
+        for (const slot of allTimeSlots) {
+          const [slotHour, slotMinute] = slot.split(':').map(Number)
+          const slotStart = slotHour * 60 + slotMinute
+          const slotEnd = slotStart + (duration * 60)
           
-          // Check if there's any overlap
-          if (slotStart < bookingEnd && slotEnd > bookingStart) {
-            overlappingBookings++
+          // Count overlapping bookings for this slot
+          let overlappingCount = 0
+          const conflictingBookings = []
+          
+          for (const booking of roomBookings) {
+            const [bookingHour, bookingMinute] = booking.startTime.split(':').map(Number)
+            const bookingStart = bookingHour * 60 + bookingMinute
+            const bookingEnd = bookingStart + (booking.durationHours * 60)
+            
+            // Check if there's any overlap
+            if (slotStart < bookingEnd && slotEnd > bookingStart) {
+              overlappingCount++
+              conflictingBookings.push({
+                start: booking.startTime,
+                end: `${Math.floor(bookingEnd / 60).toString().padStart(2, '0')}:${(bookingEnd % 60).toString().padStart(2, '0')}`,
+                duration: booking.durationHours
+              })
+            }
+          }
+          
+          // Add to available or occupied based on room capacity
+          if (overlappingCount < room.capacity) {
+            availableSlots.push(slot)
+          } else {
+            occupiedSlots.push(...conflictingBookings)
           }
         }
         
-        // Add slot if room capacity allows
-        if (overlappingBookings < room.capacity) {
-          availableSlots.push(slot)
+        // Remove duplicate occupied slots
+        const uniqueOccupiedSlots = []
+        const seenSlots = new Set()
+        
+        for (const occupied of occupiedSlots) {
+          const key = `${occupied.start}-${occupied.end}`
+          if (!seenSlots.has(key)) {
+            seenSlots.add(key)
+            uniqueOccupiedSlots.push(occupied)
+          }
         }
-      }
+        
+        return {
+          id: room.id,
+          name: room.name,
+          capacity: room.capacity,
+          availableSlots: availableSlots,
+          occupiedSlots: uniqueOccupiedSlots,
+          totalSlots: allTimeSlots.length,
+          availabilityRate: Math.round((availableSlots.length / allTimeSlots.length) * 100)
+        }
+      })
       
-      return handleCORS(NextResponse.json(availableSlots))
+      // Sort rooms by availability rate (most available first)
+      roomsWithAvailability.sort((a, b) => b.availabilityRate - a.availabilityRate)
+      
+      return handleCORS(NextResponse.json(roomsWithAvailability))
     }
     
     // CREATE PROFESSIONAL BOOKING WITH ANTI-ABUSE CHECKS
