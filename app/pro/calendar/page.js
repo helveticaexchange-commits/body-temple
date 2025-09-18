@@ -179,7 +179,6 @@ export default function ProCalendar() {
       const bookingDate = new Date(booking.date).toISOString().split('T')[0]
       return bookingDate === dateStr
     })
-    console.log('Day bookings for', dateStr, ':', dayBookings) // Debug log
     return dayBookings
   }
 
@@ -193,7 +192,7 @@ export default function ProCalendar() {
     const topOffset = ((totalStartMinutes - baseMinutes) / 30) * 64 // 64px per 30-min slot
     const height = (durationMinutes / 30) * 64 // Height based on duration
     
-    const style = {
+    return {
       position: 'absolute',
       top: `${topOffset}px`,
       left: '4px',
@@ -201,9 +200,6 @@ export default function ProCalendar() {
       height: `${height - 2}px`,
       zIndex: 10
     }
-    
-    console.log('Booking style for', booking.startTime, ':', style) // Debug log
-    return style
   }
 
   const handleRoomFilter = (roomId) => {
