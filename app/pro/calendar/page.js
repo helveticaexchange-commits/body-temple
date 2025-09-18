@@ -469,7 +469,7 @@ export default function ProCalendar() {
                 <div className="relative">
                   {view === 'day' ? (
                     // Day View - Single column with continuous blocks
-                    <div className="grid grid-cols-2">
+                    <div className="grid grid-cols-2 min-h-[800px]">
                       {/* Time column */}
                       <div className="border-r border-gray-300">
                         {getTimeSlots().map(timeSlot => (
@@ -479,14 +479,14 @@ export default function ProCalendar() {
                         ))}
                       </div>
                       
-                      {/* Booking area */}
-                      <div className="relative bg-gray-50">
+                      {/* Booking area - Fixed positioning container */}
+                      <div className="relative bg-gray-50 min-h-[800px]">
                         {/* Background time slots */}
                         {getTimeSlots().map(timeSlot => (
                           <div key={timeSlot} className="h-16 border-b border-gray-200"></div>
                         ))}
                         
-                        {/* Continuous booking blocks */}
+                        {/* Continuous booking blocks - Positioned absolutely */}
                         {getDayBookings(currentDate).map(booking => (
                           <div
                             key={booking.id}
@@ -508,7 +508,7 @@ export default function ProCalendar() {
                     </div>
                   ) : (
                     // Week View - Simplified and readable
-                    <div className="grid grid-cols-8">
+                    <div className="grid grid-cols-8 min-h-[800px]">
                       {/* Time column */}
                       <div className="border-r border-gray-300">
                         {getTimeSlots().map(timeSlot => (
@@ -520,7 +520,7 @@ export default function ProCalendar() {
                       
                       {/* Day columns */}
                       {getDaysInWeek().map((day, dayIndex) => (
-                        <div key={dayIndex} className="border-l border-gray-300 relative">
+                        <div key={dayIndex} className="border-l border-gray-300 relative min-h-[800px]">
                           {/* Background time slots */}
                           {getTimeSlots().map(timeSlot => (
                             <div key={timeSlot} className="h-16 border-b border-gray-200 bg-gray-50"></div>
