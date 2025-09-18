@@ -115,11 +115,11 @@ class SelfServiceBookingTester:
             # Get tomorrow's date for testing
             tomorrow = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
             
-            # Test 1: Get available slots for Emerald Room 1 (capacity 2)
+            # Test 1: Get available slots for Wellness Studio (capacity 2)
             slots_response = self.session.get(
                 f"{self.base_url}/pro/booking-slots",
                 params={
-                    'roomId': 'emerald-room-1',
+                    'roomId': 'room-wellness',
                     'date': tomorrow,
                     'duration': '2'  # 2 hours
                 }
@@ -130,7 +130,7 @@ class SelfServiceBookingTester:
                 available_slots = len(slots_data)
                 
                 self.log_test(
-                    "Booking Slots API - Emerald Room 1", 
+                    "Booking Slots API - Wellness Studio", 
                     True, 
                     f"Found {available_slots} available 2-hour slots for {tomorrow}"
                 )
