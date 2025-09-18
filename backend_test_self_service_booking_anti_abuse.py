@@ -396,7 +396,7 @@ class SelfServiceBookingTester:
                     # Test 2: Attempt booking to check for anti-abuse warnings
                     tomorrow = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
                     test_booking = {
-                        "roomId": "therapy-room-1",
+                        "roomId": "room-wellness",
                         "date": tomorrow,
                         "startTime": "16:00",
                         "durationHours": 1,
