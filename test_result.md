@@ -408,6 +408,14 @@ metadata:
   test_sequence: 5
   run_ui: false
 
+test_plan:
+  current_focus:
+    - "ELEGANT BOOKING PAGE - DESIGN & AVAILABILITY LOGIC FIXES"
+  stuck_tasks:
+    - "ELEGANT BOOKING PAGE - DESIGN & AVAILABILITY LOGIC FIXES"
+  test_all: false
+  test_priority: "high_first"
+
   - task: "7 Corrections Prioritaires - Validation Finale"
     implemented: true
     working: true
