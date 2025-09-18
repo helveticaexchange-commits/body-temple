@@ -862,7 +862,12 @@ export default function AdminPanel() {
             <ProPacksModule />
           )}
 
-          {/* Pro Bookings & Rooms */}
+          {/* Rooms Management - NEW DEDICATED MODULE */}
+          {activeSection === 'rooms' && (
+            <RoomsModule />
+          )}
+
+          {/* Pro Bookings & Calendar (without room management) */}
           {activeSection === 'pro-bookings' && (
             <ProBookingsModule />
           )}
