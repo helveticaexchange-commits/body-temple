@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { CalendarDays, ArrowLeft, Crown, Filter, ChevronLeft, ChevronRight, Download, Calendar, Clock, User, Building2, Eye } from 'lucide-react'
 
 export default function ProCalendar() {
@@ -184,8 +183,8 @@ export default function ProCalendar() {
     })
   }
 
-  // Helper function to calculate booking position and height
-  const getBookingStyle = (booking, view) => {
+  // Helper function to calculate booking position and height for continuous blocks
+  const getBookingStyle = (booking) => {
     const [startHour, startMinute] = booking.startTime.split(':').map(Number)
     const totalStartMinutes = startHour * 60 + startMinute
     const durationMinutes = booking.durationHours * 60
@@ -205,20 +204,12 @@ export default function ProCalendar() {
     }
   }
 
-  // Week view helper to get bookings for specific time slot
-  const getBookingsForTimeSlot = (date, timeSlot) => {
-    const dateStr = date.toISOString().split('T')[0]
+  // Week view helper - simplified for continuous blocks
+  const getWeekBookings = (day) => {
+    const dateStr = day.toISOString().split('T')[0]
     return bookings.filter(booking => {
       const bookingDate = new Date(booking.date).toISOString().split('T')[0]
-      const startTime = booking.startTime
-      const [startHour, startMinute] = startTime.split(':').map(Number)
-      const [slotHour, slotMinute] = timeSlot.split(':').map(Number)
-      
-      const bookingStartMinutes = startHour * 60 + startMinute
-      const bookingEndMinutes = bookingStartMinutes + (booking.durationHours * 60)
-      const slotMinutes = slotHour * 60 + slotMinute
-      
-      return bookingDate === dateStr && slotMinutes >= bookingStartMinutes && slotMinutes < bookingEndMinutes
+      return bookingDate === dateStr
     })
   }
 
