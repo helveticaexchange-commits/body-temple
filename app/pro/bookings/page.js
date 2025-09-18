@@ -103,6 +103,7 @@ export default function ProBookings() {
     }
   }
 
+  // ENHANCED: Store selection in localStorage for persistence
   const handleTimeSlotSelection = (roomId, timeSlot) => {
     const roomData = roomsAvailability.find(room => room.id === roomId)
     
@@ -116,6 +117,11 @@ export default function ProBookings() {
     console.log('Setting finalSelection:', completeSelection)
     setFinalSelection(completeSelection)
     
+    // FIXED: Store in localStorage for persistence across re-renders
+    localStorage.setItem('booking_selection', JSON.stringify(completeSelection))
+    localStorage.setItem('booking_date', selectedDate)
+    localStorage.setItem('booking_duration', durationHours.toString())
+    
     // FIXED: Add validation before auto-advance
     if (roomId && timeSlot && roomData) {
       // Auto-advance to confirmation
@@ -126,6 +132,44 @@ export default function ProBookings() {
     } else {
       console.error('Incomplete selection data:', { roomId, timeSlot, roomData })
     }
+  }
+
+  // ENHANCED: Load selection from localStorage if available
+  useEffect(() => {
+    const savedSelection = localStorage.getItem('booking_selection')
+    const savedDate = localStorage.getItem('booking_date')
+    const savedDuration = localStorage.getItem('booking_duration')
+    
+    if (savedSelection && savedDate && savedDuration) {
+      try {
+        const selection = JSON.parse(savedSelection)
+        if (selection.roomId && selection.timeSlot && selection.roomData) {
+          setFinalSelection(selection)
+          setSelectedDate(savedDate)
+          setDurationHours(parseFloat(savedDuration))
+          console.log('Restored selection from localStorage:', selection)
+        }
+      } catch (error) {
+        console.error('Error restoring selection:', error)
+      }
+    }
+  }, [])
+
+  // FIXED: Clear localStorage on reset
+  const resetBooking = () => {
+    setSelectedDate('')
+    setDurationHours(1)
+    setFinalSelection({ roomId: null, timeSlot: null, roomData: null })
+    setNotes('')
+    setError('')
+    setBookingResult(null)
+    setRoomsAvailability([])
+    setStep(1)
+    
+    // Clear localStorage
+    localStorage.removeItem('booking_selection')
+    localStorage.removeItem('booking_date')
+    localStorage.removeItem('booking_duration')
   }
 
   const goToStep = (stepNumber) => {
