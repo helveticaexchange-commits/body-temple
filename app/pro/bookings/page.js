@@ -268,6 +268,7 @@ export default function ProBookings() {
     }
   }
 
+  // FIXED: Clear localStorage on reset
   const resetBooking = () => {
     setSelectedDate('')
     setDurationHours(1)
@@ -277,6 +278,11 @@ export default function ProBookings() {
     setBookingResult(null)
     setRoomsAvailability([])
     setStep(1)
+    
+    // Clear localStorage
+    localStorage.removeItem('booking_selection')
+    localStorage.removeItem('booking_date')
+    localStorage.removeItem('booking_duration')
   }
 
   const formatTime = (timeString) => {
