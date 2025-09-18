@@ -3629,25 +3629,55 @@ async function handleRoute(request, { params }) {
         icalContent += 'CALSCALE:GREGORIAN\r\n'
         
         for (const booking of bookings) {
-          const room = await roomsCollection.findOne({ id: booking.roomId })
-          const professional = await professionalsCollection.findOne({ id: booking.professionalId })
-          
-          const startDateTime = new Date(`${booking.date.toISOString().split('T')[0]}T${booking.startTime}:00`)
-          const endDateTime = new Date(startDateTime.getTime() + (booking.durationHours * 60 * 60 * 1000))
-          
-          const formatDateTime = (date) => {
-            return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+          try {
+            const room = await roomsCollection.findOne({ id: booking.roomId })
+            const professional = await professionalsCollection.findOne({ id: booking.professionalId })
+            
+            // Safely construct date and time
+            let startDateTime, endDateTime
+            
+            if (booking.date && booking.startTime) {
+              // Handle different date formats
+              const bookingDate = booking.date instanceof Date ? booking.date : new Date(booking.date)
+              const dateStr = bookingDate.toISOString().split('T')[0]
+              
+              // Ensure startTime is in HH:MM format
+              let timeStr = booking.startTime
+              if (timeStr && !timeStr.includes(':')) {
+                // If time is just a number like "14", convert to "14:00"
+                timeStr = timeStr.padStart(2, '0') + ':00'
+              }
+              
+              startDateTime = new Date(`${dateStr}T${timeStr}:00`)
+              endDateTime = new Date(startDateTime.getTime() + ((booking.durationHours || 1) * 60 * 60 * 1000))
+            } else {
+              console.warn('Invalid booking date/time:', booking.id, booking.date, booking.startTime)
+              continue // Skip this booking
+            }
+            
+            // Validate dates
+            if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) {
+              console.warn('Invalid date calculation for booking:', booking.id)
+              continue // Skip this booking
+            }
+            
+            const formatDateTime = (date) => {
+              return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+            }
+            
+            icalContent += 'BEGIN:VEVENT\r\n'
+            icalContent += `UID:booking-${booking.id}@bodytemple.ch\r\n`
+            icalContent += `DTSTART:${formatDateTime(startDateTime)}\r\n`
+            icalContent += `DTEND:${formatDateTime(endDateTime)}\r\n`
+            icalContent += `SUMMARY:${room?.name || 'Room'} - ${professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Professional'}\r\n`
+            icalContent += `DESCRIPTION:Duration: ${booking.durationHours || 1}h\\nRoom: ${room?.name || 'Unknown'}\\nProfessional: ${professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Unknown'}\r\n`
+            icalContent += `LOCATION:Body Temple - ${room?.name || 'Room'}\r\n`
+            icalContent += `STATUS:CONFIRMED\r\n`
+            icalContent += 'END:VEVENT\r\n'
+          } catch (eventError) {
+            console.error('Error processing booking for iCal:', booking.id, eventError)
+            continue // Skip this booking and continue with others
           }
-          
-          icalContent += 'BEGIN:VEVENT\r\n'
-          icalContent += `UID:booking-${booking.id}@bodytemple.ch\r\n`
-          icalContent += `DTSTART:${formatDateTime(startDateTime)}\r\n`
-          icalContent += `DTEND:${formatDateTime(endDateTime)}\r\n`
-          icalContent += `SUMMARY:${room?.name || 'Room'} - ${professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Professional'}\r\n`
-          icalContent += `DESCRIPTION:Duration: ${booking.durationHours}h\\nRoom: ${room?.name || 'Unknown'}\\nProfessional: ${professional ? `${professional.nameFirst} ${professional.nameLast}` : 'Unknown'}\r\n`
-          icalContent += `LOCATION:Body Temple - ${room?.name || 'Room'}\r\n`
-          icalContent += `STATUS:CONFIRMED\r\n`
-          icalContent += 'END:VEVENT\r\n'
         }
         
         icalContent += 'END:VCALENDAR\r\n'
