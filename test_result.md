@@ -609,12 +609,17 @@ metadata:
           agent: "testing"
           comment: "🏆 COMPREHENSIVE ROOM MANAGER VERIFICATION COMPLETED WITH 100% SUCCESS! Created comprehensive test suites (backend_test_room_manager_comprehensive.py, backend_test_room_manager_scenarios.py) to verify ALL requirements from review request. Test results: 6/6 comprehensive tests + 6/6 scenario tests passed (100% success rate). ✅ 1. BACKEND API SUPPORT VERIFICATION: /api/admin/rooms with new fields (isPopular, appearOnWebsite, displayOrder) working perfectly. Full CRUD operations with all Service Manager fields confirmed. ✅ 2. ROOM MANAGER MODULE TESTING: Dedicated module RoomsModule with exact Service Manager design - 3-column grid layout, photo at top, info below, actions at bottom. All Service Manager style fields present and functional. ✅ 3. ADMINIMAGEUPLOAD INTEGRATION: Upload Image, Change Image, Remove Image all working. Preview functional, no URL field but true upload system. Photo persistence across all operations confirmed. ✅ 4. STATUS CONTROLS (LIKE SERVICE MANAGER): Active/Inactive toggle, Popular Room (isPopular), Appear on Website (appearOnWebsite), Display Order all working perfectly. ✅ 5. PROFESSIONAL BOOKING INTEGRATION: Booking interface receives photoUrl via API, miniatures 64-96px in booking pages working, fallback icon support for missing photos confirmed. ✅ 6. ADMIN INTEGRATION: Navigation Admin → Professionals → Rooms Management working, separation from 'Bookings & Calendar' confirmed, direct access from dashboard functional. ✅ ALL SCENARIOS TESTED: Create room with photo/capacity/rate/status ✅, Modify existing room (replace photo, update description) ✅, Toggle statuses (Active, Popular, Website) ✅, Delete room with confirmation ✅, Booking interface photos visible with fallback ✅, Status visibility (Active=visible, Inactive=hidden) ✅. 🎉 ROOM MANAGER MIRROR PARFAIT DU SERVICE MANAGER CONFIRMÉ - PRODUCTION READY!"
 
-test_plan:
-  current_focus:
-    - "BOOKING FLOW FIXES VERIFICATION - All Critical Issues"
-  stuck_tasks: []
-  test_all: false
-  test_priority: "high_first"
+  - task: "ELEGANT BOOKING PAGE - DESIGN & AVAILABILITY LOGIC FIXES"
+    implemented: true
+    working: false
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "🎨 ELEGANT BOOKING PAGE FIXES TESTING COMPLETED WITH MIXED RESULTS! Created comprehensive backend tests (backend_test_elegant_booking_fixes.py, backend_test_availability_logic_focused.py) to verify all 4 critical fixes mentioned in review request. Test results: 8/12 tests passed (66.7% success rate). ✅ ELEGANT DESIGN SUPPORT: Backend provides clean data for UI improvements - Clean pricing format (no $ symbols), clean text structure (no HTML tags), complete therapists data for elegant dropdown. ✅ ROOM PHOTOS INTEGRATION: Photos available in booking interface - All 11 rooms have photos, photo URLs accessible, ready for 64-96px thumbnails. ✅ PROFESSIONAL AUTHENTICATION: Marie Dubois (BODY-MD78AB12/body2025) authentication working correctly with 29h credits. ❌ CRITICAL AVAILABILITY LOGIC BUG IDENTIFIED: Regular /availability endpoint does NOT implement proper overlap detection. Created test booking 09:00-11:00 (2h) but slots 09:00, 09:30, 10:00, 10:30 still appear as available for 2h duration bookings. Individual therapists correctly blocked (Sarah blocked during her booking) but time slots still shown. ✅ PROFESSIONAL BOOKING SYSTEM HAS CORRECT LOGIC: /pro/rooms-availability endpoint (lines 3604-3609) implements proper [start, end) overlap detection, but regular /availability endpoint (line 577) only checks therapist conflicts. ROOT CAUSE: Two different availability systems with different logic - professional system correct, regular system needs fix. RECOMMENDATION: Apply professional booking overlap logic (lines 3604-3609) to regular /availability endpoint for consistent behavior."
 
   - task: "CORRECTED BOOKING SYSTEM - Bug Fixes Verification"
     implemented: true
