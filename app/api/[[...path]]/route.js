@@ -3465,7 +3465,7 @@ async function handleRoute(request, { params }) {
 
     // ========== PROFESSIONAL BOOKING SYSTEM WITH ANTI-ABUSE ==========
     
-    // GET ROOMS AVAILABILITY FOR SPECIFIC DATE (NEW LOGIC)
+    // GET ROOMS AVAILABILITY FOR SPECIFIC DATE (CORRECTED LOGIC)
     if (route === '/pro/rooms-availability' && method === 'GET') {
       const { searchParams } = url
       const date = searchParams.get('date')
@@ -3486,7 +3486,7 @@ async function handleRoute(request, { params }) {
         return handleCORS(NextResponse.json([]))
       }
       
-      // Generate time slots for the day (9:00 - 18:00)
+      // Generate time slots for the day (9:00 - 18:00, granularity 30min)
       const generateTimeSlots = () => {
         const slots = []
         const bookingDate = new Date(date)
@@ -3501,14 +3501,16 @@ async function handleRoute(request, { params }) {
           for (let minute = 0; minute < 60; minute += 30) {
             const slotTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
             
-            // Skip past times if it's today
+            // Skip past times if it's today (with 30min buffer)
             if (isToday && (hour < currentHour || (hour === currentHour && minute <= currentMinute + 30))) {
               continue
             }
             
             // Check if this slot would end before 18:00
-            const endHour = hour + Math.floor(duration)
-            const endMinute = minute + ((duration % 1) * 60)
+            const slotStartMinutes = hour * 60 + minute
+            const slotEndMinutes = slotStartMinutes + (duration * 60)
+            const endHour = Math.floor(slotEndMinutes / 60)
+            const endMinute = slotEndMinutes % 60
             
             if (endHour > 18 || (endHour === 18 && endMinute > 0)) {
               continue
@@ -3535,55 +3537,73 @@ async function handleRoute(request, { params }) {
         status: { $in: ['booked', 'confirmed'] }
       }).toArray()
       
+      // ROBUST OVERLAP CALCULATION (User's specification)
+      const isAvailable = (slotStart, duration, bookings) => {
+        const [slotHour, slotMinute] = slotStart.split(':').map(Number)
+        const slotStartMinutes = slotHour * 60 + slotMinute
+        const slotEndMinutes = slotStartMinutes + (duration * 60)
+        
+        for (const booking of bookings) {
+          const [bookingHour, bookingMinute] = booking.startTime.split(':').map(Number)
+          const bookingStartMinutes = bookingHour * 60 + bookingMinute
+          const bookingEndMinutes = bookingStartMinutes + (booking.durationHours * 60)
+          
+          // CRITICAL FIX: Proper overlap detection [start, end)
+          // If slotStart < booking.end AND slotEnd > booking.start → overlap
+          if (slotStartMinutes < bookingEndMinutes && slotEndMinutes > bookingStartMinutes) {
+            return false // Overlap detected → slot unavailable
+          }
+        }
+        
+        return true // No overlap → slot available
+      }
+      
       // Process each room's availability
       const roomsWithAvailability = rooms.map(room => {
         const roomBookings = existingBookings.filter(booking => booking.roomId === room.id)
         const availableSlots = []
         const occupiedSlots = []
         
-        // Check each time slot for availability
+        // Generate occupied periods for display
+        const occupiedPeriods = roomBookings.map(booking => {
+          const [startHour, startMinute] = booking.startTime.split(':').map(Number)
+          const startMinutes = startHour * 60 + startMinute
+          const endMinutes = startMinutes + (booking.durationHours * 60)
+          const endHour = Math.floor(endMinutes / 60)
+          const endMin = endMinutes % 60
+          
+          return {
+            start: booking.startTime,
+            end: `${endHour.toString().padStart(2, '0')}:${endMin.toString().padStart(2, '0')}`,
+            duration: booking.durationHours
+          }
+        })
+        
+        // Check each time slot for availability with room capacity
+        const slotAvailability = {}
+        
         for (const slot of allTimeSlots) {
           const [slotHour, slotMinute] = slot.split(':').map(Number)
-          const slotStart = slotHour * 60 + slotMinute
-          const slotEnd = slotStart + (duration * 60)
+          const slotStartMinutes = slotHour * 60 + slotMinute
+          const slotEndMinutes = slotStartMinutes + (duration * 60)
           
-          // Count overlapping bookings for this slot
+          // Count how many bookings overlap with this slot
           let overlappingCount = 0
-          const conflictingBookings = []
           
           for (const booking of roomBookings) {
             const [bookingHour, bookingMinute] = booking.startTime.split(':').map(Number)
-            const bookingStart = bookingHour * 60 + bookingMinute
-            const bookingEnd = bookingStart + (booking.durationHours * 60)
+            const bookingStartMinutes = bookingHour * 60 + bookingMinute
+            const bookingEndMinutes = bookingStartMinutes + (booking.durationHours * 60)
             
-            // Check if there's any overlap
-            if (slotStart < bookingEnd && slotEnd > bookingStart) {
+            // Check overlap using [start, end) logic
+            if (slotStartMinutes < bookingEndMinutes && slotEndMinutes > bookingStartMinutes) {
               overlappingCount++
-              conflictingBookings.push({
-                start: booking.startTime,
-                end: `${Math.floor(bookingEnd / 60).toString().padStart(2, '0')}:${(bookingEnd % 60).toString().padStart(2, '0')}`,
-                duration: booking.durationHours
-              })
             }
           }
           
-          // Add to available or occupied based on room capacity
+          // Slot is available if overlapping bookings < room capacity
           if (overlappingCount < room.capacity) {
             availableSlots.push(slot)
-          } else {
-            occupiedSlots.push(...conflictingBookings)
-          }
-        }
-        
-        // Remove duplicate occupied slots
-        const uniqueOccupiedSlots = []
-        const seenSlots = new Set()
-        
-        for (const occupied of occupiedSlots) {
-          const key = `${occupied.start}-${occupied.end}`
-          if (!seenSlots.has(key)) {
-            seenSlots.add(key)
-            uniqueOccupiedSlots.push(occupied)
           }
         }
         
@@ -3591,15 +3611,23 @@ async function handleRoute(request, { params }) {
           id: room.id,
           name: room.name,
           capacity: room.capacity,
-          availableSlots: availableSlots,
-          occupiedSlots: uniqueOccupiedSlots,
+          photoUrl: room.photoUrl || null,
+          availableSlots: availableSlots.sort(),
+          occupiedSlots: occupiedPeriods.sort((a, b) => a.start.localeCompare(b.start)),
           totalSlots: allTimeSlots.length,
-          availabilityRate: Math.round((availableSlots.length / allTimeSlots.length) * 100)
+          availabilityRate: allTimeSlots.length > 0 ? Math.round((availableSlots.length / allTimeSlots.length) * 100) : 0
         }
       })
       
       // Sort rooms by availability rate (most available first)
       roomsWithAvailability.sort((a, b) => b.availabilityRate - a.availabilityRate)
+      
+      console.log('🏢 ROOMS AVAILABILITY CALCULATED:', {
+        date,
+        duration,
+        roomsCount: roomsWithAvailability.length,
+        totalAvailableSlots: roomsWithAvailability.reduce((sum, room) => sum + room.availableSlots.length, 0)
+      })
       
       return handleCORS(NextResponse.json(roomsWithAvailability))
     }
