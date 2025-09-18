@@ -88,13 +88,39 @@ export default function ProBookings() {
     if (!selectedDate || !durationHours) return
     
     setAvailabilityLoading(true)
-    setFinalSelection({ roomId: null, timeSlot: null, roomData: null })
+    // FIXED: Don't reset finalSelection when reloading rooms
+    // setFinalSelection({ roomId: null, timeSlot: null, roomData: null }) // REMOVED - This was causing the bug!
     
     try {
       const response = await fetch(`/api/pro/rooms-availability?date=${selectedDate}&duration=${durationHours}`)
       if (response.ok) {
         const availability = await response.json()
         setRoomsAvailability(availability)
+        
+        // FIXED: If we have a previous selection, restore the roomData from new availability
+        const savedSelection = localStorage.getItem('booking_selection')
+        if (savedSelection) {
+          try {
+            const selection = JSON.parse(savedSelection)
+            if (selection.roomId && selection.timeSlot) {
+              const updatedRoomData = availability.find(room => room.id === selection.roomId)
+              if (updatedRoomData) {
+                setFinalSelection({
+                  roomId: selection.roomId,
+                  timeSlot: selection.timeSlot,
+                  roomData: updatedRoomData
+                })
+                console.log('Restored and updated finalSelection:', {
+                  roomId: selection.roomId,
+                  timeSlot: selection.timeSlot,
+                  roomData: updatedRoomData
+                })
+              }
+            }
+          } catch (error) {
+            console.error('Error restoring selection:', error)
+          }
+        }
       }
     } catch (error) {
       console.error('Error loading rooms availability:', error)
