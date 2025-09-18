@@ -464,7 +464,7 @@ export default function ProCalendar() {
                 {/* Calendar Body */}
                 <div className="relative">
                   {view === 'day' ? (
-                    // Day View - Single column with continuous blocks
+                    // Day View - Use same logic as Week view but for single day
                     <div className="grid grid-cols-2 min-h-[800px]">
                       {/* Time column */}
                       <div className="border-r border-gray-300">
@@ -475,37 +475,31 @@ export default function ProCalendar() {
                         ))}
                       </div>
                       
-                      {/* Booking area - Fixed positioning container */}
-                      <div className="relative bg-gray-50 min-h-[800px]">
+                      {/* Single day column - using exact same logic as Week view */}
+                      <div className="border-l border-gray-300 relative min-h-[800px]">
                         {/* Background time slots */}
                         {getTimeSlots().map(timeSlot => (
-                          <div key={timeSlot} className="h-16 border-b border-gray-200"></div>
+                          <div key={timeSlot} className="h-16 border-b border-gray-200 bg-gray-50"></div>
                         ))}
                         
-                        {/* Continuous booking blocks - Positioned absolutely */}
-                        {getDayBookings(currentDate).length > 0 ? (
-                          getDayBookings(currentDate).map(booking => (
-                            <div
-                              key={booking.id}
-                              style={getBookingStyle(booking)}
-                              className="bg-blue-600 text-white rounded-md shadow-lg border border-blue-700 flex flex-col justify-center px-3"
-                            >
-                              <div className="font-bold text-sm text-center truncate">{booking.roomName}</div>
-                              <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
-                                <User className="h-3 w-3" />
-                                <span className="truncate">{booking.professionalName}</span>
-                              </div>
-                              <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                <span>{booking.startTime} ({booking.durationHours}h)</span>
-                              </div>
+                        {/* Booking blocks - using exact same logic as Week view */}
+                        {getDayBookings(currentDate).map(booking => (
+                          <div
+                            key={booking.id}
+                            style={getBookingStyle(booking)}
+                            className="bg-blue-600 text-white rounded-md shadow-lg border border-blue-700 flex flex-col justify-center px-3"
+                          >
+                            <div className="font-bold text-sm text-center truncate">{booking.roomName}</div>
+                            <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
+                              <User className="h-3 w-3" />
+                              <span className="truncate">{booking.professionalName}</span>
                             </div>
-                          ))
-                        ) : (
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <p className="text-gray-500 text-sm">No bookings for this day</p>
+                            <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              <span>{booking.startTime} ({booking.durationHours}h)</span>
+                            </div>
                           </div>
-                        )}
+                        ))}
                       </div>
                     </div>
                   ) : (
