@@ -142,3 +142,11 @@ function TestPaymentContent() {
     </div>
   )
 }
+
+export default function TestPaymentPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <TestPaymentContent />
+    </Suspense>
+  )
+}
