@@ -124,8 +124,22 @@ export default function ProBookings() {
   }
 
   const handleBooking = async () => {
+    // ENHANCED validation with debugging
+    console.log('Booking validation check:', {
+      finalSelection,
+      selectedDate,
+      durationHours,
+      professional: professional?.ledgerBalanceHours
+    })
+    
     if (!finalSelection.roomId || !finalSelection.timeSlot || !finalSelection.roomData) {
-      setError('Veuillez sélectionner une cabine et un horaire')
+      console.error('Missing selection data:', finalSelection)
+      setError('Erreur de sélection : Données manquantes. Veuillez recommencer la sélection.')
+      return
+    }
+
+    if (!selectedDate) {
+      setError('Date manquante. Veuillez retourner à l\'étape 1.')
       return
     }
 
@@ -146,6 +160,8 @@ export default function ProBookings() {
         durationHours: parseFloat(durationHours),
         notes: notes.trim()
       }
+
+      console.log('Sending booking data:', bookingData)
 
       const response = await fetch('/api/pro/bookings', {
         method: 'POST',
@@ -178,6 +194,7 @@ export default function ProBookings() {
           setProfessional(verifyData.professional)
         }
       } else {
+        console.error('Booking API error:', result)
         setError(result.error || 'Erreur lors de la réservation')
         setBookingResult({
           success: false,
