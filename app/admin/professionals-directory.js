@@ -49,6 +49,8 @@ export default function ProfessionalsDirectory() {
   const [formData, setFormData] = useState({
     nameFirst: '',
     nameLast: '',
+    email: '', // REQUIRED FIELD
+    phone: '',
     bio: '',
     photoUrl: '',
     expertiseServiceIds: [],
