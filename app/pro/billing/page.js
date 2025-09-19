@@ -189,15 +189,29 @@ export default function ProBilling() {
                 <Crown className="h-6 w-6 text-emerald-400" />
                 <div>
                   <h1 className="text-xl font-bold text-white">Billing & Invoices</h1>
-                  <p className="text-emerald-300 text-sm">Professional Portal</p>
+                  <p className="text-gray-300 text-sm">Professional Portal</p>
                 </div>
               </div>
             </div>
-            <div className="text-right">
-              <p className="text-white font-medium">
-                {professional?.nameFirst} {professional?.nameLast}
-              </p>
-              <p className="text-emerald-300 text-sm">{professional?.proCode}</p>
+            <div className="text-right flex items-center space-x-3">
+              {/* Profile Photo */}
+              <div className="w-10 h-10 bg-gray-600 rounded-full flex items-center justify-center">
+                {professional?.photoUrl ? (
+                  <img 
+                    src={professional.photoUrl} 
+                    alt="Profile" 
+                    className="w-10 h-10 rounded-full object-cover"
+                  />
+                ) : (
+                  <User className="h-6 w-6 text-gray-300" />
+                )}
+              </div>
+              <div className="text-right">
+                <p className="text-white font-medium text-base">
+                  {professional?.nameFirst} {professional?.nameLast}
+                </p>
+                <p className="text-gray-300 text-base font-medium">{professional?.proCode}</p>
+              </div>
             </div>
           </div>
         </div>
