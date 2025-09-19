@@ -2605,32 +2605,74 @@ async function handleRoute(request, { params }) {
       }
       
       if (method === 'PUT') {
-        const professionalId = route.split('/').pop()
+        const pathParts = route.split('/')
+        const professionalId = pathParts[pathParts.length - 1]
         const body = await request.json()
         
+        // Enhanced validation for updates - email is REQUIRED
+        if (body.email !== undefined && !body.email?.trim()) {
+          return handleCORS(NextResponse.json(
+            { error: 'Email address is required for all professionals' },
+            { status: 400 }
+          ))
+        }
+        
+        // Validate email format if provided
+        if (body.email && body.email.trim()) {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+          if (!emailRegex.test(body.email.trim())) {
+            return handleCORS(NextResponse.json(
+              { error: 'Please provide a valid email address' },
+              { status: 400 }
+            ))
+          }
+          
+          // Check if email already exists for other professionals
+          const existingProfessional = await professionalsCollection.findOne({ 
+            email: body.email.trim().toLowerCase(),
+            id: { $ne: professionalId }
+          })
+          if (existingProfessional) {
+            return handleCORS(NextResponse.json(
+              { error: 'A professional with this email address already exists' },
+              { status: 400 }
+            ))
+          }
+        }
+        
+        // Remove MongoDB internal fields to prevent errors
+        const { _id, id, proCode, createdAt, password, ...cleanBody } = body
+        
+        // Prepare update data
         const updateData = {
-          status: body.status || 'active',
-          visibilityPublic: body.visibilityPublic || false,
-          nameFirst: body.nameFirst?.trim(),
-          nameLast: body.nameLast?.trim(),
-          photoUrl: body.photoUrl || '',
-          bio: body.bio?.trim() || '',
-          expertiseServiceIds: body.expertiseServiceIds || [],
-          allowedServiceIds: body.allowedServiceIds || body.expertiseServiceIds || [],
-          weeklySchedule: body.weeklySchedule,
-          exceptions: body.exceptions || [],
-          hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
-          strikes: parseInt(body.strikes) || 0,
-          notesInternal: body.notesInternal?.trim() || '',
+          ...cleanBody,
           updatedAt: new Date()
         }
         
-        await professionalsCollection.updateOne(
+        // If email is being updated, normalize it
+        if (updateData.email) {
+          updateData.email = updateData.email.trim().toLowerCase()
+        }
+        
+        const result = await professionalsCollection.updateOne(
           { id: professionalId },
           { $set: updateData }
         )
         
-        return handleCORS(NextResponse.json({ success: true }))
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('✅ PROFESSIONAL UPDATED:', professionalId, 'Email:', updateData.email || 'unchanged')
+        
+        return handleCORS(NextResponse.json({ 
+          success: true, 
+          id: professionalId,
+          message: 'Professional updated successfully'
+        }))
       }
       
       if (method === 'DELETE') {
