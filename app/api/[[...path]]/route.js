@@ -3576,6 +3576,7 @@ endobj
 /Font <<
 /F1 5 0 R
 /F2 6 0 R
+/F3 7 0 R
 >>
 >>
 >>
@@ -3583,59 +3584,100 @@ endobj
 
 4 0 obj
 <<
-/Length 2000
+/Length 3500
 >>
 stream
 BT
-/F1 20 Tf
+/F2 24 Tf
 50 750 Td
-(${body.headerText || 'Body Temple Massage & Spa'}) Tj
-0 -25 Td
-/F1 12 Tf
+(${body.headerText || 'BODY TEMPLE MASSAGE & SPA'}) Tj
+0 -20 Td
+/F1 10 Tf
 (${body.headerSlogan || 'Un sanctuaire de bien-être inspiré de la tradition persane'}) Tj
+
 0 -60 Td
-/F2 16 Tf
+/F2 18 Tf
 (FACTURE / INVOICE) Tj
+0 -10 Td
+50 0 500 1 re f
+
 0 -40 Td
-/F1 12 Tf
+/F2 12 Tf
 (Numéro: ${body.invoicePrefix || 'INV'}-PREVIEW-${Date.now().toString().slice(-8)}) Tj
 0 -20 Td
 (Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
-0 -40 Td
-(Facturé à:) Tj
 0 -20 Td
-(Marie Dubois - Exemple) Tj
-0 -20 Td
+(Heure: ${new Date().toLocaleTimeString('fr-FR')}) Tj
+
+0 -50 Td
+/F2 14 Tf
+(INFORMATIONS CLIENT:) Tj
+0 -25 Td
+/F1 11 Tf
+(Nom: Marie Dubois) Tj
+0 -15 Td
 (Code Professionnel: BODY-MD78AB12) Tj
-0 -20 Td
-(Email: marie@example.com) Tj
-0 -60 Td
-(DÉTAILS DE LA COMMANDE:) Tj
-0 -30 Td
-(Article: Pack 10h - Forfait Professionnel) Tj
-0 -20 Td
-(Type: HOUR_PACK) Tj
-0 -20 Td
-(Crédits inclus: 10h) Tj
-0 -20 Td
-(Prix unitaire: CHF 400) Tj
-0 -20 Td
-(Quantité: 1) Tj
+0 -15 Td
+(Email: marie.dubois@example.com) Tj
+0 -15 Td
+(Téléphone: +41 22 123 45 67) Tj
+
 0 -40 Td
 /F2 14 Tf
-(TOTAL: CHF 400) Tj
-0 -60 Td
-/F1 12 Tf
-(Statut: PAYÉ) Tj
-0 -20 Td
-(Méthode de paiement: Carte bancaire) Tj
-0 -60 Td
+(DÉTAILS DE LA COMMANDE:) Tj
+0 -10 Td
+50 0 500 1 re f
+
+0 -30 Td
+/F2 11 Tf
+(Description) Tj
+350 0 Td
+(Crédits) Tj
+100 0 Td
+(Prix) Tj
+-450 -20 Td
+50 0 500 1 re f
+
+0 -15 Td
 /F1 10 Tf
-(${body.footerText ? body.footerText.split('\\n')[0] : '© Body Temple Massage & Spa'}) Tj
+(Pack 10h - Forfait Professionnel) Tj
+350 0 Td
+(10h) Tj
+100 0 Td
+(CHF 400.00) Tj
+
+-450 -30 Td
+50 0 500 1 re f
+0 -20 Td
+/F2 16 Tf
+(TOTAL: CHF 400.00) Tj
+
+0 -50 Td
+/F2 12 Tf
+(STATUT: PAYÉ) Tj
+0 -20 Td
+/F1 10 Tf
+(Méthode de paiement: Carte bancaire) Tj
 0 -15 Td
+(Date de paiement: ${new Date().toLocaleDateString('fr-FR')}) Tj
+
+0 -60 Td
+50 0 500 1 re f
+0 -20 Td
+/F1 9 Tf
+(${body.footerText ? body.footerText.split('\\n')[0] : '© 2024-2025 Body Temple Massage & Spa. Tous droits réservés.'}) Tj
+0 -12 Td
 (${body.footerText ? body.footerText.split('\\n')[1] || '' : 'Chemin Louis-Hébert 2'}) Tj
-0 -15 Td
+0 -12 Td
 (${body.footerText ? body.footerText.split('\\n')[2] || '' : '1213 Petit-Lancy'}) Tj
+0 -12 Td
+(${body.footerText ? body.footerText.split('\\n')[3] || '' : 'Tél: +41 22 XXX XX XX'}) Tj
+
+0 -40 Td
+/F1 8 Tf
+(Document généré le ${new Date().toLocaleString('fr-FR')}) Tj
+0 -10 Td
+(Body Temple - Professional Invoice System) Tj
 ET
 endstream
 endobj
@@ -3656,22 +3698,31 @@ endobj
 >>
 endobj
 
+7 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Oblique
+>>
+endobj
+
 xref
-0 7
+0 8
 0000000000 65535 f 
 0000000010 00000 n 
 0000000053 00000 n 
 0000000110 00000 n 
 0000000251 00000 n 
-0000002304 00000 n 
-0000002365 00000 n 
+0000003804 00000 n 
+0000003865 00000 n 
+0000003931 00000 n 
 trailer
 <<
-/Size 7
+/Size 8
 /Root 1 0 R
 >>
 startxref
-2431
+3998
 %%EOF`
         
         return new Response(pdfContent, {
