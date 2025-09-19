@@ -889,10 +889,11 @@ export default function AdminPanel() {
           {activeSection === 'configuration' && (
             <div className="space-y-6">
               <Tabs defaultValue="schedule" className="w-full">
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-5">
                   <TabsTrigger value="schedule">Opening Hours</TabsTrigger>
                   <TabsTrigger value="business">Business Info</TabsTrigger>
                   <TabsTrigger value="booking">Booking Settings</TabsTrigger>
+                  <TabsTrigger value="billing">Billing</TabsTrigger>
                   <TabsTrigger value="giftcards">Gift Cards</TabsTrigger>
                 </TabsList>
 
