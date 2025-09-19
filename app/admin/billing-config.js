@@ -257,8 +257,8 @@ export default function BillingConfigModule() {
                 <input
                   type="checkbox"
                   id="useBusinessLogo"
-                  checked={config.useBusinessLogo}
-                  onChange={(e) => updateConfig('useBusinessLogo', e.target.checked)}
+                  checked={config.header.useBusinessLogo}
+                  onChange={(e) => updateConfig('header', 'useBusinessLogo', e.target.checked)}
                   className="w-4 h-4 text-blue-600"
                 />
                 <Label htmlFor="useBusinessLogo" className="text-gray-700 font-medium">
@@ -266,7 +266,7 @@ export default function BillingConfigModule() {
                 </Label>
               </div>
               <p className="text-sm text-gray-600">
-                {config.useBusinessLogo 
+                {config.header.useBusinessLogo 
                   ? 'Using logo from Business Info section' 
                   : 'Using custom logo upload below'
                 }
@@ -274,11 +274,11 @@ export default function BillingConfigModule() {
             </div>
 
             {/* Custom Logo Upload - Only show when toggle is OFF */}
-            {!config.useBusinessLogo && (
+            {!config.header.useBusinessLogo && (
               <div>
                 <Label className="text-gray-700 font-medium">Custom Logo Upload</Label>
                 <div className="mt-2 space-y-2">
-                  {config.customLogoUrl ? (
+                  {config.header.logoUrl ? (
                     <div className="border rounded-lg p-4 bg-gray-50">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-medium text-gray-700">Current Logo:</span>
@@ -293,13 +293,13 @@ export default function BillingConfigModule() {
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => removeImage('customLogoUrl')}
+                            onClick={() => removeImage('header', 'logoUrl')}
                           >
                             <X className="h-3 w-3" />
                           </Button>
                         </div>
                       </div>
-                      <img src={config.customLogoUrl} alt="Logo Preview" className="h-16 w-auto mx-auto" />
+                      <img src={config.header.logoUrl} alt="Logo Preview" className="h-16 w-auto mx-auto" />
                     </div>
                   ) : (
                     <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
@@ -319,177 +319,285 @@ export default function BillingConfigModule() {
                     id="customLogoInput"
                     type="file"
                     accept="image/*"
-                    onChange={(e) => handleImageUpload('customLogoUrl', e.target.files?.[0])}
+                    onChange={(e) => handleImageUpload('header', 'logoUrl', e.target.files?.[0])}
                     className="hidden"
                   />
                 </div>
               </div>
             )}
             
-            {/* Header Image */}
             <div>
-              <Label className="text-gray-700 font-medium">Header Image (Optional)</Label>
-              <div className="mt-2 space-y-2">
-                {config.headerImageUrl ? (
-                  <div className="border rounded-lg p-4 bg-gray-50">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-700">Current Header Image:</span>
-                      <div className="flex space-x-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => document.getElementById('headerImageInput').click()}
-                        >
-                          Change
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => removeImage('headerImageUrl')}
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </div>
-                    <img src={config.headerImageUrl} alt="Header Preview" className="h-16 w-auto mx-auto" />
-                  </div>
-                ) : (
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                    <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-600">No header image uploaded</p>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="mt-2"
-                      onClick={() => document.getElementById('headerImageInput').click()}
-                    >
-                      Upload Header Image
-                    </Button>
-                  </div>
-                )}
+              <Label htmlFor="customText" className="text-gray-700 font-medium">Custom Header Text</Label>
+              <Input
+                id="customText"
+                value={config.header.customText}
+                onChange={(e) => updateConfig('header', 'customText', e.target.value)}
+                className="mt-1"
+                placeholder="Body Temple – Luxury Massage & Spa"
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center space-x-2">
                 <input
-                  id="headerImageInput"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleImageUpload('headerImageUrl', e.target.files?.[0])}
-                  className="hidden"
+                  type="checkbox"
+                  id="showDate"
+                  checked={config.header.showDate}
+                  onChange={(e) => updateConfig('header', 'showDate', e.target.checked)}
+                  className="w-4 h-4 text-blue-600"
                 />
+                <Label htmlFor="showDate" className="text-gray-600">Show Date</Label>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="showInvoiceNumber"
+                  checked={config.header.showInvoiceNumber}
+                  onChange={(e) => updateConfig('header', 'showInvoiceNumber', e.target.checked)}
+                  className="w-4 h-4 text-blue-600"
+                />
+                <Label htmlFor="showInvoiceNumber" className="text-gray-600">Show Invoice Number</Label>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Body & Styling Configuration */}
+        {/* Watermark Configuration */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center text-gray-800">
-              <Palette className="h-5 w-5 mr-2 text-purple-600" />
-              Body & Styling
+              <Image className="h-5 w-5 mr-2 text-purple-600" />
+              Watermark Configuration
             </CardTitle>
-            <CardDescription>Colors, watermarks, and body design</CardDescription>
+            <CardDescription>Background watermark and positioning</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="primaryColor" className="text-gray-700 font-medium">Primary Color</Label>
-              <div className="flex items-center space-x-2 mt-1">
-                <Input
-                  id="primaryColor"
-                  type="color"
-                  value={config.primaryColor}
-                  onChange={(e) => updateConfig('primaryColor', e.target.value)}
-                  className="w-16 h-10"
-                />
-                <Input
-                  value={config.primaryColor}
-                  onChange={(e) => updateConfig('primaryColor', e.target.value)}
-                  className="flex-1"
-                  placeholder="#059669"
-                />
-              </div>
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="watermarkEnabled"
+                checked={config.watermark.enabled}
+                onChange={(e) => updateConfig('watermark', 'enabled', e.target.checked)}
+                className="w-4 h-4 text-purple-600"
+              />
+              <Label htmlFor="watermarkEnabled" className="text-gray-700 font-medium">Enable Watermark</Label>
             </div>
             
-            <div>
-              <Label htmlFor="textColor" className="text-gray-700 font-medium">Text Color</Label>
-              <div className="flex items-center space-x-2 mt-1">
-                <Input
-                  id="textColor"
-                  type="color"
-                  value={config.textColor}
-                  onChange={(e) => updateConfig('textColor', e.target.value)}
-                  className="w-16 h-10"
-                />
-                <Input
-                  value={config.textColor}
-                  onChange={(e) => updateConfig('textColor', e.target.value)}
-                  className="flex-1"
-                  placeholder="#1f2937"
-                />
-              </div>
-            </div>
-            
-            {/* Watermark Upload */}
-            <div>
-              <Label className="text-gray-700 font-medium">Watermark/Background Logo</Label>
-              <div className="mt-2 space-y-2">
-                {config.watermarkUrl ? (
-                  <div className="border rounded-lg p-4 bg-gray-50">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-700">Current Watermark:</span>
-                      <div className="flex space-x-2">
+            {config.watermark.enabled && (
+              <>
+                <div>
+                  <Label className="text-gray-700 font-medium">Watermark Image</Label>
+                  <div className="mt-2 space-y-2">
+                    {config.watermark.imageUrl ? (
+                      <div className="border rounded-lg p-4 bg-gray-50">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-medium text-gray-700">Current Watermark:</span>
+                          <div className="flex space-x-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => document.getElementById('watermarkInput').click()}
+                            >
+                              Change
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => removeImage('watermark', 'imageUrl')}
+                            >
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </div>
+                        <img src={config.watermark.imageUrl} alt="Watermark Preview" className="h-16 w-auto mx-auto opacity-50" />
+                      </div>
+                    ) : (
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                        <p className="text-sm text-gray-600">No watermark uploaded</p>
                         <Button
                           size="sm"
                           variant="outline"
+                          className="mt-2"
                           onClick={() => document.getElementById('watermarkInput').click()}
                         >
-                          Change
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={() => removeImage('watermarkUrl')}
-                        >
-                          <X className="h-3 w-3" />
+                          Upload Watermark
                         </Button>
                       </div>
-                    </div>
-                    <img src={config.watermarkUrl} alt="Watermark Preview" className="h-16 w-auto mx-auto" />
+                    )}
+                    <input
+                      id="watermarkInput"
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => handleImageUpload('watermark', 'imageUrl', e.target.files?.[0])}
+                      className="hidden"
+                    />
                   </div>
-                ) : (
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                    <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-sm text-gray-600">No watermark uploaded</p>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="mt-2"
-                      onClick={() => document.getElementById('watermarkInput').click()}
-                    >
-                      Upload Watermark
-                    </Button>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="opacity" className="text-gray-700 font-medium">Opacity</Label>
+                    <Input
+                      id="opacity"
+                      type="range"
+                      min="0.05"
+                      max="0.5"
+                      step="0.05"
+                      value={config.watermark.opacity}
+                      onChange={(e) => updateConfig('watermark', 'opacity', parseFloat(e.target.value))}
+                      className="mt-1"
+                    />
+                    <span className="text-xs text-gray-500">{config.watermark.opacity}</span>
                   </div>
-                )}
-                <input
-                  id="watermarkInput"
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handleImageUpload('watermarkUrl', e.target.files?.[0])}
-                  className="hidden"
-                />
+                  
+                  <div>
+                    <Label htmlFor="position" className="text-gray-700 font-medium">Position</Label>
+                    <Select value={config.watermark.position} onValueChange={(value) => updateConfig('watermark', 'position', value)}>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="center">Center</SelectItem>
+                        <SelectItem value="top-left">Top Left</SelectItem>
+                        <SelectItem value="bottom-right">Bottom Right</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Colors & Fonts Configuration */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center text-gray-800">
+              <Palette className="h-5 w-5 mr-2 text-green-600" />
+              Colors & Fonts
+            </CardTitle>
+            <CardDescription>Typography and color scheme</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="primaryColor" className="text-gray-700 font-medium">Primary Color</Label>
+                <div className="flex items-center space-x-2 mt-1">
+                  <Input
+                    id="primaryColor"
+                    type="color"
+                    value={config.colors.primary}
+                    onChange={(e) => updateConfig('colors', 'primary', e.target.value)}
+                    className="w-16 h-10"
+                  />
+                  <Input
+                    value={config.colors.primary}
+                    onChange={(e) => updateConfig('colors', 'primary', e.target.value)}
+                    className="flex-1"
+                    placeholder="#1E2A38"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="secondaryColor" className="text-gray-700 font-medium">Secondary Color</Label>
+                <div className="flex items-center space-x-2 mt-1">
+                  <Input
+                    id="secondaryColor"
+                    type="color"
+                    value={config.colors.secondary}
+                    onChange={(e) => updateConfig('colors', 'secondary', e.target.value)}
+                    className="w-16 h-10"
+                  />
+                  <Input
+                    value={config.colors.secondary}
+                    onChange={(e) => updateConfig('colors', 'secondary', e.target.value)}
+                    className="flex-1"
+                    placeholder="#4CAF50"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="textColor" className="text-gray-700 font-medium">Text Color</Label>
+                <div className="flex items-center space-x-2 mt-1">
+                  <Input
+                    id="textColor"
+                    type="color"
+                    value={config.colors.text}
+                    onChange={(e) => updateConfig('colors', 'text', e.target.value)}
+                    className="w-16 h-10"
+                  />
+                  <Input
+                    value={config.colors.text}
+                    onChange={(e) => updateConfig('colors', 'text', e.target.value)}
+                    className="flex-1"
+                    placeholder="#333333"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="backgroundColor" className="text-gray-700 font-medium">Background Color</Label>
+                <div className="flex items-center space-x-2 mt-1">
+                  <Input
+                    id="backgroundColor"
+                    type="color"
+                    value={config.colors.background}
+                    onChange={(e) => updateConfig('colors', 'background', e.target.value)}
+                    className="w-16 h-10"
+                  />
+                  <Input
+                    value={config.colors.background}
+                    onChange={(e) => updateConfig('colors', 'background', e.target.value)}
+                    className="flex-1"
+                    placeholder="#FFFFFF"
+                  />
+                </div>
               </div>
             </div>
             
-            <div>
-              <Label htmlFor="templateStyle" className="text-gray-700 font-medium">Template Style</Label>
-              <Select value={config.templateStyle} onValueChange={(value) => updateConfig('templateStyle', value)}>
-                <SelectTrigger className="mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="professional">Professional</SelectItem>
-                  <SelectItem value="minimal">Minimal</SelectItem>
-                  <SelectItem value="luxury">Luxury</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="fontSize" className="text-gray-700 font-medium">Font Size</Label>
+                <Input
+                  id="fontSize"
+                  type="number"
+                  min="8"
+                  max="20"
+                  value={config.fonts.size}
+                  onChange={(e) => updateConfig('fonts', 'size', parseInt(e.target.value))}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="headerSize" className="text-gray-700 font-medium">Header Size</Label>
+                <Input
+                  id="headerSize"
+                  type="number"
+                  min="12"
+                  max="24"
+                  value={config.fonts.headerSize}
+                  onChange={(e) => updateConfig('fonts', 'headerSize', parseInt(e.target.value))}
+                  className="mt-1"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="footerSize" className="text-gray-700 font-medium">Footer Size</Label>
+                <Input
+                  id="footerSize"
+                  type="number"
+                  min="6"
+                  max="14"
+                  value={config.fonts.footerSize}
+                  onChange={(e) => updateConfig('fonts', 'footerSize', parseInt(e.target.value))}
+                  className="mt-1"
+                />
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -501,17 +609,17 @@ export default function BillingConfigModule() {
               <FileText className="h-5 w-5 mr-2 text-green-600" />
               Footer Configuration
             </CardTitle>
-            <CardDescription>Footer text, legal notes, and contact information</CardDescription>
+            <CardDescription>Footer text, images, and page numbers</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
               <Label htmlFor="footerText" className="text-gray-700 font-medium">Footer Text</Label>
               <Textarea
                 id="footerText"
-                value={config.footerText}
-                onChange={(e) => updateConfig('footerText', e.target.value)}
+                value={config.footer.text}
+                onChange={(e) => updateConfig('footer', 'text', e.target.value)}
                 className="mt-1"
-                rows={6}
+                rows={4}
                 placeholder="Company information, address, legal notes..."
               />
             </div>
@@ -520,7 +628,7 @@ export default function BillingConfigModule() {
             <div>
               <Label className="text-gray-700 font-medium">Footer Image/Logo</Label>
               <div className="mt-2 space-y-2">
-                {config.footerImageUrl ? (
+                {config.footer.imageUrl ? (
                   <div className="border rounded-lg p-4 bg-gray-50">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-gray-700">Current Footer Image:</span>
@@ -535,13 +643,13 @@ export default function BillingConfigModule() {
                         <Button
                           size="sm"
                           variant="destructive"
-                          onClick={() => removeImage('footerImageUrl')}
+                          onClick={() => removeImage('footer', 'imageUrl')}
                         >
                           <X className="h-3 w-3" />
                         </Button>
                       </div>
                     </div>
-                    <img src={config.footerImageUrl} alt="Footer Preview" className="h-16 w-auto mx-auto" />
+                    <img src={config.footer.imageUrl} alt="Footer Preview" className="h-16 w-auto mx-auto" />
                   </div>
                 ) : (
                   <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
@@ -561,10 +669,21 @@ export default function BillingConfigModule() {
                   id="footerImageInput"
                   type="file"
                   accept="image/*"
-                  onChange={(e) => handleImageUpload('footerImageUrl', e.target.files?.[0])}
+                  onChange={(e) => handleImageUpload('footer', 'imageUrl', e.target.files?.[0])}
                   className="hidden"
                 />
               </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="showPageNumbers"
+                checked={config.footer.showPageNumbers}
+                onChange={(e) => updateConfig('footer', 'showPageNumbers', e.target.checked)}
+                className="w-4 h-4 text-green-600"
+              />
+              <Label htmlFor="showPageNumbers" className="text-gray-600">Show Page Numbers</Label>
             </div>
           </CardContent>
         </Card>
@@ -583,10 +702,10 @@ export default function BillingConfigModule() {
               <Label htmlFor="invoicePrefix" className="text-gray-700 font-medium">Invoice Prefix</Label>
               <Input
                 id="invoicePrefix"
-                value={config.invoicePrefix}
-                onChange={(e) => updateConfig('invoicePrefix', e.target.value)}
+                value={config.invoice.prefix}
+                onChange={(e) => updateConfig('invoice', 'prefix', e.target.value)}
                 className="mt-1"
-                placeholder="INV"
+                placeholder="BT"
               />
             </div>
             
@@ -596,129 +715,208 @@ export default function BillingConfigModule() {
               <div className="flex items-center space-x-2">
                 <input
                   type="checkbox"
-                  id="showClientDetails"
-                  checked={config.showClientDetails}
-                  onChange={(e) => updateConfig('showClientDetails', e.target.checked)}
-                  className="w-4 h-4 text-emerald-600"
+                  id="includeClientDetails"
+                  checked={config.invoice.includeClientDetails}
+                  onChange={(e) => updateConfig('invoice', 'includeClientDetails', e.target.checked)}
+                  className="w-4 h-4 text-orange-600"
                 />
-                <Label htmlFor="showClientDetails" className="text-gray-600">Show Client Details</Label>
+                <Label htmlFor="includeClientDetails" className="text-gray-600">Include Client Details</Label>
               </div>
               
               <div className="flex items-center space-x-2">
                 <input
                   type="checkbox"
-                  id="showProfessionalDetails"
-                  checked={config.showProfessionalDetails}
-                  onChange={(e) => updateConfig('showProfessionalDetails', e.target.checked)}
-                  className="w-4 h-4 text-emerald-600"
+                  id="includePaymentStatus"
+                  checked={config.invoice.includePaymentStatus}
+                  onChange={(e) => updateConfig('invoice', 'includePaymentStatus', e.target.checked)}
+                  className="w-4 h-4 text-orange-600"
                 />
-                <Label htmlFor="showProfessionalDetails" className="text-gray-600">Show Professional Details</Label>
+                <Label htmlFor="includePaymentStatus" className="text-gray-600">Include Payment Status</Label>
               </div>
               
               <div className="flex items-center space-x-2">
                 <input
                   type="checkbox"
                   id="includeQRCode"
-                  checked={config.includeQRCode}
-                  onChange={(e) => updateConfig('includeQRCode', e.target.checked)}
-                  className="w-4 h-4 text-emerald-600"
+                  checked={config.invoice.includeQRCode}
+                  onChange={(e) => updateConfig('invoice', 'includeQRCode', e.target.checked)}
+                  className="w-4 h-4 text-orange-600"
                 />
                 <Label htmlFor="includeQRCode" className="text-gray-600">Include QR Code</Label>
               </div>
             </div>
           </CardContent>
         </Card>
+      </div>
 
-        {/* Live Preview */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center text-gray-800">
-              <Eye className="h-5 w-5 mr-2 text-blue-600" />
-              Live Invoice Preview
-            </CardTitle>
-            <CardDescription>Preview how invoices will look with current configuration</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-8 min-h-[600px]">
-              {/* Preview Invoice Layout */}
-              <div style={{ color: config.textColor }}>
-                {/* Header Preview */}
-                <div className="text-center mb-8 pb-4 border-b-2" style={{ borderColor: config.primaryColor }}>
-                  {(config.useBusinessLogo ? businessInfo.logoUrl : config.customLogoUrl) && (
-                    <img 
-                      src={config.useBusinessLogo ? businessInfo.logoUrl : config.customLogoUrl} 
-                      alt="Logo" 
-                      className="h-16 mx-auto mb-4"
-                    />
-                  )}
-                  <h1 className="text-2xl font-bold" style={{ color: config.primaryColor }}>
-                    {businessInfo.name || 'Body Temple Massage & Spa'}
-                  </h1>
-                  <p className="text-sm opacity-75">{businessInfo.slogan || 'Un sanctuaire de bien-être inspiré de la tradition persane'}</p>
+      {/* Live Preview */}
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle className="flex items-center text-gray-800">
+            <Eye className="h-5 w-5 mr-2 text-blue-600" />
+            Live Invoice Preview
+          </CardTitle>
+          <CardDescription>Preview how invoices will look with current configuration</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div 
+            className="border-2 border-dashed border-gray-300 rounded-lg p-8 min-h-[600px]"
+            style={{ backgroundColor: config.colors.background, color: config.colors.text }}
+          >
+            {/* Preview Invoice Layout */}
+            <div>
+              {/* Header Preview */}
+              <div className="text-center mb-8 pb-4 border-b-2" style={{ borderColor: config.colors.primary }}>
+                {(config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl) && (
+                  <img 
+                    src={config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl} 
+                    alt="Logo" 
+                    className="h-16 mx-auto mb-4"
+                  />
+                )}
+                <h1 
+                  className="font-bold mb-2" 
+                  style={{ 
+                    color: config.colors.primary,
+                    fontSize: `${config.fonts.headerSize}px`
+                  }}
+                >
+                  {config.header.customText}
+                </h1>
+                {config.header.showInvoiceNumber && (
+                  <p style={{ fontSize: `${config.fonts.size}px` }}>
+                    Invoice: {config.invoice.prefix}-12345678
+                  </p>
+                )}
+                {config.header.showDate && (
+                  <p style={{ fontSize: `${config.fonts.size}px` }}>
+                    Date: {new Date().toLocaleDateString('fr-FR')}
+                  </p>
+                )}
+              </div>
+              
+              {/* Invoice Details Preview */}
+              <div className="grid grid-cols-2 gap-8 mb-8">
+                <div>
+                  <h3 className="font-bold mb-2" style={{ color: config.colors.primary, fontSize: `${config.fonts.headerSize - 2}px` }}>
+                    FACTURE
+                  </h3>
+                  <p style={{ fontSize: `${config.fonts.size}px` }}>Numéro: {config.invoice.prefix}-12345678</p>
+                  <p style={{ fontSize: `${config.fonts.size}px` }}>Date: {new Date().toLocaleDateString('fr-FR')}</p>
                 </div>
                 
-                {/* Invoice Details Preview */}
-                <div className="grid grid-cols-2 gap-8 mb-8">
+                {config.invoice.includeClientDetails && (
                   <div>
-                    <h3 className="font-bold text-lg mb-2">FACTURE</h3>
-                    <p>Numéro: {config.invoicePrefix}-12345678</p>
-                    <p>Date: {new Date().toLocaleDateString('fr-FR')}</p>
+                    <h3 className="font-bold mb-2" style={{ color: config.colors.primary, fontSize: `${config.fonts.headerSize - 2}px` }}>
+                      Professionnel
+                    </h3>
+                    <p style={{ fontSize: `${config.fonts.size}px` }}>Marie Dubois</p>
+                    <p style={{ fontSize: `${config.fonts.size}px` }}>Code: BODY-MD78AB12</p>
+                    <p style={{ fontSize: `${config.fonts.size}px` }}>Email: marie@example.com</p>
                   </div>
-                  
-                  {config.showProfessionalDetails && (
-                    <div>
-                      <h3 className="font-bold text-lg mb-2">Professionnel</h3>
-                      <p>Marie Dubois</p>
-                      <p>Code: BODY-MD78AB12</p>
-                      <p>Email: marie@example.com</p>
-                    </div>
-                  )}
-                </div>
+                )}
+              </div>
+              
+              {/* Items Preview */}
+              <div className="mb-8">
+                <table className="w-full border-collapse border border-gray-300">
+                  <thead>
+                    <tr style={{ backgroundColor: config.colors.primary + '20' }}>
+                      <th 
+                        className="border border-gray-300 p-2 text-left font-bold"
+                        style={{ color: config.colors.primary, fontSize: `${config.fonts.size}px` }}
+                      >
+                        Description
+                      </th>
+                      <th 
+                        className="border border-gray-300 p-2 text-right font-bold"
+                        style={{ color: config.colors.primary, fontSize: `${config.fonts.size}px` }}
+                      >
+                        Crédits
+                      </th>
+                      <th 
+                        className="border border-gray-300 p-2 text-right font-bold"
+                        style={{ color: config.colors.primary, fontSize: `${config.fonts.size}px` }}
+                      >
+                        Prix
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="border border-gray-300 p-2" style={{ fontSize: `${config.fonts.size}px` }}>
+                        Pack 10h - Forfait professionnel
+                      </td>
+                      <td className="border border-gray-300 p-2 text-right" style={{ fontSize: `${config.fonts.size}px` }}>
+                        10h
+                      </td>
+                      <td className="border border-gray-300 p-2 text-right" style={{ fontSize: `${config.fonts.size}px` }}>
+                        CHF 400
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
                 
-                {/* Items Preview */}
-                <div className="mb-8">
-                  <table className="w-full border-collapse border border-gray-300">
-                    <thead>
-                      <tr style={{ backgroundColor: config.primaryColor + '20' }}>
-                        <th className="border border-gray-300 p-2 text-left">Description</th>
-                        <th className="border border-gray-300 p-2 text-right">Crédits</th>
-                        <th className="border border-gray-300 p-2 text-right">Prix</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="border border-gray-300 p-2">Pack 10h - Forfait professionnel</td>
-                        <td className="border border-gray-300 p-2 text-right">10h</td>
-                        <td className="border border-gray-300 p-2 text-right">CHF 400</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  
-                  <div className="text-right mt-4">
-                    <p className="text-xl font-bold" style={{ color: config.primaryColor }}>
-                      TOTAL: CHF 400
-                    </p>
-                  </div>
-                </div>
-                
-                {/* Footer Preview */}
-                <div className="text-center pt-4 border-t-2" style={{ borderColor: config.primaryColor }}>
-                  {config.footerImageUrl && (
-                    <img 
-                      src={config.footerImageUrl} 
-                      alt="Footer" 
-                      className="h-12 mx-auto mb-4"
-                    />
-                  )}
-                  <div className="text-sm whitespace-pre-line">
-                    {config.footerText}
-                  </div>
+                <div className="text-right mt-4">
+                  <p 
+                    className="font-bold"
+                    style={{ 
+                      color: config.colors.primary,
+                      fontSize: `${config.fonts.headerSize + 2}px`
+                    }}
+                  >
+                    TOTAL: CHF 400
+                  </p>
                 </div>
               </div>
+              
+              {config.invoice.includePaymentStatus && (
+                <div className="mb-8">
+                  <p className="font-bold" style={{ color: config.colors.secondary, fontSize: `${config.fonts.size}px` }}>
+                    ✓ STATUT: PAYÉ
+                  </p>
+                </div>
+              )}
+              
+              {/* Footer Preview */}
+              <div className="text-center pt-4 border-t-2" style={{ borderColor: config.colors.primary }}>
+                {config.footer.imageUrl && (
+                  <img 
+                    src={config.footer.imageUrl} 
+                    alt="Footer" 
+                    className="h-12 mx-auto mb-4"
+                  />
+                )}
+                <div 
+                  className="whitespace-pre-line"
+                  style={{ fontSize: `${config.fonts.footerSize}px` }}
+                >
+                  {config.footer.text}
+                </div>
+                {config.footer.showPageNumbers && (
+                  <p className="mt-2" style={{ fontSize: `${config.fonts.footerSize}px` }}>
+                    Page 1 of 1
+                  </p>
+                )}
+              </div>
+              
+              {/* Watermark Preview */}
+              {config.watermark.enabled && config.watermark.imageUrl && (
+                <div 
+                  className="absolute inset-0 flex items-center justify-center pointer-events-none"
+                  style={{ opacity: config.watermark.opacity }}
+                >
+                  <img 
+                    src={config.watermark.imageUrl} 
+                    alt="Watermark" 
+                    className="max-w-full max-h-full"
+                  />
+                </div>
+              )}
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }
