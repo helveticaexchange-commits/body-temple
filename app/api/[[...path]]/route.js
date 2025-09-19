@@ -3666,19 +3666,21 @@ ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 -200 0 m 200 0 l 3 w S
 
-% === INVOICE TITLE ===
--50 -50 Td
-/F2 18 Tf
+% === INVOICE DETAILS ===
+-106 -45 Td
+/F2 14 Tf
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 (FACTURE) Tj
 
-% === INVOICE DETAILS ===
-0 -40 Td
-/F1 12 Tf
+${header.showInvoiceNumber ? `
+0 -25 Td
+/F1 ${fonts.size || 12} Tf
 ${textRgb.r} ${textRgb.g} ${textRgb.b} rg
-(Numero: ${invoicePrefix}-${Date.now().toString().slice(-8)}) Tj
+(Numero: ${invoicePrefix}-${Date.now().toString().slice(-8)}) Tj` : ''}
+
+${header.showDate ? `
 0 -20 Td
-(Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
+(Date: ${new Date().toLocaleDateString('fr-FR')}) Tj` : ''}
 
 % === PROFESSIONAL DETAILS ===
 300 20 Td
