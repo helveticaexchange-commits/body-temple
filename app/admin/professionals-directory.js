@@ -130,7 +130,30 @@ export default function ProfessionalsDirectory() {
     }
   }
 
-  const handleCreditAdjustment = async (professionalId) => {
+  const handleAdminPasswordReset = async (professional) => {
+    if (!confirm(`Send password reset email to ${professional.nameFirst} ${professional.nameLast}?`)) {
+      return
+    }
+    
+    try {
+      const response = await fetch('/api/admin/professionals/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ professionalId: professional.id })
+      })
+      
+      if (response.ok) {
+        const data = await response.json()
+        alert(`Password reset email sent to ${data.professionalName}`)
+      } else {
+        const error = await response.json()
+        alert(`Error: ${error.error}`)
+      }
+    } catch (error) {
+      console.error('Error sending password reset:', error)
+      alert('Error sending password reset email')
+    }
+  }
     try {
       const response = await fetch(`/api/admin/professionals/${professionalId}/credits`, {
         method: 'POST',
