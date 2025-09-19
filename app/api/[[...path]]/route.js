@@ -3473,6 +3473,223 @@ async function handleRoute(request, { params }) {
 
     // ========== PROFESSIONAL BOOKING SYSTEM WITH ANTI-ABUSE ==========
     
+    // ========== ADMIN BILLING CONFIGURATION ==========
+    
+    // BILLING CONFIGURATION MANAGEMENT
+    if (route === '/admin/billing-config' && method === 'GET') {
+      const billingConfigCollection = database.collection('billingConfig')
+      
+      try {
+        const config = await billingConfigCollection.findOne({}) || {
+          // Default configuration
+          headerText: 'Body Temple Massage & Spa',
+          headerSlogan: 'Un sanctuaire de bien-être inspiré de la tradition persane',
+          logoUrl: '',
+          headerImageUrl: '',
+          watermarkUrl: '',
+          backgroundLogoUrl: '',
+          primaryColor: '#059669',
+          secondaryColor: '#374151',
+          textColor: '#1f2937',
+          footerText: '© 2024-2025 Body Temple Massage & Spa. Tous droits réservés.\nChemin Louis-Hébert 2\n1213 Petit-Lancy\nTél: +41 22 XXX XX XX',
+          footerImageUrl: '',
+          invoicePrefix: 'INV',
+          showClientDetails: true,
+          showProfessionalDetails: true,
+          includeQRCode: false,
+          templateStyle: 'professional'
+        }
+        
+        return handleCORS(NextResponse.json({ config }))
+      } catch (error) {
+        console.error('Billing config fetch error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to fetch billing configuration' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    if (route === '/admin/billing-config' && method === 'POST') {
+      const billingConfigCollection = database.collection('billingConfig')
+      
+      try {
+        const body = await request.json()
+        
+        const configData = {
+          ...body,
+          updatedAt: new Date()
+        }
+        
+        // Upsert the configuration
+        await billingConfigCollection.replaceOne(
+          {},
+          configData,
+          { upsert: true }
+        )
+        
+        return handleCORS(NextResponse.json({ 
+          success: true,
+          message: 'Billing configuration saved successfully' 
+        }))
+      } catch (error) {
+        console.error('Billing config save error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to save billing configuration' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // GENERATE PREVIEW PDF WITH CURRENT CONFIGURATION
+    if (route === '/admin/billing-config/preview-pdf' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        // Generate preview PDF with current configuration
+        const pdfContent = `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources <<
+/Font <<
+/F1 5 0 R
+/F2 6 0 R
+>>
+>>
+>>
+endobj
+
+4 0 obj
+<<
+/Length 2000
+>>
+stream
+BT
+/F1 20 Tf
+50 750 Td
+(${body.headerText || 'Body Temple Massage & Spa'}) Tj
+0 -25 Td
+/F1 12 Tf
+(${body.headerSlogan || 'Un sanctuaire de bien-être inspiré de la tradition persane'}) Tj
+0 -60 Td
+/F2 16 Tf
+(FACTURE / INVOICE) Tj
+0 -40 Td
+/F1 12 Tf
+(Numéro: ${body.invoicePrefix || 'INV'}-PREVIEW-${Date.now().toString().slice(-8)}) Tj
+0 -20 Td
+(Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
+0 -40 Td
+(Facturé à:) Tj
+0 -20 Td
+(Marie Dubois - Exemple) Tj
+0 -20 Td
+(Code Professionnel: BODY-MD78AB12) Tj
+0 -20 Td
+(Email: marie@example.com) Tj
+0 -60 Td
+(DÉTAILS DE LA COMMANDE:) Tj
+0 -30 Td
+(Article: Pack 10h - Forfait Professionnel) Tj
+0 -20 Td
+(Type: HOUR_PACK) Tj
+0 -20 Td
+(Crédits inclus: 10h) Tj
+0 -20 Td
+(Prix unitaire: CHF 400) Tj
+0 -20 Td
+(Quantité: 1) Tj
+0 -40 Td
+/F2 14 Tf
+(TOTAL: CHF 400) Tj
+0 -60 Td
+/F1 12 Tf
+(Statut: PAYÉ) Tj
+0 -20 Td
+(Méthode de paiement: Carte bancaire) Tj
+0 -60 Td
+/F1 10 Tf
+(${body.footerText ? body.footerText.split('\\n')[0] : '© Body Temple Massage & Spa'}) Tj
+0 -15 Td
+(${body.footerText ? body.footerText.split('\\n')[1] || '' : 'Chemin Louis-Hébert 2'}) Tj
+0 -15 Td
+(${body.footerText ? body.footerText.split('\\n')[2] || '' : '1213 Petit-Lancy'}) Tj
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+6 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+xref
+0 7
+0000000000 65535 f 
+0000000010 00000 n 
+0000000053 00000 n 
+0000000110 00000 n 
+0000000251 00000 n 
+0000002304 00000 n 
+0000002365 00000 n 
+trailer
+<<
+/Size 7
+/Root 1 0 R
+>>
+startxref
+2431
+%%EOF`
+        
+        return new Response(pdfContent, {
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': `attachment; filename="invoice-preview-${Date.now()}.pdf"`,
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          }
+        })
+        
+      } catch (error) {
+        console.error('Preview PDF generation error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Preview PDF generation failed' },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== PROFESSIONAL BILLING SYSTEM ==========
     
     // GET PROFESSIONAL CREDIT LEDGER HISTORY
