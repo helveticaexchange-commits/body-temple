@@ -358,13 +358,28 @@ export default function BillingConfigModule() {
             
             <div>
               <Label className="text-gray-700 font-medium">Footer Image/Logo</Label>
-              <AdminImageUpload
-                currentImageUrl={config.footerImageUrl}
-                onImageUpload={(url) => updateConfig('footerImageUrl', url)}
-                onImageRemove={() => updateConfig('footerImageUrl', '')}
-                uploadText="Upload Footer Image"
-                className="mt-1"
-              />
+              <div className="mt-2">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) {
+                      const reader = new FileReader()
+                      reader.onload = (event) => {
+                        updateConfig('footerImageUrl', event.target.result)
+                      }
+                      reader.readAsDataURL(file)
+                    }
+                  }}
+                  className="mb-2"
+                />
+                {config.footerImageUrl && (
+                  <div className="border rounded-lg p-2 bg-gray-50">
+                    <img src={config.footerImageUrl} alt="Footer Preview" className="h-16 w-auto mx-auto" />
+                  </div>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
