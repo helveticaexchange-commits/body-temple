@@ -601,6 +601,31 @@ Action has been logged in admin activity log.`
                   </div>
                 </div>
                 
+                {/* EMAIL REQUIRED */}
+                <div>
+                  <Label>Email Address *</Label>
+                  <Input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                    placeholder="professional@bodytemple.com"
+                    required
+                  />
+                  <p className="text-xs text-red-600 mt-1">
+                    * Email is required for password reset functionality
+                  </p>
+                </div>
+                
+                {/* PHONE OPTIONAL */}
+                <div>
+                  <Label>Phone Number</Label>
+                  <Input
+                    value={formData.phone}
+                    onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                    placeholder="+41 22 123 45 67"
+                  />
+                </div>
+                
                 <div>
                   <Label>Professional Photo</Label>
                   <AdminImageUpload
