@@ -246,6 +246,8 @@ Action has been logged in admin activity log.`
     setFormData({
       nameFirst: '',
       nameLast: '',
+      email: '', // REQUIRED FIELD
+      phone: '',
       bio: '',
       photoUrl: '',
       expertiseServiceIds: [],
