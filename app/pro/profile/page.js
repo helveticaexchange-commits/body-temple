@@ -95,11 +95,6 @@ export default function ProProfile() {
           bio: data.professional.bio || '',
           photoUrl: data.professional.photoUrl || data.professional.photo || ''
         })
-        
-        setResetForm(prev => ({
-          ...prev,
-          proCode: data.professional.proCode
-        }))
       } else {
         router.push('/pro/login')
         return
