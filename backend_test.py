@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-CRITICAL FIX VERIFICATION - Admin Password Reset for ALL Professionals
-Testing that Admin Password Reset now works for ALL professionals, not just Marie Dubois.
+CRITICAL VERIFICATION - Admin Password Reset for ALL Professionals
+Testing email requirement fix and password reset functionality for ALL professionals.
 """
 
 import requests
 import json
 import sys
 import os
+import time
 from datetime import datetime, timedelta
 import pytz
 
