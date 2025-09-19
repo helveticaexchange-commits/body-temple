@@ -652,104 +652,60 @@ export default function ProProfile() {
                   Reset Password by Email
                 </CardTitle>
                 <CardDescription className="text-gray-600">
-                  {resetStep === 1 ? 'Request a password reset token' : 'Enter your reset token and new password'}
+                  Request a password reset link to be sent to your registered email
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {resetStep === 1 ? (
-                  <>
-                    <div>
-                      <Label htmlFor="resetProCode" className="text-gray-700 font-medium">Professional Code</Label>
-                      <Input
-                        id="resetProCode"
-                        value={resetForm.proCode}
-                        onChange={(e) => setResetForm(prev => ({ ...prev, proCode: e.target.value }))}
-                        placeholder="BODY-XXXXXX"
-                        className="font-mono"
-                      />
-                    </div>
+                <div>
+                  <Label htmlFor="resetProCode" className="text-gray-700 font-medium">Professional Code (Read-only)</Label>
+                  <Input
+                    id="resetProCode"
+                    value={professional?.proCode || ''}
+                    disabled
+                    className="bg-gray-100 cursor-not-allowed font-mono"
+                  />
+                  <p className="text-sm text-gray-500 mt-1">
+                    Your Professional Code cannot be changed for security reasons.
+                  </p>
+                </div>
 
-                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                      <h4 className="text-sm font-medium text-yellow-800 mb-2">Reset Process:</h4>
-                      <ol className="text-sm text-yellow-700 space-y-1">
-                        <li>1. Enter your Professional Code</li>
-                        <li>2. Click "Request Reset"</li>
-                        <li>3. Check your email for reset token</li>
-                        <li>4. Return here to set new password</li>
-                      </ol>
-                    </div>
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <h4 className="text-sm font-medium text-yellow-800 mb-2">Secure Reset Process:</h4>
+                  <ol className="text-sm text-yellow-700 space-y-1">
+                    <li>1. Click "Send Reset Email" below</li>
+                    <li>2. Check your registered email address</li>
+                    <li>3. Click the secure reset link in the email</li>
+                    <li>4. Set your new password on the secure page</li>
+                  </ol>
+                  <p className="text-xs text-yellow-600 mt-2">
+                    For security, no reset tokens or codes are displayed here.
+                  </p>
+                </div>
 
-                    <Button
-                      onClick={requestPasswordReset}
-                      disabled={saving || !resetForm.proCode}
-                      className="bg-orange-600 hover:bg-orange-700 text-white w-full flex items-center justify-center"
-                    >
-                      {saving ? (
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      ) : (
-                        <Mail className="h-4 w-4 mr-2" />
-                      )}
-                      Request Password Reset
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <div>
-                      <Label htmlFor="resetToken" className="text-gray-700 font-medium">Reset Token</Label>
-                      <Input
-                        id="resetToken"
-                        value={resetForm.resetToken}
-                        onChange={(e) => setResetForm(prev => ({ ...prev, resetToken: e.target.value }))}
-                        placeholder="Enter reset token from email"
-                        className="font-mono"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="resetNewPassword" className="text-gray-700 font-medium">New Password</Label>
-                      <Input
-                        id="resetNewPassword"
-                        type="password"
-                        value={resetForm.newPassword}
-                        onChange={(e) => setResetForm(prev => ({ ...prev, newPassword: e.target.value }))}
-                        placeholder="Enter your new password"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="resetConfirmPassword" className="text-gray-700 font-medium">Confirm New Password</Label>
-                      <Input
-                        id="resetConfirmPassword"
-                        type="password"
-                        value={resetForm.confirmPassword}
-                        onChange={(e) => setResetForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                        placeholder="Confirm your new password"
-                      />
-                    </div>
-
-                    <div className="flex space-x-3">
-                      <Button
-                        onClick={() => setResetStep(1)}
-                        variant="outline"
-                        className="flex-1"
-                      >
-                        Back to Request
-                      </Button>
-                      <Button
-                        onClick={confirmPasswordReset}
-                        disabled={saving || !resetForm.resetToken || !resetForm.newPassword || !resetForm.confirmPassword}
-                        className="bg-orange-600 hover:bg-orange-700 text-white flex-1 flex items-center justify-center"
-                      >
-                        {saving ? (
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                        ) : (
-                          <CheckCircle className="h-4 w-4 mr-2" />
-                        )}
-                        Reset Password
-                      </Button>
-                    </div>
-                  </>
+                {/* Show registered email (masked) */}
+                {professional?.email && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <p className="text-sm text-blue-800">
+                      <strong>Registered Email:</strong> {professional.email.replace(/(.{2}).*(@.*)/, '$1***$2')}
+                    </p>
+                    <p className="text-xs text-blue-600 mt-1">
+                      The reset link will be sent to this email address.
+                    </p>
+                  </div>
                 )}
+
+                <Button
+                  onClick={requestPasswordReset}
+                  disabled={saving}
+                  className="bg-orange-600 hover:bg-orange-700 text-white w-full flex items-center justify-center"
+                >
+                  {saving ? (
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  ) : (
+                    <Mail className="h-4 w-4 mr-2" />
+                  )}
+                  Send Reset Email
+                </Button>
 
                 {/* Messages */}
                 {messages.reset && (
