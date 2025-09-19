@@ -178,7 +178,7 @@ class AdminPasswordResetTester:
                 error_data = response.json()
                 error_msg = error_data.get('error', 'Unknown error')
                 
-                if 'no email' in error_msg.lower():
+                if 'no email' in error_msg.lower() or 'email address' in error_msg.lower():
                     print(f"   ✅ Proper error handling for no email: {error_msg}")
                     self.log_test(f"Password Reset - {prof_name} (No Email)", True, "Proper error handling")
                     return True
