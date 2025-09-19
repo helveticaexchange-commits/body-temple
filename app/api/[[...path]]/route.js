@@ -3601,14 +3601,16 @@ async function handleRoute(request, { params }) {
             const hexToRgb = (hex) => {
               const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
               return result ? {
-                r: parseInt(result[1], 16) / 255,
-                g: parseInt(result[2], 16) / 255,
-                b: parseInt(result[3], 16) / 255
-              } : { r: 0.02, g: 0.42, b: 0.22 }
+                r: (parseInt(result[1], 16) / 255).toFixed(3),
+                g: (parseInt(result[2], 16) / 255).toFixed(3),
+                b: (parseInt(result[3], 16) / 255).toFixed(3)
+              } : { r: '0.118', g: '0.165', b: '0.220' }
             }
             
             const primaryRgb = hexToRgb(primaryColor)
+            const secondaryRgb = hexToRgb(secondaryColor)
             const textRgb = hexToRgb(textColor)
+            const bgRgb = hexToRgb(backgroundColor)
             
             // Generate proper PDF with exact preview styling
             const pdfContent = `%PDF-1.4
