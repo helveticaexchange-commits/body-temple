@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { CreditCard, ArrowLeft, Crown, Download, Receipt, FileText, Package, TrendingUp, TrendingDown, Clock, CheckCircle } from 'lucide-react'
+import { CreditCard, ArrowLeft, Crown, Download, Receipt, FileText, Package, TrendingUp, TrendingDown, Clock, CheckCircle, User } from 'lucide-react'
 
 export default function ProBilling() {
   const router = useRouter()
