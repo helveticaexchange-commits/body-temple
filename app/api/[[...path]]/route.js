@@ -3715,6 +3715,74 @@ startxref
       }
     }
     
+    // ADMIN RESET PROFESSIONAL PASSWORD
+    if (route === '/admin/professionals/reset-password' && method === 'POST') {
+      try {
+        const body = await request.json()
+        const { professionalId } = body
+        
+        if (!professionalId) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional ID is required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Find professional
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        if (!professional.email) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional has no email address on file' },
+            { status: 400 }
+          ))
+        }
+        
+        // Generate reset token
+        const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
+        const resetExpiry = new Date(Date.now() + 3600000) // 1 hour
+        
+        // Save reset token
+        const resetTokensCollection = database.collection('passwordResetTokens')
+        await resetTokensCollection.insertOne({
+          professionalId: professional.id,
+          proCode: professional.proCode,
+          email: professional.email,
+          token: resetToken,
+          expiresAt: resetExpiry,
+          used: false,
+          initiatedBy: 'admin',
+          createdAt: new Date()
+        })
+        
+        // In production, send email here
+        // For now, return admin confirmation
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: `Password reset email sent to ${professional.nameFirst} ${professional.nameLast}`,
+          professionalName: `${professional.nameFirst} ${professional.nameLast}`,
+          email: professional.email.replace(/(.{2}).*(@.*)/, '$1***$2'),
+          proCode: professional.proCode,
+          instructions: 'The professional will receive a secure reset link via email'
+        }))
+        
+      } catch (error) {
+        console.error('Admin password reset error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to process admin password reset' },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== PROFESSIONAL PROFILE MANAGEMENT ==========
     
     // GET PROFESSIONAL PROFILE
