@@ -2594,7 +2594,14 @@ async function handleRoute(request, { params }) {
         }
         
         await professionalsCollection.insertOne(newProfessional)
-        return handleCORS(NextResponse.json(newProfessional))
+        
+        console.log('✅ NEW PROFESSIONAL CREATED:', newProfessional.nameFirst, newProfessional.nameLast, 'ProCode:', proCode, 'Email:', newProfessional.email)
+        
+        return handleCORS(NextResponse.json({
+          ...newProfessional,
+          temporaryPassword: temporaryPassword, // Return temp password for admin to share
+          message: 'Professional created successfully'
+        }))
       }
       
       if (method === 'PUT') {
