@@ -4001,13 +4001,12 @@ startxref
         })
         
         // In a real implementation, you would send an email here
-        // For now, we'll return the reset instructions
+        // For now, we'll return the reset instructions without exposing the token
         return handleCORS(NextResponse.json({
           success: true,
           message: 'Password reset instructions have been sent to your email',
           email: professional.email.replace(/(.{2}).*(@.*)/, '$1***$2'), // Masked email
-          resetToken: resetToken, // In production, this would be sent via email only
-          instructions: 'Use the reset token to set a new password'
+          instructions: 'Please check your email for a secure reset link. The link will expire in 1 hour.'
         }))
         
       } catch (error) {
