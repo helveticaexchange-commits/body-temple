@@ -3683,14 +3683,18 @@ ${header.showDate ? `
 (Date: ${new Date().toLocaleDateString('fr-FR')}) Tj` : ''}
 
 % === PROFESSIONAL DETAILS ===
-300 20 Td
+250 20 Td
+/F2 12 Tf
+${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 (Professionnel) Tj
 0 -20 Td
+/F1 ${fonts.size || 12} Tf
+${textRgb.r} ${textRgb.g} ${textRgb.b} rg
 (Marie Dubois) Tj
 0 -15 Td
 (Code: BODY-MD78AB12) Tj
 0 -15 Td
-(marie@example.com) Tj
+(marie@bodytemple.com) Tj
 
 % === ITEMS TABLE ===
 -300 -60 Td
