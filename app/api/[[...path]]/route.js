@@ -3524,10 +3524,10 @@ async function handleRoute(request, { params }) {
         // Remove any _id field to prevent MongoDB errors
         delete configData._id
         
-        // Upsert the configuration
-        await billingConfigCollection.replaceOne(
+        // Upsert the configuration - use updateOne with upsert instead of replaceOne
+        const result = await billingConfigCollection.updateOne(
           {},
-          configData,
+          { $set: configData },
           { upsert: true }
         )
         
