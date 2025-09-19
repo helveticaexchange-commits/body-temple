@@ -3524,16 +3524,39 @@ async function handleRoute(request, { params }) {
         // Remove any _id field to prevent MongoDB errors
         delete configData._id
         
-        // Upsert the configuration - use updateOne with upsert instead of replaceOne
+        // Check for null values and use $unset for proper removal
+        const updateDoc = {}
+        const unsetDoc = {}
+        
+        for (const [key, value] of Object.entries(configData)) {
+          if (value === '' || value === null) {
+            unsetDoc[key] = ''
+          } else {
+            updateDoc[key] = value
+          }
+        }
+        
+        // Build the update operation
+        const operation = {}
+        if (Object.keys(updateDoc).length > 0) {
+          operation.$set = updateDoc
+        }
+        if (Object.keys(unsetDoc).length > 0) {
+          operation.$unset = unsetDoc
+        }
+        
+        // Update or insert the configuration
         const result = await billingConfigCollection.updateOne(
           {},
-          { $set: configData },
+          operation,
           { upsert: true }
         )
         
         return handleCORS(NextResponse.json({ 
           success: true,
-          message: 'Billing configuration saved successfully' 
+          message: 'Billing configuration saved successfully',
+          modified: result.modifiedCount,
+          upserted: result.upsertedCount
         }))
       } catch (error) {
         console.error('Billing config save error:', error)
