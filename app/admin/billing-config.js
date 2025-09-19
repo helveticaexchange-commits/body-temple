@@ -132,40 +132,57 @@ export default function BillingConfigModule() {
 
   const generatePreviewPDF = async () => {
     try {
-      // First save the current configuration
-      await saveConfig()
+      // Save configuration first
+      setSaving(true)
+      const saveResponse = await fetch('/api/admin/billing-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config)
+      })
       
-      // Then generate preview with saved configuration
+      if (!saveResponse.ok) {
+        setSaving(false)
+        alert('Failed to save configuration. Cannot generate PDF.')
+        return
+      }
+      
+      setSaving(false)
+      
+      // Generate PDF
       const response = await fetch('/api/admin/billing-config/preview-pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...config,
-          headerText: config.header.useBusinessLogo ? businessInfo.name : config.header.customText,
-          headerSlogan: config.header.useBusinessLogo ? businessInfo.slogan : '',
-          logoUrl: config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl
-        })
+        body: JSON.stringify({})
       })
       
       if (response.ok) {
         const blob = await response.blob()
-        const url = window.URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = `invoice-preview-${Date.now()}.pdf`
-        document.body.appendChild(a)
-        a.click()
-        document.body.removeChild(a)
-        window.URL.revokeObjectURL(url)
         
-        // Show success message
-        alert('PDF preview generated successfully!')
+        if (blob.size > 0) {
+          const url = window.URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = `body-temple-invoice-preview-${Date.now()}.pdf`
+          a.style.display = 'none'
+          document.body.appendChild(a)
+          a.click()
+          document.body.removeChild(a)
+          window.URL.revokeObjectURL(url)
+          
+          alert('PDF preview downloaded successfully!')
+        } else {
+          alert('PDF generation failed: Empty file received')
+        }
       } else {
-        alert('Failed to generate PDF preview. Please save configuration first.')
+        const errorText = await response.text()
+        alert(`PDF generation failed: ${response.status} - ${errorText}`)
+        console.error('PDF generation error:', response.status, errorText)
       }
     } catch (error) {
-      console.error('Preview generation failed:', error)
-      alert('Error generating PDF preview. Please check your configuration and try again.')
+      console.error('PDF Preview error:', error)
+      alert(`PDF generation error: ${error.message}`)
+    } finally {
+      setSaving(false)
     }
   }
 
