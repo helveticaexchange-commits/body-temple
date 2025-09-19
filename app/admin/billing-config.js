@@ -94,15 +94,20 @@ export default function BillingConfigModule() {
       })
       
       if (response.ok) {
+        const result = await response.json()
         alert('Configuration saved successfully!')
+        console.log('Save result:', result)
       } else {
-        alert('Failed to save configuration')
+        const errorText = await response.text()
+        alert(`Failed to save configuration: ${response.status} - ${errorText}`)
+        console.error('Save failed:', response.status, errorText)
       }
     } catch (error) {
-      console.error('Failed to save config:', error)
-      alert('Error saving configuration')
+      console.error('Save error:', error)
+      alert(`Error saving configuration: ${error.message}`)
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   const updateConfig = (section, field, value) => {
