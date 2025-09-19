@@ -833,6 +833,27 @@ export default function ProfessionalsDirectory() {
                   className="mt-2"
                 />
               </div>
+
+              {/* Admin Password Reset */}
+              <div className="border-t pt-4">
+                <h4 className="font-medium mb-3">Security Actions</h4>
+                <div className="flex items-center justify-between p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <div>
+                    <p className="font-medium text-yellow-800">Reset Password</p>
+                    <p className="text-sm text-yellow-600">
+                      Send secure reset email to: {viewingProfessional.email ? viewingProfessional.email.replace(/(.{2}).*(@.*)/, '$1***$2') : 'No email on file'}
+                    </p>
+                  </div>
+                  <Button
+                    onClick={() => handleAdminPasswordReset(viewingProfessional)}
+                    disabled={!viewingProfessional.email}
+                    className="bg-yellow-600 hover:bg-yellow-700 text-white flex items-center"
+                  >
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Send Reset Email
+                  </Button>
+                </div>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
