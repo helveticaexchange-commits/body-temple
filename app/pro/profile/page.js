@@ -50,12 +50,9 @@ export default function ProProfile() {
     confirmPassword: ''
   })
   
-  // Password reset form state
+  // Password reset form state - SIMPLIFIED (no token handling in UI)
   const [resetForm, setResetForm] = useState({
-    proCode: '',
-    resetToken: '',
-    newPassword: '',
-    confirmPassword: ''
+    proCode: ''
   })
   
   const [showPasswords, setShowPasswords] = useState({
@@ -64,7 +61,6 @@ export default function ProProfile() {
     confirm: false
   })
   
-  const [resetStep, setResetStep] = useState(1) // 1: request, 2: confirm
   const [messages, setMessages] = useState({
     profile: '',
     password: '',
