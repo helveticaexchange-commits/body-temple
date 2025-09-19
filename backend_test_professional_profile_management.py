@@ -538,8 +538,8 @@ class ProfileManagementTester:
                                 change_url = f"{self.base_url}/pro/profile/change-password"
                                 revert_data = {
                                     "currentPassword": "resetpassword123",
-                                    "newPassword": "body2025",
-                                    "confirmPassword": "body2025"
+                                    "newPassword": "testpassword123",  # Revert to current password
+                                    "confirmPassword": "testpassword123"
                                 }
                                 
                                 revert_response = self.session.post(change_url, json=revert_data)
