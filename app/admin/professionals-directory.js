@@ -132,7 +132,22 @@ export default function ProfessionalsDirectory() {
   }
 
   const handleAdminPasswordReset = async (professional) => {
-    if (!confirm(`Send password reset email to ${professional.nameFirst} ${professional.nameLast}?`)) {
+    // Enhanced confirmation modal
+    const confirmMessage = `🔐 RESET PASSWORD CONFIRMATION
+
+Professional: ${professional.nameFirst} ${professional.nameLast}
+ProCode: ${professional.proCode}
+Email: ${professional.email ? professional.email.replace(/(.{2}).*(@.*)/, '$1***$2') : 'No email on file'}
+
+This will:
+• Generate a secure reset token
+• Send reset email immediately
+• Token expires in 1 hour
+• Professional can set new password via secure link
+
+Are you sure you want to proceed?`
+    
+    if (!confirm(confirmMessage)) {
       return
     }
     
@@ -145,14 +160,27 @@ export default function ProfessionalsDirectory() {
       
       if (response.ok) {
         const data = await response.json()
-        alert(`Password reset email sent to ${data.professionalName}`)
+        
+        // Enhanced success notification
+        const successMessage = `✅ PASSWORD RESET EMAIL SENT
+
+Professional: ${data.professionalName}
+ProCode: ${data.professionalCode}
+Email: ${data.email}
+
+The professional will receive a secure reset link that expires in 1 hour.
+Action has been logged in admin activity log.`
+        
+        alert(successMessage)
+        
+        console.log(`🔐 PASSWORD RESET SUCCESS: ${data.professionalName} (${data.professionalCode})`)
       } else {
         const error = await response.json()
-        alert(`Error: ${error.error}`)
+        alert(`❌ PASSWORD RESET FAILED\n\nError: ${error.error}\n\nPlease check the professional's email address and try again.`)
       }
     } catch (error) {
       console.error('Error sending password reset:', error)
-      alert('Error sending password reset email')
+      alert(`❌ SYSTEM ERROR\n\nFailed to send password reset email.\nError: ${error.message}\n\nPlease try again or contact system administrator.`)
     }
   }
   const handleCreditAdjustment = async (professionalId) => {
