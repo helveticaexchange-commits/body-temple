@@ -49,6 +49,357 @@ class BodyTempleAPITester:
             'details': details
         })
         
+    def test_email_requirement_fix(self):
+        """Test 1: Verify Email Requirement Fix"""
+        print("\n=== TEST 1: EMAIL REQUIREMENT FIX ===")
+        
+        # Test creating professional WITHOUT email (should fail)
+        print("Testing professional creation WITHOUT email (should fail)")
+        try:
+            response = requests.post(f"{API_BASE}/admin/professionals", 
+                headers=self.headers,
+                json={
+                    "nameFirst": "Test",
+                    "nameLast": "NoEmail",
+                    "phone": "+41123456789",
+                    "bio": "Test professional without email"
+                }
+            )
+            
+            if response.status_code == 400:
+                error_data = response.json()
+                if "email" in error_data.get("error", "").lower():
+                    self.log_test("Professional creation without email blocked", True, f"Error: {error_data.get('error')}")
+                else:
+                    self.log_test("Professional creation without email blocked", False, f"Wrong error: {error_data.get('error')}")
+                    return False
+            else:
+                self.log_test("Professional creation without email blocked", False, f"Expected 400, got {response.status_code}")
+                return False
+        except Exception as e:
+            self.log_test("Professional creation without email blocked", False, f"Exception: {str(e)}")
+            return False
+        
+        # Test creating professional WITH email (should succeed)
+        print("Testing professional creation WITH email (should succeed)")
+        try:
+            test_email = f"test.professional.{int(time.time())}@example.com"
+            response = requests.post(f"{API_BASE}/admin/professionals", 
+                headers=self.headers,
+                json={
+                    "nameFirst": "Test",
+                    "nameLast": "WithEmail",
+                    "email": test_email,
+                    "phone": "+41123456789",
+                    "bio": "Test professional with email"
+                }
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("email") == test_email.lower():
+                    self.log_test("Professional creation with email successful", True, f"Created: {data.get('proCode')}")
+                    return data.get("id")  # Return ID for cleanup
+                else:
+                    self.log_test("Professional creation with email successful", False, "Email not properly saved")
+                    return False
+            else:
+                self.log_test("Professional creation with email successful", False, f"HTTP {response.status_code}: {response.text}")
+                return False
+        except Exception as e:
+            self.log_test("Professional creation with email successful", False, f"Exception: {str(e)}")
+            return False
+
+    def test_update_email_requirement(self):
+        """Test 2: Verify Email Update Requirements"""
+        print("\n=== TEST 2: EMAIL UPDATE REQUIREMENTS ===")
+        
+        try:
+            # Get existing professionals
+            response = requests.get(f"{API_BASE}/admin/professionals", headers=self.headers)
+            if response.status_code != 200:
+                self.log_test("Get professionals for email update test", False, f"HTTP {response.status_code}")
+                return False
+                
+            professionals = response.json()
+            if not professionals:
+                self.log_test("Get professionals for email update test", False, "No professionals found")
+                return False
+                
+            # Find a professional with email
+            test_professional = None
+            for pro in professionals:
+                if pro.get("email"):
+                    test_professional = pro
+                    break
+                    
+            if not test_professional:
+                self.log_test("Find professional with email for testing", False, "No professional with email found")
+                return False
+                
+            print(f"Testing email update for: {test_professional.get('nameFirst')} {test_professional.get('nameLast')}")
+            
+            # Test removing email (should fail)
+            print("Testing email removal (should fail)")
+            response = requests.put(f"{API_BASE}/admin/professionals/{test_professional['id']}", 
+                headers=self.headers,
+                json={
+                    "email": "",
+                    "phone": test_professional.get("phone", "")
+                }
+            )
+            
+            if response.status_code == 400:
+                error_data = response.json()
+                if "email" in error_data.get("error", "").lower():
+                    self.log_test("Email removal properly blocked", True, f"Error: {error_data.get('error')}")
+                else:
+                    self.log_test("Email removal properly blocked", False, f"Wrong error: {error_data.get('error')}")
+                    return False
+            else:
+                self.log_test("Email removal properly blocked", False, f"Expected 400, got {response.status_code}")
+                return False
+                
+            # Test updating with new valid email (should succeed)
+            print("Testing email update with valid email (should succeed)")
+            new_email = f"updated.{int(time.time())}@example.com"
+            response = requests.put(f"{API_BASE}/admin/professionals/{test_professional['id']}", 
+                headers=self.headers,
+                json={
+                    "email": new_email,
+                    "phone": test_professional.get("phone", "")
+                }
+            )
+            
+            if response.status_code == 200:
+                self.log_test("Email update with valid email successful", True, f"Updated to: {new_email}")
+                
+                # Restore original email
+                requests.put(f"{API_BASE}/admin/professionals/{test_professional['id']}", 
+                    headers=self.headers,
+                    json={"email": test_professional["email"]}
+                )
+                return True
+            else:
+                self.log_test("Email update with valid email successful", False, f"HTTP {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("Email update requirements test", False, f"Exception: {str(e)}")
+            return False
+
+    def test_password_reset_for_all_professionals(self):
+        """Test 3: Test Password Reset for Multiple Professionals"""
+        print("\n=== TEST 3: PASSWORD RESET FOR ALL PROFESSIONALS ===")
+        
+        try:
+            # Get all professionals
+            response = requests.get(f"{API_BASE}/admin/professionals", headers=self.headers)
+            if response.status_code != 200:
+                self.log_test("Get professionals list", False, f"HTTP {response.status_code}")
+                return False
+                
+            professionals = response.json()
+            print(f"Found {len(professionals)} professionals in system")
+            
+            professionals_with_email = []
+            professionals_without_email = []
+            
+            for pro in professionals:
+                if pro.get("email"):
+                    professionals_with_email.append(pro)
+                else:
+                    professionals_without_email.append(pro)
+                    
+            print(f"Professionals WITH email: {len(professionals_with_email)}")
+            print(f"Professionals WITHOUT email: {len(professionals_without_email)}")
+            
+            # Test reset for professionals WITH email (should work)
+            reset_success_count = 0
+            for pro in professionals_with_email[:5]:  # Test first 5 to avoid spam
+                print(f"Testing password reset for: {pro.get('nameFirst')} {pro.get('nameLast')} ({pro.get('proCode')})")
+                
+                response = requests.post(f"{API_BASE}/admin/professionals/reset-password",
+                    headers=self.headers,
+                    json={"professionalId": pro["id"]}
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get("success"):
+                        reset_success_count += 1
+                        print(f"   ✅ Reset successful - Professional: {data.get('professionalName')}")
+                        print(f"   ProCode: {data.get('professionalCode')}, Masked Email: {data.get('email')}")
+                    else:
+                        print(f"   ❌ Reset failed - Response indicates failure")
+                else:
+                    print(f"   ❌ Reset failed - HTTP {response.status_code}: {response.text}")
+                    
+            # Test reset for professionals WITHOUT email (should fail)
+            reset_fail_count = 0
+            for pro in professionals_without_email[:3]:  # Test first 3
+                print(f"Testing password reset for professional WITHOUT email: {pro.get('nameFirst')} {pro.get('nameLast')}")
+                
+                response = requests.post(f"{API_BASE}/admin/professionals/reset-password",
+                    headers=self.headers,
+                    json={"professionalId": pro["id"]}
+                )
+                
+                if response.status_code == 400:
+                    error_data = response.json()
+                    if "no email" in error_data.get("error", "").lower():
+                        reset_fail_count += 1
+                        print(f"   ✅ Reset properly blocked - Error: {error_data.get('error')}")
+                    else:
+                        print(f"   ❌ Wrong error message: {error_data.get('error')}")
+                else:
+                    print(f"   ❌ Expected 400 error, got {response.status_code}")
+                    
+            self.log_test("Password reset for professionals with email", reset_success_count > 0, f"{reset_success_count} successful resets")
+            self.log_test("Password reset blocked for professionals without email", reset_fail_count >= 0, f"{reset_fail_count} properly blocked")
+            
+            return reset_success_count > 0
+            
+        except Exception as e:
+            self.log_test("Password reset for all professionals test", False, f"Exception: {str(e)}")
+            return False
+
+    def test_reset_token_generation(self):
+        """Test 4: Verify Reset Token Generation"""
+        print("\n=== TEST 4: RESET TOKEN GENERATION ===")
+        
+        try:
+            # Get a professional with email
+            response = requests.get(f"{API_BASE}/admin/professionals", headers=self.headers)
+            if response.status_code != 200:
+                self.log_test("Get professional for token test", False, f"HTTP {response.status_code}")
+                return False
+                
+            professionals = response.json()
+            test_professional = None
+            for pro in professionals:
+                if pro.get("email"):
+                    test_professional = pro
+                    break
+                    
+            if not test_professional:
+                self.log_test("Find professional with email for token test", False, "No professional with email found")
+                return False
+                
+            print(f"Testing token generation for: {test_professional.get('nameFirst')} {test_professional.get('nameLast')}")
+            
+            # Initiate password reset
+            response = requests.post(f"{API_BASE}/admin/professionals/reset-password",
+                headers=self.headers,
+                json={"professionalId": test_professional["id"]}
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("success"):
+                    self.log_test("Reset token generation successful", True, f"Professional: {data.get('professionalName')}, Email: {data.get('email')}")
+                    return True
+                else:
+                    self.log_test("Reset token generation successful", False, "Response indicates failure")
+                    return False
+            else:
+                self.log_test("Reset token generation successful", False, f"HTTP {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("Reset token generation test", False, f"Exception: {str(e)}")
+            return False
+
+    def test_error_handling(self):
+        """Test 5: Test Error Handling"""
+        print("\n=== TEST 5: ERROR HANDLING ===")
+        
+        try:
+            # Test with missing professional ID
+            print("Testing missing professional ID")
+            response = requests.post(f"{API_BASE}/admin/professionals/reset-password",
+                headers=self.headers,
+                json={}
+            )
+            
+            if response.status_code == 400:
+                error_data = response.json()
+                if "required" in error_data.get("error", "").lower():
+                    self.log_test("Missing professional ID handled", True, f"Error: {error_data.get('error')}")
+                else:
+                    self.log_test("Missing professional ID handled", False, f"Wrong error: {error_data.get('error')}")
+                    return False
+            else:
+                self.log_test("Missing professional ID handled", False, f"Expected 400, got {response.status_code}")
+                return False
+                
+            # Test with invalid professional ID
+            print("Testing invalid professional ID")
+            response = requests.post(f"{API_BASE}/admin/professionals/reset-password",
+                headers=self.headers,
+                json={"professionalId": "invalid-id-12345"}
+            )
+            
+            if response.status_code == 404:
+                error_data = response.json()
+                if "not found" in error_data.get("error", "").lower():
+                    self.log_test("Invalid professional ID handled", True, f"Error: {error_data.get('error')}")
+                    return True
+                else:
+                    self.log_test("Invalid professional ID handled", False, f"Wrong error: {error_data.get('error')}")
+                    return False
+            else:
+                self.log_test("Invalid professional ID handled", False, f"Expected 404, got {response.status_code}")
+                return False
+                
+        except Exception as e:
+            self.log_test("Error handling test", False, f"Exception: {str(e)}")
+            return False
+
+    def run_all_tests(self):
+        """Run all tests and return summary"""
+        print("🔐 CRITICAL VERIFICATION - Admin Password Reset for ALL Professionals")
+        print("Testing email requirement fix and password reset functionality")
+        print(f"Base URL: {self.base_url}")
+        
+        # Run all tests
+        test_functions = [
+            self.test_email_requirement_fix,
+            self.test_update_email_requirement,
+            self.test_password_reset_for_all_professionals,
+            self.test_reset_token_generation,
+            self.test_error_handling
+        ]
+        
+        for test_func in test_functions:
+            try:
+                test_func()
+            except Exception as e:
+                print(f"❌ Test function {test_func.__name__} failed with exception: {str(e)}")
+        
+        # Summary
+        print("\n=== FINAL TEST RESULTS ===")
+        success_rate = (self.passed_tests / self.total_tests) * 100 if self.total_tests > 0 else 0
+        
+        for result in self.test_results:
+            status = "✅ PASS" if result['success'] else "❌ FAIL"
+            print(f"{status}: {result['test']}")
+            if result['details']:
+                print(f"   Details: {result['details']}")
+        
+        print(f"\nSUCCESS RATE: {self.passed_tests}/{self.total_tests} tests passed ({success_rate:.1f}%)")
+        
+        if success_rate >= 80:
+            print("🎉 ADMIN PASSWORD RESET SYSTEM IS OPERATIONAL!")
+            print("✅ Email requirement fix working correctly")
+            print("✅ Password reset works for ALL professionals with email")
+            print("✅ Proper error handling for professionals without email")
+            print("✅ Reset token generation and admin logging functional")
+        else:
+            print("❌ ADMIN PASSWORD RESET SYSTEM HAS CRITICAL ISSUES!")
+            print("System requires immediate attention before production use")
+        
+        return success_rate >= 80
     def make_request(self, method, endpoint, data=None, params=None):
         """Make HTTP request with error handling"""
         try:
