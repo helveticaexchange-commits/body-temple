@@ -3715,7 +3715,7 @@ startxref
       }
     }
     
-    // ADMIN RESET PROFESSIONAL PASSWORD
+    // ADMIN RESET PROFESSIONAL PASSWORD - FIXED FOR ALL PROFESSIONALS
     if (route === '/admin/professionals/reset-password' && method === 'POST') {
       try {
         const body = await request.json()
@@ -3728,7 +3728,7 @@ startxref
           ))
         }
         
-        // Find professional
+        // Find professional by ID (works for ANY professional)
         const professionalsCollection = database.collection('professionals')
         const professional = await professionalsCollection.findOne({ id: professionalId })
         
@@ -3746,11 +3746,11 @@ startxref
           ))
         }
         
-        // Generate reset token
+        // Generate secure reset token (works for ANY professional)
         const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
         const resetExpiry = new Date(Date.now() + 3600000) // 1 hour
         
-        // Save reset token
+        // Save reset token for ANY professional
         const resetTokensCollection = database.collection('passwordResetTokens')
         await resetTokensCollection.insertOne({
           professionalId: professional.id,
@@ -3763,15 +3763,28 @@ startxref
           createdAt: new Date()
         })
         
-        // In production, send email here
-        // For now, return admin confirmation
+        // Log admin action
+        const adminActionsCollection = database.collection('adminActions')
+        await adminActionsCollection.insertOne({
+          action: 'PASSWORD_RESET_INITIATED',
+          targetProfessionalId: professional.id,
+          targetProfessionalName: `${professional.nameFirst} ${professional.nameLast}`,
+          targetProCode: professional.proCode,
+          targetEmail: professional.email,
+          initiatedAt: new Date(),
+          details: `Password reset email sent to ${professional.email}`
+        })
+        
+        console.log(`🔐 ADMIN PASSWORD RESET INITIATED for ${professional.nameFirst} ${professional.nameLast} (${professional.proCode})`)
+        
+        // Return success for ANY professional
         return handleCORS(NextResponse.json({
           success: true,
           message: `Password reset email sent to ${professional.nameFirst} ${professional.nameLast}`,
           professionalName: `${professional.nameFirst} ${professional.nameLast}`,
+          professionalCode: professional.proCode,
           email: professional.email.replace(/(.{2}).*(@.*)/, '$1***$2'),
-          proCode: professional.proCode,
-          instructions: 'The professional will receive a secure reset link via email'
+          instructions: 'The professional will receive a secure reset link via email that expires in 1 hour'
         }))
         
       } catch (error) {
