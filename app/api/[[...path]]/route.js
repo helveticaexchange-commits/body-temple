@@ -3742,21 +3742,19 @@ ${secondaryRgb.r} ${secondaryRgb.g} ${secondaryRgb.b} rg
 (✓ STATUT: PAYE) Tj` : ''}
 
 % === FOOTER ===
--200 -100 Td
+-100 -80 Td
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
--50 0 m 450 0 l 1 w S
+-50 0 m 450 0 l 2 w S
 
-0 -30 Td
-/F1 9 Tf
+0 -25 Td
+/F1 ${fonts.footerSize || 10} Tf
 ${textRgb.r} ${textRgb.g} ${textRgb.b} rg
 200 0 Td
-(${footerText.split('\\n')[0]?.replace(/[()]/g, '') || 'Body Temple Massage & Spa'}) Tj
+(${footerText.split('\\n')[0]?.replace(/[()]/g, '').replace(/[^\x20-\x7E]/g, '') || 'Body Temple Luxury Spa'}) Tj
+${footer.showPageNumbers ? `
 -200 -15 Td
 200 0 Td
-(${footerText.split('\\n')[1]?.replace(/[()]/g, '') || 'Chemin Louis-Herbert 2'}) Tj
--200 -15 Td
-200 0 Td
-(${footerText.split('\\n')[2]?.replace(/[()]/g, '') || '1213 Petit-Lancy'}) Tj
+(Page 1 of 1) Tj` : ''}
 
 ET
 endstream
