@@ -3481,23 +3481,43 @@ async function handleRoute(request, { params }) {
       
       try {
         const config = await billingConfigCollection.findOne({}) || {
-          // Default configuration
-          headerText: 'Body Temple Massage & Spa',
-          headerSlogan: 'Un sanctuaire de bien-être inspiré de la tradition persane',
-          logoUrl: '',
-          headerImageUrl: '',
-          watermarkUrl: '',
-          backgroundLogoUrl: '',
-          primaryColor: '#059669',
-          secondaryColor: '#374151',
-          textColor: '#1f2937',
-          footerText: '© 2024-2025 Body Temple Massage & Spa. Tous droits réservés.\nChemin Louis-Hébert 2\n1213 Petit-Lancy\nTél: +41 22 XXX XX XX',
-          footerImageUrl: '',
-          invoicePrefix: 'INV',
-          showClientDetails: true,
-          showProfessionalDetails: true,
-          includeQRCode: false,
-          templateStyle: 'professional'
+          // Default comprehensive configuration matching the JSON structure
+          header: {
+            useBusinessLogo: true,
+            logoUrl: "",
+            customText: "Body Temple – Luxury Massage & Spa",
+            showDate: true,
+            showInvoiceNumber: true
+          },
+          watermark: {
+            enabled: false,
+            imageUrl: "",
+            opacity: 0.1,
+            position: "center"
+          },
+          footer: {
+            text: "© 2025 Body Temple Luxury Spa – Chemin Louis-Hubert 2, 1213 Petit-Lancy, Tel: +41 22 123 45 67",
+            imageUrl: "",
+            showPageNumbers: true
+          },
+          colors: {
+            primary: "#1E2A38",
+            secondary: "#4CAF50",
+            text: "#333333",
+            background: "#FFFFFF"
+          },
+          fonts: {
+            family: "Helvetica Neue, Arial, sans-serif",
+            size: 12,
+            headerSize: 16,
+            footerSize: 10
+          },
+          invoice: {
+            prefix: "BT",
+            includeClientDetails: true,
+            includePaymentStatus: true,
+            includeQRCode: true
+          }
         }
         
         return handleCORS(NextResponse.json({ config }))
