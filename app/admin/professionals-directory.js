@@ -505,14 +505,26 @@ export default function ProfessionalsDirectory() {
                       Edit
                     </Button>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleDelete(professional.id)}
-                    className="text-red-600 hover:text-red-700 px-2"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
+                  <div className="flex space-x-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleAdminPasswordReset(professional)}
+                      disabled={!professional.email}
+                      className="text-yellow-600 hover:text-yellow-700 px-2"
+                      title={professional.email ? `Reset password for ${professional.nameFirst} ${professional.nameLast}` : 'No email on file'}
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDelete(professional.id)}
+                      className="text-red-600 hover:text-red-700 px-2"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
