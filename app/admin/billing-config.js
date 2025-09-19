@@ -105,10 +105,23 @@ export default function BillingConfigModule() {
     setSaving(false)
   }
 
-  const updateConfig = (field, value) => {
+  const updateConfig = (section, field, value) => {
     setConfig(prev => ({
       ...prev,
-      [field]: value
+      [section]: {
+        ...prev[section],
+        [field]: value
+      }
+    }))
+  }
+
+  const updateNestedConfig = (section, field, value) => {
+    setConfig(prev => ({
+      ...prev,
+      [section]: {
+        ...prev[section],
+        [field]: value
+      }
     }))
   }
 
