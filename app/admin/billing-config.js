@@ -9,7 +9,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Upload, Save, Eye, FileText, Image, Palette, Settings, Receipt } from 'lucide-react'
-import AdminImageUpload from '../../components/AdminImageUpload'
 
 export default function BillingConfigModule() {
   const [config, setConfig] = useState({
