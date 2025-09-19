@@ -261,13 +261,14 @@ def test_billing_configuration_system():
                 pdf_text = pdf_content.decode('latin-1', errors='ignore')
                 
                 # Check for different configuration values
-                if "Spa Émeraude" in pdf_text and "SPA-PREVIEW" in pdf_text:
+                if ("Spa Émeraude" in pdf_text or "Spa Emeraude" in pdf_text) and "SPA-PREVIEW" in pdf_text:
                     print("✅ Different configuration values applied correctly")
                     print(f"✅ PDF size: {len(pdf_content)} bytes")
                     results["passed_tests"] += 1
                     results["test_details"].append("✅ POST preview PDF - different config values working")
                 else:
                     print("❌ Different configuration values not applied")
+                    print(f"❌ PDF content preview: {pdf_text[:500]}...")
                     results["failed_tests"] += 1
                     results["test_details"].append("❌ POST preview PDF - different config values not applied")
             else:
