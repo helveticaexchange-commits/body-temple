@@ -3697,21 +3697,32 @@ ${textRgb.r} ${textRgb.g} ${textRgb.b} rg
 (marie@bodytemple.com) Tj
 
 % === ITEMS TABLE ===
--300 -60 Td
-/F2 12 Tf
+-250 -80 Td
+% Table header background
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
+0 0 400 25 re f
+
+% Table headers
+1 1 1 rg
+/F2 ${fonts.size || 12} Tf
+5 5 Td
 (Description) Tj
-250 0 Td
+200 0 Td
 (Credits) Tj
 100 0 Td
 (Prix) Tj
 
+% Table content background
+-305 -25 Td
+0.95 0.95 0.95 rg
+0 0 400 20 re f
+
 % Table content
--350 -25 Td
-/F1 11 Tf
 ${textRgb.r} ${textRgb.g} ${textRgb.b} rg
+5 3 Td
+/F1 ${fonts.size || 12} Tf
 (Pack 10h - Forfait professionnel) Tj
-250 0 Td
+200 0 Td
 (10h) Tj
 100 0 Td
 (CHF 400) Tj
