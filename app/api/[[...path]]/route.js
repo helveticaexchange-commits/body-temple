@@ -3651,6 +3651,10 @@ endobj
 stream
 BT
 
+% === BACKGROUND COLOR ===
+${bgRgb.r} ${bgRgb.g} ${bgRgb.b} rg
+0 0 612 792 re f
+
 % === HEADER SECTION ===
 /F2 24 Tf
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
