@@ -385,7 +385,7 @@ class ProfileManagementTester:
             
             # Test password confirmation mismatch
             mismatch_data = {
-                "currentPassword": "body2025",
+                "currentPassword": "testpassword123",  # Use current password
                 "newPassword": "newpassword123",
                 "confirmPassword": "differentpassword"
             }
