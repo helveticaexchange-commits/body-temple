@@ -6,24 +6,20 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Upload, Save, Eye, FileText, Image, Palette, Settings, Receipt } from 'lucide-react'
+import { Upload, Save, Eye, FileText, Image, Palette, Settings, Receipt, X, CheckCircle } from 'lucide-react'
 
 export default function BillingConfigModule() {
   const [config, setConfig] = useState({
     // Header Configuration
-    logoUrl: '',
-    headerText: 'Body Temple Massage & Spa',
-    headerSlogan: 'Un sanctuaire de bien-être inspiré de la tradition persane',
+    useBusinessLogo: true, // New toggle for Business Info logo
+    customLogoUrl: '',
     headerImageUrl: '',
     
     // Body Configuration
     watermarkUrl: '',
-    backgroundLogoUrl: '',
-    primaryColor: '#059669', // Emerald-600
-    secondaryColor: '#374151', // Gray-700
-    textColor: '#1f2937', // Gray-800
+    primaryColor: '#059669',
+    textColor: '#1f2937',
     
     // Footer Configuration
     footerText: '© 2024-2025 Body Temple Massage & Spa. Tous droits réservés.\nChemin Louis-Hébert 2\n1213 Petit-Lancy\nTél: +41 22 XXX XX XX',
@@ -34,15 +30,15 @@ export default function BillingConfigModule() {
     showClientDetails: true,
     showProfessionalDetails: true,
     includeQRCode: false,
-    templateStyle: 'professional' // 'professional', 'minimal', 'luxury'
+    templateStyle: 'professional'
   })
   
+  const [businessInfo, setBusinessInfo] = useState({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [previewMode, setPreviewMode] = useState(false)
 
   useEffect(() => {
-    fetchConfig()
+    Promise.all([fetchConfig(), fetchBusinessInfo()])
   }, [])
 
   const fetchConfig = async () => {
@@ -58,6 +54,18 @@ export default function BillingConfigModule() {
       console.error('Failed to fetch billing config:', error)
     }
     setLoading(false)
+  }
+
+  const fetchBusinessInfo = async () => {
+    try {
+      const response = await fetch('/api/admin/configuration')
+      if (response.ok) {
+        const data = await response.json()
+        setBusinessInfo(data.businessInfo || {})
+      }
+    } catch (error) {
+      console.error('Failed to fetch business info:', error)
+    }
   }
 
   const saveConfig = async () => {
@@ -93,7 +101,12 @@ export default function BillingConfigModule() {
       const response = await fetch('/api/admin/billing-config/preview-pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(config)
+        body: JSON.stringify({
+          ...config,
+          headerText: businessInfo.name || config.headerText,
+          headerSlogan: businessInfo.slogan || config.headerSlogan,
+          logoUrl: config.useBusinessLogo ? businessInfo.logoUrl : config.customLogoUrl
+        })
       })
       
       if (response.ok) {
@@ -106,9 +119,38 @@ export default function BillingConfigModule() {
         a.click()
         document.body.removeChild(a)
         window.URL.revokeObjectURL(url)
+      } else {
+        alert('Failed to generate PDF preview. Please try again.')
       }
     } catch (error) {
       console.error('Preview generation failed:', error)
+      alert('Error generating PDF preview. Please try again.')
+    }
+  }
+
+  const removeImage = async (field) => {
+    updateConfig(field, '')
+    
+    // Also update in database immediately
+    const updatedConfig = { ...config, [field]: '' }
+    try {
+      await fetch('/api/admin/billing-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedConfig)
+      })
+    } catch (error) {
+      console.error('Failed to remove image:', error)
+    }
+  }
+
+  const handleImageUpload = (field, file) => {
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = (event) => {
+        updateConfig(field, event.target.result)
+      }
+      reader.readAsDataURL(file)
     }
   }
 
@@ -167,77 +209,129 @@ export default function BillingConfigModule() {
             <CardDescription>Logo, branding, and header design</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="headerText" className="text-gray-700 font-medium">Company Name</Label>
-              <Input
-                id="headerText"
-                value={config.headerText}
-                onChange={(e) => updateConfig('headerText', e.target.value)}
-                className="mt-1"
-                placeholder="Body Temple Massage & Spa"
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor="headerSlogan" className="text-gray-700 font-medium">Company Slogan</Label>
-              <Input
-                id="headerSlogan"
-                value={config.headerSlogan}
-                onChange={(e) => updateConfig('headerSlogan', e.target.value)}
-                className="mt-1"
-                placeholder="Un sanctuaire de bien-être..."
-              />
-            </div>
-            
-            <div>
-              <Label className="text-gray-700 font-medium">Logo Upload</Label>
-              <div className="mt-2">
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) {
-                      const reader = new FileReader()
-                      reader.onload = (event) => {
-                        updateConfig('logoUrl', event.target.result)
-                      }
-                      reader.readAsDataURL(file)
-                    }
-                  }}
-                  className="mb-2"
+            {/* Logo Toggle */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-center space-x-2 mb-3">
+                <input
+                  type="checkbox"
+                  id="useBusinessLogo"
+                  checked={config.useBusinessLogo}
+                  onChange={(e) => updateConfig('useBusinessLogo', e.target.checked)}
+                  className="w-4 h-4 text-blue-600"
                 />
-                {config.logoUrl && (
-                  <div className="border rounded-lg p-2 bg-gray-50">
-                    <img src={config.logoUrl} alt="Logo Preview" className="h-16 w-auto mx-auto" />
-                  </div>
-                )}
+                <Label htmlFor="useBusinessLogo" className="text-gray-700 font-medium">
+                  Use Business Info logo
+                </Label>
               </div>
+              <p className="text-sm text-gray-600">
+                {config.useBusinessLogo 
+                  ? 'Using logo from Business Info section' 
+                  : 'Using custom logo upload below'
+                }
+              </p>
             </div>
+
+            {/* Custom Logo Upload - Only show when toggle is OFF */}
+            {!config.useBusinessLogo && (
+              <div>
+                <Label className="text-gray-700 font-medium">Custom Logo Upload</Label>
+                <div className="mt-2 space-y-2">
+                  {config.customLogoUrl ? (
+                    <div className="border rounded-lg p-4 bg-gray-50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-gray-700">Current Logo:</span>
+                        <div className="flex space-x-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => document.getElementById('customLogoInput').click()}
+                          >
+                            Change
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => removeImage('customLogoUrl')}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </div>
+                      <img src={config.customLogoUrl} alt="Logo Preview" className="h-16 w-auto mx-auto" />
+                    </div>
+                  ) : (
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                      <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                      <p className="text-sm text-gray-600">No custom logo uploaded</p>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="mt-2"
+                        onClick={() => document.getElementById('customLogoInput').click()}
+                      >
+                        Upload Logo
+                      </Button>
+                    </div>
+                  )}
+                  <input
+                    id="customLogoInput"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleImageUpload('customLogoUrl', e.target.files?.[0])}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+            )}
             
+            {/* Header Image */}
             <div>
               <Label className="text-gray-700 font-medium">Header Image (Optional)</Label>
-              <div className="mt-2">
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) {
-                      const reader = new FileReader()
-                      reader.onload = (event) => {
-                        updateConfig('headerImageUrl', event.target.result)
-                      }
-                      reader.readAsDataURL(file)
-                    }
-                  }}
-                  className="mb-2"
-                />
-                {config.headerImageUrl && (
-                  <div className="border rounded-lg p-2 bg-gray-50">
+              <div className="mt-2 space-y-2">
+                {config.headerImageUrl ? (
+                  <div className="border rounded-lg p-4 bg-gray-50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-gray-700">Current Header Image:</span>
+                      <div className="flex space-x-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => document.getElementById('headerImageInput').click()}
+                        >
+                          Change
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => removeImage('headerImageUrl')}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
                     <img src={config.headerImageUrl} alt="Header Preview" className="h-16 w-auto mx-auto" />
                   </div>
+                ) : (
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">No header image uploaded</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-2"
+                      onClick={() => document.getElementById('headerImageInput').click()}
+                    >
+                      Upload Header Image
+                    </Button>
+                  </div>
                 )}
+                <input
+                  id="headerImageInput"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageUpload('headerImageUrl', e.target.files?.[0])}
+                  className="hidden"
+                />
               </div>
             </div>
           </CardContent>
@@ -291,29 +385,54 @@ export default function BillingConfigModule() {
               </div>
             </div>
             
+            {/* Watermark Upload */}
             <div>
               <Label className="text-gray-700 font-medium">Watermark/Background Logo</Label>
-              <div className="mt-2">
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) {
-                      const reader = new FileReader()
-                      reader.onload = (event) => {
-                        updateConfig('watermarkUrl', event.target.result)
-                      }
-                      reader.readAsDataURL(file)
-                    }
-                  }}
-                  className="mb-2"
-                />
-                {config.watermarkUrl && (
-                  <div className="border rounded-lg p-2 bg-gray-50">
+              <div className="mt-2 space-y-2">
+                {config.watermarkUrl ? (
+                  <div className="border rounded-lg p-4 bg-gray-50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-gray-700">Current Watermark:</span>
+                      <div className="flex space-x-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => document.getElementById('watermarkInput').click()}
+                        >
+                          Change
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => removeImage('watermarkUrl')}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
                     <img src={config.watermarkUrl} alt="Watermark Preview" className="h-16 w-auto mx-auto" />
                   </div>
+                ) : (
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">No watermark uploaded</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-2"
+                      onClick={() => document.getElementById('watermarkInput').click()}
+                    >
+                      Upload Watermark
+                    </Button>
+                  </div>
                 )}
+                <input
+                  id="watermarkInput"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageUpload('watermarkUrl', e.target.files?.[0])}
+                  className="hidden"
+                />
               </div>
             </div>
             
@@ -355,29 +474,54 @@ export default function BillingConfigModule() {
               />
             </div>
             
+            {/* Footer Image Upload */}
             <div>
               <Label className="text-gray-700 font-medium">Footer Image/Logo</Label>
-              <div className="mt-2">
-                <Input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (file) {
-                      const reader = new FileReader()
-                      reader.onload = (event) => {
-                        updateConfig('footerImageUrl', event.target.result)
-                      }
-                      reader.readAsDataURL(file)
-                    }
-                  }}
-                  className="mb-2"
-                />
-                {config.footerImageUrl && (
-                  <div className="border rounded-lg p-2 bg-gray-50">
+              <div className="mt-2 space-y-2">
+                {config.footerImageUrl ? (
+                  <div className="border rounded-lg p-4 bg-gray-50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-gray-700">Current Footer Image:</span>
+                      <div className="flex space-x-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => document.getElementById('footerImageInput').click()}
+                        >
+                          Change
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => removeImage('footerImageUrl')}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
                     <img src={config.footerImageUrl} alt="Footer Preview" className="h-16 w-auto mx-auto" />
                   </div>
+                ) : (
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                    <Upload className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">No footer image uploaded</p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-2"
+                      onClick={() => document.getElementById('footerImageInput').click()}
+                    >
+                      Upload Footer Image
+                    </Button>
+                  </div>
                 )}
+                <input
+                  id="footerImageInput"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageUpload('footerImageUrl', e.target.files?.[0])}
+                  className="hidden"
+                />
               </div>
             </div>
           </CardContent>
@@ -442,97 +586,97 @@ export default function BillingConfigModule() {
             </div>
           </CardContent>
         </Card>
-      </div>
 
-      {/* Preview Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center text-gray-800">
-            <Eye className="h-5 w-5 mr-2 text-blue-600" />
-            Invoice Preview
-          </CardTitle>
-          <CardDescription>Preview how invoices will look with current configuration</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-8 min-h-[600px]">
-            {/* Preview Invoice Layout */}
-            <div style={{ color: config.textColor }}>
-              {/* Header Preview */}
-              <div className="text-center mb-8 pb-4 border-b-2" style={{ borderColor: config.primaryColor }}>
-                {config.logoUrl && (
-                  <img 
-                    src={config.logoUrl} 
-                    alt="Logo" 
-                    className="h-16 mx-auto mb-4"
-                  />
-                )}
-                <h1 className="text-2xl font-bold" style={{ color: config.primaryColor }}>
-                  {config.headerText}
-                </h1>
-                <p className="text-sm opacity-75">{config.headerSlogan}</p>
-              </div>
-              
-              {/* Invoice Details Preview */}
-              <div className="grid grid-cols-2 gap-8 mb-8">
-                <div>
-                  <h3 className="font-bold text-lg mb-2">FACTURE</h3>
-                  <p>Numéro: {config.invoicePrefix}-12345678</p>
-                  <p>Date: {new Date().toLocaleDateString('fr-FR')}</p>
+        {/* Live Preview */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center text-gray-800">
+              <Eye className="h-5 w-5 mr-2 text-blue-600" />
+              Live Invoice Preview
+            </CardTitle>
+            <CardDescription>Preview how invoices will look with current configuration</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-8 min-h-[600px]">
+              {/* Preview Invoice Layout */}
+              <div style={{ color: config.textColor }}>
+                {/* Header Preview */}
+                <div className="text-center mb-8 pb-4 border-b-2" style={{ borderColor: config.primaryColor }}>
+                  {(config.useBusinessLogo ? businessInfo.logoUrl : config.customLogoUrl) && (
+                    <img 
+                      src={config.useBusinessLogo ? businessInfo.logoUrl : config.customLogoUrl} 
+                      alt="Logo" 
+                      className="h-16 mx-auto mb-4"
+                    />
+                  )}
+                  <h1 className="text-2xl font-bold" style={{ color: config.primaryColor }}>
+                    {businessInfo.name || 'Body Temple Massage & Spa'}
+                  </h1>
+                  <p className="text-sm opacity-75">{businessInfo.slogan || 'Un sanctuaire de bien-être inspiré de la tradition persane'}</p>
                 </div>
                 
-                {config.showProfessionalDetails && (
+                {/* Invoice Details Preview */}
+                <div className="grid grid-cols-2 gap-8 mb-8">
                   <div>
-                    <h3 className="font-bold text-lg mb-2">Professionnel</h3>
-                    <p>Marie Dubois</p>
-                    <p>Code: BODY-MD78AB12</p>
-                    <p>Email: marie@example.com</p>
+                    <h3 className="font-bold text-lg mb-2">FACTURE</h3>
+                    <p>Numéro: {config.invoicePrefix}-12345678</p>
+                    <p>Date: {new Date().toLocaleDateString('fr-FR')}</p>
                   </div>
-                )}
-              </div>
-              
-              {/* Items Preview */}
-              <div className="mb-8">
-                <table className="w-full border-collapse border border-gray-300">
-                  <thead>
-                    <tr style={{ backgroundColor: config.primaryColor + '20' }}>
-                      <th className="border border-gray-300 p-2 text-left">Description</th>
-                      <th className="border border-gray-300 p-2 text-right">Crédits</th>
-                      <th className="border border-gray-300 p-2 text-right">Prix</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="border border-gray-300 p-2">Pack 10h - Forfait professionnel</td>
-                      <td className="border border-gray-300 p-2 text-right">10h</td>
-                      <td className="border border-gray-300 p-2 text-right">CHF 400</td>
-                    </tr>
-                  </tbody>
-                </table>
-                
-                <div className="text-right mt-4">
-                  <p className="text-xl font-bold" style={{ color: config.primaryColor }}>
-                    TOTAL: CHF 400
-                  </p>
+                  
+                  {config.showProfessionalDetails && (
+                    <div>
+                      <h3 className="font-bold text-lg mb-2">Professionnel</h3>
+                      <p>Marie Dubois</p>
+                      <p>Code: BODY-MD78AB12</p>
+                      <p>Email: marie@example.com</p>
+                    </div>
+                  )}
                 </div>
-              </div>
-              
-              {/* Footer Preview */}
-              <div className="text-center pt-4 border-t-2" style={{ borderColor: config.primaryColor }}>
-                {config.footerImageUrl && (
-                  <img 
-                    src={config.footerImageUrl} 
-                    alt="Footer" 
-                    className="h-12 mx-auto mb-4"
-                  />
-                )}
-                <div className="text-sm whitespace-pre-line">
-                  {config.footerText}
+                
+                {/* Items Preview */}
+                <div className="mb-8">
+                  <table className="w-full border-collapse border border-gray-300">
+                    <thead>
+                      <tr style={{ backgroundColor: config.primaryColor + '20' }}>
+                        <th className="border border-gray-300 p-2 text-left">Description</th>
+                        <th className="border border-gray-300 p-2 text-right">Crédits</th>
+                        <th className="border border-gray-300 p-2 text-right">Prix</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="border border-gray-300 p-2">Pack 10h - Forfait professionnel</td>
+                        <td className="border border-gray-300 p-2 text-right">10h</td>
+                        <td className="border border-gray-300 p-2 text-right">CHF 400</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  
+                  <div className="text-right mt-4">
+                    <p className="text-xl font-bold" style={{ color: config.primaryColor }}>
+                      TOTAL: CHF 400
+                    </p>
+                  </div>
+                </div>
+                
+                {/* Footer Preview */}
+                <div className="text-center pt-4 border-t-2" style={{ borderColor: config.primaryColor }}>
+                  {config.footerImageUrl && (
+                    <img 
+                      src={config.footerImageUrl} 
+                      alt="Footer" 
+                      className="h-12 mx-auto mb-4"
+                    />
+                  )}
+                  <div className="text-sm whitespace-pre-line">
+                    {config.footerText}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }
