@@ -794,7 +794,12 @@ Action has been logged in admin activity log.`
               <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancel
               </Button>
-              <Button type="submit" className="text-white" style={{ backgroundColor: '#046A38' }}>
+              <Button 
+                type="submit" 
+                className="text-white" 
+                style={{ backgroundColor: '#046A38' }}
+                disabled={!formData.nameFirst || !formData.nameLast || !formData.email}
+              >
                 {editingProfessional ? 'Update Professional' : 'Create Professional'}
               </Button>
             </div>
