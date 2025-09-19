@@ -98,13 +98,17 @@ export default function BillingConfigModule() {
 
   const generatePreviewPDF = async () => {
     try {
+      // First save the current configuration
+      await saveConfig()
+      
+      // Then generate preview with saved configuration
       const response = await fetch('/api/admin/billing-config/preview-pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...config,
-          headerText: businessInfo.name || config.headerText,
-          headerSlogan: businessInfo.slogan || config.headerSlogan,
+          headerText: config.useBusinessLogo ? businessInfo.name : config.headerText,
+          headerSlogan: config.useBusinessLogo ? businessInfo.slogan : config.headerSlogan,
           logoUrl: config.useBusinessLogo ? businessInfo.logoUrl : config.customLogoUrl
         })
       })
@@ -119,12 +123,15 @@ export default function BillingConfigModule() {
         a.click()
         document.body.removeChild(a)
         window.URL.revokeObjectURL(url)
+        
+        // Show success message
+        alert('PDF preview generated successfully!')
       } else {
-        alert('Failed to generate PDF preview. Please try again.')
+        alert('Failed to generate PDF preview. Please save configuration first.')
       }
     } catch (error) {
       console.error('Preview generation failed:', error)
-      alert('Error generating PDF preview. Please try again.')
+      alert('Error generating PDF preview. Please check your configuration and try again.')
     }
   }
 
