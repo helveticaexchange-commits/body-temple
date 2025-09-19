@@ -3644,9 +3644,7 @@ endobj
 endobj
 
 4 0 obj
-<<
-/Length 3200
->>
+<< /Length 1500 >>
 stream
 BT
 /F2 20 Tf
