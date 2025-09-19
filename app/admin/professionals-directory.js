@@ -271,6 +271,8 @@ Action has been logged in admin activity log.`
     setFormData({
       nameFirst: professional.nameFirst || '',
       nameLast: professional.nameLast || '',
+      email: professional.email || '', // REQUIRED FIELD
+      phone: professional.phone || '',
       bio: professional.bio || '',
       photoUrl: professional.photoUrl || '',
       expertiseServiceIds: professional.expertiseServiceIds || [],
