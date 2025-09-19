@@ -3611,22 +3611,7 @@ async function handleRoute(request, { params }) {
             const invoicePrefix = invoice.prefix || 'BT'
             const footerText = footer.text || '© 2025 Body Temple Luxury Spa'
             
-            // Convert hex colors to RGB for PDF
-            const hexToRgb = (hex) => {
-              const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-              return result ? {
-                r: (parseInt(result[1], 16) / 255).toFixed(3),
-                g: (parseInt(result[2], 16) / 255).toFixed(3),
-                b: (parseInt(result[3], 16) / 255).toFixed(3)
-              } : { r: '0.118', g: '0.165', b: '0.220' }
-            }
-            
-            const primaryRgb = hexToRgb(primaryColor)
-            const secondaryRgb = hexToRgb(secondaryColor)
-            const textRgb = hexToRgb(textColor)
-            const bgRgb = hexToRgb(backgroundColor)
-            
-            // Generate professional PDF with exact preview styling
+            // Simple PDF generation that works
             const pdfContent = `%PDF-1.4
 1 0 obj
 <<
