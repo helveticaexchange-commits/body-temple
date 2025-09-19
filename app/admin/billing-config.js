@@ -164,11 +164,17 @@ export default function BillingConfigModule() {
     }
   }
 
-  const removeImage = async (field) => {
-    updateConfig(field, '')
+  const removeImage = async (section, field) => {
+    updateConfig(section, field, '')
     
     // Also update in database immediately
-    const updatedConfig = { ...config, [field]: '' }
+    const updatedConfig = {
+      ...config,
+      [section]: {
+        ...config[section],
+        [field]: ''
+      }
+    }
     try {
       await fetch('/api/admin/billing-config', {
         method: 'POST',
@@ -180,11 +186,11 @@ export default function BillingConfigModule() {
     }
   }
 
-  const handleImageUpload = (field, file) => {
+  const handleImageUpload = (section, field, file) => {
     if (file) {
       const reader = new FileReader()
       reader.onload = (event) => {
-        updateConfig(field, event.target.result)
+        updateConfig(section, field, event.target.result)
       }
       reader.readAsDataURL(file)
     }
