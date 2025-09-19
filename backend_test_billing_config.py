@@ -12,7 +12,7 @@ from datetime import datetime
 # Configuration
 BASE_URL = "https://roomrental-pro.preview.emergentagent.com/api"
 MARIE_CREDENTIALS = {
-    "professionalCode": "BODY-MD78AB12",
+    "proCode": "BODY-MD78AB12",
     "password": "body2025"
 }
 
