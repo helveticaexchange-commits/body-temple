@@ -3649,112 +3649,33 @@ endobj
 >>
 stream
 BT
-
-% === BACKGROUND COLOR ===
-${bgRgb.r} ${bgRgb.g} ${bgRgb.b} rg
-0 0 612 792 re f
-
-% === HEADER SECTION ===
-/F2 ${fonts.headerSize || 16} Tf
-${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
-306 720 Td
-(${headerText.replace(/[()]/g, '').replace(/[^\x20-\x7E]/g, '')}) Tj
-
-% Header border with primary color
-0 -35 Td
-${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
--200 0 m 200 0 l 3 w S
-
-% === INVOICE DETAILS ===
--106 -45 Td
-/F2 14 Tf
-${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
+/F2 20 Tf
+50 720 Td
+(${headerText.replace(/[^\x20-\x7E]/g, ' ')}) Tj
+0 -30 Td
+/F2 16 Tf
 (FACTURE) Tj
-
-${header.showInvoiceNumber ? `
 0 -25 Td
-/F1 ${fonts.size || 12} Tf
-${textRgb.r} ${textRgb.g} ${textRgb.b} rg
-(Numero: ${invoicePrefix}-${Date.now().toString().slice(-8)}) Tj` : ''}
-
-${header.showDate ? `
+/F1 12 Tf
+(Numero: ${invoicePrefix}-${Date.now().toString().slice(-8)}) Tj
 0 -20 Td
-(Date: ${new Date().toLocaleDateString('fr-FR')}) Tj` : ''}
-
-% === PROFESSIONAL DETAILS ===
-250 20 Td
-/F2 12 Tf
-${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
-(Professionnel) Tj
-0 -20 Td
-/F1 ${fonts.size || 12} Tf
-${textRgb.r} ${textRgb.g} ${textRgb.b} rg
-(Marie Dubois) Tj
+(Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
+0 -40 Td
+(Professionnel: Marie Dubois) Tj
 0 -15 Td
 (Code: BODY-MD78AB12) Tj
 0 -15 Td
-(marie@bodytemple.com) Tj
-
-% === ITEMS TABLE ===
--250 -80 Td
-% Table header background
-${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
-0 0 400 25 re f
-
-% Table headers
-1 1 1 rg
-/F2 ${fonts.size || 12} Tf
-5 5 Td
-(Description) Tj
-200 0 Td
-(Credits) Tj
-100 0 Td
-(Prix) Tj
-
-% Table content background
--305 -25 Td
-0.95 0.95 0.95 rg
-0 0 400 20 re f
-
-% Table content
-${textRgb.r} ${textRgb.g} ${textRgb.b} rg
-5 3 Td
-/F1 ${fonts.size || 12} Tf
+(Email: marie@bodytemple.com) Tj
+0 -40 Td
 (Pack 10h - Forfait professionnel) Tj
-200 0 Td
-(10h) Tj
-100 0 Td
+300 0 Td
 (CHF 400) Tj
-
-% === TOTAL ===
--205 -35 Td
-/F2 ${fonts.headerSize || 16} Tf
-${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
-250 0 Td
+-300 -30 Td
+/F2 16 Tf
 (TOTAL: CHF 400) Tj
-
-${invoice.includePaymentStatus ? `
-% === PAYMENT STATUS ===
--150 -40 Td
-/F2 12 Tf
-${secondaryRgb.r} ${secondaryRgb.g} ${secondaryRgb.b} rg
-(✓ STATUT: PAYE) Tj` : ''}
-
-% === FOOTER ===
--100 -80 Td
-${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
--50 0 m 450 0 l 2 w S
-
-0 -25 Td
-/F1 ${fonts.footerSize || 10} Tf
-${textRgb.r} ${textRgb.g} ${textRgb.b} rg
-200 0 Td
-(${footerText.split('\\n')[0]?.replace(/[()]/g, '').replace(/[^\x20-\x7E]/g, '') || 'Body Temple Luxury Spa'}) Tj
-${footer.showPageNumbers ? `
--200 -15 Td
-200 0 Td
-(Page 1 of 1) Tj` : ''}
-
+0 -60 Td
+/F1 10 Tf
+(${footerText.split('\\n')[0]?.replace(/[^\x20-\x7E]/g, ' ') || 'Body Temple Luxury Spa'}) Tj
 ET
 endstream
 endobj
