@@ -400,6 +400,15 @@ class BodyTempleAPITester:
             print("System requires immediate attention before production use")
         
         return success_rate >= 80
+
+def main():
+    """Main execution function"""
+    tester = BodyTempleAPITester()
+    success = tester.run_all_tests()
+    return success
+
+if __name__ == "__main__":
+    main()
     def make_request(self, method, endpoint, data=None, params=None):
         """Make HTTP request with error handling"""
         try:
