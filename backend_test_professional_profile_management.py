@@ -13,7 +13,7 @@ from datetime import datetime
 BASE_URL = "https://roomrental-pro.preview.emergentagent.com/api"
 MARIE_CREDENTIALS = {
     "proCode": "BODY-MD78AB12",
-    "password": "body2025"
+    "password": "testpassword123"  # Updated password from previous testing
 }
 
 class ProfileManagementTester:
