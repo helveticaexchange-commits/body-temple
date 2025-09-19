@@ -294,13 +294,28 @@ export default function BillingConfigModule() {
             
             <div>
               <Label className="text-gray-700 font-medium">Watermark/Background Logo</Label>
-              <AdminImageUpload
-                currentImageUrl={config.watermarkUrl}
-                onImageUpload={(url) => updateConfig('watermarkUrl', url)}
-                onImageRemove={() => updateConfig('watermarkUrl', '')}
-                uploadText="Upload Watermark"
-                className="mt-1"
-              />
+              <div className="mt-2">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) {
+                      const reader = new FileReader()
+                      reader.onload = (event) => {
+                        updateConfig('watermarkUrl', event.target.result)
+                      }
+                      reader.readAsDataURL(file)
+                    }
+                  }}
+                  className="mb-2"
+                />
+                {config.watermarkUrl && (
+                  <div className="border rounded-lg p-2 bg-gray-50">
+                    <img src={config.watermarkUrl} alt="Watermark Preview" className="h-16 w-auto mx-auto" />
+                  </div>
+                )}
+              </div>
             </div>
             
             <div>
