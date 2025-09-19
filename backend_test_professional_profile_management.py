@@ -317,8 +317,8 @@ class ProfileManagementTester:
                     # Change it back for other tests
                     revert_data = {
                         "currentPassword": "newpassword123",
-                        "newPassword": "body2025",
-                        "confirmPassword": "body2025"
+                        "newPassword": "testpassword123",  # Revert to current password
+                        "confirmPassword": "testpassword123"
                     }
                     
                     revert_response = self.session.post(url, json=revert_data)
