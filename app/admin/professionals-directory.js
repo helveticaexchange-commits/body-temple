@@ -155,6 +155,7 @@ export default function ProfessionalsDirectory() {
       alert('Error sending password reset email')
     }
   }
+  const handleCreditAdjustment = async (professionalId) => {
     try {
       const response = await fetch(`/api/admin/professionals/${professionalId}/credits`, {
         method: 'POST',
