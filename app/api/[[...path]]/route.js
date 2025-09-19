@@ -3656,20 +3656,15 @@ ${bgRgb.r} ${bgRgb.g} ${bgRgb.b} rg
 0 0 612 792 re f
 
 % === HEADER SECTION ===
-/F2 24 Tf
+/F2 ${fonts.headerSize || 16} Tf
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 306 720 Td
-(${headerText.replace(/[()]/g, '')}) Tj
+(${headerText.replace(/[()]/g, '').replace(/[^\x20-\x7E]/g, '')}) Tj
 
-0 -30 Td
-/F1 12 Tf
-${textRgb.r} ${textRgb.g} ${textRgb.b} rg
-(${headerSlogan.replace(/[()]/g, '')}) Tj
-
-% Header border
-0 -40 Td
+% Header border with primary color
+0 -35 Td
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
--256 0 m 356 0 l 2 w S
+-200 0 m 200 0 l 3 w S
 
 % === INVOICE TITLE ===
 -50 -50 Td
