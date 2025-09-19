@@ -298,7 +298,7 @@ class ProfileManagementTester:
             
             # Test with correct current password
             change_data = {
-                "currentPassword": "body2025",
+                "currentPassword": "testpassword123",  # Use current password
                 "newPassword": "newpassword123",
                 "confirmPassword": "newpassword123"
             }
