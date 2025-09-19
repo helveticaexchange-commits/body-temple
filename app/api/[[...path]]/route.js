@@ -2562,15 +2562,19 @@ async function handleRoute(request, { params }) {
         
         const newProfessional = {
           id: 'pro-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
-          proCode,
-          status: body.status || 'active',
-          visibilityPublic: body.visibilityPublic || false,
+          proCode: proCode,
           nameFirst: body.nameFirst.trim(),
           nameLast: body.nameLast.trim(),
-          photoUrl: body.photoUrl || '',
+          email: body.email.trim().toLowerCase(), // REQUIRED
+          phone: body.phone?.trim() || '',
           bio: body.bio?.trim() || '',
+          photoUrl: body.photoUrl || '',
+          password: hashedPassword,
           expertiseServiceIds: body.expertiseServiceIds || [],
           allowedServiceIds: body.allowedServiceIds || body.expertiseServiceIds || [],
+          hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
+          status: body.status || 'active',
+          visibilityPublic: body.visibilityPublic || false,
           weeklySchedule: body.weeklySchedule || {
             monday: { isOpen: true, openTime: '09:00', closeTime: '17:00' },
             tuesday: { isOpen: true, openTime: '09:00', closeTime: '17:00' },
@@ -2581,10 +2585,10 @@ async function handleRoute(request, { params }) {
             sunday: { isOpen: false, openTime: '09:00', closeTime: '17:00' }
           },
           exceptions: body.exceptions || [],
-          hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 40,
+          notesInternal: body.notesInternal || '',
+          passwordMustChange: true, // Force password change on first login
           ledgerBalanceHours: 0,
           strikes: 0,
-          notesInternal: body.notesInternal?.trim() || '',
           createdAt: new Date(),
           updatedAt: new Date()
         }
