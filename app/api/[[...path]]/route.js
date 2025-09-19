@@ -3728,11 +3728,18 @@ ${textRgb.r} ${textRgb.g} ${textRgb.b} rg
 (CHF 400) Tj
 
 % === TOTAL ===
--200 -40 Td
-/F2 16 Tf
+-205 -35 Td
+/F2 ${fonts.headerSize || 16} Tf
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
-200 0 Td
+250 0 Td
 (TOTAL: CHF 400) Tj
+
+${invoice.includePaymentStatus ? `
+% === PAYMENT STATUS ===
+-150 -40 Td
+/F2 12 Tf
+${secondaryRgb.r} ${secondaryRgb.g} ${secondaryRgb.b} rg
+(✓ STATUT: PAYE) Tj` : ''}
 
 % === FOOTER ===
 -200 -100 Td
