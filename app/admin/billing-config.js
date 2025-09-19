@@ -136,9 +136,9 @@ export default function BillingConfigModule() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...config,
-          headerText: config.useBusinessLogo ? businessInfo.name : config.headerText,
-          headerSlogan: config.useBusinessLogo ? businessInfo.slogan : config.headerSlogan,
-          logoUrl: config.useBusinessLogo ? businessInfo.logoUrl : config.customLogoUrl
+          headerText: config.header.useBusinessLogo ? businessInfo.name : config.header.customText,
+          headerSlogan: config.header.useBusinessLogo ? businessInfo.slogan : '',
+          logoUrl: config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl
         })
       })
       
