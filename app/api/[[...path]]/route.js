@@ -3521,6 +3521,9 @@ async function handleRoute(request, { params }) {
           updatedAt: new Date()
         }
         
+        // Remove any _id field to prevent MongoDB errors
+        delete configData._id
+        
         // Upsert the configuration
         await billingConfigCollection.replaceOne(
           {},
