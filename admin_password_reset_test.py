@@ -65,6 +65,10 @@ class AdminPasswordResetTester:
             
         except requests.exceptions.RequestException as e:
             print(f"❌ Request failed: {str(e)}")
+            print(f"   🔍 DEBUG: Exception type: {type(e).__name__}")
+            print(f"   🔍 DEBUG: URL: {url}")
+            print(f"   🔍 DEBUG: Method: {method}")
+            print(f"   🔍 DEBUG: Data: {data}")
             return None
     
     def test_get_all_professionals(self):
