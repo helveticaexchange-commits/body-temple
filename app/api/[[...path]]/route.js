@@ -3601,19 +3601,13 @@ async function handleRoute(request, { params }) {
             
             // Use comprehensive dynamic values from saved configuration
             const header = savedConfig.header || {}
-            const colors = savedConfig.colors || {}
-            const fonts = savedConfig.fonts || {}
-            const footer = savedConfig.footer || {}
-            const invoice = savedConfig.invoice || {}
-            const watermark = savedConfig.watermark || {}
+            const colors = savedConfig.colors || { primary: '#1E2A38', secondary: '#4CAF50', text: '#333333', background: '#FFFFFF' }
+            const fonts = savedConfig.fonts || { size: 12, headerSize: 16, footerSize: 10 }
+            const footer = savedConfig.footer || { text: '© 2025 Body Temple Luxury Spa', showPageNumbers: true }
+            const invoice = savedConfig.invoice || { prefix: 'BT', includePaymentStatus: true }
             
             const useBusinessLogo = header.useBusinessLogo !== false
             const headerText = header.customText || (useBusinessLogo ? businessInfo.name : 'Body Temple Massage & Spa')
-            const logoUrl = useBusinessLogo ? businessInfo.logoUrl : header.logoUrl
-            const primaryColor = colors.primary || '#1E2A38'
-            const secondaryColor = colors.secondary || '#4CAF50'
-            const textColor = colors.text || '#333333'
-            const backgroundColor = colors.background || '#FFFFFF'
             const invoicePrefix = invoice.prefix || 'BT'
             const footerText = footer.text || '© 2025 Body Temple Luxury Spa'
             
