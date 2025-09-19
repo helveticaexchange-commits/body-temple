@@ -3612,7 +3612,7 @@ async function handleRoute(request, { params }) {
             const textRgb = hexToRgb(textColor)
             const bgRgb = hexToRgb(backgroundColor)
             
-            // Generate proper PDF with exact preview styling
+            // Generate professional PDF with exact preview styling
             const pdfContent = `%PDF-1.4
 1 0 obj
 <<
