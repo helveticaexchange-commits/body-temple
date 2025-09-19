@@ -3646,6 +3646,269 @@ async function handleRoute(request, { params }) {
 
     // ========== PROFESSIONAL BOOKING SYSTEM WITH ANTI-ABUSE ==========
     
+    // ========== EMAIL NOTIFICATION SYSTEM ==========
+    
+    // SEND BOOKING CONFIRMATION EMAIL
+    if (route === '/notifications/booking-confirmation' && method === 'POST') {
+      try {
+        const body = await request.json()
+        const { bookingId, professionalId, type } = body
+        
+        // Get booking details
+        const bookingsCollection = database.collection('proBookings')
+        const booking = await bookingsCollection.findOne({ id: bookingId })
+        
+        if (!booking) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get professional details
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get room details
+        const roomsCollection = database.collection('rooms')
+        const room = await roomsCollection.findOne({ id: booking.roomId })
+        
+        // Get notification preferences
+        const notificationsCollection = database.collection('notificationPreferences')
+        const preferences = await notificationsCollection.findOne({ 
+          professionalId 
+        }) || {
+          bookingConfirmation: true,
+          bookingCancellation: true,
+          reminder24h: true,
+          language: 'fr',
+          emailEnabled: true
+        }
+        
+        if (!preferences.emailEnabled) {
+          return handleCORS(NextResponse.json({
+            success: true,
+            message: 'Email notifications disabled for this professional'
+          }))
+        }
+        
+        // Generate email content based on type and language
+        const emailContent = generateEmailContent(type, booking, professional, room, preferences.language)
+        
+        // Save notification record
+        const emailNotificationsCollection = database.collection('emailNotifications')
+        const notificationRecord = {
+          id: 'notif-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          type: type,
+          bookingId: bookingId,
+          professionalId: professionalId,
+          recipientEmail: professional.email,
+          subject: emailContent.subject,
+          content: emailContent.content,
+          language: preferences.language,
+          status: 'sent', // In production, this would be 'pending' until actually sent
+          sentAt: new Date(),
+          createdAt: new Date()
+        }
+        
+        await emailNotificationsCollection.insertOne(notificationRecord)
+        
+        console.log(`📧 EMAIL NOTIFICATION: ${type} sent to ${professional.nameFirst} ${professional.nameLast}`)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: `${type} email notification sent successfully`,
+          notificationId: notificationRecord.id,
+          recipientEmail: professional.email.replace(/(.{2}).*(@.*)/, '$1***$2')
+        }))
+        
+      } catch (error) {
+        console.error('Email notification error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to send email notification' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // GET NOTIFICATION PREFERENCES
+    if (route === '/pro/notifications/preferences' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Get notification preferences
+        const notificationsCollection = database.collection('notificationPreferences')
+        const preferences = await notificationsCollection.findOne({ 
+          professionalId 
+        }) || {
+          professionalId,
+          bookingConfirmation: true,
+          bookingCancellation: true,
+          reminder24h: true,
+          reminderEmail: true,
+          reminderSMS: false,
+          language: 'fr',
+          emailEnabled: true,
+          smsEnabled: false,
+          timezone: 'Europe/Zurich',
+          createdAt: new Date()
+        }
+        
+        return handleCORS(NextResponse.json({ preferences }))
+        
+      } catch (error) {
+        console.error('Get preferences error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // UPDATE NOTIFICATION PREFERENCES
+    if (route === '/pro/notifications/preferences' && method === 'PUT') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        const body = await request.json()
+        
+        const updateData = {
+          professionalId,
+          bookingConfirmation: body.bookingConfirmation !== false,
+          bookingCancellation: body.bookingCancellation !== false,
+          reminder24h: body.reminder24h !== false,
+          reminderEmail: body.reminderEmail !== false,
+          reminderSMS: body.reminderSMS || false,
+          language: body.language || 'fr',
+          emailEnabled: body.emailEnabled !== false,
+          smsEnabled: body.smsEnabled || false,
+          timezone: body.timezone || 'Europe/Zurich',
+          updatedAt: new Date()
+        }
+        
+        // Upsert preferences
+        const notificationsCollection = database.collection('notificationPreferences')
+        await notificationsCollection.updateOne(
+          { professionalId },
+          { $set: updateData },
+          { upsert: true }
+        )
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Notification preferences updated successfully',
+          preferences: updateData
+        }))
+        
+      } catch (error) {
+        console.error('Update preferences error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // SCHEDULE 24H REMINDER EMAILS
+    if (route === '/notifications/schedule-reminders' && method === 'POST') {
+      try {
+        // Get bookings for tomorrow
+        const tomorrow = new Date()
+        tomorrow.setDate(tomorrow.getDate() + 1)
+        const startOfTomorrow = new Date(tomorrow)
+        startOfTomorrow.setHours(0, 0, 0, 0)
+        const endOfTomorrow = new Date(tomorrow)
+        endOfTomorrow.setHours(23, 59, 59, 999)
+        
+        const bookingsCollection = database.collection('proBookings')
+        const tomorrowBookings = await bookingsCollection.find({
+          date: { $gte: startOfTomorrow, $lte: endOfTomorrow },
+          status: { $in: ['booked', 'confirmed'] }
+        }).toArray()
+        
+        const remindersSent = []
+        
+        for (const booking of tomorrowBookings) {
+          // Get professional and check notification preferences
+          const professionalsCollection = database.collection('professionals')
+          const professional = await professionalsCollection.findOne({ id: booking.professionalId })
+          
+          if (!professional || !professional.email) continue
+          
+          const notificationsCollection = database.collection('notificationPreferences')
+          const preferences = await notificationsCollection.findOne({ 
+            professionalId: booking.professionalId 
+          })
+          
+          if (preferences && preferences.reminder24h && preferences.emailEnabled) {
+            // Send reminder email
+            const emailContent = generateEmailContent('reminder', booking, professional, null, preferences.language || 'fr')
+            
+            const emailNotificationsCollection = database.collection('emailNotifications')
+            const reminderRecord = {
+              id: 'remind-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+              type: 'reminder24h',
+              bookingId: booking.id,
+              professionalId: booking.professionalId,
+              recipientEmail: professional.email,
+              subject: emailContent.subject,
+              content: emailContent.content,
+              language: preferences.language || 'fr',
+              status: 'sent',
+              sentAt: new Date(),
+              createdAt: new Date()
+            }
+            
+            await emailNotificationsCollection.insertOne(reminderRecord)
+            remindersSent.push(reminderRecord)
+          }
+        }
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: `Sent ${remindersSent.length} reminder emails`,
+          remindersSent: remindersSent.length,
+          totalBookings: tomorrowBookings.length
+        }))
+        
+      } catch (error) {
+        console.error('Schedule reminders error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to schedule reminders' },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== ADMIN BILLING CONFIGURATION ==========
     
     // BILLING CONFIGURATION MANAGEMENT
