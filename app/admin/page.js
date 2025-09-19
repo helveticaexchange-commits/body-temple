@@ -1255,6 +1255,10 @@ export default function AdminPanel() {
                   <BillingConfigModule />
                 </TabsContent>
 
+                <TabsContent value="billing" className="space-y-4">
+                  <BillingConfigModule />
+                </TabsContent>
+
                 <TabsContent value="giftcards" className="space-y-4">
                   <Card>
                     <CardHeader>
