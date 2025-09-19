@@ -351,7 +351,7 @@ export default function ProDashboard() {
         </div>
 
         {/* Navigation Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-8">
           <Card 
             className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
             onClick={() => router.push('/pro/calendar')}
@@ -371,6 +371,17 @@ export default function ProDashboard() {
               <CreditCard className="h-12 w-12" style={{ color: '#D4AF37' }} />
               <h3 className="text-slate-900 font-semibold">Billing</h3>
               <p className="text-slate-600 text-sm">Credits & invoices</p>
+            </CardContent>
+          </Card>
+          
+          <Card 
+            className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
+            onClick={() => router.push('/pro/notifications')}
+          >
+            <CardContent className="p-6 text-center">
+              <Bell className="h-12 w-12 text-purple-600 mx-auto mb-4" />
+              <h3 className="text-slate-900 font-semibold">Notifications</h3>
+              <p className="text-slate-600 text-sm">Email & theme settings</p>
             </CardContent>
           </Card>
           
