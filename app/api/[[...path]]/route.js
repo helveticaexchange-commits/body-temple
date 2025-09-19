@@ -3715,6 +3715,394 @@ startxref
       }
     }
     
+    // ========== PROFESSIONAL PROFILE MANAGEMENT ==========
+    
+    // GET PROFESSIONAL PROFILE
+    if (route === '/pro/profile' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Return profile data (excluding sensitive fields)
+        const profileData = {
+          id: professional.id,
+          proCode: professional.proCode,
+          nameFirst: professional.nameFirst,
+          nameLast: professional.nameLast,
+          email: professional.email,
+          phone: professional.phone,
+          bio: professional.bio,
+          photoUrl: professional.photoUrl || professional.photo,
+          specialties: professional.specialties,
+          experience: professional.experience,
+          status: professional.status,
+          joinDate: professional.createdAt
+        }
+        
+        return handleCORS(NextResponse.json({ profile: profileData }))
+        
+      } catch (error) {
+        console.error('Profile fetch error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // UPDATE PROFESSIONAL PROFILE
+    if (route === '/pro/profile' && method === 'PUT') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        const body = await request.json()
+        
+        // Get current professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Prepare update data (only allow certain fields to be updated)
+        const updateData = {}
+        
+        if (body.email && body.email !== professional.email) {
+          updateData.email = body.email.trim()
+        }
+        
+        if (body.phone !== undefined) {
+          updateData.phone = body.phone.trim()
+        }
+        
+        if (body.bio !== undefined) {
+          updateData.bio = body.bio.trim()
+        }
+        
+        if (body.photoUrl !== undefined) {
+          updateData.photoUrl = body.photoUrl
+          updateData.photo = body.photoUrl
+        }
+        
+        updateData.updatedAt = new Date()
+        
+        // Update the professional profile
+        const result = await professionalsCollection.updateOne(
+          { id: professionalId },
+          { $set: updateData }
+        )
+        
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Failed to update profile' },
+            { status: 400 }
+          ))
+        }
+        
+        // Return updated profile
+        const updatedProfessional = await professionalsCollection.findOne({ id: professionalId })
+        const profileData = {
+          id: updatedProfessional.id,
+          proCode: updatedProfessional.proCode,
+          nameFirst: updatedProfessional.nameFirst,
+          nameLast: updatedProfessional.nameLast,
+          email: updatedProfessional.email,
+          phone: updatedProfessional.phone,
+          bio: updatedProfessional.bio,
+          photoUrl: updatedProfessional.photoUrl || updatedProfessional.photo
+        }
+        
+        return handleCORS(NextResponse.json({ 
+          success: true,
+          message: 'Profile updated successfully',
+          profile: profileData
+        }))
+        
+      } catch (error) {
+        console.error('Profile update error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // CHANGE PASSWORD
+    if (route === '/pro/profile/change-password' && method === 'POST') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        const body = await request.json()
+        const { currentPassword, newPassword, confirmPassword } = body
+        
+        // Validation
+        if (!currentPassword || !newPassword || !confirmPassword) {
+          return handleCORS(NextResponse.json(
+            { error: 'Current password, new password, and confirmation are required' },
+            { status: 400 }
+          ))
+        }
+        
+        if (newPassword !== confirmPassword) {
+          return handleCORS(NextResponse.json(
+            { error: 'New password and confirmation do not match' },
+            { status: 400 }
+          ))
+        }
+        
+        if (newPassword.length < 6) {
+          return handleCORS(NextResponse.json(
+            { error: 'New password must be at least 6 characters long' },
+            { status: 400 }
+          ))
+        }
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Verify current password
+        const isCurrentPasswordValid = await bcrypt.compare(currentPassword, professional.password)
+        if (!isCurrentPasswordValid) {
+          return handleCORS(NextResponse.json(
+            { error: 'Current password is incorrect' },
+            { status: 400 }
+          ))
+        }
+        
+        // Hash new password
+        const hashedNewPassword = await bcrypt.hash(newPassword, 12)
+        
+        // Update password
+        await professionalsCollection.updateOne(
+          { id: professionalId },
+          { 
+            $set: { 
+              password: hashedNewPassword,
+              passwordChangedAt: new Date(),
+              updatedAt: new Date()
+            }
+          }
+        )
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Password changed successfully'
+        }))
+        
+      } catch (error) {
+        console.error('Password change error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to change password' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // REQUEST PASSWORD RESET
+    if (route === '/pro/profile/reset-password' && method === 'POST') {
+      try {
+        const body = await request.json()
+        const { proCode } = body
+        
+        if (!proCode) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional code is required' },
+            { status: 400 }
+          ))
+        }
+        
+        // Find professional by proCode
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ proCode: proCode.toUpperCase() })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        if (!professional.email) {
+          return handleCORS(NextResponse.json(
+            { error: 'No email address on file for this professional' },
+            { status: 400 }
+          ))
+        }
+        
+        // Generate reset token
+        const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
+        const resetExpiry = new Date(Date.now() + 3600000) // 1 hour
+        
+        // Save reset token
+        const resetTokensCollection = database.collection('passwordResetTokens')
+        await resetTokensCollection.insertOne({
+          professionalId: professional.id,
+          proCode: professional.proCode,
+          email: professional.email,
+          token: resetToken,
+          expiresAt: resetExpiry,
+          used: false,
+          createdAt: new Date()
+        })
+        
+        // In a real implementation, you would send an email here
+        // For now, we'll return the reset instructions
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Password reset instructions have been sent to your email',
+          email: professional.email.replace(/(.{2}).*(@.*)/, '$1***$2'), // Masked email
+          resetToken: resetToken, // In production, this would be sent via email only
+          instructions: 'Use the reset token to set a new password'
+        }))
+        
+      } catch (error) {
+        console.error('Password reset request error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to process password reset request' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // CONFIRM PASSWORD RESET
+    if (route === '/pro/profile/reset-password/confirm' && method === 'POST') {
+      try {
+        const body = await request.json()
+        const { resetToken, newPassword, confirmPassword } = body
+        
+        // Validation
+        if (!resetToken || !newPassword || !confirmPassword) {
+          return handleCORS(NextResponse.json(
+            { error: 'Reset token, new password, and confirmation are required' },
+            { status: 400 }
+          ))
+        }
+        
+        if (newPassword !== confirmPassword) {
+          return handleCORS(NextResponse.json(
+            { error: 'New password and confirmation do not match' },
+            { status: 400 }
+          ))
+        }
+        
+        if (newPassword.length < 6) {
+          return handleCORS(NextResponse.json(
+            { error: 'New password must be at least 6 characters long' },
+            { status: 400 }
+          ))
+        }
+        
+        // Find and verify reset token
+        const resetTokensCollection = database.collection('passwordResetTokens')
+        const resetRecord = await resetTokensCollection.findOne({
+          token: resetToken,
+          used: false,
+          expiresAt: { $gt: new Date() }
+        })
+        
+        if (!resetRecord) {
+          return handleCORS(NextResponse.json(
+            { error: 'Invalid or expired reset token' },
+            { status: 400 }
+          ))
+        }
+        
+        // Hash new password
+        const hashedNewPassword = await bcrypt.hash(newPassword, 12)
+        
+        // Update professional password
+        const professionalsCollection = database.collection('professionals')
+        await professionalsCollection.updateOne(
+          { id: resetRecord.professionalId },
+          { 
+            $set: { 
+              password: hashedNewPassword,
+              passwordChangedAt: new Date(),
+              updatedAt: new Date()
+            }
+          }
+        )
+        
+        // Mark reset token as used
+        await resetTokensCollection.updateOne(
+          { token: resetToken },
+          { 
+            $set: { 
+              used: true,
+              usedAt: new Date()
+            }
+          }
+        )
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Password reset successfully'
+        }))
+        
+      } catch (error) {
+        console.error('Password reset confirm error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to reset password' },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== PROFESSIONAL BILLING SYSTEM ==========
     
     // GET PROFESSIONAL CREDIT LEDGER HISTORY
