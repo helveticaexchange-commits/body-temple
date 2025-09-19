@@ -182,17 +182,16 @@ export default function ProProfile() {
       const response = await fetch('/api/pro/profile/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ proCode: resetForm.proCode })
+        body: JSON.stringify({ proCode: professional?.proCode })
       })
       
       if (response.ok) {
         const data = await response.json()
-        setMessages(prev => ({ ...prev, reset: data.message }))
-        setResetStep(2)
-        // In development, show the reset token
-        if (data.resetToken) {
-          setResetForm(prev => ({ ...prev, resetToken: data.resetToken }))
-        }
+        setMessages(prev => ({ 
+          ...prev, 
+          reset: `Password reset email sent to ${data.email}. Please check your email and click the secure reset link.` 
+        }))
+        // Do NOT set reset token in UI - security issue
       } else {
         const error = await response.json()
         setMessages(prev => ({ ...prev, reset: error.error || 'Failed to request reset' }))
