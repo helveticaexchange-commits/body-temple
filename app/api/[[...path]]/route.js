@@ -2495,10 +2495,37 @@ async function handleRoute(request, { params }) {
       if (method === 'POST') {
         const body = await request.json()
         
-        // Validation
+        // Enhanced validation - email is REQUIRED
         if (!body.nameFirst?.trim() || !body.nameLast?.trim()) {
           return handleCORS(NextResponse.json(
             { error: 'First name and last name are required' },
+            { status: 400 }
+          ))
+        }
+        
+        if (!body.email?.trim()) {
+          return handleCORS(NextResponse.json(
+            { error: 'Email address is required for all professionals' },
+            { status: 400 }
+          ))
+        }
+        
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+        if (!emailRegex.test(body.email.trim())) {
+          return handleCORS(NextResponse.json(
+            { error: 'Please provide a valid email address' },
+            { status: 400 }
+          ))
+        }
+        
+        // Check if email already exists
+        const existingProfessional = await professionalsCollection.findOne({ 
+          email: body.email.trim().toLowerCase() 
+        })
+        if (existingProfessional) {
+          return handleCORS(NextResponse.json(
+            { error: 'A professional with this email address already exists' },
             { status: 400 }
           ))
         }
