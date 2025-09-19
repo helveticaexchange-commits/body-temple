@@ -3549,7 +3549,22 @@ async function handleRoute(request, { params }) {
       try {
         const body = await request.json()
         
-        // Generate preview PDF with current configuration
+        // Get business info for dynamic header content
+        const configCollection = database.collection('configuration')
+        const businessConfig = await configCollection.findOne({}) || {}
+        const businessInfo = businessConfig.businessInfo || {}
+        
+        // Use configured values dynamically
+        const headerText = body.useBusinessLogo ? businessInfo.name : body.headerText || 'Body Temple Massage & Spa'
+        const headerSlogan = body.useBusinessLogo ? businessInfo.slogan : body.headerSlogan || 'Un sanctuaire de bien-être inspiré de la tradition persane'
+        const logoUrl = body.useBusinessLogo ? businessInfo.logoUrl : body.customLogoUrl
+        const primaryColor = body.primaryColor || '#059669'
+        const textColor = body.textColor || '#1f2937'
+        const invoicePrefix = body.invoicePrefix || 'INV'
+        const footerText = body.footerText || '© Body Temple Massage & Spa'
+        const templateStyle = body.templateStyle || 'professional'
+        
+        // Generate enhanced PDF with dynamic styling
         const pdfContent = `%PDF-1.4
 1 0 obj
 <<
@@ -3584,100 +3599,157 @@ endobj
 
 4 0 obj
 <<
-/Length 3500
+/Length 4000
 >>
 stream
 BT
-/F2 24 Tf
-50 750 Td
-(${body.headerText || 'BODY TEMPLE MASSAGE & SPA'}) Tj
-0 -20 Td
-/F1 10 Tf
-(${body.headerSlogan || 'Un sanctuaire de bien-être inspiré de la tradition persane'}) Tj
 
-0 -60 Td
-/F2 18 Tf
-(FACTURE / INVOICE) Tj
-0 -10 Td
-50 0 500 1 re f
+% === HEADER SECTION - DYNAMIC STYLING ===
+/F2 22 Tf
+${templateStyle === 'luxury' ? '0.8 0.7 0.2' : '0.02 0.42 0.22'} rg
+306 750 Td
+(${headerText.toUpperCase()}) Tj
 
-0 -40 Td
-/F2 12 Tf
-(Numéro: ${body.invoicePrefix || 'INV'}-PREVIEW-${Date.now().toString().slice(-8)}) Tj
-0 -20 Td
-(Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
-0 -20 Td
-(Heure: ${new Date().toLocaleTimeString('fr-FR')}) Tj
-
-0 -50 Td
-/F2 14 Tf
-(INFORMATIONS CLIENT:) Tj
 0 -25 Td
 /F1 11 Tf
-(Nom: Marie Dubois) Tj
-0 -15 Td
-(Code Professionnel: BODY-MD78AB12) Tj
-0 -15 Td
-(Email: marie.dubois@example.com) Tj
-0 -15 Td
-(Téléphone: +41 22 123 45 67) Tj
+0.3 0.3 0.3 rg
+(${headerSlogan}) Tj
 
-0 -40 Td
-/F2 14 Tf
-(DÉTAILS DE LA COMMANDE:) Tj
-0 -10 Td
-50 0 500 1 re f
-
+% Header border line with primary color
 0 -30 Td
-/F2 11 Tf
-(Description) Tj
-350 0 Td
-(Crédits) Tj
-100 0 Td
-(Prix) Tj
--450 -20 Td
-50 0 500 1 re f
+50 0 Td
+/F1 1 Tf
+${templateStyle === 'luxury' ? '0.8 0.7 0.2' : '0.02 0.42 0.22'} rg
+0 0 500 2 re f
 
-0 -15 Td
-/F1 10 Tf
-(Pack 10h - Forfait Professionnel) Tj
-350 0 Td
-(10h) Tj
-100 0 Td
-(CHF 400.00) Tj
+% === INVOICE TITLE ===
+-50 -40 Td
+/F2 20 Tf
+${templateStyle === 'luxury' ? '0.8 0.7 0.2' : '0.02 0.42 0.22'} rg
+(FACTURE / INVOICE) Tj
 
--450 -30 Td
-50 0 500 1 re f
-0 -20 Td
-/F2 16 Tf
-(TOTAL: CHF 400.00) Tj
-
+% === INVOICE DETAILS ===
 0 -50 Td
 /F2 12 Tf
-(STATUT: PAYÉ) Tj
-0 -20 Td
+0.1 0.1 0.1 rg
+(Numéro: ${invoicePrefix}-PREVIEW-${Date.now().toString().slice(-8)}) Tj
+0 -18 Td
+(Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
+0 -18 Td
+(Heure: ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}) Tj
+
+% === CLIENT INFORMATION SECTION ===
+0 -40 Td
+/F2 14 Tf
+${templateStyle === 'luxury' ? '0.8 0.7 0.2' : '0.02 0.42 0.22'} rg
+(INFORMATIONS CLIENT) Tj
+0 -5 Td
+50 0 200 1 re f
+
+0 -25 Td
+/F1 11 Tf
+0.1 0.1 0.1 rg
+(Nom Complet: Marie Dubois) Tj
+0 -16 Td
+(Code Professionnel: BODY-MD78AB12) Tj
+0 -16 Td
+(Email: marie.dubois@bodytemple.com) Tj
+0 -16 Td
+(Téléphone: +41 22 123 45 67) Tj
+
+% === ORDER DETAILS SECTION ===
+0 -40 Td
+/F2 14 Tf
+${templateStyle === 'luxury' ? '0.8 0.7 0.2' : '0.02 0.42 0.22'} rg
+(DÉTAILS DE LA COMMANDE) Tj
+0 -5 Td
+50 0 400 1 re f
+
+% Table header with background color
+0 -25 Td
+/F2 10 Tf
+${templateStyle === 'luxury' ? '0.95 0.9 0.7' : '0.85 0.95 0.9'} rg
+0 0 400 20 re f
+0.1 0.1 0.1 rg
+2 5 Td
+(Description) Tj
+250 0 Td
+(Crédits) Tj
+80 0 Td
+(Prix) Tj
+
+% Table content
+-332 -20 Td
+1 1 1 rg
+0 0 400 18 re f
+0.1 0.1 0.1 rg
+2 3 Td
 /F1 10 Tf
+(Pack 10h - Forfait Professionnel Luxe) Tj
+250 0 Td
+(10 heures) Tj
+80 0 Td
+(CHF 400.00) Tj
+
+% Table border
+-332 -18 Td
+0.3 0.3 0.3 rg
+0 0 400 1 re f
+
+% === TOTAL SECTION ===
+0 -30 Td
+/F2 18 Tf
+${templateStyle === 'luxury' ? '0.8 0.7 0.2' : '0.02 0.42 0.22'} rg
+280 0 Td
+(TOTAL: CHF 400.00) Tj
+
+% === PAYMENT STATUS ===
+-280 -40 Td
+/F2 12 Tf
+0.0 0.6 0.0 rg
+(✓ STATUT: PAYÉ) Tj
+0 -18 Td
+/F1 10 Tf
+0.1 0.1 0.1 rg
 (Méthode de paiement: Carte bancaire) Tj
 0 -15 Td
 (Date de paiement: ${new Date().toLocaleDateString('fr-FR')}) Tj
+0 -15 Td
+(Référence: BT-${Date.now().toString().slice(-6)}) Tj
 
+% === FOOTER SECTION ===
 0 -60 Td
-50 0 500 1 re f
-0 -20 Td
-/F1 9 Tf
-(${body.footerText ? body.footerText.split('\\n')[0] : '© 2024-2025 Body Temple Massage & Spa. Tous droits réservés.'}) Tj
-0 -12 Td
-(${body.footerText ? body.footerText.split('\\n')[1] || '' : 'Chemin Louis-Hébert 2'}) Tj
-0 -12 Td
-(${body.footerText ? body.footerText.split('\\n')[2] || '' : '1213 Petit-Lancy'}) Tj
-0 -12 Td
-(${body.footerText ? body.footerText.split('\\n')[3] || '' : 'Tél: +41 22 XXX XX XX'}) Tj
+${templateStyle === 'luxury' ? '0.8 0.7 0.2' : '0.02 0.42 0.22'} rg
+50 0 400 2 re f
 
-0 -40 Td
+0 -25 Td
+/F1 9 Tf
+0.4 0.4 0.4 rg
+200 0 Td
+(${footerText.split('\\n')[0] || '© 2024-2025 Body Temple Massage & Spa'}) Tj
+-200 -12 Td
+200 0 Td
+(${footerText.split('\\n')[1] || 'Chemin Louis-Hébert 2'}) Tj
+-200 -12 Td
+200 0 Td
+(${footerText.split('\\n')[2] || '1213 Petit-Lancy'}) Tj
+-200 -12 Td
+200 0 Td
+(${footerText.split('\\n')[3] || 'Tél: +41 22 XXX XX XX'}) Tj
+
+% === DOCUMENT INFO ===
+-200 -30 Td
 /F1 8 Tf
+0.6 0.6 0.6 rg
+150 0 Td
 (Document généré le ${new Date().toLocaleString('fr-FR')}) Tj
-0 -10 Td
-(Body Temple - Professional Invoice System) Tj
+-150 -10 Td
+150 0 Td
+(Body Temple - Système de Facturation Professionnel) Tj
+-150 -10 Td
+150 0 Td
+(Configuration: ${templateStyle.toUpperCase()} • Préfixe: ${invoicePrefix}) Tj
+
 ET
 endstream
 endobj
@@ -3713,16 +3785,16 @@ xref
 0000000053 00000 n 
 0000000110 00000 n 
 0000000251 00000 n 
-0000003804 00000 n 
-0000003865 00000 n 
-0000003931 00000 n 
+0000004304 00000 n 
+0000004365 00000 n 
+0000004431 00000 n 
 trailer
 <<
 /Size 8
 /Root 1 0 R
 >>
 startxref
-3998
+4498
 %%EOF`
         
         return new Response(pdfContent, {
