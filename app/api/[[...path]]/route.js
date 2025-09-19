@@ -2530,23 +2530,35 @@ async function handleRoute(request, { params }) {
           ))
         }
         
-        // Generate unique proCode (BODY-AB12CD34 format)
+        // Generate unique professional code
         const generateProCode = () => {
           const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-          let code = 'BODY-'
-          for (let i = 0; i < 2; i++) code += chars.charAt(Math.floor(Math.random() * 26))
-          for (let i = 0; i < 2; i++) code += chars.charAt(Math.floor(Math.random() * 10) + 26)
-          for (let i = 0; i < 2; i++) code += chars.charAt(Math.floor(Math.random() * 26))
-          for (let i = 0; i < 2; i++) code += chars.charAt(Math.floor(Math.random() * 10) + 26)
-          return code
+          let result = 'BODY-'
+          for (let i = 0; i < 8; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length))
+          }
+          return result
         }
         
         let proCode = generateProCode()
         
-        // Ensure uniqueness
+        // Ensure proCode is unique
         while (await professionalsCollection.findOne({ proCode })) {
           proCode = generateProCode()
         }
+        
+        // Generate secure password
+        const generateSecurePassword = () => {
+          const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+          let result = ''
+          for (let i = 0; i < 12; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length))
+          }
+          return result
+        }
+        
+        const temporaryPassword = generateSecurePassword()
+        const hashedPassword = await bcrypt.hash(temporaryPassword, 12)
         
         const newProfessional = {
           id: 'pro-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
