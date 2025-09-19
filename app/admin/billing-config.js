@@ -192,24 +192,54 @@ export default function BillingConfigModule() {
             
             <div>
               <Label className="text-gray-700 font-medium">Logo Upload</Label>
-              <AdminImageUpload
-                currentImageUrl={config.logoUrl}
-                onImageUpload={(url) => updateConfig('logoUrl', url)}
-                onImageRemove={() => updateConfig('logoUrl', '')}
-                uploadText="Upload Logo"
-                className="mt-1"
-              />
+              <div className="mt-2">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) {
+                      const reader = new FileReader()
+                      reader.onload = (event) => {
+                        updateConfig('logoUrl', event.target.result)
+                      }
+                      reader.readAsDataURL(file)
+                    }
+                  }}
+                  className="mb-2"
+                />
+                {config.logoUrl && (
+                  <div className="border rounded-lg p-2 bg-gray-50">
+                    <img src={config.logoUrl} alt="Logo Preview" className="h-16 w-auto mx-auto" />
+                  </div>
+                )}
+              </div>
             </div>
             
             <div>
               <Label className="text-gray-700 font-medium">Header Image (Optional)</Label>
-              <AdminImageUpload
-                currentImageUrl={config.headerImageUrl}
-                onImageUpload={(url) => updateConfig('headerImageUrl', url)}
-                onImageRemove={() => updateConfig('headerImageUrl', '')}
-                uploadText="Upload Header Image"
-                className="mt-1"
-              />
+              <div className="mt-2">
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) {
+                      const reader = new FileReader()
+                      reader.onload = (event) => {
+                        updateConfig('headerImageUrl', event.target.result)
+                      }
+                      reader.readAsDataURL(file)
+                    }
+                  }}
+                  className="mb-2"
+                />
+                {config.headerImageUrl && (
+                  <div className="border rounded-lg p-2 bg-gray-50">
+                    <img src={config.headerImageUrl} alt="Header Preview" className="h-16 w-auto mx-auto" />
+                  </div>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
