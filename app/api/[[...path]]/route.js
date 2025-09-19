@@ -3579,15 +3579,23 @@ async function handleRoute(request, { params }) {
             const businessConfig = await configCollection.findOne({}) || {}
             const businessInfo = businessConfig.businessInfo || {}
             
-            // Use dynamic values from saved configuration
-            const useBusinessLogo = savedConfig.useBusinessLogo !== false
-            const headerText = useBusinessLogo ? businessInfo.name : savedConfig.headerText || 'Body Temple Massage & Spa'
-            const headerSlogan = useBusinessLogo ? businessInfo.slogan : savedConfig.headerSlogan || 'Un sanctuaire de bien-être inspiré de la tradition persane'
-            const primaryColor = savedConfig.primaryColor || '#059669'
-            const textColor = savedConfig.textColor || '#1f2937'
-            const invoicePrefix = savedConfig.invoicePrefix || 'INV'
-            const footerText = savedConfig.footerText || businessInfo.address || '© Body Temple Massage & Spa'
-            const templateStyle = savedConfig.templateStyle || 'professional'
+            // Use comprehensive dynamic values from saved configuration
+            const header = savedConfig.header || {}
+            const colors = savedConfig.colors || {}
+            const fonts = savedConfig.fonts || {}
+            const footer = savedConfig.footer || {}
+            const invoice = savedConfig.invoice || {}
+            const watermark = savedConfig.watermark || {}
+            
+            const useBusinessLogo = header.useBusinessLogo !== false
+            const headerText = header.customText || (useBusinessLogo ? businessInfo.name : 'Body Temple Massage & Spa')
+            const logoUrl = useBusinessLogo ? businessInfo.logoUrl : header.logoUrl
+            const primaryColor = colors.primary || '#1E2A38'
+            const secondaryColor = colors.secondary || '#4CAF50'
+            const textColor = colors.text || '#333333'
+            const backgroundColor = colors.background || '#FFFFFF'
+            const invoicePrefix = invoice.prefix || 'BT'
+            const footerText = footer.text || '© 2025 Body Temple Luxury Spa'
             
             // Convert hex colors to RGB for PDF
             const hexToRgb = (hex) => {
