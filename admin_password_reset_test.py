@@ -132,6 +132,10 @@ class AdminPasswordResetTester:
         
         response = self.make_request('POST', '/admin/professionals/reset-password', reset_payload)
         
+        print(f"   🔍 DEBUG: Response status: {response.status_code if response else 'None'}")
+        if response:
+            print(f"   🔍 DEBUG: Response text: {response.text[:200]}")
+        
         if not response:
             self.log_test(f"Password Reset - {prof_name}", False, "Request failed")
             return False
