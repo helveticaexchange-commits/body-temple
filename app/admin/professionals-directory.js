@@ -29,7 +29,8 @@ import {
   Settings,
   Calendar,
   Trash2,
-  DollarSign
+  DollarSign,
+  RefreshCw
 } from 'lucide-react'
 
 export default function ProfessionalsDirectory() {
