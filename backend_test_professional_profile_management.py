@@ -364,7 +364,7 @@ class ProfileManagementTester:
             
             # Test password requirements
             short_password_data = {
-                "currentPassword": "body2025",
+                "currentPassword": "testpassword123",  # Use current password
                 "newPassword": "123",
                 "confirmPassword": "123"
             }
