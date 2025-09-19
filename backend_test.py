@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-Body Temple Spa - Backend API Testing
-Testing critical corrections for offers/subscriptions/gift cards
-Focus: 5 critical test areas as specified in review request
+CRITICAL FIX VERIFICATION - Admin Password Reset for ALL Professionals
+Testing that Admin Password Reset now works for ALL professionals, not just Marie Dubois.
 """
 
 import requests
 import json
 import sys
+import os
 from datetime import datetime, timedelta
 import pytz
 
 # Configuration
-BASE_URL = "https://roomrental-pro.preview.emergentagent.com/api"
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://roomrental-pro.preview.emergentagent.com')
+API_BASE = f"{BASE_URL}/api"
 HEADERS = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
