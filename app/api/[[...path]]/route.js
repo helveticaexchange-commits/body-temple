@@ -26,6 +26,147 @@ function handleCORS(response) {
   return response
 }
 
+// Helper function to generate email content
+function generateEmailContent(type, booking, professional, room, language = 'fr') {
+  const roomName = room?.name || 'Room'
+  const date = new Date(booking.date).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US')
+  const time = booking.startTime
+  const duration = booking.durationHours
+  
+  const translations = {
+    fr: {
+      confirmation: {
+        subject: `Confirmation de réservation - ${roomName}`,
+        content: `Bonjour ${professional.nameFirst},
+
+Votre réservation a été confirmée avec succès !
+
+📅 Détails de la réservation :
+• Salle : ${roomName}
+• Date : ${date}
+• Heure : ${time}
+• Durée : ${duration}h
+• Code de réservation : ${booking.id}
+
+Nous vous rappelons que cette réservation utilise ${duration}h de vos crédits.
+
+Cordialement,
+L'équipe Body Temple
+
+---
+Cet email a été envoyé automatiquement. Si vous avez des questions, contactez-nous.`
+      },
+      cancellation: {
+        subject: `Annulation de réservation - ${roomName}`,
+        content: `Bonjour ${professional.nameFirst},
+
+Votre réservation a été annulée.
+
+📅 Détails de la réservation annulée :
+• Salle : ${roomName}
+• Date : ${date}
+• Heure : ${time}
+• Durée : ${duration}h
+• Code de réservation : ${booking.id}
+
+Vos crédits (${duration}h) ont été remboursés sur votre compte.
+
+Cordialement,
+L'équipe Body Temple
+
+---
+Cet email a été envoyé automatiquement. Si vous avez des questions, contactez-nous.`
+      },
+      reminder: {
+        subject: `Rappel - Réservation demain`,
+        content: `Bonjour ${professional.nameFirst},
+
+Nous vous rappelons votre réservation de demain :
+
+📅 Détails de la réservation :
+• Salle : ${roomName}
+• Date : ${date}
+• Heure : ${time}
+• Durée : ${duration}h
+
+N'hésitez pas à nous contacter si vous avez besoin d'annuler ou de modifier votre réservation.
+
+À bientôt,
+L'équipe Body Temple
+
+---
+Cet email a été envoyé automatiquement. Si vous avez des questions, contactez-nous.`
+      }
+    },
+    en: {
+      confirmation: {
+        subject: `Booking Confirmation - ${roomName}`,
+        content: `Hello ${professional.nameFirst},
+
+Your booking has been successfully confirmed!
+
+📅 Booking Details:
+• Room: ${roomName}
+• Date: ${date}
+• Time: ${time}
+• Duration: ${duration}h
+• Booking Code: ${booking.id}
+
+Please note that this booking uses ${duration}h of your credits.
+
+Best regards,
+The Body Temple Team
+
+---
+This email was sent automatically. If you have any questions, please contact us.`
+      },
+      cancellation: {
+        subject: `Booking Cancellation - ${roomName}`,
+        content: `Hello ${professional.nameFirst},
+
+Your booking has been cancelled.
+
+📅 Cancelled Booking Details:
+• Room: ${roomName}
+• Date: ${date}
+• Time: ${time}
+• Duration: ${duration}h
+• Booking Code: ${booking.id}
+
+Your credits (${duration}h) have been refunded to your account.
+
+Best regards,
+The Body Temple Team
+
+---
+This email was sent automatically. If you have any questions, please contact us.`
+      },
+      reminder: {
+        subject: `Reminder - Booking Tomorrow`,
+        content: `Hello ${professional.nameFirst},
+
+This is a reminder for your booking tomorrow:
+
+📅 Booking Details:
+• Room: ${roomName}
+• Date: ${date}
+• Time: ${time}
+• Duration: ${duration}h
+
+Please feel free to contact us if you need to cancel or modify your booking.
+
+See you soon,
+The Body Temple Team
+
+---
+This email was sent automatically. If you have any questions, please contact us.`
+      }
+    }
+  }
+  
+  return translations[language][type] || translations.fr[type]
+}
+
 // Helper function to calculate professional credits from ledger (matching admin API logic)
 async function calculateProfessionalCredits(database, professionalId) {
   try {
