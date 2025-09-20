@@ -604,7 +604,7 @@ export default function AdminPanel() {
                       {dashboardStats.totalBookings || 0}
                     </div>
                     <p className="text-xs text-gray-600 mt-1">
-                      {dashboardStats.thisMonthBookings || 0} this month
+                      {dashboardStats.monthlyBookings || 0} this month
                     </p>
                   </CardContent>
                 </Card>
