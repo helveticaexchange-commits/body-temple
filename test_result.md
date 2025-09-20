@@ -432,6 +432,18 @@ agent_communication:
       message: "🎉 PROFESSIONAL PROFILE MANAGEMENT SYSTEM COMPREHENSIVE TESTING COMPLETED WITH 100% SUCCESS! All profile management functionality is fully operational and production-ready: ✅ AUTHENTICATION: Marie Dubois authentication working perfectly (BODY-MD78AB12) ✅ PROFILE INFORMATION API: All core fields present, sensitive fields properly excluded, proper Bearer token authentication ✅ PROFILE UPDATE API: Editable fields (email, phone, bio, photoUrl) update correctly, read-only fields (proCode, nameFirst, nameLast) properly protected ✅ CHANGE PASSWORD API: Valid password changes, current password validation, minimum 6 character requirement, password confirmation matching ✅ PASSWORD RESET APIs: ProCode lookup, reset token generation, email masking, token validation, expiry checking ✅ FIELD VALIDATION: Proper trimming and sanitization ✅ PHOTO UPLOAD: Both data URL and regular URL support ✅ SECURITY: All endpoints require Bearer token authentication. SYSTEM IS 100% PRODUCTION-READY!"
 
 backend:
+  - task: "Professional Billing API - Enhanced Credit History Fix"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "🎉 ENHANCED CREDIT HISTORY FIX VERIFICATION COMPLETED WITH 100% SUCCESS! The critical logic change from 'entry.type === BOOKING' to '(entry.type === BOOKING' || entry.reason === 'BOOKING')' is working perfectly. ✅ AUTHENTICATION: Professional BODY-EG67NV02 login successful (Union Professional, 5.5h credits) ✅ CREDIT HISTORY API: Retrieved 6 entries successfully with current balance 5.5h ✅ BOOKING ENHANCEMENT: Found 3 BOOKING entries, ALL 3 (100%) now have enhanced details ✅ ENHANCED DESCRIPTIONS: All entries show correct format 'Réservation -2.5h | Room Name | 14:30–17:00 | 20 sept. 2025' ✅ BOOKING DETAILS OBJECT: All entries include complete bookingDetails with roomName, startTime, endTime, date, durationHours ✅ LOGIC FIX CONFIRMED: Entries use 'reason: BOOKING' field (not 'type'), proving the fix catches both type and reason fields as required ✅ FORMAT VERIFICATION: Enhanced descriptions include Room Name, Time Range, and Date as specified. The Enhanced Credit History fix is 100% operational and production-ready!"
+backend:
   - task: "Professional Calendar API - Bookings Endpoint"
     implemented: true
     working: true
