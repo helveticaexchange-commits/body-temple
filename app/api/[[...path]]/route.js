@@ -931,6 +931,78 @@ async function handleRoute(request, { params }) {
       }))
     }
 
+    // ========== ROOM MANAGEMENT ==========
+    
+    // ADD ROOM
+    if (route === '/admin/rooms' && method === 'POST') {
+      const body = await request.json()
+      const roomsCollection = database.collection('rooms')
+      
+      const newRoom = {
+        id: 'room-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+        name: body.name,
+        capacity: parseInt(body.capacity) || 1,
+        description: body.description || '',
+        amenities: body.amenities || [],
+        hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 0,
+        photoUrl: body.photoUrl || '',
+        isActive: body.isActive !== false,
+        isPopular: body.isPopular || false,
+        appearOnWebsite: body.appearOnWebsite !== false,
+        displayOrder: parseInt(body.displayOrder) || 1,
+        features: body.features || [],
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+      
+      await roomsCollection.insertOne(newRoom)
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Room created successfully',
+        room: newRoom
+      }))
+    }
+    
+    // EDIT ROOM
+    if (route.startsWith('/admin/rooms/') && method === 'PUT') {
+      const roomId = route.split('/')[3]
+      const body = await request.json()
+      const roomsCollection = database.collection('rooms')
+      
+      const updateData = {
+        name: body.name,
+        capacity: parseInt(body.capacity) || 1,
+        description: body.description || '',
+        amenities: body.amenities || [],
+        hourlyRateCHF: parseFloat(body.hourlyRateCHF) || 0,
+        photoUrl: body.photoUrl || '',
+        isActive: body.isActive !== false,
+        isPopular: body.isPopular || false,
+        appearOnWebsite: body.appearOnWebsite !== false,
+        displayOrder: parseInt(body.displayOrder) || 1,
+        features: body.features || [],
+        updatedAt: new Date()
+      }
+      
+      const result = await roomsCollection.updateOne(
+        { id: roomId },
+        { $set: updateData }
+      )
+      
+      if (result.matchedCount === 0) {
+        return handleCORS(NextResponse.json(
+          { error: 'Room not found' },
+          { status: 404 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Room updated successfully'
+      }))
+    }
+
     // ADMIN SERVICES - POST (CREATE)
     if (route === '/admin/services' && method === 'POST') {
       const body = await request.json()
