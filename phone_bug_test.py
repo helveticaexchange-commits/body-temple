@@ -21,11 +21,10 @@ def test_phone_number_critical_bug():
     log_test("🚨 CRITICAL PHONE NUMBER BUG FIX VERIFICATION STARTED")
     log_test("=" * 80)
     
-    # First, let's try to authenticate with a professional that exists
-    # We'll use the first professional from the database
+    # First, let's try to authenticate with Marie Dubois
     test_credentials = {
-        "proCode": "BODY-DTD8TBTF",
-        "password": "testpass123"  # This might not work, let's try common passwords
+        "proCode": "BODY-4FVJU5CZ",
+        "password": "body2025"
     }
     
     log_test("🔐 Attempting authentication...")
