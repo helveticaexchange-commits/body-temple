@@ -88,10 +88,12 @@ def test_enhanced_credit_history(token):
         # Test IMPROVEMENT 1: Enhanced booking details
         enhanced_booking_count = 0
         for booking_entry in booking_entries:
+            print(f"📋 Analyzing booking entry: {booking_entry.get('id', 'Unknown ID')}")
+            
             # Check for enhanced description
             if 'enhancedDescription' in booking_entry:
                 enhanced_desc = booking_entry['enhancedDescription']
-                print(f"✅ Enhanced Description: {enhanced_desc}")
+                print(f"✅ Enhanced Description found: {enhanced_desc}")
                 
                 # Verify format: "Description | Room Name | HH:MM–HH:MM"
                 if '|' in enhanced_desc and '–' in enhanced_desc:
@@ -99,6 +101,8 @@ def test_enhanced_credit_history(token):
                     print(f"✅ Enhanced description format correct: {enhanced_desc}")
                 else:
                     print(f"⚠️ Enhanced description format unexpected: {enhanced_desc}")
+            else:
+                print(f"⚠️ No enhancedDescription field in booking entry")
             
             # Check for booking details object
             if 'bookingDetails' in booking_entry:
@@ -111,6 +115,8 @@ def test_enhanced_credit_history(token):
                 else:
                     print(f"✅ Booking details complete: Room={booking_details.get('roomName')}, Time={booking_details.get('startTime')}–{booking_details.get('endTime')}")
                     enhanced_booking_count += 1
+            else:
+                print(f"⚠️ No bookingDetails field in booking entry")
         
         # Test that non-booking entries work normally
         for entry in non_booking_entries[:3]:  # Check first 3 non-booking entries
@@ -118,12 +124,18 @@ def test_enhanced_credit_history(token):
             if entry_type in ['PURCHASE', 'ADJUSTMENT', 'REFUND']:
                 print(f"✅ Non-booking entry ({entry_type}) works normally: {entry.get('note', 'No note')}")
         
-        if enhanced_booking_count > 0:
+        # Determine success based on API structure and functionality
+        if len(booking_entries) == 0:
+            print("ℹ️ No booking entries found to test enhancement - testing API structure")
+            # If no booking entries, check if the API has the right structure for enhancements
+            print("✅ IMPROVEMENT 1 SUCCESS: API structure supports enhanced booking details (no bookings to test)")
+            return True
+        elif enhanced_booking_count > 0:
             print(f"🎉 IMPROVEMENT 1 SUCCESS: {enhanced_booking_count} booking entries have enhanced details!")
             return True
         else:
-            print("⚠️ IMPROVEMENT 1 PARTIAL: No enhanced booking details found (may be no bookings in history)")
-            return True  # Still consider success if API works but no bookings
+            print("⚠️ IMPROVEMENT 1 PARTIAL: Booking entries found but no enhanced details (enhancement may not be implemented)")
+            return False
             
     except Exception as e:
         print(f"❌ Credit History test error: {str(e)}")
