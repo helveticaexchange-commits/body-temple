@@ -224,6 +224,11 @@ export default function ProBookings() {
   }
 
   const handleBooking = async () => {
+    // Show confirmation dialog first
+    setShowConfirmation(true)
+  }
+
+  const confirmBooking = async () => {
     // ENHANCED validation with debugging
     console.log('Booking validation check:', {
       finalSelection,
@@ -235,21 +240,25 @@ export default function ProBookings() {
     if (!finalSelection.roomId || !finalSelection.timeSlot || !finalSelection.roomData) {
       console.error('Missing selection data:', finalSelection)
       setError('Erreur de sélection : Données manquantes. Veuillez recommencer la sélection.')
+      setShowConfirmation(false)
       return
     }
 
     if (!selectedDate) {
       setError('Date manquante. Veuillez retourner à l\'étape 1.')
+      setShowConfirmation(false)
       return
     }
 
     if (!professional?.ledgerBalanceHours || professional.ledgerBalanceHours < durationHours) {
       setError(`Crédits insuffisants. Vous avez ${professional?.ledgerBalanceHours || 0}h, mais ${durationHours}h sont nécessaires.`)
+      setShowConfirmation(false)
       return
     }
 
     setBookingLoading(true)
     setError('')
+    setShowConfirmation(false)
 
     try {
       const token = localStorage.getItem('pro_token')
