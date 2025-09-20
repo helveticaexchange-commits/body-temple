@@ -5643,6 +5643,9 @@ startxref
         ))
       }
     }
+    
+    // CALENDAR ROOMS ENDPOINT - DUPLICATE REMOVED
+    if (route === '/pro/calendar/rooms' && method === 'GET') {
       const authHeader = request.headers.get('authorization')
       
       if (!authHeader || !authHeader.startsWith('Bearer ')) {
