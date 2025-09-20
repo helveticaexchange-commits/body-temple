@@ -6374,23 +6374,4 @@ startxref
   }
 }
 
-// Next.js API Route Exports
-export async function GET(request, context) {
-  return await handleRoute(request, context)
-}
-
-export async function POST(request, context) {
-  return await handleRoute(request, context)
-}
-
-export async function PUT(request, context) {
-  return await handleRoute(request, context)
-}
-
-export async function DELETE(request, context) {
-  return await handleRoute(request, context)
-}
-
-export async function OPTIONS(request, context) {
-  return await handleRoute(request, context)
-}
+export { handleRoute as GET, handleRoute as POST, handleRoute as PUT, handleRoute as DELETE, handleRoute as OPTIONS }
