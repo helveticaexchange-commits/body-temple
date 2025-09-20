@@ -3929,8 +3929,8 @@ async function handleRoute(request, { params }) {
       }
     }
     
-    // CANCEL BOOKING (with cancellation counter)
-    if (route.startsWith('/pro/bookings/') && route.endsWith('/cancel') && method === 'POST') {
+    // CANCEL BOOKING - FIXED API ENDPOINT
+    if (route.startsWith('/pro/calendar/bookings/') && route.endsWith('/cancel') && method === 'DELETE') {
       const authHeader = request.headers.get('authorization')
       
       if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -3946,7 +3946,7 @@ async function handleRoute(request, { params }) {
         const professionalId = decoded.professionalId
         
         // Extract booking ID from route
-        const bookingId = route.split('/')[3]
+        const bookingId = route.split('/')[4] // /pro/calendar/bookings/{id}/cancel
         
         // Get booking details
         const bookingsCollection = database.collection('proBookings')
@@ -3967,6 +3967,18 @@ async function handleRoute(request, { params }) {
             { error: 'Booking is already cancelled' },
             { status: 400 }
           ))
+        }
+        
+        // Check 24h rule
+        const bookingDateTime = new Date(`${booking.date.toISOString().split('T')[0]}T${booking.startTime}`)
+        const now = new Date()
+        const hoursUntilBooking = (bookingDateTime - now) / (1000 * 60 * 60)
+        
+        let canCancelWithRefund = hoursUntilBooking >= 24
+        let warningMessage = null
+        
+        if (hoursUntilBooking < 24) {
+          warningMessage = 'Cancellation less than 24h before booking. Credit will still be deducted and cancellation counted.'
         }
         
         // Get professional data and cancellation counter
@@ -4000,22 +4012,37 @@ async function handleRoute(request, { params }) {
             $set: { 
               status: 'cancelled',
               cancelledAt: new Date(),
-              cancelledBy: professionalId
+              cancelledBy: professionalId,
+              cancellationReason: canCancelWithRefund ? 'Normal cancellation' : 'Late cancellation (<24h)'
             }
           }
         )
         
-        // Refund credits
+        // Handle credits - refund only if >24h, otherwise deduct still
         const ledgerCollection = database.collection('proCreditLedger')
-        await ledgerCollection.insertOne({
-          professionalId: professionalId,
-          type: 'REFUND',
-          deltaHours: booking.durationHours, // Positive for refund
-          reason: 'BOOKING_CANCELLATION',
-          bookingId: bookingId,
-          note: `Booking cancelled - credits refunded`,
-          createdAt: new Date()
-        })
+        if (canCancelWithRefund) {
+          // Full refund for >24h cancellations
+          await ledgerCollection.insertOne({
+            professionalId: professionalId,
+            type: 'REFUND',
+            deltaHours: booking.durationHours,
+            reason: 'BOOKING_CANCELLATION',
+            bookingId: bookingId,
+            note: `Booking cancelled >24h - full refund`,
+            createdAt: new Date()
+          })
+        } else {
+          // No refund for <24h cancellations, just log the deduction
+          await ledgerCollection.insertOne({
+            professionalId: professionalId,
+            type: 'ADJUSTMENT',
+            deltaHours: 0, // No refund
+            reason: 'LATE_CANCELLATION',
+            bookingId: bookingId,
+            note: `Late cancellation <24h - no refund`,
+            createdAt: new Date()
+          })
+        }
         
         // Check for warnings/suspensions
         const newCancellationCount = cancellationsThisMonth + 1
@@ -4046,10 +4073,11 @@ async function handleRoute(request, { params }) {
           success: true,
           message: 'Booking cancelled successfully',
           bookingId: bookingId,
-          refundedCredits: booking.durationHours,
+          refundedCredits: canCancelWithRefund ? booking.durationHours : 0,
           cancellationCount: newCancellationCount,
-          warning: warning,
-          suspended: suspension
+          warning: warning || warningMessage,
+          suspended: suspension,
+          lateCardCancellation: !canCancelWithRefund
         }))
         
       } catch (error) {
