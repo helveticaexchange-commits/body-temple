@@ -360,8 +360,8 @@ export default function ProDashboard() {
           >
             <CardContent className="p-6 text-center">
               <Calendar className="h-12 w-12 text-emerald-600 mx-auto mb-4" />
-              <h3 className="text-slate-900 font-semibold">Calendar</h3>
-              <p className="text-slate-600 text-sm">View your schedule</p>
+              <h3 className="text-slate-900 font-semibold">{t('calendar')}</h3>
+              <p className="text-slate-600 text-sm">{t('viewSchedule')}</p>
             </CardContent>
           </Card>
           
@@ -371,7 +371,7 @@ export default function ProDashboard() {
           >
             <CardContent className="p-6 text-center">
               <CreditCard className="h-12 w-12" style={{ color: '#D4AF37' }} />
-              <h3 className="text-slate-900 font-semibold">Billing</h3>
+              <h3 className="text-slate-900 font-semibold">{t('billing')}</h3>
               <p className="text-slate-600 text-sm">Credits & invoices</p>
             </CardContent>
           </Card>
@@ -382,7 +382,7 @@ export default function ProDashboard() {
           >
             <CardContent className="p-6 text-center">
               <Bell className="h-12 w-12 text-purple-600 mx-auto mb-4" />
-              <h3 className="text-slate-900 font-semibold">Notifications</h3>
+              <h3 className="text-slate-900 font-semibold">{t('notifications')}</h3>
               <p className="text-slate-600 text-sm">Email & theme settings</p>
             </CardContent>
           </Card>
@@ -393,7 +393,7 @@ export default function ProDashboard() {
           >
             <CardContent className="p-6 text-center">
               <Settings className="h-12 w-12 text-blue-600" />
-              <h3 className="text-slate-900 font-semibold">Profile</h3>
+              <h3 className="text-slate-900 font-semibold">{t('profile')}</h3>
               <p className="text-slate-600 text-sm">Manage settings</p>
             </CardContent>
           </Card>
