@@ -606,6 +606,127 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(treatments))
     }
 
+    // ========== ADMIN ENDPOINTS - RESTORED ==========
+    
+    // ADMIN CONFIGURATION - POST
+    if (route === '/admin/configuration' && method === 'POST') {
+      const body = await request.json()
+      const configCollection = database.collection('configuration')
+      
+      const configData = {
+        businessInfo: body.businessInfo || {},
+        openingHours: body.openingHours || {},
+        updatedAt: new Date()
+      }
+      
+      await configCollection.replaceOne({}, configData, { upsert: true })
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Configuration saved successfully'
+      }))
+    }
+    
+    // ADMIN SERVICES - POST (CREATE)
+    if (route === '/admin/services' && method === 'POST') {
+      const body = await request.json()
+      const treatmentsCollection = database.collection('treatments')
+      
+      const newService = {
+        id: 'service-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+        name: body.name,
+        description: body.description || '',
+        duration: parseInt(body.duration) || 60,
+        priceCHF: parseFloat(body.priceCHF) || 0,
+        category: body.category || 'wellness',
+        isActive: body.isActive !== false,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+      
+      await treatmentsCollection.insertOne(newService)
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Service created successfully',
+        service: newService
+      }))
+    }
+    
+    // ADMIN SERVICES - PUT (UPDATE)
+    if (route.startsWith('/admin/services/') && method === 'PUT') {
+      const serviceId = route.split('/')[3]
+      const body = await request.json()
+      const treatmentsCollection = database.collection('treatments')
+      
+      const updateData = {
+        name: body.name,
+        description: body.description || '',
+        duration: parseInt(body.duration) || 60,
+        priceCHF: parseFloat(body.priceCHF) || 0,
+        category: body.category || 'wellness',
+        isActive: body.isActive !== false,
+        updatedAt: new Date()
+      }
+      
+      const result = await treatmentsCollection.updateOne(
+        { id: serviceId },
+        { $set: updateData }
+      )
+      
+      if (result.matchedCount === 0) {
+        return handleCORS(NextResponse.json(
+          { error: 'Service not found' },
+          { status: 404 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Service updated successfully'
+      }))
+    }
+    
+    // ADMIN PACKS
+    if (route === '/admin/packs' && method === 'GET') {
+      const packsCollection = database.collection('proPacks')
+      const packs = await packsCollection.find({}).sort({ hoursIncluded: 1 }).toArray()
+      return handleCORS(NextResponse.json(packs))
+    }
+    
+    // ADMIN SUBSCRIPTIONS
+    if (route === '/admin/subscriptions' && method === 'GET') {
+      const subscriptionsCollection = database.collection('subscriptions')
+      const subscriptions = await subscriptionsCollection.find({}).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(subscriptions))
+    }
+    
+    // ADMIN BOOKINGS
+    if (route === '/admin/bookings' && method === 'GET') {
+      const bookingsCollection = database.collection('bookings')
+      const bookings = await bookingsCollection.find({}).sort({ date: -1 }).limit(100).toArray()
+      return handleCORS(NextResponse.json(bookings))
+    }
+    
+    // ADMIN OVERVIEW STATS - FIXED
+    if (route === '/admin/overview' && method === 'GET') {
+      const stats = {
+        totalBookings: await database.collection('bookings').countDocuments(),
+        totalRevenue: 0, // Calculate from bookings
+        totalTherapists: await database.collection('therapists').countDocuments(),
+        totalServices: await database.collection('treatments').countDocuments(),
+        totalRooms: await database.collection('rooms').countDocuments(),
+        totalProfessionals: await database.collection('professionals').countDocuments(),
+        totalGiftCards: await database.collection('giftcards').countDocuments()
+      }
+      
+      // Calculate revenue from bookings
+      const bookings = await database.collection('bookings').find({}).toArray()
+      stats.totalRevenue = bookings.reduce((sum, booking) => sum + (booking.totalPrice || 0), 0)
+      
+      return handleCORS(NextResponse.json(stats))
+    }
+
     // CREATE DEFAULT CONFIGURATION
     if (route === '/debug/create-default-config' && method === 'POST') {
       const configCollection = database.collection('configuration')
