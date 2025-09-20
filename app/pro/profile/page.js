@@ -587,19 +587,25 @@ export default function ProProfile() {
 
         {activeTab === 'password' && (
           <div className="space-y-6">
-            <Card className="bg-white/95 shadow-lg border border-gray-200">
+            <Card className={`shadow-lg border transition-colors ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700' 
+                : 'bg-white/95 border-gray-200'
+            }`}>
               <CardHeader>
-                <CardTitle className="text-gray-800 flex items-center">
+                <CardTitle className={`flex items-center ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
                   <Key className="h-6 w-6 mr-2 text-purple-600" />
-                  Change Password
+                  {t('changePassword')}
                 </CardTitle>
-                <CardDescription className="text-gray-600">
-                  Update your password for enhanced security
+                <CardDescription className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                  {t('updatePassword')}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="currentPassword" className="text-gray-700 font-medium">Current Password</Label>
+                  <Label htmlFor="currentPassword" className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                    {t('currentPassword')}
+                  </Label>
                   <div className="relative">
                     <Key className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
                     <Input
@@ -607,8 +613,15 @@ export default function ProProfile() {
                       type={showPasswords.current ? 'text' : 'password'}
                       value={passwordForm.currentPassword}
                       onChange={(e) => setPasswordForm(prev => ({ ...prev, currentPassword: e.target.value }))}
-                      className="pl-10 pr-10"
-                      placeholder="Enter your current password"
+                      className={`pl-10 pr-10 ${
+                        theme === 'dark' 
+                          ? 'bg-gray-700 text-white border-gray-600 placeholder-gray-400' 
+                          : 'bg-white text-gray-900 border-gray-300'
+                      }`}
+                      placeholder={language === 'fr' 
+                        ? 'Entrez votre mot de passe actuel'
+                        : 'Enter your current password'
+                      }
                     />
                     <Button
                       type="button"
@@ -623,7 +636,9 @@ export default function ProProfile() {
                 </div>
 
                 <div>
-                  <Label htmlFor="newPassword" className="text-gray-700 font-medium">New Password</Label>
+                  <Label htmlFor="newPassword" className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                    {t('newPassword')}
+                  </Label>
                   <div className="relative">
                     <Key className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
                     <Input
@@ -631,8 +646,15 @@ export default function ProProfile() {
                       type={showPasswords.new ? 'text' : 'password'}
                       value={passwordForm.newPassword}
                       onChange={(e) => setPasswordForm(prev => ({ ...prev, newPassword: e.target.value }))}
-                      className="pl-10 pr-10"
-                      placeholder="Enter your new password"
+                      className={`pl-10 pr-10 ${
+                        theme === 'dark' 
+                          ? 'bg-gray-700 text-white border-gray-600 placeholder-gray-400' 
+                          : 'bg-white text-gray-900 border-gray-300'
+                      }`}
+                      placeholder={language === 'fr' 
+                        ? 'Entrez votre nouveau mot de passe'
+                        : 'Enter your new password'
+                      }
                     />
                     <Button
                       type="button"
@@ -647,7 +669,9 @@ export default function ProProfile() {
                 </div>
 
                 <div>
-                  <Label htmlFor="confirmPassword" className="text-gray-700 font-medium">Confirm New Password</Label>
+                  <Label htmlFor="confirmPassword" className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                    {t('confirmPassword')}
+                  </Label>
                   <div className="relative">
                     <Key className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
                     <Input
@@ -655,8 +679,15 @@ export default function ProProfile() {
                       type={showPasswords.confirm ? 'text' : 'password'}
                       value={passwordForm.confirmPassword}
                       onChange={(e) => setPasswordForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                      className="pl-10 pr-10"
-                      placeholder="Confirm your new password"
+                      className={`pl-10 pr-10 ${
+                        theme === 'dark' 
+                          ? 'bg-gray-700 text-white border-gray-600 placeholder-gray-400' 
+                          : 'bg-white text-gray-900 border-gray-300'
+                      }`}
+                      placeholder={language === 'fr' 
+                        ? 'Confirmez votre nouveau mot de passe'
+                        : 'Confirm your new password'
+                      }
                     />
                     <Button
                       type="button"
@@ -671,12 +702,22 @@ export default function ProProfile() {
                 </div>
 
                 {/* Password requirements */}
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h4 className="text-sm font-medium text-blue-800 mb-2">Password Requirements:</h4>
-                  <ul className="text-sm text-blue-700 space-y-1">
-                    <li>• Minimum 6 characters</li>
-                    <li>• Must match confirmation</li>
-                    <li>• Different from current password</li>
+                <div className={`border rounded-lg p-4 ${
+                  theme === 'dark' 
+                    ? 'bg-blue-900/20 border-blue-600' 
+                    : 'bg-blue-50 border-blue-200'
+                }`}>
+                  <h4 className={`text-sm font-medium mb-2 ${
+                    theme === 'dark' ? 'text-blue-300' : 'text-blue-800'
+                  }`}>
+                    {t('passwordRequirements')}:
+                  </h4>
+                  <ul className={`text-sm space-y-1 ${
+                    theme === 'dark' ? 'text-blue-200' : 'text-blue-700'
+                  }`}>
+                    <li>• {t('minimum6Characters')}</li>
+                    <li>• {t('mustMatchConfirmation')}</li>
+                    <li>• {t('differentFromCurrent')}</li>
                   </ul>
                 </div>
 
@@ -684,7 +725,10 @@ export default function ProProfile() {
                 <div className="flex justify-between items-center">
                   <div>
                     {messages.password && (
-                      <div className={`flex items-center space-x-2 ${messages.password.includes('Error') || messages.password.includes('Failed') || messages.password.includes('incorrect') ? 'text-red-600' : 'text-green-600'}`}>
+                      <div className={`flex items-center space-x-2 ${
+                        messages.password.includes('Error') || messages.password.includes('Failed') || messages.password.includes('incorrect') 
+                          ? 'text-red-600' : 'text-green-600'
+                      }`}>
                         {messages.password.includes('Error') || messages.password.includes('Failed') || messages.password.includes('incorrect') ? (
                           <AlertCircle className="h-4 w-4" />
                         ) : (
@@ -704,7 +748,7 @@ export default function ProProfile() {
                     ) : (
                       <Key className="h-4 w-4 mr-2" />
                     )}
-                    Change Password
+                    {t('changePassword')}
                   </Button>
                 </div>
               </CardContent>
