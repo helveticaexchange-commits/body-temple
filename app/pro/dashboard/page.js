@@ -209,10 +209,16 @@ export default function ProDashboard() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-slate-900 font-medium">
+                  <p className={`font-medium ${
+                    theme === 'dark' ? 'text-white' : 'text-slate-900'
+                  }`}>
                     {professional.nameFirst} {professional.nameLast}
                   </p>
-                  <p className="text-emerald-700 text-sm">{professional.proCode}</p>
+                  <p className={`text-sm ${
+                    theme === 'dark' ? 'text-gray-300' : 'text-emerald-700'
+                  }`}>
+                    {professional.proCode}
+                  </p>
                 </div>
               </div>
               <Button
