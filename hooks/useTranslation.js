@@ -166,8 +166,11 @@ export function useTranslation() {
     setLanguage(savedLanguage)
     setTheme(savedTheme)
     
-    // Apply theme immediately
+    // Apply theme immediately and persistently
     document.documentElement.setAttribute('data-theme', savedTheme)
+    document.body.setAttribute('data-theme', savedTheme)
+    
+    console.log('Theme loaded:', savedTheme, 'Language loaded:', savedLanguage)
   }, [])
 
   const t = (key) => {
@@ -177,12 +180,24 @@ export function useTranslation() {
   const changeLanguage = (newLanguage) => {
     setLanguage(newLanguage)
     localStorage.setItem('pro_language', newLanguage)
+    console.log('Language changed to:', newLanguage)
   }
 
   const changeTheme = (newTheme) => {
     setTheme(newTheme)
     localStorage.setItem('pro_theme', newTheme)
+    
+    // Apply theme to both html and body for persistence
     document.documentElement.setAttribute('data-theme', newTheme)
+    document.body.setAttribute('data-theme', newTheme)
+    
+    console.log('Theme changed to:', newTheme)
+    
+    // Force immediate UI update
+    setTimeout(() => {
+      document.documentElement.setAttribute('data-theme', newTheme)
+      document.body.setAttribute('data-theme', newTheme)
+    }, 100)
   }
 
   return {
