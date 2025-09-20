@@ -16,9 +16,9 @@ from datetime import datetime, timedelta
 BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://roomrental-pro.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
-# Test credentials for Marie Dubois
+# Test credentials for Union Professional (no password set, uses default)
 MARIE_CREDENTIALS = {
-    "proCode": "BODY-MD78AB12",
+    "proCode": "BODY-EG67NV02",
     "password": "body2025"
 }
 
