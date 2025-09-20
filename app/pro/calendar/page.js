@@ -31,6 +31,19 @@ export default function ProCalendar() {
     }
   }, [professional, currentDate, view, selectedRooms])
 
+  // Apply theme and language from useTranslation hook consistently
+  useEffect(() => {
+    if (!theme || !language) return
+    
+    // Apply theme and language globally to this page
+    document.documentElement.setAttribute('data-theme', theme)
+    document.body.setAttribute('data-theme', theme)
+    document.documentElement.setAttribute('lang', language)
+    
+    console.log('🎨 Calendar theme applied:', theme)
+    console.log('🌍 Calendar language applied:', language)
+  }, [theme, language])
+
   const checkAuth = async () => {
     const token = localStorage.getItem('pro_token')
     if (!token) {
