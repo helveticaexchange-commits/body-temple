@@ -6376,5 +6376,7 @@ startxref
 
 } // FIXED: Added missing closing brace 2
 
+} // FIXED: Added missing closing brace 3
+
 // Exports Next.js
 export { handleRoute as GET, handleRoute as POST, handleRoute as PUT, handleRoute as DELETE, handleRoute as OPTIONS }
