@@ -275,6 +275,35 @@ export default function ProCalendar() {
     window.open(`${baseUrl}&${params.toString()}`, '_blank')
   }
 
+  const handleEditBooking = (booking) => {
+    // TODO: Implement edit booking functionality
+    console.log('Edit booking:', booking)
+    // This could open a modal or navigate to an edit page
+  }
+
+  const handleCancelBooking = async (booking) => {
+    if (!confirm(language === 'fr' ? 'Êtes-vous sûr de vouloir annuler cette réservation?' : 'Are you sure you want to cancel this booking?')) {
+      return
+    }
+
+    const token = localStorage.getItem('pro_token')
+    try {
+      const response = await fetch(`/api/pro/calendar/bookings/${booking.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+
+      if (response.ok) {
+        // Refresh bookings after successful cancellation
+        fetchBookings()
+      } else {
+        alert(language === 'fr' ? 'Erreur lors de l\'annulation de la réservation' : 'Error cancelling booking')
+      }
+    } catch (error) {
+      alert(language === 'fr' ? 'Erreur lors de l\'annulation de la réservation' : 'Error cancelling booking')
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900 flex items-center justify-center">
