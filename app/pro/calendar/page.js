@@ -589,7 +589,7 @@ export default function ProCalendar() {
                           <div
                             key={booking.id}
                             style={getBookingStyle(booking)}
-                            className="bg-blue-600 text-white rounded-md shadow-lg border border-blue-700 flex flex-col justify-center px-3"
+                            className="bg-blue-600 text-white rounded-md shadow-lg border border-blue-700 flex flex-col justify-center px-3 relative group"
                           >
                             <div className="font-bold text-sm text-center truncate">{booking.roomName}</div>
                             <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
@@ -599,6 +599,26 @@ export default function ProCalendar() {
                             <div className="text-xs text-center opacity-90 flex items-center justify-center gap-1">
                               <Clock className="h-3 w-3" />
                               <span>{booking.startTime} ({booking.durationHours}h)</span>
+                            </div>
+                            
+                            {/* Edit/Cancel buttons - show on hover */}
+                            <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="flex space-x-1">
+                                <button
+                                  onClick={() => handleEditBooking(booking)}
+                                  className="bg-yellow-500 hover:bg-yellow-600 text-white rounded px-2 py-1 text-xs"
+                                  title={language === 'fr' ? 'Modifier' : 'Edit'}
+                                >
+                                  ✏️
+                                </button>
+                                <button
+                                  onClick={() => handleCancelBooking(booking)}
+                                  className="bg-red-500 hover:bg-red-600 text-white rounded px-2 py-1 text-xs"
+                                  title={language === 'fr' ? 'Annuler' : 'Cancel'}
+                                >
+                                  ❌
+                                </button>
+                              </div>
                             </div>
                           </div>
                         ))}
