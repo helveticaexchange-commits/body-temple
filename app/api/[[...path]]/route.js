@@ -688,6 +688,249 @@ async function handleRoute(request, { params }) {
       }))
     }
     
+    // ========== MANUAL BOOKING CREATION ==========
+    if (route === '/admin/bookings' && method === 'POST') {
+      const body = await request.json()
+      const bookingsCollection = database.collection('bookings')
+      
+      const newBooking = {
+        id: 'booking-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+        clientName: body.clientName,
+        clientEmail: body.clientEmail,
+        clientPhone: body.clientPhone || '',
+        treatmentId: body.treatmentId,
+        therapistId: body.therapistId,
+        date: new Date(body.date),
+        time: body.time,
+        duration: parseInt(body.duration) || 60,
+        totalPrice: parseFloat(body.totalPrice) || 0,
+        status: 'confirmed',
+        paymentStatus: 'paid',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        createdBy: 'admin'
+      }
+      
+      await bookingsCollection.insertOne(newBooking)
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Booking created successfully',
+        booking: newBooking
+      }))
+    }
+    
+    // EDIT BOOKING
+    if (route.startsWith('/admin/bookings/') && method === 'PUT') {
+      const bookingId = route.split('/')[3]
+      const body = await request.json()
+      const bookingsCollection = database.collection('bookings')
+      
+      const updateData = {
+        clientName: body.clientName,
+        clientEmail: body.clientEmail,
+        clientPhone: body.clientPhone || '',
+        treatmentId: body.treatmentId,
+        therapistId: body.therapistId,
+        date: new Date(body.date),
+        time: body.time,
+        duration: parseInt(body.duration) || 60,
+        totalPrice: parseFloat(body.totalPrice) || 0,
+        status: body.status || 'confirmed',
+        paymentStatus: body.paymentStatus || 'paid',
+        updatedAt: new Date()
+      }
+      
+      const result = await bookingsCollection.updateOne(
+        { id: bookingId },
+        { $set: updateData }
+      )
+      
+      if (result.matchedCount === 0) {
+        return handleCORS(NextResponse.json(
+          { error: 'Booking not found' },
+          { status: 404 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Booking updated successfully'
+      }))
+    }
+    
+    // DELETE BOOKING
+    if (route.startsWith('/admin/bookings/') && method === 'DELETE') {
+      const bookingId = route.split('/')[3]
+      const bookingsCollection = database.collection('bookings')
+      
+      const result = await bookingsCollection.deleteOne({ id: bookingId })
+      
+      if (result.deletedCount === 0) {
+        return handleCORS(NextResponse.json(
+          { error: 'Booking not found' },
+          { status: 404 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Booking deleted successfully'
+      }))
+    }
+    
+    // EXPORT CSV
+    if (route === '/admin/bookings/export/csv' && method === 'GET') {
+      const bookingsCollection = database.collection('bookings')
+      const bookings = await bookingsCollection.find({}).sort({ date: -1 }).toArray()
+      
+      let csvContent = 'Date,Time,Client Name,Client Email,Treatment,Therapist,Duration,Total Price,Status\\n'
+      
+      for (const booking of bookings) {
+        csvContent += `"${booking.date ? new Date(booking.date).toLocaleDateString() : ''}","${booking.time || ''}","${booking.clientName || ''}","${booking.clientEmail || ''}","${booking.treatmentId || ''}","${booking.therapistId || ''}","${booking.duration || ''}","${booking.totalPrice || ''}","${booking.status || ''}"\\n`
+      }
+      
+      return new Response(csvContent, {
+        headers: {
+          'Content-Type': 'text/csv',
+          'Content-Disposition': 'attachment; filename="bookings-export.csv"',
+          'Access-Control-Allow-Origin': '*'
+        }
+      })
+    }
+    
+    // ========== THERAPIST MANAGEMENT ==========
+    
+    // ADD THERAPIST
+    if (route === '/admin/therapists' && method === 'POST') {
+      const body = await request.json()
+      const therapistsCollection = database.collection('therapists')
+      
+      const newTherapist = {
+        id: 'therapist-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+        name: body.name,
+        email: body.email || '',
+        phone: body.phone || '',
+        specialties: body.specialties || [],
+        bio: body.bio || '',
+        image: body.image || '',
+        isActive: body.isActive !== false,
+        rating: 0,
+        totalReviews: 0,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+      
+      await therapistsCollection.insertOne(newTherapist)
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Therapist created successfully',
+        therapist: newTherapist
+      }))
+    }
+    
+    // EDIT THERAPIST
+    if (route.startsWith('/admin/therapists/') && method === 'PUT') {
+      const therapistId = route.split('/')[3]
+      const body = await request.json()
+      const therapistsCollection = database.collection('therapists')
+      
+      const updateData = {
+        name: body.name,
+        email: body.email || '',
+        phone: body.phone || '',
+        specialties: body.specialties || [],
+        bio: body.bio || '',
+        image: body.image || '',
+        isActive: body.isActive !== false,
+        updatedAt: new Date()
+      }
+      
+      const result = await therapistsCollection.updateOne(
+        { id: therapistId },
+        { $set: updateData }
+      )
+      
+      if (result.matchedCount === 0) {
+        return handleCORS(NextResponse.json(
+          { error: 'Therapist not found' },
+          { status: 404 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Therapist updated successfully'
+      }))
+    }
+    
+    // DELETE THERAPIST
+    if (route.startsWith('/admin/therapists/') && method === 'DELETE') {
+      const therapistId = route.split('/')[3]
+      const therapistsCollection = database.collection('therapists')
+      
+      const result = await therapistsCollection.deleteOne({ id: therapistId })
+      
+      if (result.deletedCount === 0) {
+        return handleCORS(NextResponse.json(
+          { error: 'Therapist not found' },
+          { status: 404 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Therapist deleted successfully'
+      }))
+    }
+    
+    // ACTIVATE THERAPIST
+    if (route.startsWith('/admin/therapists/') && route.endsWith('/activate') && method === 'POST') {
+      const therapistId = route.split('/')[3]
+      const therapistsCollection = database.collection('therapists')
+      
+      const result = await therapistsCollection.updateOne(
+        { id: therapistId },
+        { $set: { isActive: true, updatedAt: new Date() } }
+      )
+      
+      if (result.matchedCount === 0) {
+        return handleCORS(NextResponse.json(
+          { error: 'Therapist not found' },
+          { status: 404 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Therapist activated successfully'
+      }))
+    }
+    
+    // DEACTIVATE THERAPIST
+    if (route.startsWith('/admin/therapists/') && route.endsWith('/deactivate') && method === 'POST') {
+      const therapistId = route.split('/')[3]
+      const therapistsCollection = database.collection('therapists')
+      
+      const result = await therapistsCollection.updateOne(
+        { id: therapistId },
+        { $set: { isActive: false, updatedAt: new Date() } }
+      )
+      
+      if (result.matchedCount === 0) {
+        return handleCORS(NextResponse.json(
+          { error: 'Therapist not found' },
+          { status: 404 }
+        ))
+      }
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Therapist deactivated successfully'
+      }))
+    }
+
     // ADMIN SERVICES - POST (CREATE)
     if (route === '/admin/services' && method === 'POST') {
       const body = await request.json()
