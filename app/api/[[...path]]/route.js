@@ -56,6 +56,22 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(businessInfo))
     }
 
+    // GET ALL PROFESSIONALS (for debugging)
+    if (route === '/debug/professionals' && method === 'GET') {
+      const professionalsCollection = database.collection('professionals')
+      const professionals = await professionalsCollection.find({}).toArray()
+      return handleCORS(NextResponse.json({
+        count: professionals.length,
+        professionals: professionals.map(p => ({
+          proCode: p.proCode,
+          nameFirst: p.nameFirst,
+          nameLast: p.nameLast,
+          email: p.email,
+          status: p.status
+        }))
+      }))
+    }
+
     // PROFESSIONAL LOGIN
     if (route === '/pro/auth/login' && method === 'POST') {
       const body = await request.json()
