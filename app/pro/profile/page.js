@@ -88,6 +88,9 @@ export default function ProProfile() {
         const data = await response.json()
         setProfessional(data.professional)
         
+        console.log('Professional data for notifications:', data.professional)
+        console.log('Phone number:', data.professional.phone)
+        
         // Initialize profile form with current data
         setProfileForm({
           email: data.professional.email || '',
