@@ -59,13 +59,13 @@ class TranslationThemeTest:
                 data = response.json()
                 self.marie_token = data.get('token')
                 if self.marie_token:
-                    self.log_test("Marie Authentication", True, f"Successfully authenticated Marie Dubois (BODY-MD78AB12)")
+                    self.log_test("Professional Authentication", True, f"Successfully authenticated professional (BODY-EG67NV02)")
                     return True
                 else:
-                    self.log_test("Marie Authentication", False, "No token in response")
+                    self.log_test("Professional Authentication", False, "No token in response")
                     return False
             else:
-                self.log_test("Marie Authentication", False, f"HTTP {response.status_code}: {response.text}")
+                self.log_test("Professional Authentication", False, f"HTTP {response.status_code}: {response.text}")
                 return False
                 
         except Exception as e:
