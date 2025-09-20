@@ -518,7 +518,68 @@ async function handleRoute(request, { params }) {
       }))
     }
 
-    // ADMIN SERVICES (TREATMENTS)
+    // ADMIN BILLING CONFIG
+    if (route === '/admin/billing-config' && method === 'GET') {
+      const billingConfigCollection = database.collection('billingConfig')
+      const config = await billingConfigCollection.findOne({}) || {
+        header: { useBusinessLogo: true, customText: 'Body Temple – Luxury Massage & Spa' },
+        colors: { primary: '#1E2A38', secondary: '#4CAF50', text: '#333333' },
+        fonts: { size: 12, headerSize: 16, footerSize: 10 }
+      }
+      return handleCORS(NextResponse.json({ config }))
+    }
+    
+    if (route === '/admin/billing-config' && method === 'POST') {
+      const body = await request.json()
+      const billingConfigCollection = database.collection('billingConfig')
+      await billingConfigCollection.replaceOne({}, body, { upsert: true })
+      return handleCORS(NextResponse.json({ success: true }))
+    }
+    
+    // ADMIN PRO PACKS
+    if (route === '/admin/propacks' && method === 'GET') {
+      const packsCollection = database.collection('proPacks')
+      const packs = await packsCollection.find({}).sort({ hoursIncluded: 1 }).toArray()
+      return handleCORS(NextResponse.json(packs))
+    }
+    
+    // ADMIN SUBSCRIPTIONS
+    if (route === '/admin/subscriptions' && method === 'GET') {
+      const subscriptionsCollection = database.collection('subscriptions')
+      const subscriptions = await subscriptionsCollection.find({}).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(subscriptions))
+    }
+    
+    // ADMIN SUBSCRIPTION CATEGORIES
+    if (route === '/admin/subscription-categories' && method === 'GET') {
+      const categories = [
+        { id: 'monthly', name: 'Monthly', color: '#10b981' },
+        { id: 'yearly', name: 'Yearly', color: '#3b82f6' },
+        { id: 'premium', name: 'Premium', color: '#8b5cf6' }
+      ]
+      return handleCORS(NextResponse.json(categories))
+    }
+    
+    // ADMIN CONFIGURATION - PUT
+    if (route === '/admin/configuration' && method === 'PUT') {
+      const body = await request.json()
+      const configCollection = database.collection('configuration')
+      
+      const updateData = {
+        businessInfo: body.businessInfo || {},
+        openingHours: body.openingHours || {},
+        updatedAt: new Date()
+      }
+      
+      await configCollection.replaceOne({}, updateData, { upsert: true })
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Configuration updated successfully'
+      }))
+    }
+
+    // ADMIN SERVICES (TREATMENTS) - RESTORED ENDPOINTS
     if (route === '/admin/services' && method === 'GET') {
       const treatmentsCollection = database.collection('treatments')
       const services = await treatmentsCollection.find({}).sort({ name: 1 }).toArray()
