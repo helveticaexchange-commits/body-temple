@@ -140,6 +140,15 @@ const translations = {
     totalUsed: 'Total Used',
     totalInvoices: 'Total Invoices',
     downloadAllZip: 'Download All (ZIP)',
+    quickActions: 'Quick Actions',
+    downloadInvoicesManage: 'Download invoices and manage your billing information',
+    viewIndividualInvoices: 'View Individual Invoices',
+    viewCreditHistory: 'View Credit History',
+    completeLedger: 'Complete ledger of all credit transactions, purchases, and adjustments',
+    invoicesPdfDownloads: 'Invoices & PDF Downloads',
+    downloadIndividualInvoices: 'Download individual invoices or all invoices as a ZIP file',
+    noInvoicesAvailable: 'No invoices available',
+    noCreditHistory: 'No credit history available',
     
     // Common
     loading: 'Loading...',
