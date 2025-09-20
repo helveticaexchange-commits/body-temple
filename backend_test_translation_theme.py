@@ -417,9 +417,9 @@ class TranslationThemeTest:
         print("🚀 STARTING TRANSLATION AND THEME VERIFICATION TESTS")
         print("=" * 80)
         
-        # Authenticate Marie Dubois
+        # Authenticate Professional
         if not self.authenticate_marie():
-            print("❌ CRITICAL: Cannot authenticate Marie Dubois. Stopping tests.")
+            print("❌ CRITICAL: Cannot authenticate professional. Stopping tests.")
             return False
         
         # Run all tests
