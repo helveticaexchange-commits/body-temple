@@ -390,7 +390,9 @@ export default function ProDashboard() {
               <div className="flex flex-col items-center">
                 <Bell className="h-12 w-12 text-purple-600 mb-4" />
                 <h3 className="text-slate-900 font-semibold">{t('notifications')}</h3>
-                <p className="text-slate-600 text-sm">Email & theme settings</p>
+                <p className="text-slate-600 text-sm">
+                  {language === 'fr' ? 'Paramètres e-mail et horaire' : 'Email & theme settings'}
+                </p>
               </div>
             </CardContent>
           </Card>
