@@ -148,7 +148,8 @@ class TranslationThemeTest:
             )
             
             if response.status_code == 200:
-                updated_preferences = response.json()
+                data = response.json()
+                updated_preferences = data.get('preferences', data)  # Handle both wrapped and unwrapped responses
                 saved_theme = updated_preferences.get('theme')
                 saved_language = updated_preferences.get('language')
                 
