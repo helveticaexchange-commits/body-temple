@@ -823,6 +823,149 @@ export default function ProCalendar() {
           </div>
         </div>
       </main>
+
+      {/* Edit Booking Modal */}
+      {showEditModal && editingBooking && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className={`max-w-md mx-4 rounded-lg shadow-xl border transition-colors ${
+            theme === 'dark' 
+              ? 'bg-gray-800 border-gray-700' 
+              : 'bg-white border-gray-200'
+          }`}>
+            <div className="p-6">
+              <h3 className={`text-lg font-semibold mb-4 ${
+                theme === 'dark' ? 'text-white' : 'text-gray-900'
+              }`}>
+                {language === 'fr' ? 'Reprogrammer la Réservation' : 'Reschedule Booking'}
+              </h3>
+              
+              {/* Current booking info */}
+              <div className={`rounded-lg p-4 mb-4 border ${
+                theme === 'dark' 
+                  ? 'bg-gray-700 border-gray-600' 
+                  : 'bg-gray-50 border-gray-200'
+              }`}>
+                <p className={`text-sm font-medium mb-2 ${
+                  theme === 'dark' ? 'text-white' : 'text-gray-900'
+                }`}>
+                  {language === 'fr' ? 'Réservation actuelle :' : 'Current booking:'}
+                </p>
+                <div className="space-y-1 text-sm">
+                  <div className="flex justify-between">
+                    <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {language === 'fr' ? 'Salle' : 'Room'}:
+                    </span>
+                    <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>
+                      {editingBooking.roomName}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {language === 'fr' ? 'Date' : 'Date'}:
+                    </span>
+                    <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>
+                      {new Date(editingBooking.date).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {language === 'fr' ? 'Heure' : 'Time'}:
+                    </span>
+                    <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>
+                      {editingBooking.startTime} ({editingBooking.durationHours}h)
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Edit form */}
+              <div className="space-y-4">
+                <div>
+                  <label className={`text-sm font-medium ${
+                    theme === 'dark' ? 'text-white' : 'text-gray-700'
+                  }`}>
+                    {language === 'fr' ? 'Nouvelle Date' : 'New Date'}
+                  </label>
+                  <input
+                    type="date"
+                    value={editForm.newDate}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, newDate: e.target.value }))}
+                    min={new Date().toISOString().split('T')[0]}
+                    className={`w-full mt-1 rounded border p-2 ${
+                      theme === 'dark' 
+                        ? 'bg-gray-700 text-white border-gray-600' 
+                        : 'bg-white text-gray-900 border-gray-300'
+                    }`}
+                  />
+                </div>
+                
+                <div>
+                  <label className={`text-sm font-medium ${
+                    theme === 'dark' ? 'text-white' : 'text-gray-700'
+                  }`}>
+                    {language === 'fr' ? 'Nouvelle Heure' : 'New Time'}
+                  </label>
+                  <input
+                    type="time"
+                    value={editForm.newStartTime}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, newStartTime: e.target.value }))}
+                    className={`w-full mt-1 rounded border p-2 ${
+                      theme === 'dark' 
+                        ? 'bg-gray-700 text-white border-gray-600' 
+                        : 'bg-white text-gray-900 border-gray-300'
+                    }`}
+                  />
+                </div>
+                
+                <div>
+                  <label className={`text-sm font-medium ${
+                    theme === 'dark' ? 'text-white' : 'text-gray-700'
+                  }`}>
+                    {language === 'fr' ? 'Durée' : 'Duration'}
+                  </label>
+                  <select
+                    value={editForm.newDurationHours}
+                    onChange={(e) => setEditForm(prev => ({ ...prev, newDurationHours: parseFloat(e.target.value) }))}
+                    className={`w-full mt-1 rounded border p-2 ${
+                      theme === 'dark' 
+                        ? 'bg-gray-700 text-white border-gray-600' 
+                        : 'bg-white text-gray-900 border-gray-300'
+                    }`}
+                  >
+                    <option value="0.5">30 min</option>
+                    <option value="1">1h</option>
+                    <option value="1.5">1h30</option>
+                    <option value="2">2h</option>
+                    <option value="2.5">2h30</option>
+                    <option value="3">3h</option>
+                    <option value="4">4h</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div className="flex space-x-3 mt-6">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowEditModal(false)}
+                  className={`flex-1 transition-colors ${
+                    theme === 'dark' 
+                      ? 'border-gray-600 text-white hover:bg-gray-700' 
+                      : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  {language === 'fr' ? 'Annuler' : 'Cancel'}
+                </Button>
+                <Button
+                  onClick={confirmEdit}
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  {language === 'fr' ? 'Sauvegarder' : 'Save'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
