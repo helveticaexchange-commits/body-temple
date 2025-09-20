@@ -4723,7 +4723,7 @@ startxref
           professionalId 
         }).sort({ createdAt: -1 }).toArray()
         
-        // Enrich entries with additional details
+        // Enrich entries with additional details including booking information
         const enrichedEntries = []
         let runningBalance = 0
         
@@ -4731,10 +4731,49 @@ startxref
         const sortedEntries = [...ledgerEntries].reverse()
         for (const entry of sortedEntries) {
           runningBalance += (entry.deltaHours || 0)
-          enrichedEntries.unshift({
+          
+          let enrichedEntry = {
             ...entry,
             runningBalance: runningBalance.toFixed(1)
-          })
+          }
+          
+          // If this is a booking entry, get booking details
+          if (entry.type === 'BOOKING' && entry.bookingId) {
+            try {
+              const bookingsCollection = database.collection('proBookings')
+              const booking = await bookingsCollection.findOne({ id: entry.bookingId })
+              
+              if (booking) {
+                // Get room details
+                const roomsCollection = database.collection('rooms')
+                const room = await roomsCollection.findOne({ id: booking.roomId })
+                
+                // Calculate end time
+                const [startHour, startMinute] = booking.startTime.split(':').map(Number)
+                const endHour = startHour + Math.floor(booking.durationHours)
+                const endMinute = startMinute + ((booking.durationHours % 1) * 60)
+                const finalEndHour = endHour + Math.floor(endMinute / 60)
+                const finalEndMinute = Math.floor(endMinute % 60)
+                
+                const endTime = `${finalEndHour.toString().padStart(2, '0')}:${finalEndMinute.toString().padStart(2, '0')}`
+                
+                enrichedEntry.bookingDetails = {
+                  roomName: room?.name || 'Salle inconnue',
+                  startTime: booking.startTime,
+                  endTime: endTime,
+                  date: booking.date,
+                  durationHours: booking.durationHours
+                }
+                
+                // Enhanced description with booking details
+                enrichedEntry.enhancedDescription = `${entry.description || 'Réservation'} | ${room?.name || 'Salle inconnue'} | ${booking.startTime}–${endTime}`
+              }
+            } catch (error) {
+              console.error('Error enriching booking entry:', error)
+            }
+          }
+          
+          enrichedEntries.unshift(enrichedEntry)
         }
         
         return handleCORS(NextResponse.json({
