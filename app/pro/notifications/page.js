@@ -100,6 +100,8 @@ export default function ProNotifications() {
     setSaving(true)
     const token = localStorage.getItem('pro_token')
     
+    console.log('Saving preferences:', preferences)
+    
     try {
       const response = await fetch('/api/pro/notifications/preferences', {
         method: 'PUT',
@@ -110,20 +112,37 @@ export default function ProNotifications() {
         body: JSON.stringify(preferences)
       })
       
+      console.log('Save response status:', response.status)
+      const responseText = await response.text()
+      console.log('Save response:', responseText)
+      
       if (response.ok) {
-        setMessage('Preferences saved successfully!')
+        const data = JSON.parse(responseText)
+        setMessage(language === 'fr' ? 'Préférences sauvegardées avec succès!' : 'Preferences saved successfully!')
         setTimeout(() => setMessage(''), 3000)
         
-        // Save theme to localStorage
+        // CRITICAL FIX: Save theme and language to localStorage AND apply immediately
         localStorage.setItem('pro_theme', preferences.theme)
         localStorage.setItem('pro_language', preferences.language)
         
-        // Apply theme immediately
+        // Apply theme immediately to DOM
         document.documentElement.setAttribute('data-theme', preferences.theme)
+        document.body.setAttribute('data-theme', preferences.theme)
+        document.body.className = `${document.body.className.replace(/data-theme-\w+/g, '')} data-theme-${preferences.theme}`.trim()
+        
+        console.log('Theme applied and saved:', preferences.theme)
+        console.log('Language applied and saved:', preferences.language)
+        
+        // Force page refresh to apply theme everywhere
+        setTimeout(() => {
+          window.location.reload()
+        }, 1000)
       } else {
-        setMessage('Failed to save preferences')
+        setMessage(language === 'fr' ? 'Erreur lors de la sauvegarde' : 'Failed to save preferences')
+        console.error('Save failed:', responseText)
       }
     } catch (error) {
+      console.error('Save error:', error)
       setMessage(`Error: ${error.message}`)
     }
     
