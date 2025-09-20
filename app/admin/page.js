@@ -388,7 +388,11 @@ export default function AdminPanel() {
 
   const formatDate = (date) => {
     if (!date) return 'Invalid Date'
-    return new Date(date).toLocaleDateString('fr-FR')
+    try {
+      return new Date(date).toLocaleDateString('fr-FR')
+    } catch (error) {
+      return 'Invalid Date'
+    }
   }
 
   const formatTime = (time) => {
