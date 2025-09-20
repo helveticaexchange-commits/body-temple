@@ -6204,6 +6204,588 @@ startxref
       }))
     }
 
+    // ========== PROFESSIONAL PORTAL ENDPOINTS - RESTORED ==========
+    
+    // PROFESSIONAL DASHBOARD DATA
+    if (route === '/pro/dashboard/data' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Get upcoming bookings
+        const bookingsCollection = database.collection('proBookings')
+        const now = new Date()
+        const upcomingBookings = await bookingsCollection.find({
+          professionalId: professionalId,
+          date: { $gte: now },
+          status: { $in: ['booked', 'confirmed'] }
+        }).sort({ date: 1 }).limit(5).toArray()
+        
+        // Calculate credits
+        const actualCredits = await calculateProfessionalCredits(database, professionalId)
+        
+        const dashboardData = {
+          professional: {
+            ...professional,
+            ledgerBalanceHours: actualCredits,
+            credits: actualCredits
+          },
+          upcomingBookings: upcomingBookings,
+          stats: {
+            availableCredits: actualCredits,
+            thisMonthBookings: await bookingsCollection.countDocuments({
+              professionalId: professionalId,
+              date: { 
+                $gte: new Date(now.getFullYear(), now.getMonth(), 1),
+                $lt: new Date(now.getFullYear(), now.getMonth() + 1, 1)
+              }
+            }),
+            todayBookings: await bookingsCollection.countDocuments({
+              professionalId: professionalId,
+              date: {
+                $gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+                $lt: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+              }
+            })
+          }
+        }
+        
+        return handleCORS(NextResponse.json(dashboardData))
+        
+      } catch (error) {
+        console.error('Dashboard data error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // PROFESSIONAL CALENDAR BOOKINGS
+    if (route === '/pro/calendar/bookings' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        const { searchParams } = url
+        const startDate = searchParams.get('startDate')
+        const endDate = searchParams.get('endDate')
+        const roomId = searchParams.get('roomId')
+        
+        if (!startDate || !endDate) {
+          return handleCORS(NextResponse.json(
+            { error: 'startDate and endDate are required' },
+            { status: 400 }
+          ))
+        }
+        
+        // PRIVACY FIX: Only get bookings for the authenticated professional
+        const bookingsCollection = database.collection('proBookings')
+        const roomsCollection = database.collection('rooms')
+        
+        let filter = {
+          professionalId: professionalId, // ONLY THIS PROFESSIONAL'S BOOKINGS
+          date: {
+            $gte: new Date(startDate),
+            $lte: new Date(endDate)
+          },
+          status: { $in: ['booked', 'confirmed'] }
+        }
+        
+        // Add room filter if specified
+        if (roomId) {
+          filter.roomId = roomId
+        }
+        
+        const bookings = await bookingsCollection.find(filter).sort({ date: 1, startTime: 1 }).toArray()
+        
+        // Enrich bookings with room details
+        const enrichedBookings = []
+        for (const booking of bookings) {
+          const room = await roomsCollection.findOne({ id: booking.roomId })
+          
+          enrichedBookings.push({
+            ...booking,
+            roomName: room?.name || 'Unknown Room',
+            roomPhoto: room?.photoUrl || '',
+            professionalName: `${professional.nameFirst} ${professional.nameLast}`,
+            professionalCode: professional?.proCode || ''
+          })
+        }
+        
+        return handleCORS(NextResponse.json(enrichedBookings))
+        
+      } catch (error) {
+        console.error('Calendar bookings error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // PROFESSIONAL CALENDAR ROOMS
+    if (route === '/pro/calendar/rooms' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const roomsCollection = database.collection('rooms')
+        const rooms = await roomsCollection.find({ 
+          isActive: true 
+        }).sort({ name: 1 }).toArray()
+        
+        // Return simplified room data for filtering
+        const roomsForFilter = rooms.map(room => ({
+          id: room.id,
+          name: room.name,
+          photoUrl: room.photoUrl || '',
+          capacity: room.capacity || 1
+        }))
+        
+        return handleCORS(NextResponse.json(roomsForFilter))
+        
+      } catch (error) {
+        console.error('Calendar rooms error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // PROFESSIONAL BILLING - CREDIT HISTORY
+    if (route === '/pro/billing/credit-history' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        // Get complete credit ledger history
+        const ledgerCollection = database.collection('proCreditLedger')
+        const ledgerEntries = await ledgerCollection.find({ 
+          professionalId 
+        }).sort({ createdAt: -1 }).toArray()
+        
+        // Enrich entries with booking details
+        const enrichedEntries = []
+        let runningBalance = 0
+        
+        const sortedEntries = [...ledgerEntries].reverse()
+        for (const entry of sortedEntries) {
+          runningBalance += (entry.deltaHours || 0)
+          
+          let enrichedEntry = {
+            ...entry,
+            runningBalance: runningBalance.toFixed(1)
+          }
+          
+          // If this is a booking entry, get booking details
+          if ((entry.type === 'BOOKING' || entry.reason === 'BOOKING') && entry.bookingId) {
+            try {
+              const bookingsCollection = database.collection('proBookings')
+              const booking = await bookingsCollection.findOne({ id: entry.bookingId })
+              
+              if (booking) {
+                const roomsCollection = database.collection('rooms')
+                const room = await roomsCollection.findOne({ id: booking.roomId })
+                
+                // Calculate end time
+                const [startHour, startMinute] = booking.startTime.split(':').map(Number)
+                const totalMinutes = startHour * 60 + startMinute + (booking.durationHours * 60)
+                const endHour = Math.floor(totalMinutes / 60)
+                const endMinute = totalMinutes % 60
+                const endTime = `${endHour.toString().padStart(2, '0')}:${endMinute.toString().padStart(2, '0')}`
+                
+                enrichedEntry.bookingDetails = {
+                  roomName: room?.name || 'Salle inconnue',
+                  startTime: booking.startTime,
+                  endTime: endTime,
+                  date: booking.date,
+                  durationHours: booking.durationHours
+                }
+                
+                const bookingDate = new Date(booking.date).toLocaleDateString('fr-FR', { 
+                  day: 'numeric', 
+                  month: 'short', 
+                  year: 'numeric' 
+                })
+                enrichedEntry.enhancedDescription = `Réservation ${entry.deltaHours}h | ${room?.name || 'Salle inconnue'} | ${booking.startTime}–${endTime} | ${bookingDate}`
+              }
+            } catch (error) {
+              console.error('Error enriching booking entry:', error)
+            }
+          }
+          
+          enrichedEntries.unshift(enrichedEntry)
+        }
+        
+        return handleCORS(NextResponse.json({
+          entries: enrichedEntries,
+          currentBalance: await calculateProfessionalCredits(database, professionalId),
+          totalPurchases: sortedEntries.filter(e => e.type === 'PURCHASE').reduce((sum, e) => sum + (e.deltaHours || 0), 0),
+          totalUsage: sortedEntries.filter(e => (e.type === 'BOOKING' || e.reason === 'BOOKING')).reduce((sum, e) => sum + Math.abs(e.deltaHours || 0), 0),
+          totalAdjustments: sortedEntries.filter(e => e.type === 'ADJUSTMENT').reduce((sum, e) => sum + (e.deltaHours || 0), 0)
+        }))
+        
+      } catch (error) {
+        console.error('Credit history error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // PROFESSIONAL BILLING - INVOICES
+    if (route === '/pro/billing/invoices' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        // Get all pack purchases (these will be our invoices)
+        const purchasesCollection = database.collection('proPurchases')
+        const purchases = await purchasesCollection.find({ 
+          professionalId 
+        }).sort({ purchaseDate: -1 }).toArray()
+        
+        // Get pack details for each purchase
+        const proPacksCollection = database.collection('proPacks')
+        const invoices = []
+        
+        for (const purchase of purchases) {
+          const pack = await proPacksCollection.findOne({ id: purchase.packId })
+          
+          if (pack) {
+            invoices.push({
+              id: purchase.id,
+              invoiceNumber: `INV-${purchase.id.substring(purchase.id.length - 8).toUpperCase()}`,
+              date: purchase.purchaseDate,
+              packName: pack.name,
+              packType: pack.type,
+              hoursIncluded: pack.hoursIncluded,
+              priceCHF: pack.priceCHF,
+              status: 'PAID',
+              description: `${pack.name} - ${pack.hoursIncluded}h credit package`
+            })
+          }
+        }
+        
+        return handleCORS(NextResponse.json({
+          invoices,
+          totalInvoices: invoices.length,
+          totalAmount: invoices.reduce((sum, inv) => sum + inv.priceCHF, 0)
+        }))
+        
+      } catch (error) {
+        console.error('Invoices error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // PROFESSIONAL PROFILE
+    if (route === '/pro/profile' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Return profile data (excluding sensitive fields)
+        const profileData = {
+          id: professional.id,
+          proCode: professional.proCode,
+          nameFirst: professional.nameFirst,
+          nameLast: professional.nameLast,
+          email: professional.email,
+          phone: professional.phone,
+          bio: professional.bio,
+          photoUrl: professional.photoUrl || professional.photo,
+          status: professional.status,
+          joinDate: professional.createdAt
+        }
+        
+        return handleCORS(NextResponse.json({ profile: profileData }))
+        
+      } catch (error) {
+        console.error('Profile fetch error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // UPDATE PROFESSIONAL PROFILE
+    if (route === '/pro/profile' && method === 'PUT') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        const body = await request.json()
+        
+        // Get current professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional) {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Prepare update data (only allow certain fields to be updated)
+        const updateData = {}
+        
+        if (body.email && body.email !== professional.email) {
+          updateData.email = body.email.trim()
+        }
+        
+        if (body.phone !== undefined) {
+          updateData.phone = body.phone.trim()
+        }
+        
+        if (body.bio !== undefined) {
+          updateData.bio = body.bio.trim()
+        }
+        
+        if (body.photoUrl !== undefined) {
+          updateData.photoUrl = body.photoUrl
+          updateData.photo = body.photoUrl
+        }
+        
+        updateData.updatedAt = new Date()
+        
+        // Update the professional profile
+        const result = await professionalsCollection.updateOne(
+          { id: professionalId },
+          { $set: updateData }
+        )
+        
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Failed to update profile' },
+            { status: 400 }
+          ))
+        }
+        
+        // Return updated profile
+        const updatedProfessional = await professionalsCollection.findOne({ id: professionalId })
+        const profileData = {
+          id: updatedProfessional.id,
+          proCode: updatedProfessional.proCode,
+          nameFirst: updatedProfessional.nameFirst,
+          nameLast: updatedProfessional.nameLast,
+          email: updatedProfessional.email,
+          phone: updatedProfessional.phone,
+          bio: updatedProfessional.bio,
+          photoUrl: updatedProfessional.photoUrl || updatedProfessional.photo
+        }
+        
+        return handleCORS(NextResponse.json({ 
+          success: true,
+          message: 'Profile updated successfully',
+          profile: profileData
+        }))
+        
+      } catch (error) {
+        console.error('Profile update error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // NOTIFICATION PREFERENCES
+    if (route === '/pro/notifications/preferences' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        // Get notification preferences
+        const notificationsCollection = database.collection('notificationPreferences')
+        const preferences = await notificationsCollection.findOne({ 
+          professionalId 
+        }) || {
+          professionalId,
+          bookingConfirmation: true,
+          bookingCancellation: true,
+          reminder24h: true,
+          reminderEmail: true,
+          reminderSMS: false,
+          language: 'fr',
+          theme: 'light',
+          emailEnabled: true,
+          smsEnabled: false,
+          createdAt: new Date()
+        }
+        
+        return handleCORS(NextResponse.json({ preferences }))
+        
+      } catch (error) {
+        console.error('Get preferences error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+    
+    // UPDATE NOTIFICATION PREFERENCES
+    if (route === '/pro/notifications/preferences' && method === 'PUT') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        const body = await request.json()
+        
+        const updateData = {
+          professionalId,
+          bookingConfirmation: body.bookingConfirmation !== false,
+          bookingCancellation: body.bookingCancellation !== false,
+          reminder24h: body.reminder24h !== false,
+          reminderEmail: body.reminderEmail !== false,
+          reminderSMS: body.reminderSMS || false,
+          language: body.language || 'fr',
+          theme: body.theme || 'light',
+          emailEnabled: body.emailEnabled !== false,
+          smsEnabled: body.smsEnabled || false,
+          updatedAt: new Date()
+        }
+        
+        // Upsert preferences
+        const notificationsCollection = database.collection('notificationPreferences')
+        await notificationsCollection.updateOne(
+          { professionalId },
+          { $set: updateData },
+          { upsert: true }
+        )
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Notification preferences updated successfully',
+          preferences: updateData
+        }))
+        
+      } catch (error) {
+        console.error('Update preferences error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Authentication failed' },
+          { status: 401 }
+        ))
+      }
+    }
+
     // Route non trouvée
     return handleCORS(NextResponse.json(
       { error: 'Route non trouvée', route: route },
