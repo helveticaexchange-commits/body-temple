@@ -184,27 +184,44 @@ export default function ProNotifications() {
       [key]: value
     }))
     
-    // If theme is being changed, apply immediately
+    // If theme is being changed, apply immediately and save
     if (key === 'theme') {
-      console.log('Applying theme immediately:', value)
+      console.log('🎨 Applying theme immediately:', value)
       localStorage.setItem('pro_theme', value)
       document.documentElement.setAttribute('data-theme', value)
       document.body.setAttribute('data-theme', value)
       
-      if (value === 'dark') {
-        document.body.style.backgroundColor = '#1a1a1a'
-        document.body.style.color = '#ffffff'
-      } else {
-        document.body.style.backgroundColor = '#ffffff'
-        document.body.style.color = '#0a0a0a'
-      }
+      // Save to API immediately
+      savePreferenceToAPI({ ...preferences, theme: value })
     }
     
-    // If language is being changed, apply immediately
+    // If language is being changed, apply immediately and save
     if (key === 'language') {
-      console.log('Applying language immediately:', value)
+      console.log('🌍 Applying language immediately:', value)
       localStorage.setItem('pro_language', value)
       document.documentElement.setAttribute('lang', value)
+      
+      // Save to API immediately
+      savePreferenceToAPI({ ...preferences, language: value })
+    }
+  }
+
+  const savePreferenceToAPI = async (preferencesToSave) => {
+    const token = localStorage.getItem('pro_token')
+    if (!token) return
+    
+    try {
+      await fetch('/api/pro/notifications/preferences', {
+        method: 'PUT',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(preferencesToSave)
+      })
+      console.log('✅ Preferences auto-saved to API')
+    } catch (error) {
+      console.error('❌ Auto-save failed:', error)
     }
   }
 
