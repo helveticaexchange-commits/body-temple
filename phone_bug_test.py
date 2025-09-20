@@ -24,7 +24,7 @@ def test_phone_number_critical_bug():
     # First, let's try to authenticate with Marie Dubois
     test_credentials = {
         "proCode": "BODY-4FVJU5CZ",
-        "password": "body2025"
+        "password": "gqYc9XELewic"  # Temporary password from creation
     }
     
     log_test("🔐 Attempting authentication...")
