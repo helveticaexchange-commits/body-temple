@@ -452,7 +452,7 @@ export default function ProNotifications() {
                       {preferences.language === 'fr' ? 'Notifications SMS' : 'SMS Notifications'}
                     </p>
                     <p className={`text-sm ${preferences.theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                      {professional?.phone || (preferences.language === 'fr' ? 'Aucun numéro' : 'No phone number')}
+                      {professional?.phone || (preferences.language === 'fr' ? 'Veuillez ajouter un numéro de téléphone' : 'Please add a phone number')}
                     </p>
                   </div>
                 </div>
