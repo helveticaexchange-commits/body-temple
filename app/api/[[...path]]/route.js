@@ -156,6 +156,182 @@ async function handleRoute(request, { params }) {
       }))
     }
 
+    // CANCEL BOOKING - FIXED ABUSE PROTECTION
+    if (route.startsWith('/pro/calendar/bookings/') && route.endsWith('/cancel') && method === 'DELETE') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        const professionalId = decoded.professionalId
+        
+        // Extract booking ID from route
+        const bookingId = route.split('/')[4] // /pro/calendar/bookings/{id}/cancel
+        
+        console.log('🚫 CANCELLATION ATTEMPT:', bookingId, 'by professional:', professionalId)
+        
+        // Get booking details
+        const bookingsCollection = database.collection('proBookings')
+        const booking = await bookingsCollection.findOne({ 
+          id: bookingId,
+          professionalId: professionalId
+        })
+        
+        if (!booking) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found or not owned by this professional' },
+            { status: 404 }
+          ))
+        }
+        
+        if (booking.status === 'cancelled') {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking is already cancelled' },
+            { status: 400 }
+          ))
+        }
+        
+        // CRITICAL FIX: Check if session has already passed
+        const bookingDateTime = new Date(`${booking.date.toISOString().split('T')[0]}T${booking.startTime}`)
+        const now = new Date()
+        
+        console.log('⏰ TIME CHECK:', {
+          bookingDateTime: bookingDateTime.toISOString(),
+          now: now.toISOString(),
+          hasPassedCompletely: now > bookingDateTime
+        })
+        
+        // ABUSE PROTECTION: Cannot cancel if session has already started/passed
+        if (now >= bookingDateTime) {
+          console.log('🚫 ABUSE PREVENTION: Cannot cancel - session has already started/passed')
+          return handleCORS(NextResponse.json(
+            { error: 'Cannot cancel booking - the session time has already passed.' },
+            { status: 400 }
+          ))
+        }
+        
+        const hoursUntilBooking = (bookingDateTime - now) / (1000 * 60 * 60)
+        let canCancelWithRefund = hoursUntilBooking >= 24
+        
+        console.log('⏰ CANCELLATION TIMING:', {
+          hoursUntilBooking: hoursUntilBooking.toFixed(2),
+          canCancelWithRefund
+        })
+        
+        // Get professional data
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        // Get room details for logging
+        const roomsCollection = database.collection('rooms')
+        const room = await roomsCollection.findOne({ id: booking.roomId })
+        
+        // Cancel the booking
+        await bookingsCollection.updateOne(
+          { id: bookingId },
+          { 
+            $set: { 
+              status: 'cancelled',
+              cancelledAt: now,
+              cancelledBy: professionalId,
+              cancellationReason: canCancelWithRefund ? 'Normal cancellation (>24h)' : 'Late cancellation (<24h)',
+              refundGiven: canCancelWithRefund
+            }
+          }
+        )
+        
+        // Handle credits based on timing
+        const ledgerCollection = database.collection('proCreditLedger')
+        if (canCancelWithRefund) {
+          // Full refund for >24h cancellations
+          await ledgerCollection.insertOne({
+            professionalId: professionalId,
+            type: 'REFUND',
+            deltaHours: booking.durationHours,
+            reason: 'BOOKING_CANCELLATION',
+            bookingId: bookingId,
+            note: `Booking cancelled >24h - full refund`,
+            createdAt: now
+          })
+        } else {
+          // No refund for <24h cancellations, just log
+          await ledgerCollection.insertOne({
+            professionalId: professionalId,
+            type: 'PENALTY',
+            deltaHours: 0, // No refund
+            reason: 'LATE_CANCELLATION',
+            bookingId: bookingId,
+            note: `Late cancellation <24h - no refund given`,
+            createdAt: now
+          })
+        }
+        
+        // DETAILED LOGGING: Store cancellation history
+        const cancellationHistoryCollection = database.collection('cancellationHistory')
+        const cancellationRecord = {
+          id: 'cancel-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          professionalId: professionalId,
+          bookingId: bookingId,
+          originalBooking: {
+            roomName: room?.name || 'Unknown Room',
+            date: booking.date,
+            startTime: booking.startTime,
+            durationHours: booking.durationHours
+          },
+          cancellationDetails: {
+            cancelledAt: now,
+            hoursInAdvance: hoursUntilBooking,
+            refundGiven: canCancelWithRefund,
+            reason: canCancelWithRefund ? 'Normal cancellation' : 'Late cancellation'
+          },
+          logMessage: `Cancelled on ${now.toLocaleDateString('fr-FR')} at ${now.toLocaleTimeString('fr-FR')} – Session was scheduled for ${new Date(booking.date).toLocaleDateString('fr-FR')} at ${booking.startTime}–${booking.startTime.split(':').map((t, i) => i === 0 ? parseInt(t) + Math.floor(booking.durationHours) : parseInt(t) + ((booking.durationHours % 1) * 60)).join(':')}`,
+          createdAt: now
+        }
+        
+        await cancellationHistoryCollection.insertOne(cancellationRecord)
+        
+        // Count cancellations this month for abuse tracking
+        const startOfMonth = new Date()
+        startOfMonth.setDate(1)
+        startOfMonth.setHours(0, 0, 0, 0)
+        
+        const cancellationsThisMonth = await bookingsCollection.countDocuments({
+          professionalId: professionalId,
+          status: 'cancelled',
+          cancelledAt: { $gte: startOfMonth }
+        })
+        
+        const newCancellationCount = cancellationsThisMonth + 1
+        
+        console.log('📊 CANCELLATION LOGGED:', cancellationRecord.logMessage)
+        console.log('📊 MONTHLY COUNT:', newCancellationCount)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Booking cancelled successfully',
+          bookingId: bookingId,
+          refundedCredits: canCancelWithRefund ? booking.durationHours : 0,
+          cancellationCount: newCancellationCount,
+          lateCancellation: !canCancelWithRefund,
+          logMessage: cancellationRecord.logMessage
+        }))
+        
+      } catch (error) {
+        console.error('Cancel booking error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to cancel booking' },
+          { status: 500 }
+        ))
+      }
+    }
+
     // PROFESSIONAL LOGIN - FIXED WITH DEBUGGING
     if (route === '/pro/auth/login' && method === 'POST') {
       const body = await request.json()
