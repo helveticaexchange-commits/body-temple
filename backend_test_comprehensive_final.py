@@ -120,9 +120,21 @@ def get_professional_bookings(token):
             now = datetime.now()
             
             for booking in bookings:
-                booking_date = datetime.fromisoformat(booking.get('date', '').replace('Z', '+00:00'))
-                if booking_date > now:
-                    future_bookings.append(booking)
+                try:
+                    # Handle different date formats
+                    date_str = booking.get('date', '')
+                    if 'T' in date_str:
+                        # ISO format with timezone
+                        booking_date = datetime.fromisoformat(date_str.replace('Z', '+00:00')).replace(tzinfo=None)
+                    else:
+                        # Simple date format
+                        booking_date = datetime.strptime(date_str, '%Y-%m-%d')
+                    
+                    if booking_date.date() >= now.date():
+                        future_bookings.append(booking)
+                except Exception as e:
+                    print(f"⚠️ Skipping booking with invalid date format: {booking.get('date')} - {e}")
+                    continue
             
             print(f"✅ Found {len(future_bookings)} future bookings for testing")
             return future_bookings
