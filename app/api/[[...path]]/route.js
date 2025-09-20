@@ -5762,6 +5762,7 @@ startxref
             nameFirst: professional.nameFirst,
             nameLast: professional.nameLast,
             email: professional.email,
+            phone: professional.phone,
             photo: professional.photo || professional.photoUrl || '',
             photoUrl: professional.photoUrl || professional.photo || '',
             bio: professional.bio,
