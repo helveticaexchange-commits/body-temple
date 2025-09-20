@@ -649,11 +649,31 @@ export default function ProCalendar() {
                             <div
                               key={booking.id}
                               style={getBookingStyle(booking)}
-                              className="bg-blue-600 text-white rounded-sm shadow-md border border-blue-700 flex flex-col justify-center px-2"
+                              className="bg-blue-600 text-white rounded-sm shadow-md border border-blue-700 flex flex-col justify-center px-2 relative group"
                             >
                               <div className="font-bold text-xs text-center truncate">{booking.roomName}</div>
                               <div className="text-xs text-center opacity-90 truncate">{booking.professionalCode}</div>
                               <div className="text-xs text-center opacity-90">{booking.durationHours}h</div>
+                              
+                              {/* Edit/Cancel buttons - show on hover */}
+                              <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="flex space-x-1">
+                                  <button
+                                    onClick={() => handleEditBooking(booking)}
+                                    className="bg-yellow-500 hover:bg-yellow-600 text-white rounded px-1 py-0.5 text-xs"
+                                    title={language === 'fr' ? 'Modifier' : 'Edit'}
+                                  >
+                                    ✏️
+                                  </button>
+                                  <button
+                                    onClick={() => handleCancelBooking(booking)}
+                                    className="bg-red-500 hover:bg-red-600 text-white rounded px-1 py-0.5 text-xs"
+                                    title={language === 'fr' ? 'Annuler' : 'Cancel'}
+                                  >
+                                    ❌
+                                  </button>
+                                </div>
+                              </div>
                             </div>
                           ))}
                         </div>
