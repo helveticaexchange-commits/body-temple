@@ -456,13 +456,19 @@ export default function ProBilling() {
                       }`}>
                         <div className="flex items-center space-x-4">
                           {getEntryTypeIcon(entry.type)}
-                          <div>
+                          <div className="flex-1">
                             <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                              {entry.description || entry.reason}
+                              {entry.enhancedDescription || entry.description || entry.reason}
                             </p>
                             <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                               {formatDate(entry.createdAt)} • {entry.type}
                             </p>
+                            {/* Show booking details if available */}
+                            {entry.bookingDetails && (
+                              <div className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                                📅 {formatDate(entry.bookingDetails.date)} • 🕐 {entry.bookingDetails.startTime}–{entry.bookingDetails.endTime} • 🏠 {entry.bookingDetails.roomName}
+                              </div>
+                            )}
                           </div>
                         </div>
                         <div className="text-right">
@@ -470,7 +476,7 @@ export default function ProBilling() {
                             {entry.deltaHours >= 0 ? '+' : ''}{entry.deltaHours}h
                           </p>
                           <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                            Solde: {entry.runningBalance}h
+                            {language === 'fr' ? 'Solde' : 'Balance'}: {entry.runningBalance}h
                           </p>
                         </div>
                       </div>
