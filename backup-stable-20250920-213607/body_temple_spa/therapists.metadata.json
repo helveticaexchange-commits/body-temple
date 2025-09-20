@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"ee06a3d21a034ecb92e7523fe7576bdc","collectionName":"therapists","type":"collection"}

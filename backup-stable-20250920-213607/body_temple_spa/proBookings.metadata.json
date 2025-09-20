@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"78fd08be76194e5b93ba305df45d374a","collectionName":"proBookings","type":"collection"}
