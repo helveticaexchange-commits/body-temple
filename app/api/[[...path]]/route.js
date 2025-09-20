@@ -3951,10 +3951,10 @@ async function handleRoute(request, { params }) {
           reminderEmail: body.reminderEmail !== false,
           reminderSMS: body.reminderSMS || false,
           language: body.language || 'fr',
-          theme: body.theme || 'light', // CRITICAL FIX: Add theme field support
+          theme: body.theme || 'light', // PERSONAL PREFERENCE ONLY
           emailEnabled: body.emailEnabled !== false,
           smsEnabled: body.smsEnabled || false,
-          timezone: body.timezone || 'Europe/Zurich',
+          // REMOVED: timezone - This is admin-only, not professional preference
           updatedAt: new Date()
         }
         
