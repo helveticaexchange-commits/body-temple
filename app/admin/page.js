@@ -241,6 +241,12 @@ export default function AdminPanel() {
         const data = await response.json()
         setDashboardStats(data)
         console.log('📊 DASHBOARD STATS LOADED:', data)
+        
+        // Use recent bookings from overview API instead of separate bookings array
+        if (data.recentBookings) {
+          setBookings(data.recentBookings)
+          console.log('📋 RECENT BOOKINGS LOADED:', data.recentBookings.length)
+        }
       } else {
         console.error('Failed to load dashboard stats:', response.status)
       }
