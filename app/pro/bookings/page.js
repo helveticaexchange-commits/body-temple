@@ -201,6 +201,18 @@ export default function ProBookings() {
     localStorage.removeItem('booking_duration')
   }
 
+  // Apply theme and language consistently
+  useEffect(() => {
+    if (!theme || !language) return
+    
+    document.documentElement.setAttribute('data-theme', theme)
+    document.body.setAttribute('data-theme', theme)
+    document.documentElement.setAttribute('lang', language)
+    
+    console.log('🎨 Bookings theme applied:', theme)
+    console.log('🌍 Bookings language applied:', language)
+  }, [theme, language])
+
   const goToStep = (stepNumber) => {
     if (stepNumber === 1) {
       setStep(1)
