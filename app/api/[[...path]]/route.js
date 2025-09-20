@@ -467,6 +467,157 @@ async function handleRoute(request, { params }) {
       }
     }
 
+    // ROOMS AVAILABILITY - FIXED WITH OPENING HOURS
+    if (route === '/pro/rooms-availability' && method === 'GET') {
+      const { searchParams } = url
+      const requestedDate = searchParams.get('date')
+      const duration = parseFloat(searchParams.get('duration') || '1')
+      
+      if (!requestedDate) {
+        return handleCORS(NextResponse.json(
+          { error: 'Date parameter is required' },
+          { status: 400 }
+        ))
+      }
+      
+      console.log('🏢 AVAILABILITY REQUEST:', { date: requestedDate, duration })
+      
+      try {
+        // Get admin configuration for opening hours
+        const configCollection = database.collection('configuration')
+        const config = await configCollection.findOne({}) || {}
+        const openingHours = config.openingHours || {
+          monday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          tuesday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          wednesday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          thursday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          friday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          saturday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          sunday: { isOpen: false, openTime: '09:00', closeTime: '18:00' }
+        }
+        
+        // Check if the requested date is on a closed day
+        const requestedDateObj = new Date(requestedDate)
+        const dayOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][requestedDateObj.getDay()]
+        const daySchedule = openingHours[dayOfWeek]
+        
+        console.log('📅 DAY CHECK:', { dayOfWeek, isOpen: daySchedule?.isOpen, schedule: daySchedule })
+        
+        if (!daySchedule || !daySchedule.isOpen) {
+          console.log('🚫 CLOSED DAY:', dayOfWeek, '- returning no availability')
+          return handleCORS(NextResponse.json([]))
+        }
+        
+        // Get active rooms
+        const roomsCollection = database.collection('rooms')
+        const activeRooms = await roomsCollection.find({ isActive: true }).sort({ name: 1 }).toArray()
+        
+        console.log('🏠 ACTIVE ROOMS:', activeRooms.length)
+        
+        if (activeRooms.length === 0) {
+          return handleCORS(NextResponse.json([]))
+        }
+        
+        // Get existing bookings for the date
+        const bookingsCollection = database.collection('proBookings')
+        const existingBookings = await bookingsCollection.find({
+          date: new Date(requestedDate),
+          status: { $in: ['booked', 'confirmed'] }
+        }).toArray()
+        
+        console.log('📋 EXISTING BOOKINGS:', existingBookings.length)
+        
+        // Generate time slots within opening hours only
+        const generateTimeSlots = (openTime, closeTime, duration) => {
+          const slots = []
+          const [openHour, openMinute] = openTime.split(':').map(Number)
+          const [closeHour, closeMinute] = closeTime.split(':').map(Number)
+          
+          const openTotalMinutes = openHour * 60 + openMinute
+          const closeTotalMinutes = closeHour * 60 + closeMinute
+          const durationMinutes = duration * 60
+          
+          // Generate slots every 30 minutes within opening hours
+          for (let minutes = openTotalMinutes; minutes + durationMinutes <= closeTotalMinutes; minutes += 30) {
+            const hour = Math.floor(minutes / 60)
+            const minute = minutes % 60
+            const timeSlot = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
+            slots.push(timeSlot)
+          }
+          
+          return slots
+        }
+        
+        const allPossibleSlots = generateTimeSlots(daySchedule.openTime, daySchedule.closeTime, duration)
+        console.log('⏰ GENERATED SLOTS:', allPossibleSlots.length, 'within', daySchedule.openTime, '-', daySchedule.closeTime)
+        
+        const roomsAvailability = []
+        
+        for (const room of activeRooms) {
+          // Get occupied slots for this room
+          const roomBookings = existingBookings.filter(booking => booking.roomId === room.id)
+          const occupiedSlots = []
+          
+          roomBookings.forEach(booking => {
+            const [startHour, startMinute] = booking.startTime.split(':').map(Number)
+            const startTotalMinutes = startHour * 60 + startMinute
+            const endTotalMinutes = startTotalMinutes + (booking.durationHours * 60)
+            
+            const endHour = Math.floor(endTotalMinutes / 60)
+            const endMinute = endTotalMinutes % 60
+            const endTime = `${endHour.toString().padStart(2, '0')}:${endMinute.toString().padStart(2, '0')}`
+            
+            occupiedSlots.push({
+              start: booking.startTime,
+              end: endTime
+            })
+          })
+          
+          // Filter available slots - only those within opening hours and not occupied
+          const availableSlots = allPossibleSlots.filter(slot => {
+            const [slotHour, slotMinute] = slot.split(':').map(Number)
+            const slotTotalMinutes = slotHour * 60 + slotMinute
+            const slotEndMinutes = slotTotalMinutes + (duration * 60)
+            
+            // Check against all occupied slots for overlap
+            return !occupiedSlots.some(occupied => {
+              const [occupiedStartHour, occupiedStartMinute] = occupied.start.split(':').map(Number)
+              const [occupiedEndHour, occupiedEndMinute] = occupied.end.split(':').map(Number)
+              const occupiedStartMinutes = occupiedStartHour * 60 + occupiedStartMinute
+              const occupiedEndMinutes = occupiedEndHour * 60 + occupiedEndMinute
+              
+              // Check for overlap: [start, end) intervals
+              return slotTotalMinutes < occupiedEndMinutes && slotEndMinutes > occupiedStartMinutes
+            })
+          })
+          
+          roomsAvailability.push({
+            id: room.id,
+            name: room.name,
+            capacity: room.capacity,
+            hourlyRateCHF: room.hourlyRateCHF,
+            photoUrl: room.photoUrl,
+            features: room.features || [],
+            availableSlots: availableSlots,
+            occupiedSlots: occupiedSlots
+          })
+          
+          console.log('🏠 ROOM AVAILABILITY:', room.name, '- Available:', availableSlots.length, 'Occupied:', occupiedSlots.length)
+        }
+        
+        console.log('🏢 FINAL AVAILABILITY:', roomsAvailability.length, 'rooms with slots')
+        
+        return handleCORS(NextResponse.json(roomsAvailability))
+        
+      } catch (error) {
+        console.error('Rooms availability error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to get room availability' },
+          { status: 500 }
+        ))
+      }
+    }
+
     // DEFAULT: Route not found
     return handleCORS(NextResponse.json(
       { error: 'Route not found', route: route },
