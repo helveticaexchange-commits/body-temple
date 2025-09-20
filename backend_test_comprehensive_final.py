@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = "https://body-temple-massage-spa.onrender.com"
+BASE_URL = "https://roomrental-pro.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 # Test credentials
