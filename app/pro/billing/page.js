@@ -287,49 +287,81 @@ export default function ProBilling() {
           <div className="space-y-6">
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <Card className="bg-white/95 shadow-lg border border-gray-200">
+              <Card className={`shadow-lg border transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-gray-800 border-gray-700' 
+                  : 'bg-white/95 border-gray-200'
+              }`}>
                 <CardContent className="p-6">
                   <div className="flex items-center">
                     <CreditCard className="h-8 w-8 text-emerald-600" />
                     <div className="ml-3">
-                      <p className="text-2xl font-bold text-gray-900">{summary?.currentBalance || 0}h</p>
-                      <p className="text-gray-600 text-sm">Current Balance</p>
+                      <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        {summary?.currentBalance || 0}h
+                      </p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                        {t('currentBalance')}
+                      </p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/95 shadow-lg border border-gray-200">
+              <Card className={`shadow-lg border transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-gray-800 border-gray-700' 
+                  : 'bg-white/95 border-gray-200'
+              }`}>
                 <CardContent className="p-6">
                   <div className="flex items-center">
                     <TrendingUp className="h-8 w-8 text-green-600" />
                     <div className="ml-3">
-                      <p className="text-2xl font-bold text-gray-900">{summary?.totalPurchases || 0}h</p>
-                      <p className="text-gray-600 text-sm">Total Purchased</p>
+                      <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        {summary?.totalPurchases || 0}h
+                      </p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                        {t('totalPurchased')}
+                      </p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/95 shadow-lg border border-gray-200">
+              <Card className={`shadow-lg border transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-gray-800 border-gray-700' 
+                  : 'bg-white/95 border-gray-200'
+              }`}>
                 <CardContent className="p-6">
                   <div className="flex items-center">
                     <TrendingDown className="h-8 w-8 text-blue-600" />
                     <div className="ml-3">
-                      <p className="text-2xl font-bold text-gray-900">{summary?.totalUsage || 0}h</p>
-                      <p className="text-gray-600 text-sm">Total Used</p>
+                      <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        {summary?.totalUsage || 0}h
+                      </p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                        {t('totalUsed')}
+                      </p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/95 shadow-lg border border-gray-200">
+              <Card className={`shadow-lg border transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-gray-800 border-gray-700' 
+                  : 'bg-white/95 border-gray-200'
+              }`}>
                 <CardContent className="p-6">
                   <div className="flex items-center">
                     <Receipt className="h-8 w-8 text-purple-600" />
                     <div className="ml-3">
-                      <p className="text-2xl font-bold text-gray-900">{invoices?.length || 0}</p>
-                      <p className="text-gray-600 text-sm">Total Invoices</p>
+                      <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        {invoices?.length || 0}
+                      </p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                        {t('totalInvoices')}
+                      </p>
                     </div>
                   </div>
                 </CardContent>
@@ -337,11 +369,20 @@ export default function ProBilling() {
             </div>
 
             {/* Quick Actions */}
-            <Card className="bg-white/95 shadow-lg border border-gray-200">
+            <Card className={`shadow-lg border transition-colors ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700' 
+                : 'bg-white/95 border-gray-200'
+            }`}>
               <CardHeader>
-                <CardTitle className="text-gray-800">Quick Actions</CardTitle>
-                <CardDescription className="text-gray-600">
-                  Download invoices and manage your billing information
+                <CardTitle className={theme === 'dark' ? 'text-white' : 'text-gray-800'}>
+                  {language === 'fr' ? 'Actions Rapides' : 'Quick Actions'}
+                </CardTitle>
+                <CardDescription className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                  {language === 'fr' 
+                    ? 'Téléchargez vos factures et gérez vos informations de facturation'
+                    : 'Download invoices and manage your billing information'
+                  }
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -351,7 +392,7 @@ export default function ProBilling() {
                     className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-md transition-colors flex items-center"
                   >
                     <Download className="h-5 w-5 mr-2" />
-                    Download All Invoices (ZIP)
+                    {t('downloadAllZip')}
                   </Button>
                   
                   <Button
@@ -359,7 +400,7 @@ export default function ProBilling() {
                     className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md transition-colors flex items-center"
                   >
                     <FileText className="h-5 w-5 mr-2" />
-                    View Individual Invoices
+                    {language === 'fr' ? 'Voir les Factures Individuelles' : 'View Individual Invoices'}
                   </Button>
                   
                   <Button
@@ -367,7 +408,7 @@ export default function ProBilling() {
                     className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-md transition-colors flex items-center"
                   >
                     <Receipt className="h-5 w-5 mr-2" />
-                    View Credit History
+                    {language === 'fr' ? 'Voir l\'Historique des Crédits' : 'View Credit History'}
                   </Button>
                 </div>
               </CardContent>
