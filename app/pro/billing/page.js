@@ -418,26 +418,36 @@ export default function ProBilling() {
 
         {activeTab === 'history' && (
           <div className="space-y-6">
-            <Card className="bg-white/95 shadow-lg border border-gray-200">
+            <Card className={`shadow-lg border transition-colors ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700' 
+                : 'bg-white/95 border-gray-200'
+            }`}>
               <CardHeader>
-                <CardTitle className="text-gray-800 flex items-center">
+                <CardTitle className={`flex items-center ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
                   <Receipt className="h-6 w-6 mr-2 text-purple-600" />
-                  Credit History
+                  {t('creditHistory')}
                 </CardTitle>
-                <CardDescription className="text-gray-600">
-                  Complete ledger of all credit transactions, purchases, and adjustments
+                <CardDescription className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                  {t('completeLedger')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {creditHistory.length > 0 ? (
                   <div className="space-y-3">
                     {creditHistory.map((entry, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                      <div key={index} className={`flex items-center justify-between p-4 border rounded-lg hover:bg-opacity-50 transition-colors ${
+                        theme === 'dark' 
+                          ? 'border-gray-600 hover:bg-gray-700' 
+                          : 'border-gray-200 hover:bg-gray-50'
+                      }`}>
                         <div className="flex items-center space-x-4">
                           {getEntryTypeIcon(entry.type)}
                           <div>
-                            <p className="font-medium text-gray-900">{entry.description || entry.reason}</p>
-                            <p className="text-sm text-gray-600">
+                            <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                              {entry.description || entry.reason}
+                            </p>
+                            <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
                               {formatDate(entry.createdAt)} • {entry.type}
                             </p>
                           </div>
@@ -446,8 +456,8 @@ export default function ProBilling() {
                           <p className={`font-bold text-lg ${entry.deltaHours >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                             {entry.deltaHours >= 0 ? '+' : ''}{entry.deltaHours}h
                           </p>
-                          <p className="text-sm text-gray-600">
-                            Balance: {entry.runningBalance}h
+                          <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                            Solde: {entry.runningBalance}h
                           </p>
                         </div>
                       </div>
@@ -456,7 +466,9 @@ export default function ProBilling() {
                 ) : (
                   <div className="text-center py-8">
                     <Receipt className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600">No credit history available</p>
+                    <p className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {t('noCreditHistory')}
+                    </p>
                   </div>
                 )}
               </CardContent>
@@ -466,16 +478,20 @@ export default function ProBilling() {
 
         {activeTab === 'invoices' && (
           <div className="space-y-6">
-            <Card className="bg-white/95 shadow-lg border border-gray-200">
+            <Card className={`shadow-lg border transition-colors ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700' 
+                : 'bg-white/95 border-gray-200'
+            }`}>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="text-gray-800 flex items-center">
+                    <CardTitle className={`flex items-center ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
                       <FileText className="h-6 w-6 mr-2 text-blue-600" />
-                      Invoices & PDF Downloads
+                      {t('invoicesPdfDownloads')}
                     </CardTitle>
-                    <CardDescription className="text-gray-600">
-                      Download individual invoices or all invoices as a ZIP file
+                    <CardDescription className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {t('downloadIndividualInvoices')}
                     </CardDescription>
                   </div>
                   <Button
@@ -483,7 +499,7 @@ export default function ProBilling() {
                     className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-md transition-colors flex items-center"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Download All (ZIP)
+                    {t('downloadAllZip')}
                   </Button>
                 </div>
               </CardHeader>
@@ -491,25 +507,35 @@ export default function ProBilling() {
                 {invoices.length > 0 ? (
                   <div className="space-y-3">
                     {invoices.map((invoice, index) => (
-                      <div key={index} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                      <div key={index} className={`flex items-center justify-between p-4 border rounded-lg hover:bg-opacity-50 transition-colors ${
+                        theme === 'dark' 
+                          ? 'border-gray-600 hover:bg-gray-700' 
+                          : 'border-gray-200 hover:bg-gray-50'
+                      }`}>
                         <div className="flex items-center space-x-4">
                           <div className="p-2 bg-blue-100 rounded-lg">
                             <FileText className="h-6 w-6 text-blue-600" />
                           </div>
                           <div>
-                            <p className="font-medium text-gray-900">{invoice.invoiceNumber}</p>
-                            <p className="text-sm text-gray-600">{invoice.description}</p>
-                            <p className="text-sm text-gray-500">
+                            <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                              {invoice.invoiceNumber}
+                            </p>
+                            <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                              {invoice.description}
+                            </p>
+                            <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
                               {formatDate(invoice.date)} • {invoice.hoursIncluded}h
                             </p>
                           </div>
                         </div>
                         <div className="text-right flex items-center space-x-4">
                           <div>
-                            <p className="font-bold text-lg text-gray-900">CHF {invoice.priceCHF}</p>
+                            <p className={`font-bold text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                              CHF {invoice.priceCHF}
+                            </p>
                             <div className="flex items-center">
                               <CheckCircle className="h-4 w-4 text-green-600 mr-1" />
-                              <span className="text-sm text-green-600">{invoice.status}</span>
+                              <span className="text-sm text-green-600">{t('paid')}</span>
                             </div>
                           </div>
                           <Button
@@ -526,7 +552,9 @@ export default function ProBilling() {
                 ) : (
                   <div className="text-center py-8">
                     <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600">No invoices available</p>
+                    <p className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {t('noInvoicesAvailable')}
+                    </p>
                   </div>
                 )}
               </CardContent>
