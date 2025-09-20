@@ -5608,15 +5608,38 @@ startxref
           })
         }
         
-        console.log(`🏢 ROOMS AVAILABILITY WITH OPENING HOURS: ${roomsAvailability.length} rooms, opening hours respected`)
+    // GET AVAILABLE ROOMS FOR CALENDAR FILTERING
+    if (route === '/pro/calendar/rooms' && method === 'GET') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const roomsCollection = database.collection('rooms')
+        const rooms = await roomsCollection.find({ 
+          isActive: true 
+        }).sort({ name: 1 }).toArray()
         
-        return handleCORS(NextResponse.json(roomsAvailability))
+        // Return simplified room data for filtering
+        const roomsForFilter = rooms.map(room => ({
+          id: room.id,
+          name: room.name,
+          photoUrl: room.photoUrl || '',
+          capacity: room.capacity || 1
+        }))
+        
+        return handleCORS(NextResponse.json(roomsForFilter))
         
       } catch (error) {
-        console.error('Rooms availability error:', error)
+        console.error('Calendar rooms error:', error)
         return handleCORS(NextResponse.json(
-          { error: 'Failed to get room availability' },
-          { status: 500 }
+          { error: 'Authentication failed' },
+          { status: 401 }
         ))
       }
     }
