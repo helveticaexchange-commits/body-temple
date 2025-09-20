@@ -156,12 +156,15 @@ async function handleRoute(request, { params }) {
       }))
     }
 
-    // PROFESSIONAL LOGIN
+    // PROFESSIONAL LOGIN - FIXED WITH DEBUGGING
     if (route === '/pro/auth/login' && method === 'POST') {
       const body = await request.json()
       const { proCode, password } = body
 
+      console.log('🔐 LOGIN ATTEMPT:', { proCode, passwordProvided: !!password })
+
       if (!proCode || !password) {
+        console.log('❌ Missing proCode or password')
         return handleCORS(NextResponse.json(
           { error: 'ProCode and password are required' },
           { status: 400 }
@@ -174,21 +177,28 @@ async function handleRoute(request, { params }) {
       })
 
       if (!professional) {
+        console.log('❌ Professional not found:', proCode)
         return handleCORS(NextResponse.json(
-          { error: 'Invalid credentials' },
+          { error: 'Invalid ProCode or password. Please verify your credentials.' },
           { status: 401 }
         ))
       }
+
+      console.log('✅ Professional found:', professional.proCode)
 
       const isValidPassword = await bcrypt.compare(password, professional.password)
       if (!isValidPassword) {
+        console.log('❌ Invalid password for:', professional.proCode)
         return handleCORS(NextResponse.json(
-          { error: 'Invalid credentials' },
+          { error: 'Invalid ProCode or password. Please verify your credentials.' },
           { status: 401 }
         ))
       }
 
+      console.log('✅ Password valid for:', professional.proCode)
+
       if (professional.status !== 'active') {
+        console.log('❌ Professional not active:', professional.status)
         return handleCORS(NextResponse.json(
           { error: 'Account is not active' },
           { status: 403 }
@@ -196,12 +206,15 @@ async function handleRoute(request, { params }) {
       }
 
       const actualCredits = await calculateProfessionalCredits(database, professional.id)
+      console.log('✅ Credits calculated:', actualCredits, 'for', professional.proCode)
       
       const token = jwt.sign(
         { professionalId: professional.id },
         process.env.JWT_SECRET || 'fallback-secret',
         { expiresIn: '24h' }
       )
+
+      console.log('✅ LOGIN SUCCESS for:', professional.proCode)
 
       return handleCORS(NextResponse.json({
         success: true,
