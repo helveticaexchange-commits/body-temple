@@ -3787,6 +3787,280 @@ async function handleRoute(request, { params }) {
 
     // ========== PROFESSIONAL BOOKING SYSTEM WITH ANTI-ABUSE ==========
     
+    // ========== PROFESSIONAL BOOKING MANAGEMENT ==========
+    
+    // EDIT BOOKING (24h rule)
+    if (route.startsWith('/pro/bookings/') && route.endsWith('/edit') && method === 'PUT') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Extract booking ID from route
+        const bookingId = route.split('/')[3]
+        const body = await request.json()
+        
+        // Get booking details
+        const bookingsCollection = database.collection('proBookings')
+        const booking = await bookingsCollection.findOne({ 
+          id: bookingId,
+          professionalId: professionalId
+        })
+        
+        if (!booking) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found or not owned by this professional' },
+            { status: 404 }
+          ))
+        }
+        
+        // Check 24h rule
+        const bookingDateTime = new Date(`${booking.date.toISOString().split('T')[0]}T${booking.startTime}`)
+        const now = new Date()
+        const hoursUntilBooking = (bookingDateTime - now) / (1000 * 60 * 60)
+        
+        if (hoursUntilBooking < 24) {
+          return handleCORS(NextResponse.json(
+            { error: 'Modifications are only allowed 24h before the booking. Please contact admin for changes.' },
+            { status: 400 }
+          ))
+        }
+        
+        // Validate new booking data
+        const { newDate, newStartTime, newRoomId, newDurationHours } = body
+        
+        if (!newDate || !newStartTime || !newRoomId || !newDurationHours) {
+          return handleCORS(NextResponse.json(
+            { error: 'Missing required fields for booking modification' },
+            { status: 400 }
+          ))
+        }
+        
+        // Check room availability for new time
+        const newBookingDateTime = new Date(`${newDate}T${newStartTime}`)
+        const endTime = new Date(newBookingDateTime.getTime() + (newDurationHours * 60 * 60 * 1000))
+        
+        // Check for conflicts (excluding current booking)
+        const conflicts = await bookingsCollection.find({
+          roomId: newRoomId,
+          date: new Date(newDate),
+          id: { $ne: bookingId },
+          status: { $in: ['booked', 'confirmed'] },
+          $or: [
+            {
+              startTime: { $lt: endTime.toTimeString().substring(0, 5) },
+              endTime: { $gt: newStartTime }
+            }
+          ]
+        }).toArray()
+        
+        if (conflicts.length > 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'New time slot conflicts with existing booking' },
+            { status: 409 }
+          ))
+        }
+        
+        // Calculate credit difference
+        const oldCredits = booking.durationHours
+        const newCredits = newDurationHours
+        const creditDifference = newCredits - oldCredits
+        
+        // Check if professional has enough credits for extension
+        const professional = await database.collection('professionals').findOne({ id: professionalId })
+        if (creditDifference > 0 && professional.ledgerBalanceHours < creditDifference) {
+          return handleCORS(NextResponse.json(
+            { error: 'Insufficient credits for extended booking' },
+            { status: 400 }
+          ))
+        }
+        
+        // Update booking
+        const updateData = {
+          roomId: newRoomId,
+          date: new Date(newDate),
+          startTime: newStartTime,
+          durationHours: newDurationHours,
+          updatedAt: new Date(),
+          lastModifiedBy: professionalId
+        }
+        
+        await bookingsCollection.updateOne(
+          { id: bookingId },
+          { $set: updateData }
+        )
+        
+        // Update credit ledger if duration changed
+        if (creditDifference !== 0) {
+          const ledgerCollection = database.collection('proCreditLedger')
+          await ledgerCollection.insertOne({
+            professionalId: professionalId,
+            type: 'ADJUSTMENT',
+            deltaHours: -creditDifference, // Negative for additional cost, positive for refund
+            reason: 'BOOKING_MODIFICATION',
+            bookingId: bookingId,
+            note: `Booking modified: ${oldCredits}h → ${newCredits}h`,
+            createdAt: new Date()
+          })
+        }
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Booking modified successfully',
+          bookingId: bookingId,
+          creditDifference: creditDifference
+        }))
+        
+      } catch (error) {
+        console.error('Edit booking error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to modify booking' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // CANCEL BOOKING (with cancellation counter)
+    if (route.startsWith('/pro/bookings/') && route.endsWith('/cancel') && method === 'POST') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Extract booking ID from route
+        const bookingId = route.split('/')[3]
+        
+        // Get booking details
+        const bookingsCollection = database.collection('proBookings')
+        const booking = await bookingsCollection.findOne({ 
+          id: bookingId,
+          professionalId: professionalId
+        })
+        
+        if (!booking) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found or not owned by this professional' },
+            { status: 404 }
+          ))
+        }
+        
+        if (booking.status === 'cancelled') {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking is already cancelled' },
+            { status: 400 }
+          ))
+        }
+        
+        // Get professional data and cancellation counter
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        // Get admin anti-abuse settings
+        const configCollection = database.collection('configuration')
+        const config = await configCollection.findOne({}) || {}
+        const antiAbuseSettings = config.proAntiAbuseSettings || {
+          maxCancellationsPerMonth: 3,
+          warningThreshold: 2,
+          suspensionDuration: 7
+        }
+        
+        // Count cancellations this month
+        const startOfMonth = new Date()
+        startOfMonth.setDate(1)
+        startOfMonth.setHours(0, 0, 0, 0)
+        
+        const cancellationsThisMonth = await bookingsCollection.countDocuments({
+          professionalId: professionalId,
+          status: 'cancelled',
+          cancelledAt: { $gte: startOfMonth }
+        })
+        
+        // Cancel the booking
+        await bookingsCollection.updateOne(
+          { id: bookingId },
+          { 
+            $set: { 
+              status: 'cancelled',
+              cancelledAt: new Date(),
+              cancelledBy: professionalId
+            }
+          }
+        )
+        
+        // Refund credits
+        const ledgerCollection = database.collection('proCreditLedger')
+        await ledgerCollection.insertOne({
+          professionalId: professionalId,
+          type: 'REFUND',
+          deltaHours: booking.durationHours, // Positive for refund
+          reason: 'BOOKING_CANCELLATION',
+          bookingId: bookingId,
+          note: `Booking cancelled - credits refunded`,
+          createdAt: new Date()
+        })
+        
+        // Check for warnings/suspensions
+        const newCancellationCount = cancellationsThisMonth + 1
+        let warning = null
+        let suspension = false
+        
+        if (newCancellationCount >= antiAbuseSettings.maxCancellationsPerMonth) {
+          // Suspend professional
+          await professionalsCollection.updateOne(
+            { id: professionalId },
+            { 
+              $set: { 
+                status: 'suspended',
+                suspendedUntil: new Date(Date.now() + (antiAbuseSettings.suspensionDuration * 24 * 60 * 60 * 1000)),
+                suspensionReason: 'Excessive cancellations'
+              }
+            }
+          )
+          suspension = true
+          warning = `Account suspended for ${antiAbuseSettings.suspensionDuration} days due to excessive cancellations.`
+        } else if (newCancellationCount >= antiAbuseSettings.warningThreshold) {
+          warning = `Warning: You have cancelled ${newCancellationCount} bookings this month. Limit is ${antiAbuseSettings.maxCancellationsPerMonth}.`
+        }
+        
+        console.log(`📧 BOOKING CANCELLED: ${booking.roomId} on ${booking.date} by ${professional.proCode}`)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Booking cancelled successfully',
+          bookingId: bookingId,
+          refundedCredits: booking.durationHours,
+          cancellationCount: newCancellationCount,
+          warning: warning,
+          suspended: suspension
+        }))
+        
+      } catch (error) {
+        console.error('Cancel booking error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to cancel booking' },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EMAIL NOTIFICATION SYSTEM ==========
     
     // SEND BOOKING CONFIRMATION EMAIL
