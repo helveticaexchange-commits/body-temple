@@ -405,7 +405,9 @@ export default function ProDashboard() {
               <div className="flex flex-col items-center">
                 <Settings className="h-12 w-12 text-blue-600 mb-4" />
                 <h3 className="text-slate-900 font-semibold">{t('profile')}</h3>
-                <p className="text-slate-600 text-sm">Manage settings</p>
+                <p className="text-slate-600 text-sm">
+                  {language === 'fr' ? 'Gestion et paramètres' : 'Manage settings'}
+                </p>
               </div>
             </CardContent>
           </Card>
