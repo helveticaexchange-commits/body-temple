@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { useTranslation } from '@/hooks/useTranslation'
 import { 
   Calendar, 
   Clock, 
@@ -27,9 +28,11 @@ import {
 
 export default function ProBookings() {
   const router = useRouter()
+  const { t, language, theme } = useTranslation()
   const [professional, setProfessional] = useState(null)
   const [loading, setLoading] = useState(true)
   const [bookingLoading, setBookingLoading] = useState(false)
+  const [showConfirmation, setShowConfirmation] = useState(false)
   
   // Booking flow state
   const [selectedDate, setSelectedDate] = useState('')
