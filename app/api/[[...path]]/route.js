@@ -104,6 +104,42 @@ async function handleRoute(request, { params }) {
       }))
     }
 
+    // TEST PASSWORD VERIFICATION (for debugging)
+    if (route === '/debug/test-password' && method === 'POST') {
+      const body = await request.json()
+      const { proCode, password } = body
+
+      const professionalsCollection = database.collection('professionals')
+      const professional = await professionalsCollection.findOne({ 
+        proCode: proCode.toUpperCase() 
+      })
+
+      if (!professional) {
+        return handleCORS(NextResponse.json({
+          error: 'Professional not found',
+          proCode: proCode
+        }))
+      }
+
+      // Test password comparison
+      const isValidPassword = await bcrypt.compare(password, professional.password)
+      
+      return handleCORS(NextResponse.json({
+        professional: {
+          proCode: professional.proCode,
+          nameFirst: professional.nameFirst,
+          nameLast: professional.nameLast,
+          status: professional.status
+        },
+        passwordTest: {
+          provided: password,
+          storedHashExists: !!professional.password,
+          storedHashLength: professional.password?.length || 0,
+          isValidPassword: isValidPassword
+        }
+      }))
+    }
+
     // GET ALL PROFESSIONALS (for debugging)
     if (route === '/debug/professionals' && method === 'GET') {
       const professionalsCollection = database.collection('professionals')
