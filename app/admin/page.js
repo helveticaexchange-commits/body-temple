@@ -236,10 +236,13 @@ export default function AdminPanel() {
 
   const loadDashboardStats = async () => {
     try {
-      const response = await fetch('/api/admin/stats')
+      const response = await fetch('/api/admin/overview')
       if (response.ok) {
         const data = await response.json()
         setDashboardStats(data)
+        console.log('📊 DASHBOARD STATS LOADED:', data)
+      } else {
+        console.error('Failed to load dashboard stats:', response.status)
       }
     } catch (error) {
       console.error('Error loading dashboard stats:', error)
