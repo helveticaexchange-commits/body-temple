@@ -357,7 +357,8 @@ class TranslationThemeTest:
                 )
                 
                 if verify_response.status_code == 200:
-                    saved_prefs = verify_response.json()
+                    data = verify_response.json()
+                    saved_prefs = data.get('preferences', data)  # Handle both wrapped and unwrapped responses
                     if saved_prefs.get('language') == 'fr' and saved_prefs.get('emailEnabled') == True:
                         self.log_test("French Preferences Persistence", True, "French notification preferences persisted correctly")
                     else:
