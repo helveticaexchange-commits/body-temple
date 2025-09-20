@@ -467,6 +467,72 @@ async function handleRoute(request, { params }) {
       }
     }
 
+    // CREATE TEST ROOMS (for demo)
+    if (route === '/debug/create-test-rooms' && method === 'POST') {
+      const roomsCollection = database.collection('rooms')
+      
+      const testRooms = [
+        {
+          id: 'room-wellness-' + Date.now(),
+          name: 'Wellness Studio',
+          capacity: 2,
+          hourlyRateCHF: 50,
+          isActive: true,
+          photoUrl: '',
+          features: ['Massage Table', 'Relaxation Music']
+        },
+        {
+          id: 'room-emerald-' + Date.now(),
+          name: 'Emerald Room',
+          capacity: 1,
+          hourlyRateCHF: 40,
+          isActive: true,
+          photoUrl: '',
+          features: ['Private', 'Premium']
+        }
+      ]
+      
+      await roomsCollection.insertMany(testRooms)
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Test rooms created',
+        rooms: testRooms.map(r => ({ id: r.id, name: r.name }))
+      }))
+    }
+
+    // CREATE DEFAULT CONFIGURATION
+    if (route === '/debug/create-default-config' && method === 'POST') {
+      const configCollection = database.collection('configuration')
+      
+      const defaultConfig = {
+        businessInfo: {
+          name: 'Body Temple',
+          slogan: 'Massage & Spa',
+          logoUrl: '',
+          address: 'Chemin Louis-Hébert 2\n1213 Petit-Lancy',
+          phone: '+41 22 XXX XX XX',
+          email: 'info@bodytemple.ch'
+        },
+        openingHours: {
+          monday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          tuesday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          wednesday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          thursday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          friday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          saturday: { isOpen: true, openTime: '09:00', closeTime: '18:00' },
+          sunday: { isOpen: false, openTime: '09:00', closeTime: '18:00' }
+        }
+      }
+      
+      await configCollection.replaceOne({}, defaultConfig, { upsert: true })
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Default configuration created'
+      }))
+    }
+
     // ROOMS AVAILABILITY - FIXED WITH OPENING HOURS
     if (route === '/pro/rooms-availability' && method === 'GET') {
       const { searchParams } = url
