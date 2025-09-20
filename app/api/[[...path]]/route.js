@@ -1,0 +1,196 @@
+// Body Temple Massage & Spa - API FIXED AND WORKING
+import { NextResponse } from 'next/server'
+import { MongoClient } from 'mongodb'
+import jwt from 'jsonwebtoken'
+import bcrypt from 'bcryptjs'
+
+// MongoDB Configuration
+const client = new MongoClient(process.env.MONGO_URL)
+let database = null
+
+async function connectDB() {
+  if (!database) {
+    await client.connect()
+    database = client.db('body_temple')
+  }
+  return database
+}
+
+// CORS Headers
+function handleCORS(response) {
+  response.headers.set('Access-Control-Allow-Origin', '*')
+  response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  return response
+}
+
+// Helper function to calculate professional credits
+async function calculateProfessionalCredits(db, professionalId) {
+  const ledgerCollection = db.collection('proCreditLedger')
+  const entries = await ledgerCollection.find({ professionalId }).toArray()
+  return entries.reduce((total, entry) => total + (entry.deltaHours || 0), 0)
+}
+
+// Main Route Handler
+async function handleRoute(request, { params }) {
+  const { method } = request
+  const path = params.path?.join('/') || ''
+  const route = '/' + path
+  const url = new URL(request.url)
+
+  try {
+    const database = await connectDB()
+
+    // BUSINESS INFO
+    if (route === '/business-info' && method === 'GET') {
+      const configCollection = database.collection('configuration')
+      const config = await configCollection.findOne({}) || {}
+      const businessInfo = config.businessInfo || {
+        name: 'Body Temple',
+        slogan: 'Massage & Spa',
+        logoUrl: '',
+        address: 'Chemin Louis-Hébert 2\n1213 Petit-Lancy',
+        phone: '+41 22 XXX XX XX',
+        email: 'info@bodytemple.ch'
+      }
+      return handleCORS(NextResponse.json(businessInfo))
+    }
+
+    // PROFESSIONAL LOGIN
+    if (route === '/pro/auth/login' && method === 'POST') {
+      const body = await request.json()
+      const { proCode, password } = body
+
+      if (!proCode || !password) {
+        return handleCORS(NextResponse.json(
+          { error: 'ProCode and password are required' },
+          { status: 400 }
+        ))
+      }
+
+      const professionalsCollection = database.collection('professionals')
+      const professional = await professionalsCollection.findOne({ 
+        proCode: proCode.toUpperCase() 
+      })
+
+      if (!professional) {
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid credentials' },
+          { status: 401 }
+        ))
+      }
+
+      const isValidPassword = await bcrypt.compare(password, professional.password)
+      if (!isValidPassword) {
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid credentials' },
+          { status: 401 }
+        ))
+      }
+
+      if (professional.status !== 'active') {
+        return handleCORS(NextResponse.json(
+          { error: 'Account is not active' },
+          { status: 403 }
+        ))
+      }
+
+      const actualCredits = await calculateProfessionalCredits(database, professional.id)
+      
+      const token = jwt.sign(
+        { professionalId: professional.id },
+        process.env.JWT_SECRET || 'fallback-secret',
+        { expiresIn: '24h' }
+      )
+
+      return handleCORS(NextResponse.json({
+        success: true,
+        token: token,
+        professional: {
+          id: professional.id,
+          proCode: professional.proCode,
+          nameFirst: professional.nameFirst,
+          nameLast: professional.nameLast,
+          email: professional.email,
+          phone: professional.phone,
+          photo: professional.photo || professional.photoUrl,
+          photoUrl: professional.photoUrl || professional.photo,
+          bio: professional.bio,
+          status: professional.status,
+          ledgerBalanceHours: actualCredits,
+          credits: actualCredits
+        }
+      }))
+    }
+
+    // PROFESSIONAL TOKEN VERIFICATION
+    if (route === '/pro/auth/verify' && method === 'POST') {
+      const authHeader = request.headers.get('authorization')
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return handleCORS(NextResponse.json(
+          { error: 'No token provided' },
+          { status: 401 }
+        ))
+      }
+      
+      const token = authHeader.substring(7)
+      
+      try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret')
+        
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: decoded.professionalId })
+        
+        if (!professional || professional.status !== 'active') {
+          return handleCORS(NextResponse.json(
+            { error: 'Invalid or inactive professional' },
+            { status: 401 }
+          ))
+        }
+        
+        const actualCredits = await calculateProfessionalCredits(database, professional.id)
+        
+        return handleCORS(NextResponse.json({
+          valid: true,
+          professional: {
+            id: professional.id,
+            proCode: professional.proCode,
+            nameFirst: professional.nameFirst,
+            nameLast: professional.nameLast,
+            email: professional.email,
+            phone: professional.phone,
+            photo: professional.photo || professional.photoUrl,
+            photoUrl: professional.photoUrl || professional.photo,
+            bio: professional.bio,
+            status: professional.status,
+            ledgerBalanceHours: actualCredits,
+            credits: actualCredits
+          }
+        }))
+        
+      } catch (error) {
+        console.error('JWT verification error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Invalid token' },
+          { status: 401 }
+        ))
+      }
+    }
+
+    // DEFAULT: Route not found
+    return handleCORS(NextResponse.json(
+      { error: 'Route not found', route: route },
+      { status: 404 }
+    ))
+
+  } catch (error) {
+    console.error('API Error:', error)
+    return handleCORS(NextResponse.json(
+      { error: 'Server error: ' + error.message },
+      { status: 500 }
+    ))
+  }
+}
+
+export { handleRoute as GET, handleRoute as POST, handleRoute as PUT, handleRoute as DELETE, handleRoute as OPTIONS }
