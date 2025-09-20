@@ -15,7 +15,7 @@ API_BASE = f"{BASE_URL}/api"
 
 # Test credentials
 MARIE_CREDENTIALS = {
-    "proCode": "BODY-MD78AB12",
+    "proCode": "BODY-EG67NV02",
     "password": "body2025"
 }
 
