@@ -19,6 +19,15 @@ export default function ProCalendar() {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [loadingBookings, setLoadingBookings] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
+  const [showConfirmation, setShowConfirmation] = useState(false)
+  const [editingBooking, setEditingBooking] = useState(null)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [editForm, setEditForm] = useState({
+    newDate: '',
+    newStartTime: '',
+    newRoomId: '',
+    newDurationHours: 1
+  })
 
   useEffect(() => {
     checkAuth()
