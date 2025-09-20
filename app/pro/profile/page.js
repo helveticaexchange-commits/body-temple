@@ -376,40 +376,58 @@ export default function ProProfile() {
         {/* Tab Content */}
         {activeTab === 'profile' && (
           <div className="space-y-6">
-            <Card className="bg-white/95 shadow-lg border border-gray-200">
+            <Card className={`shadow-lg border transition-colors ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700' 
+                : 'bg-white/95 border-gray-200'
+            }`}>
               <CardHeader>
-                <CardTitle className="text-gray-800 flex items-center">
+                <CardTitle className={`flex items-center ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
                   <User className="h-6 w-6 mr-2 text-blue-600" />
-                  Profile Information
+                  {t('profileInformation')}
                 </CardTitle>
-                <CardDescription className="text-gray-600">
-                  Update your profile photo, bio, and contact information
+                <CardDescription className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                  {t('updateProfilePhoto')}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Read-only fields */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-gray-700 font-medium">Professional Code (Read-only)</Label>
+                    <Label className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                      {t('professionalCode')} ({t('readOnly')})
+                    </Label>
                     <Input
                       value={professional?.proCode || ''}
                       disabled
-                      className="bg-gray-100 cursor-not-allowed"
+                      className={`cursor-not-allowed ${
+                        theme === 'dark' 
+                          ? 'bg-gray-700 text-gray-300 border-gray-600' 
+                          : 'bg-gray-100 text-gray-500 border-gray-300'
+                      }`}
                     />
                   </div>
                   <div>
-                    <Label className="text-gray-700 font-medium">Full Name (Read-only)</Label>
+                    <Label className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                      {t('fullName')} ({t('readOnly')})
+                    </Label>
                     <Input
                       value={`${professional?.nameFirst || ''} ${professional?.nameLast || ''}`}
                       disabled
-                      className="bg-gray-100 cursor-not-allowed"
+                      className={`cursor-not-allowed ${
+                        theme === 'dark' 
+                          ? 'bg-gray-700 text-gray-300 border-gray-600' 
+                          : 'bg-gray-100 text-gray-500 border-gray-300'
+                      }`}
                     />
                   </div>
                 </div>
 
                 {/* Photo Upload */}
                 <div>
-                  <Label className="text-gray-700 font-medium">Profile Photo</Label>
+                  <Label className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                    {language === 'fr' ? 'Photo de Profil' : 'Profile Photo'}
+                  </Label>
                   <div className="mt-2 space-y-4">
                     {profileForm.photoUrl ? (
                       <div className="flex items-center space-x-4">
@@ -424,7 +442,7 @@ export default function ProProfile() {
                             className="bg-blue-600 hover:bg-blue-700 text-white flex items-center"
                           >
                             <Camera className="h-4 w-4 mr-2" />
-                            Change Photo
+                            {t('changePhoto')}
                           </Button>
                           <Button
                             onClick={removePhoto}
@@ -433,13 +451,15 @@ export default function ProProfile() {
                             className="flex items-center"
                           >
                             <X className="h-4 w-4 mr-2" />
-                            Remove
+                            {t('remove')}
                           </Button>
                         </div>
                       </div>
                     ) : (
                       <div className="flex items-center space-x-4">
-                        <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
+                        <div className={`w-24 h-24 rounded-full flex items-center justify-center ${
+                          theme === 'dark' ? 'bg-gray-700' : 'bg-gray-200'
+                        }`}>
                           <User className="h-12 w-12 text-gray-400" />
                         </div>
                         <Button
@@ -447,7 +467,7 @@ export default function ProProfile() {
                           className="bg-blue-600 hover:bg-blue-700 text-white flex items-center"
                         >
                           <Upload className="h-4 w-4 mr-2" />
-                          Upload Photo
+                          {t('uploadPhoto')}
                         </Button>
                       </div>
                     )}
@@ -464,7 +484,9 @@ export default function ProProfile() {
                 {/* Editable fields */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="email" className="text-gray-700 font-medium">Email Address</Label>
+                    <Label htmlFor="email" className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                      {t('emailAddress')}
+                    </Label>
                     <div className="relative">
                       <Mail className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
                       <Input
@@ -472,21 +494,31 @@ export default function ProProfile() {
                         type="email"
                         value={profileForm.email}
                         onChange={(e) => setProfileForm(prev => ({ ...prev, email: e.target.value }))}
-                        className="pl-10"
-                        placeholder="your.email@bodytemple.com"
+                        className={`pl-10 ${
+                          theme === 'dark' 
+                            ? 'bg-gray-700 text-white border-gray-600 placeholder-gray-400' 
+                            : 'bg-white text-gray-900 border-gray-300'
+                        }`}
+                        placeholder={language === 'fr' ? 'votre.email@bodytemple.com' : 'your.email@bodytemple.com'}
                       />
                     </div>
                   </div>
                   
                   <div>
-                    <Label htmlFor="phone" className="text-gray-700 font-medium">Phone Number</Label>
+                    <Label htmlFor="phone" className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                      {t('phoneNumber')}
+                    </Label>
                     <div className="relative">
                       <Phone className="h-4 w-4 absolute left-3 top-3 text-gray-400" />
                       <Input
                         id="phone"
                         value={profileForm.phone}
                         onChange={(e) => setProfileForm(prev => ({ ...prev, phone: e.target.value }))}
-                        className="pl-10"
+                        className={`pl-10 ${
+                          theme === 'dark' 
+                            ? 'bg-gray-700 text-white border-gray-600 placeholder-gray-400' 
+                            : 'bg-white text-gray-900 border-gray-300'
+                        }`}
                         placeholder="+41 22 123 45 67"
                       />
                     </div>
@@ -495,17 +527,26 @@ export default function ProProfile() {
 
                 {/* Bio */}
                 <div>
-                  <Label htmlFor="bio" className="text-gray-700 font-medium">Professional Bio</Label>
+                  <Label htmlFor="bio" className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                    {t('professionalBio')}
+                  </Label>
                   <Textarea
                     id="bio"
                     value={profileForm.bio}
                     onChange={(e) => setProfileForm(prev => ({ ...prev, bio: e.target.value }))}
-                    className="mt-1"
+                    className={`mt-1 ${
+                      theme === 'dark' 
+                        ? 'bg-gray-700 text-white border-gray-600 placeholder-gray-400' 
+                        : 'bg-white text-gray-900 border-gray-300'
+                    }`}
                     rows={4}
-                    placeholder="Tell us about your experience, specialties, and approach to wellness..."
+                    placeholder={language === 'fr' 
+                      ? 'Parlez-nous de votre expérience, spécialités et approche du bien-être...'
+                      : 'Tell us about your experience, specialties, and approach to wellness...'
+                    }
                   />
-                  <p className="text-sm text-gray-500 mt-1">
-                    {profileForm.bio.length}/500 characters
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                    {profileForm.bio.length}/500 {language === 'fr' ? 'caractères' : 'characters'}
                   </p>
                 </div>
 
@@ -513,7 +554,10 @@ export default function ProProfile() {
                 <div className="flex justify-between items-center">
                   <div>
                     {messages.profile && (
-                      <div className={`flex items-center space-x-2 ${messages.profile.includes('Error') || messages.profile.includes('Failed') ? 'text-red-600' : 'text-green-600'}`}>
+                      <div className={`flex items-center space-x-2 ${
+                        messages.profile.includes('Error') || messages.profile.includes('Failed') 
+                          ? 'text-red-600' : 'text-green-600'
+                      }`}>
                         {messages.profile.includes('Error') || messages.profile.includes('Failed') ? (
                           <AlertCircle className="h-4 w-4" />
                         ) : (
@@ -533,7 +577,7 @@ export default function ProProfile() {
                     ) : (
                       <Save className="h-4 w-4 mr-2" />
                     )}
-                    Update Profile
+                    {t('updateProfile')}
                   </Button>
                 </div>
               </CardContent>
