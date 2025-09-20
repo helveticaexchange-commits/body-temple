@@ -154,7 +154,7 @@ def test_calendar_privacy_isolation(token):
                 professional_code = booking.get('professionalCode', '')
                 professional_id = booking.get('professionalId', '')
                 
-                if professional_code == 'BODY-MD78AB12':
+                if professional_code == 'BODY-4FVJU5CZ':
                     marie_professional_id = professional_id
                     print(f"   ✅ Marie's booking: {booking.get('roomName')} on {booking.get('date')}")
                 else:
