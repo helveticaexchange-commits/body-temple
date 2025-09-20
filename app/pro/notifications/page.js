@@ -180,6 +180,29 @@ export default function ProNotifications() {
       ...prev,
       [key]: value
     }))
+    
+    // If theme is being changed, apply immediately
+    if (key === 'theme') {
+      console.log('Applying theme immediately:', value)
+      localStorage.setItem('pro_theme', value)
+      document.documentElement.setAttribute('data-theme', value)
+      document.body.setAttribute('data-theme', value)
+      
+      if (value === 'dark') {
+        document.body.style.backgroundColor = '#1a1a1a'
+        document.body.style.color = '#ffffff'
+      } else {
+        document.body.style.backgroundColor = '#ffffff'
+        document.body.style.color = '#0a0a0a'
+      }
+    }
+    
+    // If language is being changed, apply immediately
+    if (key === 'language') {
+      console.log('Applying language immediately:', value)
+      localStorage.setItem('pro_language', value)
+      document.documentElement.setAttribute('lang', value)
+    }
   }
 
   const toggleTheme = () => {
