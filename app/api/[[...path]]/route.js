@@ -5024,12 +5024,10 @@ startxref
                 
                 // Calculate end time
                 const [startHour, startMinute] = booking.startTime.split(':').map(Number)
-                const endHour = startHour + Math.floor(booking.durationHours)
-                const endMinute = startMinute + ((booking.durationHours % 1) * 60)
-                const finalEndHour = endHour + Math.floor(endMinute / 60)
-                const finalEndMinute = Math.floor(endMinute % 60)
-                
-                const endTime = `${finalEndHour.toString().padStart(2, '0')}:${finalEndMinute.toString().padStart(2, '0')}`
+                const totalMinutes = startHour * 60 + startMinute + (booking.durationHours * 60)
+                const endHour = Math.floor(totalMinutes / 60)
+                const endMinute = totalMinutes % 60
+                const endTime = `${endHour.toString().padStart(2, '0')}:${endMinute.toString().padStart(2, '0')}`
                 
                 enrichedEntry.bookingDetails = {
                   roomName: room?.name || 'Salle inconnue',
@@ -5040,7 +5038,16 @@ startxref
                 }
                 
                 // Enhanced description with booking details
-                enrichedEntry.enhancedDescription = `${entry.description || 'Réservation'} | ${room?.name || 'Salle inconnue'} | ${booking.startTime}–${endTime}`
+                const bookingDate = new Date(booking.date).toLocaleDateString('fr-FR', { 
+                  day: 'numeric', 
+                  month: 'short', 
+                  year: 'numeric' 
+                })
+                enrichedEntry.enhancedDescription = `Réservation ${entry.deltaHours}h | ${room?.name || 'Salle inconnue'} | ${booking.startTime}–${endTime} | ${bookingDate}`
+                
+                console.log('Enhanced booking entry:', enrichedEntry.enhancedDescription)
+              } else {
+                console.log('Booking not found for entry:', entry.bookingId)
               }
             } catch (error) {
               console.error('Error enriching booking entry:', error)
