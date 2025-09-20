@@ -303,10 +303,11 @@ class TranslationThemeTest:
             )
             
             if response.status_code == 200:
-                preferences = response.json()
+                data = response.json()
+                preferences = data.get('preferences', data)  # Handle both wrapped and unwrapped responses
                 
                 # Check for required notification fields
-                required_fields = ['emailEnabled', 'language', 'timezone', 'theme']
+                required_fields = ['emailEnabled', 'language', 'theme']  # Removed timezone as it's admin-only
                 missing_fields = []
                 
                 for field in required_fields:
