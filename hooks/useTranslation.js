@@ -168,18 +168,35 @@ export function useTranslation() {
   const [theme, setTheme] = useState('light')
 
   useEffect(() => {
-    // Load saved preferences
-    const savedLanguage = localStorage.getItem('pro_language') || 'fr'
-    const savedTheme = localStorage.getItem('pro_theme') || 'light'
+    // Load PERSONAL preferences (user-specific, not global)
+    const loadPersonalPreferences = () => {
+      try {
+        // Get current user's ProCode from token or localStorage
+        const currentUser = localStorage.getItem('pro_user') || 'default'
+        const userKey = currentUser !== 'default' ? `_${currentUser}` : ''
+        
+        const savedLanguage = localStorage.getItem(`pro_language${userKey}`) || 'fr'
+        const savedTheme = localStorage.getItem(`pro_theme${userKey}`) || 'light'
+        
+        console.log('Loading PERSONAL preferences for user:', currentUser)
+        console.log('Personal theme:', savedTheme)
+        console.log('Personal language:', savedLanguage)
+        
+        setLanguage(savedLanguage)
+        setTheme(savedTheme)
+        
+        // Apply theme only for this user session (not globally)
+        document.documentElement.setAttribute('data-theme', savedTheme)
+        document.body.setAttribute('data-theme', savedTheme)
+        
+        return { savedTheme, savedLanguage }
+      } catch (error) {
+        console.error('Error loading personal preferences:', error)
+        return { savedTheme: 'light', savedLanguage: 'fr' }
+      }
+    }
     
-    setLanguage(savedLanguage)
-    setTheme(savedTheme)
-    
-    // Apply theme immediately and persistently
-    document.documentElement.setAttribute('data-theme', savedTheme)
-    document.body.setAttribute('data-theme', savedTheme)
-    
-    console.log('Theme loaded:', savedTheme, 'Language loaded:', savedLanguage)
+    loadPersonalPreferences()
   }, [])
 
   const t = (key) => {
@@ -187,26 +204,28 @@ export function useTranslation() {
   }
 
   const changeLanguage = (newLanguage) => {
+    const currentUser = localStorage.getItem('pro_user') || 'default'
+    const userKey = currentUser !== 'default' ? `_${currentUser}` : ''
+    
     setLanguage(newLanguage)
-    localStorage.setItem('pro_language', newLanguage)
-    console.log('Language changed to:', newLanguage)
+    localStorage.setItem(`pro_language${userKey}`, newLanguage)
+    document.documentElement.setAttribute('lang', newLanguage)
+    
+    console.log('Personal language changed for user:', currentUser, 'to:', newLanguage)
   }
 
   const changeTheme = (newTheme) => {
-    setTheme(newTheme)
-    localStorage.setItem('pro_theme', newTheme)
+    const currentUser = localStorage.getItem('pro_user') || 'default'
+    const userKey = currentUser !== 'default' ? `_${currentUser}` : ''
     
-    // Apply theme to both html and body for persistence
+    setTheme(newTheme)
+    localStorage.setItem(`pro_theme${userKey}`, newTheme)
+    
+    // Apply theme only for this user session
     document.documentElement.setAttribute('data-theme', newTheme)
     document.body.setAttribute('data-theme', newTheme)
     
-    console.log('Theme changed to:', newTheme)
-    
-    // Force immediate UI update
-    setTimeout(() => {
-      document.documentElement.setAttribute('data-theme', newTheme)
-      document.body.setAttribute('data-theme', newTheme)
-    }, 100)
+    console.log('Personal theme changed for user:', currentUser, 'to:', newTheme)
   }
 
   return {
