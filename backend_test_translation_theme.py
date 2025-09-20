@@ -90,7 +90,8 @@ class TranslationThemeTest:
             )
             
             if response.status_code == 200:
-                preferences = response.json()
+                data = response.json()
+                preferences = data.get('preferences', data)  # Handle both wrapped and unwrapped responses
                 
                 # Check if theme field is present
                 if 'theme' in preferences:
