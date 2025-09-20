@@ -810,11 +810,11 @@ Action has been logged in admin activity log.`
       {/* View Professional Dialog */}
       {viewingProfessional && (
         <Dialog open={!!viewingProfessional} onOpenChange={() => setViewingProfessional(null)}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Professional Details</DialogTitle>
+          <DialogContent className="max-w-2xl bg-white border border-gray-200 shadow-lg">
+            <DialogHeader className="bg-white">
+              <DialogTitle className="text-gray-900">Professional Details</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4">
+            <div className="space-y-4 bg-white p-6">
               <div className="flex items-center space-x-4">
                 {viewingProfessional.photoUrl ? (
                   <img 
