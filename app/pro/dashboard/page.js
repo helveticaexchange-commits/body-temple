@@ -372,9 +372,11 @@ export default function ProDashboard() {
             onClick={() => router.push('/pro/billing')}
           >
             <CardContent className="p-6 text-center">
-              <CreditCard className="h-12 w-12" style={{ color: '#D4AF37' }} />
-              <h3 className="text-slate-900 font-semibold">{t('billing')}</h3>
-              <p className="text-slate-600 text-sm">Credits & invoices</p>
+              <div className="flex flex-col items-center">
+                <CreditCard className="h-12 w-12 mb-4" style={{ color: '#D4AF37' }} />
+                <h3 className="text-slate-900 font-semibold">{t('billing')}</h3>
+                <p className="text-slate-600 text-sm">Credits & invoices</p>
+              </div>
             </CardContent>
           </Card>
           
@@ -383,9 +385,11 @@ export default function ProDashboard() {
             onClick={() => router.push('/pro/notifications')}
           >
             <CardContent className="p-6 text-center">
-              <Bell className="h-12 w-12 text-purple-600 mx-auto mb-4" />
-              <h3 className="text-slate-900 font-semibold">{t('notifications')}</h3>
-              <p className="text-slate-600 text-sm">Email & theme settings</p>
+              <div className="flex flex-col items-center">
+                <Bell className="h-12 w-12 text-purple-600 mb-4" />
+                <h3 className="text-slate-900 font-semibold">{t('notifications')}</h3>
+                <p className="text-slate-600 text-sm">Email & theme settings</p>
+              </div>
             </CardContent>
           </Card>
           
@@ -394,9 +398,11 @@ export default function ProDashboard() {
             onClick={() => router.push('/pro/profile')}
           >
             <CardContent className="p-6 text-center">
-              <Settings className="h-12 w-12 text-blue-600" />
-              <h3 className="text-slate-900 font-semibold">{t('profile')}</h3>
-              <p className="text-slate-600 text-sm">Manage settings</p>
+              <div className="flex flex-col items-center">
+                <Settings className="h-12 w-12 text-blue-600 mb-4" />
+                <h3 className="text-slate-900 font-semibold">{t('profile')}</h3>
+                <p className="text-slate-600 text-sm">Manage settings</p>
+              </div>
             </CardContent>
           </Card>
         </div>
