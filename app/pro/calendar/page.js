@@ -327,26 +327,32 @@ export default function ProCalendar() {
       <div className="max-w-4xl mx-auto px-4 py-6">
         <div className="flex flex-wrap items-center justify-center gap-4 mb-6">
           {/* View Toggle */}
-          <div className="flex items-center space-x-1 bg-gray-800 rounded-lg p-1">
+          <div className={`flex items-center space-x-1 rounded-lg p-1 ${
+            theme === 'dark' ? 'bg-gray-800' : 'bg-gray-800'
+          }`}>
             <Button
               onClick={() => setView('day')}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 view === 'day' 
                   ? 'bg-emerald-600 text-white shadow-md' 
-                  : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                  : theme === 'dark'
+                    ? 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                    : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
               }`}
             >
-              Day
+              {t('day')}
             </Button>
             <Button
               onClick={() => setView('week')}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 view === 'week' 
                   ? 'bg-emerald-600 text-white shadow-md' 
-                  : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                  : theme === 'dark'
+                    ? 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                    : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
               }`}
             >
-              Week
+              {t('week')}
             </Button>
           </div>
 
@@ -354,21 +360,33 @@ export default function ProCalendar() {
           <div className="flex items-center space-x-2">
             <Button
               onClick={() => navigateDate('prev')}
-              className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 px-3 py-2 rounded-md transition-colors"
+              className={`border px-3 py-2 rounded-md transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-gray-700 hover:bg-gray-600 text-white border-gray-600' 
+                  : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600'
+              }`}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
             
             <Button
               onClick={() => setCurrentDate(new Date())}
-              className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              className={`border px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-gray-700 hover:bg-gray-600 text-white border-gray-600' 
+                  : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600'
+              }`}
             >
-              Today
+              {language === 'fr' ? 'Aujourd\'hui' : 'Today'}
             </Button>
             
             <Button
               onClick={() => navigateDate('next')}
-              className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 px-3 py-2 rounded-md transition-colors"
+              className={`border px-3 py-2 rounded-md transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-gray-700 hover:bg-gray-600 text-white border-gray-600' 
+                  : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600'
+              }`}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -378,10 +396,14 @@ export default function ProCalendar() {
           <div className="flex items-center space-x-2">
             <Button
               onClick={() => setShowFilters(!showFilters)}
-              className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+              className={`border px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center ${
+                theme === 'dark' 
+                  ? 'bg-gray-700 hover:bg-gray-600 text-white border-gray-600' 
+                  : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600'
+              }`}
             >
               <Filter className="h-4 w-4 mr-2" />
-              Filters
+              {t('filters')}
               {selectedRooms.length > 0 && (
                 <span className="ml-2 bg-emerald-600 text-white px-2 py-1 rounded-full text-xs">
                   {selectedRooms.length}
@@ -391,7 +413,11 @@ export default function ProCalendar() {
             
             <Button
               onClick={exportToICal}
-              className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+              className={`border px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center ${
+                theme === 'dark' 
+                  ? 'bg-gray-700 hover:bg-gray-600 text-white border-gray-600' 
+                  : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600'
+              }`}
             >
               <Download className="h-4 w-4 mr-2" />
               iCal
@@ -399,7 +425,11 @@ export default function ProCalendar() {
             
             <Button
               onClick={exportToGoogleCalendar}
-              className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+              className={`border px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center ${
+                theme === 'dark' 
+                  ? 'bg-gray-700 hover:bg-gray-600 text-white border-gray-600' 
+                  : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600'
+              }`}
             >
               <Calendar className="h-4 w-4 mr-2" />
               Google
@@ -409,16 +439,26 @@ export default function ProCalendar() {
 
         {/* Room Filters */}
         {showFilters && (
-          <Card className="mt-4 bg-white/95 border-gray-300 shadow-lg">
+          <Card className={`mt-4 shadow-lg border transition-colors ${
+            theme === 'dark' 
+              ? 'bg-gray-800 border-gray-700' 
+              : 'bg-white/95 border-gray-300'
+          }`}>
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-gray-800 font-semibold">Filter by Rooms</h3>
+                <h3 className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
+                  {t('filterByRooms')}
+                </h3>
                 {selectedRooms.length > 0 && (
                   <Button
                     onClick={clearAllFilters}
-                    className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-1 rounded-md text-sm transition-colors"
+                    className={`px-3 py-1 rounded-md text-sm transition-colors ${
+                      theme === 'dark'
+                        ? 'bg-gray-600 hover:bg-gray-500 text-white'
+                        : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
+                    }`}
                   >
-                    Clear All
+                    {t('clearAll')}
                   </Button>
                 )}
               </div>
@@ -430,7 +470,9 @@ export default function ProCalendar() {
                     className={`px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center ${
                       selectedRooms.includes(room.id) 
                         ? 'bg-emerald-600 hover:bg-emerald-700 text-white' 
-                        : 'bg-gray-200 hover:bg-gray-300 text-gray-700 border border-gray-300'
+                        : theme === 'dark'
+                          ? 'bg-gray-600 hover:bg-gray-500 text-white border border-gray-500'
+                          : 'bg-gray-200 hover:bg-gray-300 text-gray-700 border border-gray-300'
                     }`}
                   >
                     <Building2 className="h-4 w-4 mr-2" />
