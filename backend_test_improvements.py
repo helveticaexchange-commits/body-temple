@@ -66,7 +66,7 @@ def test_enhanced_credit_history(token):
         print(f"✅ Credit History API accessible: {len(entries)} entries found")
         
         # Test standard fields
-        required_fields = ['id', 'type', 'deltaHours', 'description', 'createdAt', 'runningBalance']
+        required_fields = ['id', 'reason', 'deltaHours', 'createdAt', 'runningBalance']
         booking_entries = []
         non_booking_entries = []
         
@@ -77,7 +77,7 @@ def test_enhanced_credit_history(token):
                 print(f"❌ Entry missing standard fields: {missing_fields}")
                 return False
             
-            if entry.get('type') == 'BOOKING':
+            if entry.get('reason') == 'BOOKING':
                 booking_entries.append(entry)
             else:
                 non_booking_entries.append(entry)
