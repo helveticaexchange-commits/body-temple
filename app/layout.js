@@ -21,36 +21,8 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" className="scroll-smooth">
-      <head>
-        <script src="/app/theme-init.js" />
-      </head>
       <body className={`${inter.className} antialiased bg-background text-foreground`}>
         {children}
-        <script dangerouslySetInnerHTML={{
-          __html: `
-            // Apply saved theme immediately on page load
-            try {
-              const savedTheme = localStorage.getItem('pro_theme') || 'light';
-              const savedLanguage = localStorage.getItem('pro_language') || 'fr';
-              
-              document.documentElement.setAttribute('data-theme', savedTheme);
-              document.body.setAttribute('data-theme', savedTheme);
-              document.documentElement.setAttribute('lang', savedLanguage);
-              
-              if (savedTheme === 'dark') {
-                document.body.style.backgroundColor = '#1a1a1a';
-                document.body.style.color = '#ffffff';
-              } else {
-                document.body.style.backgroundColor = '#ffffff';
-                document.body.style.color = '#0a0a0a';
-              }
-              
-              console.log('✅ Theme applied on page load:', savedTheme);
-            } catch (e) {
-              console.error('❌ Theme init error:', e);
-            }
-          `
-        }} />
       </body>
     </html>
   )
