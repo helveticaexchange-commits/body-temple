@@ -4386,6 +4386,7 @@ startxref
         
         if (body.phone !== undefined) {
           updateData.phone = body.phone.trim()
+          console.log('Updating phone number:', body.phone.trim())
         }
         
         if (body.bio !== undefined) {
@@ -4399,11 +4400,15 @@ startxref
         
         updateData.updatedAt = new Date()
         
+        console.log('Profile update data:', updateData)
+        
         // Update the professional profile
         const result = await professionalsCollection.updateOne(
           { id: professionalId },
           { $set: updateData }
         )
+        
+        console.log('MongoDB update result:', result)
         
         if (result.matchedCount === 0) {
           return handleCORS(NextResponse.json(
@@ -4412,7 +4417,7 @@ startxref
           ))
         }
         
-        // Return updated profile
+        // Return updated profile with fresh data from database
         const updatedProfessional = await professionalsCollection.findOne({ id: professionalId })
         const profileData = {
           id: updatedProfessional.id,
@@ -4424,6 +4429,8 @@ startxref
           bio: updatedProfessional.bio,
           photoUrl: updatedProfessional.photoUrl || updatedProfessional.photo
         }
+        
+        console.log('Updated profile returned:', profileData)
         
         return handleCORS(NextResponse.json({ 
           success: true,
