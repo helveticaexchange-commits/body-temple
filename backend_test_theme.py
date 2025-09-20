@@ -23,7 +23,7 @@ HEADERS = {
 
 # Marie Dubois credentials for testing
 MARIE_CREDENTIALS = {
-    "proCode": "BODY-MD78AB12",
+    "proCode": "BODY-4FVJU5CZ",
     "password": "body2025"
 }
 
