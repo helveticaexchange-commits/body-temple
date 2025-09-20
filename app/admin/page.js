@@ -219,7 +219,7 @@ export default function AdminPanel() {
     try {
       await Promise.all([
         loadDashboardStats(),
-        loadBookings(),
+        loadReservations(), // Changed from loadBookings to loadReservations
         loadTreatments(),
         loadTherapists(),
         loadAddons(),
@@ -252,6 +252,21 @@ export default function AdminPanel() {
       }
     } catch (error) {
       console.error('Error loading dashboard stats:', error)
+    }
+  }
+
+  const loadReservations = async () => {
+    try {
+      const response = await fetch('/api/admin/bookings')
+      if (response.ok) {
+        const data = await response.json()
+        setBookings(data)
+        console.log('📋 ALL RESERVATIONS LOADED:', data.length)
+      } else {
+        console.error('Failed to load reservations:', response.status)
+      }
+    } catch (error) {
+      console.error('Error loading reservations:', error)
     }
   }
 
