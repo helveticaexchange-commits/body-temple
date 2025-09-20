@@ -723,7 +723,31 @@ export default function AdminPanel() {
                     <Filter className="h-4 w-4 mr-2" />
                     Filters
                   </Button>
-                  <Button variant="outline">
+                  <Button variant="outline" onClick={async () => {
+                    try {
+                      console.log('📤 STARTING CSV EXPORT')
+                      const response = await fetch('/api/admin/bookings/export/csv')
+                      
+                      if (response.ok) {
+                        const blob = await response.blob()
+                        const url = window.URL.createObjectURL(blob)
+                        const a = document.createElement('a')
+                        a.href = url
+                        a.download = `body-temple-reservations-${new Date().toISOString().split('T')[0]}.csv`
+                        document.body.appendChild(a)
+                        a.click()
+                        document.body.removeChild(a)
+                        window.URL.revokeObjectURL(url)
+                        console.log('✅ CSV EXPORT SUCCESSFUL')
+                      } else {
+                        console.error('CSV export failed:', response.status)
+                        alert('Export failed')
+                      }
+                    } catch (error) {
+                      console.error('CSV export error:', error)
+                      alert('Export error')
+                    }
+                  }}>
                     <Download className="h-4 w-4 mr-2" />
                     Export CSV
                   </Button>
