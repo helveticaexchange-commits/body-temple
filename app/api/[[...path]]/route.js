@@ -56,6 +56,23 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(businessInfo))
     }
 
+    // RESET ALL PROFESSIONAL PASSWORDS TO body2025 (FOR TESTING)
+    if (route === '/debug/reset-all-passwords' && method === 'POST') {
+      const professionalsCollection = database.collection('professionals')
+      const hashedPassword = await bcrypt.hash('body2025', 12)
+      
+      const result = await professionalsCollection.updateMany(
+        {},
+        { $set: { password: hashedPassword } }
+      )
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: `Updated ${result.modifiedCount} professional passwords to 'body2025'`,
+        modifiedCount: result.modifiedCount
+      }))
+    }
+
     // CREATE TEST PROFESSIONAL (for demo)
     if (route === '/debug/create-test-professional' && method === 'POST') {
       const professionalsCollection = database.collection('professionals')
