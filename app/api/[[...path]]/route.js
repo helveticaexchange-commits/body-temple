@@ -501,6 +501,94 @@ async function handleRoute(request, { params }) {
       }))
     }
 
+    // ADMIN SERVICES
+    if (route === '/admin/services' && method === 'GET') {
+      const servicesCollection = database.collection('services')
+      const services = await servicesCollection.find({}).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(services))
+    }
+
+    // ADMIN THERAPISTS  
+    if (route === '/admin/therapists' && method === 'GET') {
+      const therapistsCollection = database.collection('therapists')
+      const therapists = await therapistsCollection.find({}).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(therapists))
+    }
+
+    // ADMIN TREATMENTS
+    if (route === '/admin/treatments' && method === 'GET') {
+      const treatmentsCollection = database.collection('treatments')
+      const treatments = await treatmentsCollection.find({}).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(treatments))
+    }
+
+    // ADMIN ROOMS
+    if (route === '/admin/rooms' && method === 'GET') {
+      const roomsCollection = database.collection('rooms')
+      const rooms = await roomsCollection.find({}).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(rooms))
+    }
+
+    // ADMIN BOOKINGS
+    if (route === '/admin/bookings' && method === 'GET') {
+      const bookingsCollection = database.collection('bookings')
+      const bookings = await bookingsCollection.find({}).sort({ date: -1 }).toArray()
+      return handleCORS(NextResponse.json(bookings))
+    }
+
+    // ADMIN CONFIGURATION
+    if (route === '/admin/configuration' && method === 'GET') {
+      const configCollection = database.collection('configuration')
+      const config = await configCollection.findOne({}) || {}
+      return handleCORS(NextResponse.json(config))
+    }
+
+    // ADMIN STATS
+    if (route === '/admin/stats' && method === 'GET') {
+      const stats = {
+        totalBookings: await database.collection('bookings').countDocuments(),
+        totalTherapists: await database.collection('therapists').countDocuments(),
+        totalServices: await database.collection('services').countDocuments(),
+        totalRooms: await database.collection('rooms').countDocuments()
+      }
+      return handleCORS(NextResponse.json(stats))
+    }
+
+    // ADMIN PROFESSIONALS
+    if (route === '/admin/professionals' && method === 'GET') {
+      const professionalsCollection = database.collection('professionals')
+      const professionals = await professionalsCollection.find({}).sort({ nameFirst: 1 }).toArray()
+      return handleCORS(NextResponse.json(professionals))
+    }
+
+    // ADMIN GIFT CARDS
+    if (route === '/admin/giftcards' && method === 'GET') {
+      const giftcardsCollection = database.collection('giftcards')
+      const giftcards = await giftcardsCollection.find({}).sort({ createdAt: -1 }).toArray()
+      return handleCORS(NextResponse.json(giftcards))
+    }
+
+    // ADMIN ADDONS
+    if (route === '/addons' && method === 'GET') {
+      const addonsCollection = database.collection('addons')
+      const addons = await addonsCollection.find({}).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(addons))
+    }
+
+    // PUBLIC THERAPISTS
+    if (route === '/therapists' && method === 'GET') {
+      const therapistsCollection = database.collection('therapists')
+      const therapists = await therapistsCollection.find({ isActive: true }).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(therapists))
+    }
+
+    // PUBLIC TREATMENTS
+    if (route === '/treatments' && method === 'GET') {
+      const treatmentsCollection = database.collection('treatments')
+      const treatments = await treatmentsCollection.find({ isActive: true }).sort({ name: 1 }).toArray()
+      return handleCORS(NextResponse.json(treatments))
+    }
+
     // CREATE DEFAULT CONFIGURATION
     if (route === '/debug/create-default-config' && method === 'POST') {
       const configCollection = database.collection('configuration')
