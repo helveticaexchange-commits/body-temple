@@ -207,9 +207,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Complete Admin Endpoint Audit - CRUD Operations"
-    - "Admin Panel Missing Functionality Restoration"
-    - "Revenue Calculations and Export Features"
+    - "Admin Dashboard Overview Endpoint - Revenue and Booking Stats"
+    - "Admin Reservations Module - Bookings Management with Filters"
+    - "Admin Revenue Calculation Logic - Paid Bookings Processing"
+    - "Admin CSV Export Functionality - Complete Booking Data Export"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
