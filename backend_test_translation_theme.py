@@ -69,7 +69,7 @@ class TranslationThemeTest:
                 return False
                 
         except Exception as e:
-            self.log_test("Marie Authentication", False, f"Exception: {str(e)}")
+            self.log_test("Professional Authentication", False, f"Exception: {str(e)}")
             return False
     
     def get_auth_headers(self):
