@@ -57,6 +57,40 @@
 .bg-primary { background-color: var(--primary); }
 .text-primary-foreground { color: var(--primary-foreground); }
 
+/* CRITICAL FIX: Dialog and Modal Backgrounds */
+[data-radix-dialog-content] {
+  background-color: white !important;
+  border: 1px solid #e5e5e5 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+[data-theme="dark"] [data-radix-dialog-content] {
+  background-color: #262626 !important;
+  border: 1px solid #404040 !important;
+  color: white !important;
+}
+
+/* Fix for all dialog overlays */
+[data-radix-dialog-overlay] {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Fix for modal content transparency */
+.modal-content,
+.dialog-content,
+[role="dialog"] {
+  background-color: white !important;
+  border: 1px solid #e5e5e5 !important;
+}
+
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .dialog-content,
+[data-theme="dark"] [role="dialog"] {
+  background-color: #262626 !important;
+  border: 1px solid #404040 !important;
+  color: white !important;
+}
+
 /* Dark theme transitions */
 * {
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
