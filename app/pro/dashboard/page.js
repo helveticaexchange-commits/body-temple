@@ -242,11 +242,19 @@ export default function ProDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Section */}
-        <div className="mb-8 bg-white/95 rounded-lg p-6 shadow-lg border border-emerald-200">
-          <h2 className="text-3xl font-bold text-slate-900 mb-2">
+        <div className={`mb-8 rounded-lg p-6 shadow-lg border transition-colors ${
+          theme === 'dark' 
+            ? 'bg-gray-800 border-gray-700' 
+            : 'bg-white/95 border-emerald-200'
+        }`}>
+          <h2 className={`text-3xl font-bold mb-2 ${
+            theme === 'dark' ? 'text-white' : 'text-slate-900'
+          }`}>
             {t('welcomeBack')}, {professional.nameFirst}! 👋
           </h2>
-          <p className="text-slate-700 text-lg">
+          <p className={`text-lg ${
+            theme === 'dark' ? 'text-gray-300' : 'text-slate-700'
+          }`}>
             {t('manageReservations')}
           </p>
         </div>
