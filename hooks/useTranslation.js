@@ -84,7 +84,7 @@ const translations = {
     
     // Tables
     date: 'Date',
-    description: 'Description', 
+    description: 'Description',
     credits: 'Crédits',
     actions: 'Actions',
     
@@ -102,7 +102,7 @@ const translations = {
     
     // Calendar
     day: 'Jour',
-    week: 'Semaine', 
+    week: 'Semaine',
     filters: 'Filtres',
     clearAll: 'Effacer tout',
     filterByRooms: 'Filtrer par salles',
