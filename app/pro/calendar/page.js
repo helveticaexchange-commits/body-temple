@@ -4,10 +4,12 @@ import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from '@/hooks/useTranslation'
 import { CalendarDays, ArrowLeft, Crown, Filter, ChevronLeft, ChevronRight, Download, Calendar, Clock, User, Building2, Eye } from 'lucide-react'
 
 export default function ProCalendar() {
   const router = useRouter()
+  const { t, language, theme } = useTranslation()
   const [professional, setProfessional] = useState(null)
   const [loading, setLoading] = useState(true)
   const [bookings, setBookings] = useState([])
