@@ -1445,14 +1445,302 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(stats))
     }
 
-    // ADMIN BOOKINGS - GET ALL BOOKINGS FOR DASHBOARD
+    // ========== RESERVATIONS MODULE - COMPLETE FUNCTIONALITY ==========
+    
+    // GET BOOKINGS WITH FILTERS
     if (route === '/admin/bookings' && method === 'GET') {
-      const bookingsCollection = database.collection('bookings')
-      const bookings = await bookingsCollection.find({})
-        .sort({ createdAt: -1 })
-        .toArray()
-      
-      return handleCORS(NextResponse.json(bookings))
+      try {
+        const { searchParams } = url
+        const status = searchParams.get('status')
+        const therapist = searchParams.get('therapist')
+        const dateFrom = searchParams.get('dateFrom')
+        const dateTo = searchParams.get('dateTo')
+        const search = searchParams.get('search')
+        
+        const bookingsCollection = database.collection('bookings')
+        
+        // Build filter query
+        let filter = {}
+        
+        if (status && status !== 'all') {
+          filter.status = status
+        }
+        
+        if (therapist && therapist !== 'all') {
+          filter.therapistId = therapist
+        }
+        
+        if (dateFrom || dateTo) {
+          filter.date = {}
+          if (dateFrom) {
+            filter.date.$gte = new Date(dateFrom)
+          }
+          if (dateTo) {
+            filter.date.$lte = new Date(dateTo)
+          }
+        }
+        
+        if (search) {
+          filter.$or = [
+            { clientName: { $regex: search, $options: 'i' } },
+            { clientEmail: { $regex: search, $options: 'i' } },
+            { treatmentId: { $regex: search, $options: 'i' } }
+          ]
+        }
+        
+        console.log('🔍 BOOKING FILTER APPLIED:', filter)
+        
+        const bookings = await bookingsCollection.find(filter)
+          .sort({ date: -1, createdAt: -1 })
+          .limit(100)
+          .toArray()
+        
+        // Enrich bookings with complete display data
+        const enrichedBookings = bookings.map(booking => ({
+          ...booking,
+          displayDate: booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : new Date(booking.createdAt).toLocaleDateString('fr-FR'),
+          displayTime: booking.time || '00:00',
+          displayPrice: `CHF ${(booking.totalPrice || booking.totalAmount || booking.price || 0).toFixed(2)}`,
+          displayStatus: booking.status || 'pending',
+          displayPaymentStatus: booking.paymentStatus || 'pending',
+          clientDisplayName: booking.clientName || 'Client Name Missing'
+        }))
+        
+        console.log(`📋 BOOKINGS RETURNED: ${enrichedBookings.length} bookings with filters`)
+        
+        return handleCORS(NextResponse.json(enrichedBookings))
+        
+      } catch (error) {
+        console.error('Admin bookings error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load bookings' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // MANUAL BOOKING CREATION - FIXED
+    if (route === '/admin/bookings' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('🆕 MANUAL BOOKING CREATION:', body)
+        
+        // Validate required fields
+        if (!body.clientName || !body.clientEmail || !body.date || !body.time) {
+          return handleCORS(NextResponse.json(
+            { error: 'Client name, email, date, and time are required' },
+            { status: 400 }
+          ))
+        }
+        
+        const bookingsCollection = database.collection('bookings')
+        
+        const newBooking = {
+          id: 'booking-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          clientName: body.clientName.trim(),
+          clientEmail: body.clientEmail.trim(),
+          clientPhone: body.clientPhone?.trim() || '',
+          treatmentId: body.treatmentId || '',
+          therapistId: body.therapistId || '',
+          date: new Date(body.date),
+          time: body.time,
+          duration: parseInt(body.duration) || 60,
+          totalPrice: parseFloat(body.totalPrice) || 0,
+          totalAmount: parseFloat(body.totalPrice) || 0,
+          price: parseFloat(body.totalPrice) || 0,
+          status: body.status || 'confirmed',
+          paymentStatus: body.paymentStatus || 'paid',
+          notes: body.notes || '',
+          source: 'manual_admin',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          createdBy: 'admin'
+        }
+        
+        const result = await bookingsCollection.insertOne(newBooking)
+        
+        console.log('✅ MANUAL BOOKING CREATED:', newBooking.id, 'for', newBooking.clientName)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Booking created successfully',
+          booking: newBooking,
+          insertedId: result.insertedId
+        }))
+        
+      } catch (error) {
+        console.error('Manual booking creation error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to create booking: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // EDIT BOOKING - FIXED
+    if (route.startsWith('/admin/bookings/') && method === 'PUT') {
+      try {
+        const bookingId = route.split('/')[3]
+        const body = await request.json()
+        
+        console.log('✏️ EDITING BOOKING:', bookingId, body)
+        
+        const bookingsCollection = database.collection('bookings')
+        
+        const updateData = {
+          clientName: body.clientName?.trim(),
+          clientEmail: body.clientEmail?.trim(),
+          clientPhone: body.clientPhone?.trim() || '',
+          treatmentId: body.treatmentId || '',
+          therapistId: body.therapistId || '',
+          date: body.date ? new Date(body.date) : undefined,
+          time: body.time,
+          duration: body.duration ? parseInt(body.duration) : undefined,
+          totalPrice: body.totalPrice ? parseFloat(body.totalPrice) : undefined,
+          totalAmount: body.totalPrice ? parseFloat(body.totalPrice) : undefined,
+          price: body.totalPrice ? parseFloat(body.totalPrice) : undefined,
+          status: body.status,
+          paymentStatus: body.paymentStatus,
+          notes: body.notes || '',
+          updatedAt: new Date()
+        }
+        
+        // Remove undefined values
+        Object.keys(updateData).forEach(key => {
+          if (updateData[key] === undefined) {
+            delete updateData[key]
+          }
+        })
+        
+        const result = await bookingsCollection.updateOne(
+          { id: bookingId },
+          { $set: updateData }
+        )
+        
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('✅ BOOKING UPDATED:', bookingId)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Booking updated successfully',
+          modifiedCount: result.modifiedCount
+        }))
+        
+      } catch (error) {
+        console.error('Edit booking error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to update booking: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // DELETE BOOKING - FIXED
+    if (route.startsWith('/admin/bookings/') && method === 'DELETE') {
+      try {
+        const bookingId = route.split('/')[3]
+        
+        console.log('🗑️ DELETING BOOKING:', bookingId)
+        
+        const bookingsCollection = database.collection('bookings')
+        
+        const result = await bookingsCollection.deleteOne({ id: bookingId })
+        
+        if (result.deletedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('✅ BOOKING DELETED:', bookingId)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Booking deleted successfully',
+          deletedCount: result.deletedCount
+        }))
+        
+      } catch (error) {
+        console.error('Delete booking error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to delete booking: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // EXPORT CSV - ENHANCED WITH COMPLETE DATA
+    if (route === '/admin/bookings/export/csv' && method === 'GET') {
+      try {
+        const { searchParams } = url
+        const status = searchParams.get('status')
+        const therapist = searchParams.get('therapist')
+        const dateFrom = searchParams.get('dateFrom')
+        const dateTo = searchParams.get('dateTo')
+        
+        const bookingsCollection = database.collection('bookings')
+        
+        // Apply same filters as the bookings list
+        let filter = {}
+        
+        if (status && status !== 'all') {
+          filter.status = status
+        }
+        
+        if (therapist && therapist !== 'all') {
+          filter.therapistId = therapist
+        }
+        
+        if (dateFrom || dateTo) {
+          filter.date = {}
+          if (dateFrom) {
+            filter.date.$gte = new Date(dateFrom)
+          }
+          if (dateTo) {
+            filter.date.$lte = new Date(dateTo)
+          }
+        }
+        
+        const bookings = await bookingsCollection.find(filter).sort({ date: -1 }).toArray()
+        
+        console.log(`📤 EXPORTING ${bookings.length} BOOKINGS TO CSV`)
+        
+        // Create comprehensive CSV with all data
+        let csvContent = 'Date,Time,Client Name,Client Email,Client Phone,Treatment ID,Therapist ID,Duration (min),Total Price (CHF),Status,Payment Status,Created At,Notes\\n'
+        
+        for (const booking of bookings) {
+          const date = booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : new Date(booking.createdAt).toLocaleDateString('fr-FR')
+          const createdAt = new Date(booking.createdAt).toLocaleString('fr-FR')
+          const price = (booking.totalPrice || booking.totalAmount || booking.price || 0).toFixed(2)
+          
+          csvContent += `"${date}","${booking.time || '00:00'}","${booking.clientName || 'Missing'}","${booking.clientEmail || ''}","${booking.clientPhone || ''}","${booking.treatmentId || ''}","${booking.therapistId || ''}","${booking.duration || 60}","${price}","${booking.status || 'pending'}","${booking.paymentStatus || 'pending'}","${createdAt}","${booking.notes || ''}"\\n`
+        }
+        
+        return new Response(csvContent, {
+          headers: {
+            'Content-Type': 'text/csv; charset=utf-8',
+            'Content-Disposition': `attachment; filename="body-temple-bookings-${new Date().toISOString().split('T')[0]}.csv"`,
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          }
+        })
+        
+      } catch (error) {
+        console.error('CSV export error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to export CSV: ' + error.message },
+          { status: 500 }
+        ))
+      }
     }
 
     // ADMIN TREATMENTS/SERVICES - COMPREHENSIVE CRUD OPERATIONS
