@@ -1667,3 +1667,31 @@ backend:
         - working: true
           agent: "testing"
           comment: "🎉 FINAL VERIFICATION COMPLETED WITH 100% SUCCESS! Created backend_test_language_theme_consistency.py for comprehensive testing of language and theme consistency across ALL professional portal pages. Test results: 21/21 tests passed (100% success rate). ✅ LANGUAGE CONSISTENCY TEST: Successfully tested language switching (English/French) across all professional portal APIs - Profile, Billing, Calendar, and Notifications APIs all respond correctly with language preferences applied ✅ THEME CONSISTENCY TEST: Successfully tested theme switching (dark/light) across all pages - theme preferences persist correctly and apply immediately via /api/pro/notifications/preferences endpoint ✅ API-DRIVEN PREFERENCE LOADING: All required preference fields (theme, language, emailEnabled) present in API responses, preferences update immediately and persist correctly in MongoDB ✅ PROFESSIONAL ISOLATION: Professional preferences are stored per individual professional and do not affect global settings or other users - verified with BODY-EG67NV02 credentials ✅ ADMIN PANEL UNAFFECTED: Public APIs (treatments, therapists, add-ons) remain unaffected by professional preferences, ensuring proper isolation. CRITICAL VERIFICATION CONFIRMED: Language switch results in 100% English or 100% French across ALL pages, theme switch provides consistent dark/light across ALL pages, preferences load from API and apply immediately, settings are personal only with no global impact. PROFESSIONAL PORTAL HAS CONSISTENT LANGUAGE AND THEME BEHAVIOR AS REQUIRED!"
+backend:
+  - task: "Enhanced Credit History API - Booking Details Enhancement"
+    implemented: true
+    working: false
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "❌ CRITICAL ISSUE IDENTIFIED: Enhanced Credit History API enhancement not working as expected. API structure is correct and booking entries exist with bookingId (PRO-1758360621046-1GRCOU), but enhancement fields (enhancedDescription, bookingDetails) are not being added to BOOKING entries. The booking lookup logic in lines 4741-4774 may be failing to find bookings in proBookings collection or room details. Booking entry has bookingId but enhancement is not applied. This suggests either: 1) Booking lookup failing in proBookings collection, 2) Room lookup failing, or 3) Enhancement logic not executing properly. Requires investigation of booking data structure and collection names."
+
+  - task: "Dashboard Dark Theme Compatibility"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "✅ DASHBOARD DARK THEME COMPATIBILITY VERIFIED WITH 100% SUCCESS! All dashboard endpoints work correctly with theme preferences: ✅ DASHBOARD DATA API: GET /api/pro/dashboard/data working perfectly with professional authentication ✅ AUTH VERIFY API: POST /api/pro/auth/verify working correctly ✅ THEME PERSISTENCE: Theme field present in notification preferences (nested under 'preferences' object), theme updates work correctly (dark ↔ light), theme persistence verified across requests ✅ THEME SYSTEM OPERATIONAL: Complete theme save/retrieve cycle working perfectly, themes persist correctly between sessions. Dashboard APIs are fully compatible with theme system and working production-ready!"
+
+agent_communication:
+    - agent: "testing"
+      message: "🚨 FINAL VERIFICATION COMPLETED - MIXED RESULTS IDENTIFIED! Comprehensive testing of the two specific improvements reveals: ✅ IMPROVEMENT 2 SUCCESS: Dashboard Dark Theme compatibility is 100% operational - all dashboard endpoints work correctly with theme preferences, theme persistence verified ❌ IMPROVEMENT 1 CRITICAL ISSUE: Enhanced Credit History API has structural problems - booking entries exist with bookingId but enhancement fields (enhancedDescription, bookingDetails) are not being added. The enhancement logic in API code (lines 4741-4774) appears to not be executing properly. This requires immediate investigation of booking lookup logic and collection structure. URGENT: Main agent should investigate why booking enhancement is not working despite correct API structure and existing booking data."
