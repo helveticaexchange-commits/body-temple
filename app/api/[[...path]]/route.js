@@ -3951,6 +3951,7 @@ async function handleRoute(request, { params }) {
           reminderEmail: body.reminderEmail !== false,
           reminderSMS: body.reminderSMS || false,
           language: body.language || 'fr',
+          theme: body.theme || 'light', // CRITICAL FIX: Add theme field support
           emailEnabled: body.emailEnabled !== false,
           smsEnabled: body.smsEnabled || false,
           timezone: body.timezone || 'Europe/Zurich',
