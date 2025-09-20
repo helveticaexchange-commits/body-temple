@@ -680,13 +680,16 @@ export default function AdminPanel() {
                           </Badge>
                           <div>
                             <div className="font-medium">{booking.clientDisplayName || booking.clientName || 'Client Name Missing'}</div>
-                            <div className="text-sm text-gray-600">{booking.treatmentId || 'Treatment Missing'}</div>
+                            <div className="text-sm text-gray-600">
+                              {booking.treatmentId || 'Treatment Missing'} 
+                              {booking.therapistId && ` • ${booking.therapistId}`}
+                            </div>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-medium">{booking.displayPrice || `CHF ${(booking.totalPrice || 0).toFixed(2)}`}</div>
+                          <div className="font-medium">{booking.displayPrice || `CHF ${(booking.totalPrice || booking.totalAmount || 0).toFixed(2)}`}</div>
                           <div className="text-sm text-gray-600">
-                            {booking.displayDate || (booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : 'Invalid Date')} at {booking.displayTime || booking.time || '00:00'}
+                            {booking.displayDate || (booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : 'Invalid Date')} à {booking.displayTime || booking.time || '00:00'}
                           </div>
                         </div>
                       </div>
