@@ -213,25 +213,115 @@ async function handleRoute(request, { params }) {
 
     // ========== ADMIN STATS & OVERVIEW (MISSING ROUTES) ==========
     
-    // ADMIN OVERVIEW - REVENUE CALCULATIONS
+    // ADMIN OVERVIEW - FIXED WITH COMPLETE DATA
     if (route === '/admin/overview' && method === 'GET') {
-      const bookingsCollection = database.collection('bookings')
-      const paidBookings = await bookingsCollection.find({ paymentStatus: 'paid' }).toArray()
-      const totalRevenue = paidBookings.reduce((sum, booking) => sum + (booking.totalPrice || booking.totalAmount || 0), 0)
-      
-      const stats = {
-        totalBookings: await database.collection('bookings').countDocuments(),
-        totalRevenue: totalRevenue,
-        totalTherapists: await database.collection('therapists').countDocuments(),
-        totalServices: await database.collection('treatments').countDocuments(),
-        totalRooms: await database.collection('rooms').countDocuments(),
-        totalProfessionals: await database.collection('professionals').countDocuments(),
-        totalGiftCards: await database.collection('giftcards').countDocuments(),
-        totalPacks: await database.collection('offers').countDocuments({ category: { $in: ['pack_seances', 'formule_mensuelle', 'formule_annuelle'] } }),
-        totalSubscriptions: await database.collection('subscriptions').countDocuments()
+      try {
+        const bookingsCollection = database.collection('bookings')
+        const professionalsCollection = database.collection('professionals')
+        
+        // Get all bookings with complete data
+        const allBookings = await bookingsCollection.find({}).sort({ date: -1 }).toArray()
+        
+        // Calculate revenue correctly from all paid bookings
+        const paidBookings = allBookings.filter(booking => 
+          booking.paymentStatus === 'paid' || booking.status === 'confirmed'
+        )
+        
+        const totalRevenue = paidBookings.reduce((sum, booking) => {
+          const amount = booking.totalPrice || booking.totalAmount || booking.price || 0
+          return sum + parseFloat(amount)
+        }, 0)
+        
+        // Calculate monthly stats
+        const now = new Date()
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+        const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+        
+        const monthlyBookings = allBookings.filter(booking => {
+          const bookingDate = new Date(booking.date || booking.createdAt)
+          return bookingDate >= startOfMonth && bookingDate <= endOfMonth
+        })
+        
+        const monthlyRevenue = monthlyBookings.reduce((sum, booking) => {
+          if (booking.paymentStatus === 'paid' || booking.status === 'confirmed') {
+            const amount = booking.totalPrice || booking.totalAmount || booking.price || 0
+            return sum + parseFloat(amount)
+          }
+          return sum
+        }, 0)
+        
+        // Get recent bookings with COMPLETE data (date + price)
+        const recentBookings = allBookings.slice(0, 10).map(booking => ({
+          id: booking.id,
+          clientName: booking.clientName || 'Client Name Missing',
+          clientEmail: booking.clientEmail || '',
+          treatmentId: booking.treatmentId || booking.serviceId || '',
+          therapistId: booking.therapistId || '',
+          date: booking.date || booking.createdAt || new Date(),
+          time: booking.time || '00:00',
+          duration: booking.duration || 60,
+          totalPrice: booking.totalPrice || booking.totalAmount || booking.price || 0,
+          status: booking.status || 'pending',
+          paymentStatus: booking.paymentStatus || 'pending',
+          createdAt: booking.createdAt || new Date(),
+          // Ensure both date AND price are always present
+          displayDate: booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : new Date(booking.createdAt).toLocaleDateString('fr-FR'),
+          displayPrice: `CHF ${(booking.totalPrice || booking.totalAmount || booking.price || 0).toFixed(2)}`
+        }))
+        
+        const stats = {
+          // Booking stats with breakdown
+          totalBookings: allBookings.length,
+          monthlyBookings: monthlyBookings.length,
+          todayBookings: allBookings.filter(booking => {
+            const bookingDate = new Date(booking.date || booking.createdAt)
+            const today = new Date()
+            return bookingDate.toDateString() === today.toDateString()
+          }).length,
+          
+          // Revenue stats with breakdown
+          totalRevenue: totalRevenue.toFixed(2),
+          monthlyRevenue: monthlyRevenue.toFixed(2),
+          averageBookingValue: allBookings.length > 0 ? (totalRevenue / paidBookings.length).toFixed(2) : '0.00',
+          
+          // Other stats
+          totalTherapists: await database.collection('therapists').countDocuments(),
+          totalActiveTherapists: await database.collection('therapists').countDocuments({ isActive: true }),
+          totalServices: await database.collection('treatments').countDocuments(),
+          totalActiveServices: await database.collection('treatments').countDocuments({ isActive: true }),
+          totalRooms: await database.collection('rooms').countDocuments(),
+          totalActiveRooms: await database.collection('rooms').countDocuments({ isActive: true }),
+          totalProfessionals: await database.collection('professionals').countDocuments(),
+          totalActiveProfessionals: await database.collection('professionals').countDocuments({ status: 'active' }),
+          totalGiftCards: await database.collection('giftcards').countDocuments(),
+          totalPacks: await database.collection('offers').countDocuments({ category: { $in: ['pack_seances', 'formule_mensuelle', 'formule_annuelle'] } }),
+          totalSubscriptions: await database.collection('subscriptions').countDocuments(),
+          
+          // Recent activity
+          recentBookings: recentBookings,
+          
+          // Performance metrics  
+          bookingGrowth: monthlyBookings.length > 0 ? '+' + monthlyBookings.length : '0',
+          revenueGrowth: monthlyRevenue > 0 ? '+CHF ' + monthlyRevenue.toFixed(2) : 'CHF 0.00'
+        }
+        
+        console.log('📊 ADMIN OVERVIEW STATS:', {
+          totalRevenue: stats.totalRevenue,
+          monthlyRevenue: stats.monthlyRevenue,
+          totalBookings: stats.totalBookings,
+          monthlyBookings: stats.monthlyBookings,
+          recentBookingsCount: recentBookings.length
+        })
+        
+        return handleCORS(NextResponse.json(stats))
+        
+      } catch (error) {
+        console.error('Admin overview error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load overview stats' },
+          { status: 500 }
+        ))
       }
-      
-      return handleCORS(NextResponse.json(stats))
     }
 
     // ADMIN STATS
