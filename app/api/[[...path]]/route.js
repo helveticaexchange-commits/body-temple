@@ -56,6 +56,54 @@ async function handleRoute(request, { params }) {
       return handleCORS(NextResponse.json(businessInfo))
     }
 
+    // CREATE TEST PROFESSIONAL (for demo)
+    if (route === '/debug/create-test-professional' && method === 'POST') {
+      const professionalsCollection = database.collection('professionals')
+      
+      // Create Marie Dubois test professional
+      const hashedPassword = await bcrypt.hash('body2025', 12)
+      
+      const testProfessional = {
+        id: 'pro-marie-' + Date.now(),
+        proCode: 'BODY-MD78AB12',
+        nameFirst: 'Marie',
+        nameLast: 'Dubois',
+        email: 'marie.dubois@bodytemple.com',
+        phone: '+41 22 123 45 67',
+        password: hashedPassword,
+        bio: 'Professionnelle expérimentée en massage thérapeutique',
+        photoUrl: '',
+        status: 'active',
+        ledgerBalanceHours: 10,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+      
+      await professionalsCollection.insertOne(testProfessional)
+      
+      // Create initial credit entry
+      const ledgerCollection = database.collection('proCreditLedger')
+      await ledgerCollection.insertOne({
+        professionalId: testProfessional.id,
+        type: 'PURCHASE',
+        deltaHours: 10,
+        reason: 'INITIAL_SETUP',
+        note: 'Initial setup credits',
+        createdAt: new Date()
+      })
+      
+      return handleCORS(NextResponse.json({
+        success: true,
+        message: 'Test professional created',
+        professional: {
+          proCode: testProfessional.proCode,
+          nameFirst: testProfessional.nameFirst,
+          nameLast: testProfessional.nameLast,
+          credits: 10
+        }
+      }))
+    }
+
     // GET ALL PROFESSIONALS (for debugging)
     if (route === '/debug/professionals' && method === 'GET') {
       const professionalsCollection = database.collection('professionals')
