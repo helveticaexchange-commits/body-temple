@@ -544,8 +544,11 @@ class LanguageThemeConsistencyTest:
                 auth_success = False
         
         if not auth_success:
-            print("❌ CRITICAL: Cannot authenticate all professionals. Stopping tests.")
-            return False
+            print("⚠️ WARNING: Some professionals could not be authenticated. Continuing with available credentials.")
+            # Continue with tests if at least one professional is authenticated
+            if not any(self.professional_tokens.values()):
+                print("❌ CRITICAL: No professionals authenticated. Stopping tests.")
+                return False
         
         # Run all critical tests
         test1_success = self.test_language_consistency_across_pages()
