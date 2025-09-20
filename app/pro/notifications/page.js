@@ -524,7 +524,7 @@ export default function ProNotifications() {
             </CardContent>
           </Card>
 
-          {/* Preview */}
+          {/* Email Preview - READ-ONLY */}
           <Card className={`shadow-lg border transition-colors ${
             preferences.theme === 'dark' 
               ? 'bg-gray-800 border-gray-700' 
@@ -533,12 +533,12 @@ export default function ProNotifications() {
             <CardHeader>
               <CardTitle className={`flex items-center ${preferences.theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
                 <Mail className="h-6 w-6 mr-2 text-green-600" />
-                {preferences.language === 'fr' ? 'Aperçu Email' : 'Email Preview'}
+                {preferences.language === 'fr' ? 'Aperçu Email (Lecture Seule)' : 'Email Preview (Read-Only)'}
               </CardTitle>
               <CardDescription className={preferences.theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
                 {preferences.language === 'fr' 
-                  ? 'Exemple de notification de confirmation'
-                  : 'Sample confirmation notification'
+                  ? 'Exemple de notification que vous recevrez (non modifiable)'
+                  : 'Sample notification you will receive (not editable)'
                 }
               </CardDescription>
             </CardHeader>
@@ -571,7 +571,11 @@ Votre réservation a été confirmée avec succès !
 Nous vous rappelons que cette réservation utilise 2h de vos crédits.
 
 Cordialement,
-L'équipe Body Temple` : `Hello ${professional?.nameFirst || 'Professional'},
+L'équipe Body Temple
+
+---
+REMARQUE: Ce template d'email est configuré par l'Admin.
+Les professionnels ne peuvent que voir l'aperçu.` : `Hello ${professional?.nameFirst || 'Professional'},
 
 Your booking has been successfully confirmed!
 
@@ -585,9 +589,19 @@ Your booking has been successfully confirmed!
 Please note that this booking uses 2h of your credits.
 
 Best regards,
-The Body Temple Team`}
+The Body Temple Team
+
+---
+NOTE: This email template is configured by Admin.
+Professionals can only view the preview.`}
                 </div>
               </div>
+              <p className={`text-xs mt-2 ${preferences.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                {preferences.language === 'fr' 
+                  ? '📧 Templates configurés par l\'Admin - Aperçu uniquement'
+                  : '📧 Templates configured by Admin - Preview only'
+                }
+              </p>
             </CardContent>
           </Card>
         </div>
