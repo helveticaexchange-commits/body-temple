@@ -209,10 +209,10 @@ export default function ProDashboard() {
         {/* Welcome Section */}
         <div className="mb-8 bg-white/95 rounded-lg p-6 shadow-lg border border-emerald-200">
           <h2 className="text-3xl font-bold text-slate-900 mb-2">
-            Welcome back, {professional.nameFirst}! 👋
+            {t('welcomeBack')}, {professional.nameFirst}! 👋
           </h2>
           <p className="text-slate-700 text-lg">
-            Manage your room reservations and access all professional services
+            {t('manageReservations')}
           </p>
         </div>
 
@@ -222,7 +222,7 @@ export default function ProDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-600 text-sm font-medium">Available Credits</p>
+                  <p className="text-slate-600 text-sm font-medium">{t('availableCredits')}</p>
                   <p className="text-2xl font-bold text-slate-900">
                     {dashboardData?.stats?.availableCredits || professional?.ledgerBalanceHours || 0}h
                   </p>
@@ -236,7 +236,7 @@ export default function ProDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-600 text-sm font-medium">This Month</p>
+                  <p className="text-slate-600 text-sm font-medium">{t('thisMonth')}</p>
                   <p className="text-2xl font-bold text-slate-900">
                     {dashboardData?.stats?.thisMonthBookings || 0}
                   </p>
@@ -250,7 +250,7 @@ export default function ProDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-600 text-sm font-medium">Today</p>
+                  <p className="text-slate-600 text-sm font-medium">{t('today')}</p>
                   <p className="text-2xl font-bold text-slate-900">
                     {dashboardData?.stats?.todayBookings || 0}
                   </p>
@@ -264,7 +264,7 @@ export default function ProDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-600 text-sm font-medium">Status</p>
+                  <p className="text-slate-600 text-sm font-medium">{t('status')}</p>
                   <Badge className="bg-green-500 text-white">
                     {dashboardData?.professional?.status || professional?.status || 'Active'}
                   </Badge>
