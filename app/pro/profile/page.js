@@ -758,51 +758,90 @@ export default function ProProfile() {
 
         {activeTab === 'reset' && (
           <div className="space-y-6">
-            <Card className="bg-white/95 shadow-lg border border-gray-200">
+            <Card className={`shadow-lg border transition-colors ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700' 
+                : 'bg-white/95 border-gray-200'
+            }`}>
               <CardHeader>
-                <CardTitle className="text-gray-800 flex items-center">
+                <CardTitle className={`flex items-center ${theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
                   <RefreshCw className="h-6 w-6 mr-2 text-orange-600" />
-                  Reset Password by Email
+                  {t('resetPasswordByEmail')}
                 </CardTitle>
-                <CardDescription className="text-gray-600">
-                  Request a password reset link to be sent to your registered email
+                <CardDescription className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                  {t('requestPasswordReset')}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="resetProCode" className="text-gray-700 font-medium">Professional Code (Read-only)</Label>
+                  <Label htmlFor="resetProCode" className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
+                    {t('professionalCode')} ({t('readOnly')})
+                  </Label>
                   <Input
                     id="resetProCode"
                     value={professional?.proCode || ''}
                     disabled
-                    className="bg-gray-100 cursor-not-allowed font-mono"
+                    className={`cursor-not-allowed font-mono ${
+                      theme === 'dark' 
+                        ? 'bg-gray-700 text-gray-300 border-gray-600' 
+                        : 'bg-gray-100 text-gray-500 border-gray-300'
+                    }`}
                   />
-                  <p className="text-sm text-gray-500 mt-1">
-                    Your Professional Code cannot be changed for security reasons.
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                    {language === 'fr' 
+                      ? 'Votre code professionnel ne peut pas être modifié pour des raisons de sécurité.'
+                      : 'Your Professional Code cannot be changed for security reasons.'
+                    }
                   </p>
                 </div>
 
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                  <h4 className="text-sm font-medium text-yellow-800 mb-2">Secure Reset Process:</h4>
-                  <ol className="text-sm text-yellow-700 space-y-1">
-                    <li>1. Click "Send Reset Email" below</li>
-                    <li>2. Check your registered email address</li>
-                    <li>3. Click the secure reset link in the email</li>
-                    <li>4. Set your new password on the secure page</li>
+                <div className={`border rounded-lg p-4 ${
+                  theme === 'dark' 
+                    ? 'bg-yellow-900/20 border-yellow-600' 
+                    : 'bg-yellow-50 border-yellow-200'
+                }`}>
+                  <h4 className={`text-sm font-medium mb-2 ${
+                    theme === 'dark' ? 'text-yellow-300' : 'text-yellow-800'
+                  }`}>
+                    {t('secureResetProcess')}:
+                  </h4>
+                  <ol className={`text-sm space-y-1 ${
+                    theme === 'dark' ? 'text-yellow-200' : 'text-yellow-700'
+                  }`}>
+                    <li>1. {language === 'fr' ? 'Cliquez sur "Envoyer Email de Réinitialisation" ci-dessous' : 'Click "Send Reset Email" below'}</li>
+                    <li>2. {language === 'fr' ? 'Vérifiez votre adresse email enregistrée' : 'Check your registered email address'}</li>
+                    <li>3. {language === 'fr' ? 'Cliquez sur le lien sécurisé dans l\'email' : 'Click the secure reset link in the email'}</li>
+                    <li>4. {language === 'fr' ? 'Définissez votre nouveau mot de passe sur la page sécurisée' : 'Set your new password on the secure page'}</li>
                   </ol>
-                  <p className="text-xs text-yellow-600 mt-2">
-                    For security, no reset tokens or codes are displayed here.
+                  <p className={`text-xs mt-2 ${
+                    theme === 'dark' ? 'text-yellow-300' : 'text-yellow-600'
+                  }`}>
+                    {language === 'fr' 
+                      ? 'Pour des raisons de sécurité, aucun token de réinitialisation n\'est affiché ici.'
+                      : 'For security, no reset tokens or codes are displayed here.'
+                    }
                   </p>
                 </div>
 
                 {/* Show registered email (masked) */}
                 {professional?.email && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <p className="text-sm text-blue-800">
-                      <strong>Registered Email:</strong> {professional.email.replace(/(.{2}).*(@.*)/, '$1***$2')}
+                  <div className={`border rounded-lg p-4 ${
+                    theme === 'dark' 
+                      ? 'bg-blue-900/20 border-blue-600' 
+                      : 'bg-blue-50 border-blue-200'
+                  }`}>
+                    <p className={`text-sm ${
+                      theme === 'dark' ? 'text-blue-300' : 'text-blue-800'
+                    }`}>
+                      <strong>{t('registeredEmail')}:</strong> {professional.email.replace(/(.{2}).*(@.*)/, '$1***$2')}
                     </p>
-                    <p className="text-xs text-blue-600 mt-1">
-                      The reset link will be sent to this email address.
+                    <p className={`text-xs mt-1 ${
+                      theme === 'dark' ? 'text-blue-200' : 'text-blue-600'
+                    }`}>
+                      {language === 'fr' 
+                        ? 'Le lien de réinitialisation sera envoyé à cette adresse email.'
+                        : 'The reset link will be sent to this email address.'
+                      }
                     </p>
                   </div>
                 )}
@@ -817,15 +856,19 @@ export default function ProProfile() {
                   ) : (
                     <Mail className="h-4 w-4 mr-2" />
                   )}
-                  Send Reset Email
+                  {t('sendResetEmail')}
                 </Button>
 
                 {/* Messages */}
                 {messages.reset && (
                   <div className={`flex items-center space-x-2 p-3 rounded-lg ${
                     messages.reset.includes('Error') || messages.reset.includes('Failed') || messages.reset.includes('Invalid') 
-                      ? 'bg-red-50 text-red-600 border border-red-200' 
-                      : 'bg-green-50 text-green-600 border border-green-200'
+                      ? theme === 'dark'
+                        ? 'bg-red-900/20 text-red-300 border border-red-600'
+                        : 'bg-red-50 text-red-600 border border-red-200'
+                      : theme === 'dark'
+                        ? 'bg-green-900/20 text-green-300 border border-green-600'
+                        : 'bg-green-50 text-green-600 border border-green-200'
                   }`}>
                     {messages.reset.includes('Error') || messages.reset.includes('Failed') || messages.reset.includes('Invalid') ? (
                       <AlertCircle className="h-4 w-4" />
