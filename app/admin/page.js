@@ -661,17 +661,17 @@ export default function AdminPanel() {
                         <div className="flex items-center space-x-4">
                           <Badge className={getStatusColor(booking.status)}>
                             {getStatusIcon(booking.status)}
-                            <span className="ml-1">{booking.status || 'Pending'}</span>
+                            <span className="ml-1">{booking.displayStatus || booking.status || 'Pending'}</span>
                           </Badge>
                           <div>
-                            <div className="font-medium">{booking.firstName} {booking.lastName}</div>
-                            <div className="text-sm text-gray-600">{booking.treatmentName}</div>
+                            <div className="font-medium">{booking.clientDisplayName || booking.clientName || 'Client Name Missing'}</div>
+                            <div className="text-sm text-gray-600">{booking.treatmentId || 'Treatment Missing'}</div>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-medium">{formatCurrency(booking.totalAmount)}</div>
+                          <div className="font-medium">{booking.displayPrice || `CHF ${(booking.totalPrice || 0).toFixed(2)}`}</div>
                           <div className="text-sm text-gray-600">
-                            {formatDate(booking.date)} at {formatTime(booking.time)}
+                            {booking.displayDate || (booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : 'Invalid Date')} at {booking.displayTime || booking.time || '00:00'}
                           </div>
                         </div>
                       </div>
