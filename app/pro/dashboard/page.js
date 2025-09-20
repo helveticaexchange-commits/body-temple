@@ -359,13 +359,19 @@ export default function ProDashboard() {
         {/* Main Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Quick Book Room */}
-          <Card className="bg-white/95 border-emerald-200 shadow-lg">
+          <Card className={`shadow-lg border transition-colors ${
+            theme === 'dark' 
+              ? 'bg-gray-800 border-gray-700' 
+              : 'bg-white/95 border-emerald-200'
+          }`}>
             <CardHeader>
-              <CardTitle className="text-slate-900 flex items-center gap-2">
+              <CardTitle className={`flex items-center gap-2 ${
+                theme === 'dark' ? 'text-white' : 'text-slate-900'
+              }`}>
                 <Plus className="h-5 w-5" style={{ color: '#D4AF37' }} />
                 {t('bookRoom')}
               </CardTitle>
-              <CardDescription className="text-slate-600">
+              <CardDescription className={theme === 'dark' ? 'text-gray-300' : 'text-slate-600'}>
                 {language === 'fr' ? 'Réservez une salle pour votre prochaine session' : 'Book a room for your next session'}
               </CardDescription>
             </CardHeader>
@@ -382,13 +388,19 @@ export default function ProDashboard() {
           </Card>
 
           {/* Upcoming Bookings */}
-          <Card className="bg-white/95 border-emerald-200 shadow-lg">
+          <Card className={`shadow-lg border transition-colors ${
+            theme === 'dark' 
+              ? 'bg-gray-800 border-gray-700' 
+              : 'bg-white/95 border-emerald-200'
+          }`}>
             <CardHeader>
-              <CardTitle className="text-slate-900 flex items-center gap-2">
+              <CardTitle className={`flex items-center gap-2 ${
+                theme === 'dark' ? 'text-white' : 'text-slate-900'
+              }`}>
                 <Calendar className="h-5 w-5" style={{ color: '#D4AF37' }} />
                 {t('upcomingBookings')}
               </CardTitle>
-              <CardDescription className="text-slate-600">
+              <CardDescription className={theme === 'dark' ? 'text-gray-300' : 'text-slate-600'}>
                 {language === 'fr' ? 'Vos prochaines sessions programmées' : 'Your next scheduled sessions'}
               </CardDescription>
             </CardHeader>
@@ -396,20 +408,34 @@ export default function ProDashboard() {
               <div className="space-y-3">
                 {dashboardData?.upcomingBookings?.length > 0 ? (
                   dashboardData.upcomingBookings.map((booking, index) => (
-                    <div key={booking.id || index} className="flex items-center justify-between p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+                    <div key={booking.id || index} className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                      theme === 'dark' 
+                        ? 'bg-emerald-900/20 border-emerald-600/30' 
+                        : 'bg-emerald-50 border-emerald-100'
+                    }`}>
                       <div className="flex items-center space-x-3">
                         <Clock className="h-4 w-4 text-emerald-600" />
                         <div>
-                          <p className="text-slate-900 text-sm font-medium">
+                          <p className={`text-sm font-medium ${
+                            theme === 'dark' ? 'text-white' : 'text-slate-900'
+                          }`}>
                             {new Date(booking.date).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US', { 
                               day: 'numeric',
                               month: 'long'
                             })}, {booking.startTime}
                           </p>
-                          <p className="text-slate-600 text-xs">{booking.roomName}</p>
+                          <p className={`text-xs ${
+                            theme === 'dark' ? 'text-gray-300' : 'text-slate-600'
+                          }`}>
+                            {booking.roomName}
+                          </p>
                         </div>
                       </div>
-                      <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50">
+                      <Badge variant="outline" className={`border transition-colors ${
+                        theme === 'dark' 
+                          ? 'text-emerald-300 border-emerald-500 bg-emerald-900/30' 
+                          : 'text-emerald-700 border-emerald-300 bg-emerald-50'
+                      }`}>
                         {booking.creditsConsumedHours || (booking.durationMinutes / 60).toFixed(1)}h
                       </Badge>
                     </div>
@@ -417,14 +443,20 @@ export default function ProDashboard() {
                 ) : (
                   <div className="text-center py-4">
                     <Clock className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-slate-600 text-sm">{t('noUpcomingBookings')}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-slate-600'}`}>
+                      {t('noUpcomingBookings')}
+                    </p>
                   </div>
                 )}
               </div>
               
               <Button 
                 variant="outline" 
-                className="w-full mt-4 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                className={`w-full mt-4 border transition-colors ${
+                  theme === 'dark' 
+                    ? 'border-emerald-500 text-emerald-400 hover:bg-emerald-900/20' 
+                    : 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'
+                }`}
                 onClick={() => router.push('/pro/calendar')}
               >
                 {t('viewAll')}
@@ -436,27 +468,41 @@ export default function ProDashboard() {
         {/* Navigation Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-8">
           <Card 
-            className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
+            className={`shadow-lg border cursor-pointer hover:shadow-xl transition-all hover:scale-105 ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700 hover:bg-gray-750' 
+                : 'bg-white/95 border-emerald-200'
+            }`}
             onClick={() => router.push('/pro/calendar')}
           >
             <CardContent className="p-6 text-center">
               <div className="flex flex-col items-center">
                 <Calendar className="h-12 w-12 text-emerald-600 mb-4" />
-                <h3 className="text-slate-900 font-semibold">{t('calendar')}</h3>
-                <p className="text-slate-600 text-sm">{t('viewSchedule')}</p>
+                <h3 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+                  {t('calendar')}
+                </h3>
+                <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-slate-600'}`}>
+                  {t('viewSchedule')}
+                </p>
               </div>
             </CardContent>
           </Card>
           
           <Card 
-            className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
+            className={`shadow-lg border cursor-pointer hover:shadow-xl transition-all hover:scale-105 ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700 hover:bg-gray-750' 
+                : 'bg-white/95 border-emerald-200'
+            }`}
             onClick={() => router.push('/pro/billing')}
           >
             <CardContent className="p-6 text-center">
               <div className="flex flex-col items-center">
                 <CreditCard className="h-12 w-12 mb-4" style={{ color: '#D4AF37' }} />
-                <h3 className="text-slate-900 font-semibold">{t('billing')}</h3>
-                <p className="text-slate-600 text-sm">
+                <h3 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+                  {t('billing')}
+                </h3>
+                <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-slate-600'}`}>
                   {language === 'fr' ? 'Crédits et factures' : 'Credits & invoices'}
                 </p>
               </div>
@@ -464,14 +510,20 @@ export default function ProDashboard() {
           </Card>
           
           <Card 
-            className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
+            className={`shadow-lg border cursor-pointer hover:shadow-xl transition-all hover:scale-105 ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700 hover:bg-gray-750' 
+                : 'bg-white/95 border-emerald-200'
+            }`}
             onClick={() => router.push('/pro/notifications')}
           >
             <CardContent className="p-6 text-center">
               <div className="flex flex-col items-center">
                 <Bell className="h-12 w-12 text-purple-600 mb-4" />
-                <h3 className="text-slate-900 font-semibold">{t('notifications')}</h3>
-                <p className="text-slate-600 text-sm">
+                <h3 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+                  {t('notifications')}
+                </h3>
+                <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-slate-600'}`}>
                   {language === 'fr' ? 'Paramètres e-mail et horaire' : 'Email & theme settings'}
                 </p>
               </div>
@@ -479,14 +531,20 @@ export default function ProDashboard() {
           </Card>
           
           <Card 
-            className="bg-white/95 border-emerald-200 shadow-lg cursor-pointer hover:shadow-xl transition-all hover:scale-105"
+            className={`shadow-lg border cursor-pointer hover:shadow-xl transition-all hover:scale-105 ${
+              theme === 'dark' 
+                ? 'bg-gray-800 border-gray-700 hover:bg-gray-750' 
+                : 'bg-white/95 border-emerald-200'
+            }`}
             onClick={() => router.push('/pro/profile')}
           >
             <CardContent className="p-6 text-center">
               <div className="flex flex-col items-center">
                 <Settings className="h-12 w-12 text-blue-600 mb-4" />
-                <h3 className="text-slate-900 font-semibold">{t('profile')}</h3>
-                <p className="text-slate-600 text-sm">
+                <h3 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+                  {t('profile')}
+                </h3>
+                <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-slate-600'}`}>
                   {language === 'fr' ? 'Gestion et paramètres' : 'Manage settings'}
                 </p>
               </div>
