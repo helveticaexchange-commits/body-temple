@@ -295,8 +295,12 @@ export default function ProProfile() {
               <div className="flex items-center space-x-3">
                 <Crown className="h-6 w-6 text-emerald-400" />
                 <div>
-                  <h1 className="text-xl font-bold text-white">Profile Settings</h1>
-                  <p className="text-gray-300 text-sm">Professional Portal</p>
+                  <h1 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-white'}`}>
+                    {t('profileSettings')}
+                  </h1>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-300'}`}>
+                    {t('professionalPortal')}
+                  </p>
                 </div>
               </div>
             </div>
