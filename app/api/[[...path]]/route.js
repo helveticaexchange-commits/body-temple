@@ -3907,6 +3907,7 @@ async function handleRoute(request, { params }) {
           reminderEmail: true,
           reminderSMS: false,
           language: 'fr',
+          theme: 'light', // CRITICAL FIX: Add theme field
           emailEnabled: true,
           smsEnabled: false,
           timezone: 'Europe/Zurich',
