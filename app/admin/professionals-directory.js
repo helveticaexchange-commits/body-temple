@@ -568,17 +568,17 @@ Action has been logged in admin activity log.`
 
       {/* Create/Edit Professional Dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white border border-gray-200 shadow-lg">
+          <DialogHeader className="bg-white border-b border-gray-100 p-6">
+            <DialogTitle className="text-gray-900">
               {editingProfessional ? 'Edit Professional' : 'Add New Professional'}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-gray-600">
               {editingProfessional ? 'Update professional information' : 'Create a new professional profile'}
             </DialogDescription>
           </DialogHeader>
           
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6 bg-white p-6">
             <Tabs defaultValue="basic" className="w-full">
               <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="basic">Basic Info</TabsTrigger>
