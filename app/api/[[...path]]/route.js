@@ -6374,5 +6374,6 @@ startxref
   }
 }
 }
+}
 
 export { handleRoute as GET, handleRoute as POST, handleRoute as PUT, handleRoute as DELETE, handleRoute as OPTIONS }
