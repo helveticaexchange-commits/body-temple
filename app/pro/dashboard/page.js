@@ -309,12 +309,22 @@ export default function ProDashboard() {
             </CardContent>
           </Card>
           
-          <Card className="bg-white/95 border-emerald-200 shadow-lg">
+          <Card className={`shadow-lg border transition-colors ${
+            theme === 'dark' 
+              ? 'bg-gray-800 border-gray-700' 
+              : 'bg-white/95 border-emerald-200'
+          }`}>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-slate-600 text-sm font-medium">{t('today')}</p>
-                  <p className="text-2xl font-bold text-slate-900">
+                  <p className={`text-sm font-medium ${
+                    theme === 'dark' ? 'text-gray-300' : 'text-slate-600'
+                  }`}>
+                    {t('today')}
+                  </p>
+                  <p className={`text-2xl font-bold ${
+                    theme === 'dark' ? 'text-white' : 'text-slate-900'
+                  }`}>
                     {dashboardData?.stats?.todayBookings || 0}
                   </p>
                 </div>
