@@ -136,9 +136,17 @@ export default function ProDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900">
+    <div className={`min-h-screen transition-colors ${
+      theme === 'dark' 
+        ? 'bg-gray-900' 
+        : 'bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900'
+    }`}>
       {/* Header with Dynamic Business Info */}
-      <header className="bg-white/95 backdrop-blur-sm border-b border-emerald-200 shadow-sm">
+      <header className={`backdrop-blur-sm border-b shadow-sm transition-colors ${
+        theme === 'dark' 
+          ? 'bg-gray-800 border-gray-700' 
+          : 'bg-white/95 border-emerald-200'
+      }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
             {/* Business Info - Dynamic Logo + Name + Slogan */}
