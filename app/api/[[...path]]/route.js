@@ -501,10 +501,10 @@ async function handleRoute(request, { params }) {
       }))
     }
 
-    // ADMIN SERVICES
+    // ADMIN SERVICES (TREATMENTS)
     if (route === '/admin/services' && method === 'GET') {
-      const servicesCollection = database.collection('services')
-      const services = await servicesCollection.find({}).sort({ name: 1 }).toArray()
+      const treatmentsCollection = database.collection('treatments')
+      const services = await treatmentsCollection.find({}).sort({ name: 1 }).toArray()
       return handleCORS(NextResponse.json(services))
     }
 
