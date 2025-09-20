@@ -285,9 +285,74 @@ export default function ProCalendar() {
   }
 
   const handleEditBooking = (booking) => {
-    // TODO: Implement edit booking functionality
-    console.log('Edit booking:', booking)
-    // This could open a modal or navigate to an edit page
+    // Check 24h rule first
+    const bookingDateTime = new Date(`${booking.date.split('T')[0]}T${booking.startTime}`)
+    const now = new Date()
+    const hoursUntilBooking = (bookingDateTime - now) / (1000 * 60 * 60)
+    
+    if (hoursUntilBooking < 24) {
+      alert(language === 'fr' 
+        ? 'Les réservations ne peuvent pas être modifiées moins de 24h avant. Veuillez contacter l\'Admin.'
+        : 'Bookings cannot be modified less than 24h before. Please contact Admin.'
+      )
+      return
+    }
+    
+    // Show reschedule popup
+    if (confirm(language === 'fr' 
+      ? 'Voulez-vous reprogrammer cette réservation ?'
+      : 'Do you want to reschedule this booking?'
+    )) {
+      setEditingBooking(booking)
+      setEditForm({
+        newDate: booking.date.split('T')[0],
+        newStartTime: booking.startTime,
+        newRoomId: booking.roomId,
+        newDurationHours: booking.durationHours
+      })
+      setShowEditModal(true)
+    }
+  }
+
+  const confirmEdit = async () => {
+    if (!editingBooking) return
+    
+    const token = localStorage.getItem('pro_token')
+    try {
+      const response = await fetch(`/api/pro/bookings/${editingBooking.id}/edit`, {
+        method: 'PUT',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(editForm)
+      })
+
+      if (response.ok) {
+        const result = await response.json()
+        alert(language === 'fr' 
+          ? `Réservation modifiée avec succès ! ${result.creditDifference ? `Différence de crédit: ${result.creditDifference}h` : ''}`
+          : `Booking modified successfully! ${result.creditDifference ? `Credit difference: ${result.creditDifference}h` : ''}`
+        )
+        
+        setShowEditModal(false)
+        setEditingBooking(null)
+        
+        // Refresh bookings
+        fetchBookings()
+      } else {
+        const error = await response.json()
+        alert(language === 'fr' 
+          ? `Erreur lors de la modification : ${error.error}`
+          : `Edit error: ${error.error}`
+        )
+      }
+    } catch (error) {
+      alert(language === 'fr' 
+        ? 'Erreur lors de la modification de la réservation'
+        : 'Error editing booking'
+      )
+    }
   }
 
   const handleCancelBooking = async (booking) => {
