@@ -1338,6 +1338,215 @@ export default function AdminPanel() {
         </main>
       </div>
 
+      {/* Manual Booking Modal - MISSING COMPLETELY */}
+      {showManualBooking && (
+        <Dialog open={showManualBooking} onOpenChange={setShowManualBooking}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-white">
+            <DialogHeader>
+              <DialogTitle>Create Manual Booking</DialogTitle>
+              <DialogDescription>Create a new booking for a client</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="clientName">Client Name *</Label>
+                  <Input
+                    id="clientName"
+                    value={manualBookingForm.client.firstName}
+                    onChange={(e) => setManualBookingForm(prev => ({
+                      ...prev,
+                      client: { ...prev.client, firstName: e.target.value }
+                    }))}
+                    placeholder="Jean Dupont"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="clientEmail">Client Email *</Label>
+                  <Input
+                    id="clientEmail"
+                    type="email"
+                    value={manualBookingForm.client.email}
+                    onChange={(e) => setManualBookingForm(prev => ({
+                      ...prev,
+                      client: { ...prev.client, email: e.target.value }
+                    }))}
+                    placeholder="jean@example.com"
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="bookingDate">Date *</Label>
+                  <Input
+                    id="bookingDate"
+                    type="date"
+                    value={manualBookingForm.date}
+                    onChange={(e) => setManualBookingForm(prev => ({ ...prev, date: e.target.value }))}
+                    min={new Date().toISOString().split('T')[0]}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bookingTime">Time *</Label>
+                  <Input
+                    id="bookingTime"
+                    type="time"
+                    value={manualBookingForm.time}
+                    onChange={(e) => setManualBookingForm(prev => ({ ...prev, time: e.target.value }))}
+                    required
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="treatment">Treatment</Label>
+                  <Select 
+                    value={manualBookingForm.service}
+                    onValueChange={(value) => setManualBookingForm(prev => ({ ...prev, service: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select treatment..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {treatments.map(treatment => (
+                        <SelectItem key={treatment.id} value={treatment.id}>
+                          {treatment.name} - CHF {treatment.priceCHF || 0}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="therapist">Therapist</Label>
+                  <Select 
+                    value={manualBookingForm.therapist}
+                    onValueChange={(value) => setManualBookingForm(prev => ({ ...prev, therapist: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select therapist..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="">Any therapist</SelectItem>
+                      {therapists.filter(t => t.isActive).map(therapist => (
+                        <SelectItem key={therapist.id} value={therapist.id}>
+                          {therapist.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="duration">Duration (minutes)</Label>
+                  <Input
+                    id="duration"
+                    type="number"
+                    value={manualBookingForm.duration || 60}
+                    onChange={(e) => setManualBookingForm(prev => ({ ...prev, duration: parseInt(e.target.value) }))}
+                    min="30"
+                    step="30"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="totalPrice">Total Price (CHF)</Label>
+                  <Input
+                    id="totalPrice"
+                    type="number"
+                    value={manualBookingForm.totalPrice || 0}
+                    onChange={(e) => setManualBookingForm(prev => ({ ...prev, totalPrice: parseFloat(e.target.value) }))}
+                    min="0"
+                    step="0.50"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="notes">Notes</Label>
+                <Textarea
+                  id="notes"
+                  value={manualBookingForm.notes}
+                  onChange={(e) => setManualBookingForm(prev => ({ ...prev, notes: e.target.value }))}
+                  placeholder="Additional notes for this booking..."
+                  rows={3}
+                />
+              </div>
+              
+              <div className="flex justify-end space-x-3">
+                <Button variant="outline" onClick={() => setShowManualBooking(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  className="text-white" 
+                  style={{ backgroundColor: '#046A38' }}
+                  onClick={async () => {
+                    try {
+                      const bookingData = {
+                        clientName: manualBookingForm.client.firstName,
+                        clientEmail: manualBookingForm.client.email,
+                        clientPhone: manualBookingForm.client.phone || '',
+                        treatmentId: manualBookingForm.service,
+                        therapistId: manualBookingForm.therapist,
+                        date: manualBookingForm.date,
+                        time: manualBookingForm.time,
+                        duration: manualBookingForm.duration || 60,
+                        totalPrice: manualBookingForm.totalPrice || 0,
+                        status: 'confirmed',
+                        paymentStatus: 'paid'
+                      }
+                      
+                      console.log('🆕 CREATING MANUAL BOOKING:', bookingData)
+                      
+                      const response = await fetch('/api/admin/bookings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(bookingData)
+                      })
+                      
+                      if (response.ok) {
+                        const result = await response.json()
+                        alert('Booking created successfully!')
+                        setShowManualBooking(false)
+                        
+                        // Reset form
+                        setManualBookingForm({
+                          client: { firstName: '', lastName: '', email: '', phone: '' },
+                          service: null,
+                          therapist: null,
+                          date: '',
+                          time: '',
+                          duration: 60,
+                          totalPrice: 0,
+                          notes: ''
+                        })
+                        
+                        // Reload data
+                        loadAllData()
+                      } else {
+                        const error = await response.text()
+                        alert(`Error creating booking: ${error}`)
+                      }
+                    } catch (error) {
+                      console.error('Error creating manual booking:', error)
+                      alert('Error creating booking')
+                    }
+                  }}
+                  disabled={!manualBookingForm.client.firstName || !manualBookingForm.client.email || !manualBookingForm.date || !manualBookingForm.time}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Booking
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
       {/* Booking Detail Modal */}
       {viewingBooking && (
         <Dialog open={!!viewingBooking} onOpenChange={() => setViewingBooking(null)}>
