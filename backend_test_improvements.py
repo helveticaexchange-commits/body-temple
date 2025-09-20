@@ -114,9 +114,9 @@ def test_enhanced_credit_history(token):
         
         # Test that non-booking entries work normally
         for entry in non_booking_entries[:3]:  # Check first 3 non-booking entries
-            entry_type = entry.get('type', 'UNKNOWN')
+            entry_type = entry.get('reason', 'UNKNOWN')
             if entry_type in ['PURCHASE', 'ADJUSTMENT', 'REFUND']:
-                print(f"✅ Non-booking entry ({entry_type}) works normally: {entry.get('description', 'No description')}")
+                print(f"✅ Non-booking entry ({entry_type}) works normally: {entry.get('note', 'No note')}")
         
         if enhanced_booking_count > 0:
             print(f"🎉 IMPROVEMENT 1 SUCCESS: {enhanced_booking_count} booking entries have enhanced details!")
