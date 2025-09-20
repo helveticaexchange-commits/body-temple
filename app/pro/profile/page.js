@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useTranslation } from '@/hooks/useTranslation'
 import { 
   Settings, 
   ArrowLeft, 
@@ -30,6 +31,7 @@ import {
 
 export default function ProProfile() {
   const router = useRouter()
+  const { t, language, theme } = useTranslation()
   const [professional, setProfessional] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
