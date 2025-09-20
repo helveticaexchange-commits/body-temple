@@ -270,72 +270,134 @@ const translations = {
 export function useTranslation() {
   const [language, setLanguage] = useState('fr')
   const [theme, setTheme] = useState('light')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Load PERSONAL preferences (user-specific, not global)
-    const loadPersonalPreferences = () => {
+    // Load professional's saved preferences from API
+    const loadProfessionalPreferences = async () => {
       try {
-        // Get current user's ProCode from token or localStorage
-        const currentUser = localStorage.getItem('pro_user') || 'default'
-        const userKey = currentUser !== 'default' ? `_${currentUser}` : ''
-        
-        const savedLanguage = localStorage.getItem(`pro_language${userKey}`) || 'fr'
-        const savedTheme = localStorage.getItem(`pro_theme${userKey}`) || 'light'
-        
-        console.log('Loading PERSONAL preferences for user:', currentUser)
-        console.log('Personal theme:', savedTheme)
-        console.log('Personal language:', savedLanguage)
-        
-        setLanguage(savedLanguage)
-        setTheme(savedTheme)
-        
-        // Apply theme only for this user session (not globally)
-        document.documentElement.setAttribute('data-theme', savedTheme)
-        document.body.setAttribute('data-theme', savedTheme)
-        
-        return { savedTheme, savedLanguage }
+        const token = localStorage.getItem('pro_token')
+        if (!token) {
+          setLoading(false)
+          return
+        }
+
+        // Get preferences from API
+        const response = await fetch('/api/pro/notifications/preferences', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+
+        if (response.ok) {
+          const data = await response.json()
+          const preferences = data.preferences || {}
+          
+          const savedLanguage = preferences.language || 'fr'
+          const savedTheme = preferences.theme || 'light'
+          
+          console.log('🌍 Loading preferences from API:', { language: savedLanguage, theme: savedTheme })
+          
+          // Set state
+          setLanguage(savedLanguage)
+          setTheme(savedTheme)
+          
+          // Apply theme immediately and consistently
+          document.documentElement.setAttribute('data-theme', savedTheme)
+          document.body.setAttribute('data-theme', savedTheme)
+          document.documentElement.setAttribute('lang', savedLanguage)
+          
+          // Also save to localStorage as backup
+          localStorage.setItem('pro_language', savedLanguage)
+          localStorage.setItem('pro_theme', savedTheme)
+          
+        } else {
+          // Fallback to localStorage if API fails
+          const savedLanguage = localStorage.getItem('pro_language') || 'fr'
+          const savedTheme = localStorage.getItem('pro_theme') || 'light'
+          
+          setLanguage(savedLanguage)
+          setTheme(savedTheme)
+          
+          document.documentElement.setAttribute('data-theme', savedTheme)
+          document.body.setAttribute('data-theme', savedTheme)
+          document.documentElement.setAttribute('lang', savedLanguage)
+        }
       } catch (error) {
-        console.error('Error loading personal preferences:', error)
-        return { savedTheme: 'light', savedLanguage: 'fr' }
+        console.error('Error loading preferences:', error)
+        // Fallback to defaults
+        setLanguage('fr')
+        setTheme('light')
       }
+      
+      setLoading(false)
     }
-    
-    loadPersonalPreferences()
+
+    loadProfessionalPreferences()
   }, [])
 
   const t = (key) => {
     return translations[language]?.[key] || translations.fr[key] || key
   }
 
-  const changeLanguage = (newLanguage) => {
-    const currentUser = localStorage.getItem('pro_user') || 'default'
-    const userKey = currentUser !== 'default' ? `_${currentUser}` : ''
-    
+  const changeLanguage = async (newLanguage) => {
     setLanguage(newLanguage)
-    localStorage.setItem(`pro_language${userKey}`, newLanguage)
+    
+    // Save to API immediately
+    try {
+      const token = localStorage.getItem('pro_token')
+      if (token) {
+        await fetch('/api/pro/notifications/preferences', {
+          method: 'PUT',
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ language: newLanguage, theme })
+        })
+      }
+    } catch (error) {
+      console.error('Error saving language preference:', error)
+    }
+    
+    localStorage.setItem('pro_language', newLanguage)
     document.documentElement.setAttribute('lang', newLanguage)
     
-    console.log('Personal language changed for user:', currentUser, 'to:', newLanguage)
+    console.log('🌍 Language changed globally to:', newLanguage)
   }
 
-  const changeTheme = (newTheme) => {
-    const currentUser = localStorage.getItem('pro_user') || 'default'
-    const userKey = currentUser !== 'default' ? `_${currentUser}` : ''
-    
+  const changeTheme = async (newTheme) => {
     setTheme(newTheme)
-    localStorage.setItem(`pro_theme${userKey}`, newTheme)
     
-    // Apply theme only for this user session
+    // Save to API immediately
+    try {
+      const token = localStorage.getItem('pro_token')
+      if (token) {
+        await fetch('/api/pro/notifications/preferences', {
+          method: 'PUT',
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ theme: newTheme, language })
+        })
+      }
+    } catch (error) {
+      console.error('Error saving theme preference:', error)
+    }
+    
+    localStorage.setItem('pro_theme', newTheme)
+    
+    // Apply theme globally and immediately
     document.documentElement.setAttribute('data-theme', newTheme)
     document.body.setAttribute('data-theme', newTheme)
     
-    console.log('Personal theme changed for user:', currentUser, 'to:', newTheme)
+    console.log('🎨 Theme changed globally to:', newTheme)
   }
 
   return {
     t,
     language,
     theme,
+    loading,
     changeLanguage,
     changeTheme
   }
