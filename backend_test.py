@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-CRITICAL VERIFICATION - Admin Password Reset for ALL Professionals
-Testing email requirement fix and password reset functionality for ALL professionals.
+URGENT THEME PERSISTENCE FIX VERIFICATION
+Testing theme saving functionality in notification preferences API
 """
 
 import requests
@@ -19,6 +19,12 @@ HEADERS = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
     'Accept-Language': 'fr'
+}
+
+# Marie Dubois credentials for testing
+MARIE_CREDENTIALS = {
+    "proCode": "BODY-MD78AB12",
+    "password": "body2025"
 }
 
 class BodyTempleAPITester:
