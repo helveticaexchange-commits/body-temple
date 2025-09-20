@@ -211,6 +211,40 @@ async function handleRoute(request, { params }) {
       }))
     }
 
+    // ========== ADMIN STATS & OVERVIEW (MISSING ROUTES) ==========
+    
+    // ADMIN OVERVIEW - REVENUE CALCULATIONS
+    if (route === '/admin/overview' && method === 'GET') {
+      const bookingsCollection = database.collection('bookings')
+      const paidBookings = await bookingsCollection.find({ paymentStatus: 'paid' }).toArray()
+      const totalRevenue = paidBookings.reduce((sum, booking) => sum + (booking.totalPrice || booking.totalAmount || 0), 0)
+      
+      const stats = {
+        totalBookings: await database.collection('bookings').countDocuments(),
+        totalRevenue: totalRevenue,
+        totalTherapists: await database.collection('therapists').countDocuments(),
+        totalServices: await database.collection('treatments').countDocuments(),
+        totalRooms: await database.collection('rooms').countDocuments(),
+        totalProfessionals: await database.collection('professionals').countDocuments(),
+        totalGiftCards: await database.collection('giftcards').countDocuments(),
+        totalPacks: await database.collection('offers').countDocuments({ category: { $in: ['pack_seances', 'formule_mensuelle', 'formule_annuelle'] } }),
+        totalSubscriptions: await database.collection('subscriptions').countDocuments()
+      }
+      
+      return handleCORS(NextResponse.json(stats))
+    }
+
+    // ADMIN STATS
+    if (route === '/admin/stats' && method === 'GET') {
+      const stats = {
+        totalBookings: await database.collection('bookings').countDocuments(),
+        totalTherapists: await database.collection('therapists').countDocuments(),
+        totalServices: await database.collection('treatments').countDocuments(),
+        totalRooms: await database.collection('rooms').countDocuments()
+      }
+      return handleCORS(NextResponse.json(stats))
+    }
+
     // ========== NOUVELLES ROUTES SYNCHRONISATION ADMIN ==========
     
     // OFFRES DYNAMIQUES DEPUIS LA DB
