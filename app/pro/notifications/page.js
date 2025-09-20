@@ -377,7 +377,7 @@ export default function ProNotifications() {
             </CardContent>
           </Card>
 
-          {/* Language & Theme */}
+          {/* Language & Theme - PERSONAL ONLY */}
           <Card className={`shadow-lg border transition-colors ${
             preferences.theme === 'dark' 
               ? 'bg-gray-800 border-gray-700' 
@@ -386,12 +386,12 @@ export default function ProNotifications() {
             <CardHeader>
               <CardTitle className={`flex items-center ${preferences.theme === 'dark' ? 'text-white' : 'text-gray-800'}`}>
                 <Palette className="h-6 w-6 mr-2 text-purple-600" />
-                {preferences.language === 'fr' ? 'Langue & Thème' : 'Language & Theme'}
+                {preferences.language === 'fr' ? 'Préférences Personnelles' : 'Personal Preferences'}
               </CardTitle>
               <CardDescription className={preferences.theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
                 {preferences.language === 'fr' 
-                  ? 'Personnalisez votre expérience utilisateur'
-                  : 'Customize your user experience'
+                  ? 'Personnalisez votre expérience (affecte seulement votre compte)'
+                  : 'Customize your experience (affects only your account)'
                 }
               </CardDescription>
             </CardHeader>
@@ -414,13 +414,19 @@ export default function ProNotifications() {
                     <SelectItem value="en">🇬🇧 English</SelectItem>
                   </SelectContent>
                 </Select>
+                <p className={`text-xs mt-1 ${preferences.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                  {preferences.language === 'fr' 
+                    ? 'Affecte seulement votre compte personnel'
+                    : 'Affects only your personal account'
+                  }
+                </p>
               </div>
 
               {/* Theme Toggle */}
               <div>
                 <Label className={`font-medium ${preferences.theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
                   <Palette className="h-4 w-4 inline mr-2" />
-                  {preferences.language === 'fr' ? 'Thème d\'interface' : 'Interface Theme'}
+                  {preferences.language === 'fr' ? 'Thème personnel' : 'Personal Theme'}
                 </Label>
                 <div className="mt-2 flex items-center space-x-4">
                   <Button
@@ -446,29 +452,12 @@ export default function ProNotifications() {
                     {preferences.language === 'fr' ? 'Sombre' : 'Dark'}
                   </Button>
                 </div>
-              </div>
-
-              {/* Timezone */}
-              <div>
-                <Label className={`font-medium ${preferences.theme === 'dark' ? 'text-white' : 'text-gray-700'}`}>
-                  <Globe className="h-4 w-4 inline mr-2" />
-                  {preferences.language === 'fr' ? 'Fuseau horaire' : 'Timezone'}
-                </Label>
-                <Select 
-                  value={preferences.timezone} 
-                  onValueChange={(value) => updatePreference('timezone', value)}
-                >
-                  <SelectTrigger className="mt-2">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Europe/Zurich">🇨🇭 Europe/Zurich (UTC+1/+2)</SelectItem>
-                    <SelectItem value="Europe/Paris">🇫🇷 Europe/Paris (UTC+1/+2)</SelectItem>
-                    <SelectItem value="Europe/London">🇬🇧 Europe/London (UTC+0/+1)</SelectItem>
-                    <SelectItem value="Europe/Berlin">🇩🇪 Europe/Berlin (UTC+1/+2)</SelectItem>
-                    <SelectItem value="America/New_York">🇺🇸 America/New_York (UTC-5/-4)</SelectItem>
-                  </SelectContent>
-                </Select>
+                <p className={`text-xs mt-1 ${preferences.theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                  {preferences.language === 'fr' 
+                    ? 'Votre thème personnel - n\'affecte pas les autres utilisateurs'
+                    : 'Your personal theme - does not affect other users'
+                  }
+                </p>
               </div>
             </CardContent>
           </Card>
