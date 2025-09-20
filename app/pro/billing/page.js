@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { useTranslation } from '@/hooks/useTranslation'
 import { CreditCard, ArrowLeft, Crown, Download, Receipt, FileText, Package, TrendingUp, TrendingDown, Clock, CheckCircle, User } from 'lucide-react'
 
 export default function ProBilling() {
   const router = useRouter()
+  const { t, language, theme } = useTranslation()
   const [professional, setProfessional] = useState(null)
   const [loading, setLoading] = useState(true)
   const [creditHistory, setCreditHistory] = useState([])
