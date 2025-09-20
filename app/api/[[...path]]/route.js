@@ -3907,10 +3907,10 @@ async function handleRoute(request, { params }) {
           reminderEmail: true,
           reminderSMS: false,
           language: 'fr',
-          theme: 'light', // CRITICAL FIX: Add theme field
+          theme: 'light', // PERSONAL PREFERENCE ONLY
           emailEnabled: true,
           smsEnabled: false,
-          timezone: 'Europe/Zurich',
+          // REMOVED: timezone - This is admin-only setting
           createdAt: new Date()
         }
         
