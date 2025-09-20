@@ -6372,6 +6372,8 @@ startxref
       { status: 500 }
     ))
   }
-}
+} // End of try-catch block
+
+} // End of handleRoute function
 
 export { handleRoute as GET, handleRoute as POST, handleRoute as PUT, handleRoute as DELETE, handleRoute as OPTIONS }
