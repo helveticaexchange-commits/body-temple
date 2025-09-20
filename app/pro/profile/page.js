@@ -111,6 +111,8 @@ export default function ProProfile() {
     setSaving(true)
     const token = localStorage.getItem('pro_token')
     
+    console.log('Updating profile with data:', profileForm)
+    
     try {
       const response = await fetch('/api/pro/profile', {
         method: 'PUT',
@@ -121,16 +123,32 @@ export default function ProProfile() {
         body: JSON.stringify(profileForm)
       })
       
+      console.log('Profile update response status:', response.status)
+      const responseText = await response.text()
+      console.log('Profile update response:', responseText)
+      
       if (response.ok) {
-        const data = await response.json()
+        const data = JSON.parse(responseText)
         setMessages(prev => ({ ...prev, profile: 'Profile updated successfully!' }))
+        
+        // Update professional state with fresh data
         setProfessional(data.profile)
+        
+        // Update form with confirmed data from database
+        setProfileForm({
+          email: data.profile.email || '',
+          phone: data.profile.phone || '',
+          bio: data.profile.bio || '',
+          photoUrl: data.profile.photoUrl || ''
+        })
+        
+        console.log('Profile updated successfully:', data.profile)
         setTimeout(() => setMessages(prev => ({ ...prev, profile: '' })), 3000)
       } else {
-        const error = await response.text()
-        setMessages(prev => ({ ...prev, profile: `Failed to update profile: ${error}` }))
+        setMessages(prev => ({ ...prev, profile: `Failed to update profile: ${responseText}` }))
       }
     } catch (error) {
+      console.error('Profile update error:', error)
       setMessages(prev => ({ ...prev, profile: `Error: ${error.message}` }))
     }
     
