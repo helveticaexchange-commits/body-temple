@@ -5047,7 +5047,7 @@ startxref
       }
     }
     
-    // GET CALENDAR DATA FOR PROFESSIONAL PORTAL (All bookings with room details)
+    // GET CALENDAR DATA FOR PROFESSIONAL PORTAL (Only authenticated professional's bookings)
     if (route === '/pro/calendar/bookings' && method === 'GET') {
       const authHeader = request.headers.get('authorization')
       
@@ -5059,6 +5059,21 @@ startxref
       }
       
       try {
+        const token = authHeader.substring(7)
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+        const professionalId = decoded.professionalId
+        
+        // Get professional data to verify access
+        const professionalsCollection = database.collection('professionals')
+        const professional = await professionalsCollection.findOne({ id: professionalId })
+        
+        if (!professional || professional.status !== 'active') {
+          return handleCORS(NextResponse.json(
+            { error: 'Professional not found or inactive' },
+            { status: 404 }
+          ))
+        }
+        
         const { searchParams } = url
         const startDate = searchParams.get('startDate')
         const endDate = searchParams.get('endDate')
@@ -5071,12 +5086,12 @@ startxref
           ))
         }
         
-        // Get all professional bookings within date range
+        // CRITICAL FIX: Only get bookings for the authenticated professional
         const bookingsCollection = database.collection('proBookings')
         const roomsCollection = database.collection('rooms')
-        const professionalsCollection = database.collection('professionals')
         
         let filter = {
+          professionalId: professionalId, // ONLY THIS PROFESSIONAL'S BOOKINGS
           date: {
             $gte: new Date(startDate),
             $lte: new Date(endDate)
@@ -5089,13 +5104,13 @@ startxref
           filter.roomId = roomId
         }
         
+        console.log(`🔒 PRIVACY FIX: Getting calendar bookings for professional ${professional.proCode} only`)
         const bookings = await bookingsCollection.find(filter).sort({ date: 1, startTime: 1 }).toArray()
         
-        // Enrich bookings with room and professional details
+        // Enrich bookings with room details (but only for this professional)
         const enrichedBookings = []
         for (const booking of bookings) {
           const room = await roomsCollection.findOne({ id: booking.roomId })
-          const professional = await professionalsCollection.findOne({ id: booking.professionalId })
           
           enrichedBookings.push({
             ...booking,
@@ -5106,6 +5121,7 @@ startxref
           })
         }
         
+        console.log(`🔒 PRIVACY FIX: Returning ${enrichedBookings.length} bookings for professional ${professional.proCode}`)
         return handleCORS(NextResponse.json(enrichedBookings))
         
       } catch (error) {
