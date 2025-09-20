@@ -194,7 +194,8 @@ class TranslationThemeTest:
                 )
                 
                 if verify_response.status_code == 200:
-                    final_preferences = verify_response.json()
+                    data = verify_response.json()
+                    final_preferences = data.get('preferences', data)  # Handle both wrapped and unwrapped responses
                     final_theme = final_preferences.get('theme')
                     final_language = final_preferences.get('language')
                     
