@@ -359,9 +359,11 @@ export default function ProDashboard() {
             onClick={() => router.push('/pro/calendar')}
           >
             <CardContent className="p-6 text-center">
-              <Calendar className="h-12 w-12 text-emerald-600 mx-auto mb-4" />
-              <h3 className="text-slate-900 font-semibold">{t('calendar')}</h3>
-              <p className="text-slate-600 text-sm">{t('viewSchedule')}</p>
+              <div className="flex flex-col items-center">
+                <Calendar className="h-12 w-12 text-emerald-600 mb-4" />
+                <h3 className="text-slate-900 font-semibold">{t('calendar')}</h3>
+                <p className="text-slate-600 text-sm">{t('viewSchedule')}</p>
+              </div>
             </CardContent>
           </Card>
           
