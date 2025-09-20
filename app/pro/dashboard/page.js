@@ -170,10 +170,14 @@ export default function ProDashboard() {
                   <Crown className="h-6 w-6 text-white" style={{ display: businessInfo.logoUrl ? 'none' : 'block' }} />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-slate-900">
+                  <h1 className={`text-xl font-bold ${
+                    theme === 'dark' ? 'text-white' : 'text-slate-900'
+                  }`}>
                     {businessInfo.name || 'Body Temple'}
                   </h1>
-                  <p className="text-emerald-700 text-sm">
+                  <p className={`text-sm ${
+                    theme === 'dark' ? 'text-gray-300' : 'text-emerald-700'
+                  }`}>
                     {businessInfo.slogan || 'Professional Portal'}
                   </p>
                 </div>
