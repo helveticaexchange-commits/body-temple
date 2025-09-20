@@ -877,9 +877,8 @@ metadata:
 
 test_plan:
   current_focus:
-    - "CONFIRMATION PAGE BUGS - STATE MANAGEMENT FIX"
-  stuck_tasks:
-    - "CONFIRMATION PAGE BUGS - STATE MANAGEMENT FIX"
+    - "Language and Theme Consistency Across Professional Portal - COMPLETED"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
