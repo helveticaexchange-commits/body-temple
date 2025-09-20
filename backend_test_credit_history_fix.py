@@ -28,7 +28,7 @@ def test_enhanced_credit_history_fix():
     try:
         # Step 1: Authenticate
         print(f"1️⃣ Authenticating professional: {test_credentials['proCode']}")
-        auth_response = requests.post(f"{API_BASE}/pro/auth/verify", json=test_credentials)
+        auth_response = requests.post(f"{API_BASE}/pro/auth/login", json=test_credentials)
         
         if auth_response.status_code != 200:
             print(f"❌ Authentication failed: {auth_response.status_code}")
