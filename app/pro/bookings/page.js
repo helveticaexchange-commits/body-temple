@@ -941,6 +941,116 @@ export default function ProBookings() {
           </Card>
         )}
       </main>
+
+      {/* Confirmation Modal */}
+      {showConfirmation && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className={`max-w-md mx-4 rounded-lg shadow-xl border transition-colors ${
+            theme === 'dark' 
+              ? 'bg-gray-800 border-gray-700' 
+              : 'bg-white border-gray-200'
+          }`}>
+            <div className="p-6">
+              <div className="flex items-center space-x-3 mb-4">
+                <CheckCircle className="h-6 w-6 text-emerald-600" />
+                <h3 className={`text-lg font-semibold ${
+                  theme === 'dark' ? 'text-white' : 'text-gray-900'
+                }`}>
+                  {language === 'fr' ? 'Confirmer la réservation' : 'Confirm Booking'}
+                </h3>
+              </div>
+              
+              <p className={`text-sm mb-6 ${
+                theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
+              }`}>
+                {language === 'fr' 
+                  ? 'Êtes-vous sûr de vouloir confirmer cette réservation ?'
+                  : 'Are you sure you want to confirm this booking?'
+                }
+              </p>
+              
+              {/* Booking Summary */}
+              <div className={`rounded-lg p-4 mb-6 border ${
+                theme === 'dark' 
+                  ? 'bg-gray-700 border-gray-600' 
+                  : 'bg-gray-50 border-gray-200'
+              }`}>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {language === 'fr' ? 'Salle' : 'Room'}:
+                    </span>
+                    <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {finalSelection.roomData?.name}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {language === 'fr' ? 'Date' : 'Date'}:
+                    </span>
+                    <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {formatDate(selectedDate)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {language === 'fr' ? 'Heure' : 'Time'}:
+                    </span>
+                    <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {finalSelection.timeSlot}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {language === 'fr' ? 'Durée' : 'Duration'}:
+                    </span>
+                    <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {durationHours}h
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t pt-2 mt-2">
+                    <span className={theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}>
+                      {language === 'fr' ? 'Coût' : 'Cost'}:
+                    </span>
+                    <span className="font-bold text-red-600">-{durationHours}h</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="flex space-x-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowConfirmation(false)}
+                  className={`flex-1 transition-colors ${
+                    theme === 'dark' 
+                      ? 'border-gray-600 text-white hover:bg-gray-700' 
+                      : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  {language === 'fr' ? 'Annuler' : 'Cancel'}
+                </Button>
+                <Button
+                  onClick={confirmBooking}
+                  disabled={bookingLoading}
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  {bookingLoading ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      {language === 'fr' ? 'Confirmation...' : 'Confirming...'}
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      {language === 'fr' ? 'Confirmer' : 'Confirm'}
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
