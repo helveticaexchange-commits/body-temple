@@ -44,6 +44,32 @@ export default function ProNotifications() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
+    // Initialize theme and language from localStorage IMMEDIATELY
+    const initializeTheme = () => {
+      const savedTheme = localStorage.getItem('pro_theme') || 'light'
+      const savedLanguage = localStorage.getItem('pro_language') || 'fr'
+      
+      console.log('Initializing theme:', savedTheme)
+      console.log('Initializing language:', savedLanguage)
+      
+      // Apply theme to DOM immediately
+      document.documentElement.setAttribute('data-theme', savedTheme)
+      document.body.setAttribute('data-theme', savedTheme)
+      
+      // Set state
+      setPreferences(prev => ({
+        ...prev,
+        theme: savedTheme,
+        language: savedLanguage
+      }))
+      
+      return { savedTheme, savedLanguage }
+    }
+    
+    // Initialize theme first
+    const { savedTheme, savedLanguage } = initializeTheme()
+    
+    // Then check auth
     checkAuth()
   }, [])
 
