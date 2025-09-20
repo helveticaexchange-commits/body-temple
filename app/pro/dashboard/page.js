@@ -282,10 +282,10 @@ export default function ProDashboard() {
             <CardHeader>
               <CardTitle className="text-slate-900 flex items-center gap-2">
                 <Plus className="h-5 w-5" style={{ color: '#D4AF37' }} />
-                Quick Room Booking
+                {t('bookRoom')}
               </CardTitle>
               <CardDescription className="text-slate-600">
-                Book a room for your next session
+                {language === 'fr' ? 'Réservez une salle pour votre prochaine session' : 'Book a room for your next session'}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -295,7 +295,7 @@ export default function ProDashboard() {
                 onClick={() => router.push('/pro/bookings')}
               >
                 <Plus className="h-5 w-5 mr-2" />
-                Book a Room Now
+                {t('bookRoomNow')}
               </Button>
             </CardContent>
           </Card>
@@ -305,10 +305,10 @@ export default function ProDashboard() {
             <CardHeader>
               <CardTitle className="text-slate-900 flex items-center gap-2">
                 <Calendar className="h-5 w-5" style={{ color: '#D4AF37' }} />
-                Upcoming Bookings
+                {t('upcomingBookings')}
               </CardTitle>
               <CardDescription className="text-slate-600">
-                Your next scheduled sessions
+                {language === 'fr' ? 'Vos prochaines sessions programmées' : 'Your next scheduled sessions'}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -320,7 +320,7 @@ export default function ProDashboard() {
                         <Clock className="h-4 w-4 text-emerald-600" />
                         <div>
                           <p className="text-slate-900 text-sm font-medium">
-                            {new Date(booking.date).toLocaleDateString('fr-FR', { 
+                            {new Date(booking.date).toLocaleDateString(language === 'fr' ? 'fr-FR' : 'en-US', { 
                               day: 'numeric',
                               month: 'long'
                             })}, {booking.startTime}
@@ -336,7 +336,7 @@ export default function ProDashboard() {
                 ) : (
                   <div className="text-center py-4">
                     <Clock className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                    <p className="text-slate-600 text-sm">Aucune réservation à venir</p>
+                    <p className="text-slate-600 text-sm">{t('noUpcomingBookings')}</p>
                   </div>
                 )}
               </div>
@@ -346,7 +346,7 @@ export default function ProDashboard() {
                 className="w-full mt-4 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
                 onClick={() => router.push('/pro/calendar')}
               >
-                View All Bookings
+                {t('viewAll')}
               </Button>
             </CardContent>
           </Card>
