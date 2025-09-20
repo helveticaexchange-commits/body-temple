@@ -770,8 +770,8 @@ export default function AdminPanel() {
                             </td>
                             <td className="p-4">
                               <div>
-                                <div className="font-medium">{booking.firstName} {booking.lastName}</div>
-                                <div className="text-sm text-gray-600">{booking.customerEmail}</div>
+                                <div className="font-medium">{booking.clientDisplayName || booking.clientName || `${booking.firstName || ''} ${booking.lastName || ''}`.trim() || 'Client Name Missing'}</div>
+                                <div className="text-sm text-gray-600">{booking.clientEmail || booking.customerEmail || 'No email'}</div>
                               </div>
                             </td>
                             <td className="p-4">
