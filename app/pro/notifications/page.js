@@ -44,30 +44,37 @@ export default function ProNotifications() {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    // Initialize theme and language from localStorage IMMEDIATELY
-    const initializeTheme = () => {
-      const savedTheme = localStorage.getItem('pro_theme') || 'light'
-      const savedLanguage = localStorage.getItem('pro_language') || 'fr'
-      
-      console.log('Initializing theme:', savedTheme)
-      console.log('Initializing language:', savedLanguage)
-      
-      // Apply theme to DOM immediately
-      document.documentElement.setAttribute('data-theme', savedTheme)
-      document.body.setAttribute('data-theme', savedTheme)
-      
-      // Set state
-      setPreferences(prev => ({
-        ...prev,
-        theme: savedTheme,
-        language: savedLanguage
-      }))
-      
-      return { savedTheme, savedLanguage }
+    // Initialize PERSONAL theme and language (affects only this professional)
+    const initializePersonalTheme = () => {
+      try {
+        // Load personal preferences based on professional session
+        const currentProCode = localStorage.getItem('current_pro_code') || 'default'
+        const savedTheme = localStorage.getItem(`pro_theme_${currentProCode}`) || 'light'
+        const savedLanguage = localStorage.getItem(`pro_language_${currentProCode}`) || 'fr'
+        
+        console.log(`🎨 Loading PERSONAL theme for ${currentProCode}:`, savedTheme)
+        console.log(`🌐 Loading PERSONAL language for ${currentProCode}:`, savedLanguage)
+        
+        // Apply theme only to current session (not globally)
+        document.documentElement.setAttribute('data-theme', savedTheme)
+        document.body.setAttribute('data-theme', savedTheme)
+        
+        // Set preferences state
+        setPreferences(prev => ({
+          ...prev,
+          theme: savedTheme,
+          language: savedLanguage
+        }))
+        
+        return { savedTheme, savedLanguage }
+      } catch (error) {
+        console.error('Error loading personal theme:', error)
+        return { savedTheme: 'light', savedLanguage: 'fr' }
+      }
     }
     
-    // Initialize theme first
-    const { savedTheme, savedLanguage } = initializeTheme()
+    // Initialize personal theme first
+    initializePersonalTheme()
     
     // Then check auth
     checkAuth()
