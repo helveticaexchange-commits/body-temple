@@ -30,11 +30,6 @@ TEST_PROFESSIONALS = [
         "name": "Professional 1",
         "proCode": "BODY-EG67NV02", 
         "password": "body2025"
-    },
-    {
-        "name": "Professional 2", 
-        "proCode": "BODY-MD78AB12",
-        "password": "body2025"
     }
 ]
 
