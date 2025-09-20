@@ -584,10 +584,10 @@ export default function AdminPanel() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold" style={{ color: '#046A38' }}>
-                      {formatCurrency(dashboardStats.totalRevenue)}
+                      CHF {parseFloat(dashboardStats.totalRevenue || 0).toFixed(2)}
                     </div>
                     <p className="text-xs text-gray-600 mt-1">
-                      +12% from last month
+                      CHF {parseFloat(dashboardStats.monthlyRevenue || 0).toFixed(2)} this month
                     </p>
                   </CardContent>
                 </Card>
