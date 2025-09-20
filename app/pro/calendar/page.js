@@ -282,25 +282,68 @@ export default function ProCalendar() {
   }
 
   const handleCancelBooking = async (booking) => {
-    if (!confirm(language === 'fr' ? 'Êtes-vous sûr de vouloir annuler cette réservation?' : 'Are you sure you want to cancel this booking?')) {
+    // Check 24h rule first
+    const bookingDateTime = new Date(`${booking.date.split('T')[0]}T${booking.startTime}`)
+    const now = new Date()
+    const hoursUntilBooking = (bookingDateTime - now) / (1000 * 60 * 60)
+    
+    let confirmMessage = ''
+    if (hoursUntilBooking >= 24) {
+      confirmMessage = language === 'fr' 
+        ? 'Êtes-vous sûr de vouloir annuler cette réservation ? Vos crédits seront remboursés.'
+        : 'Are you sure you want to cancel this booking? Your credits will be refunded.'
+    } else {
+      confirmMessage = language === 'fr'
+        ? 'Attention : Vous ne pouvez pas annuler moins de 24h avant. Vos crédits seront tout de même déduits et une annulation sera comptée. Continuer ?'
+        : 'Warning: You cannot cancel less than 24h before. Your credit will still be deducted and a cancellation will be counted. Continue?'
+    }
+    
+    if (!confirm(confirmMessage)) {
       return
     }
 
     const token = localStorage.getItem('pro_token')
     try {
-      const response = await fetch(`/api/pro/calendar/bookings/${booking.id}`, {
+      const response = await fetch(`/api/pro/calendar/bookings/${booking.id}/cancel`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       })
 
       if (response.ok) {
+        const result = await response.json()
+        
+        // Show appropriate success message
+        let successMessage = ''
+        if (result.lateCardCancellation) {
+          successMessage = language === 'fr'
+            ? 'Réservation annulée. Aucun remboursement pour annulation tardive (<24h).'
+            : 'Booking cancelled. No refund for late cancellation (<24h).'
+        } else {
+          successMessage = language === 'fr'
+            ? `Réservation annulée avec succès. ${result.refundedCredits}h remboursés.`
+            : `Booking cancelled successfully. ${result.refundedCredits}h refunded.`
+        }
+        
+        if (result.warning) {
+          successMessage += '\n\n' + result.warning
+        }
+        
+        alert(successMessage)
+        
         // Refresh bookings after successful cancellation
         fetchBookings()
       } else {
-        alert(language === 'fr' ? 'Erreur lors de l\'annulation de la réservation' : 'Error cancelling booking')
+        const error = await response.json()
+        alert(language === 'fr' 
+          ? `Erreur lors de l'annulation : ${error.error}`
+          : `Cancellation error: ${error.error}`
+        )
       }
     } catch (error) {
-      alert(language === 'fr' ? 'Erreur lors de l\'annulation de la réservation' : 'Error cancelling booking')
+      alert(language === 'fr' 
+        ? 'Erreur lors de l\'annulation de la réservation'
+        : 'Error cancelling booking'
+      )
     }
   }
 
