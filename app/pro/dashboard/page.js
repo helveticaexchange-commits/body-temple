@@ -39,6 +39,19 @@ export default function ProDashboard() {
     loadDashboardData()
   }, [])
 
+  // Apply theme and language from useTranslation hook
+  useEffect(() => {
+    if (!theme || !language) return
+    
+    // Apply theme globally to this page
+    document.documentElement.setAttribute('data-theme', theme)
+    document.body.setAttribute('data-theme', theme)
+    document.documentElement.setAttribute('lang', language)
+    
+    console.log('🎨 Dashboard theme applied:', theme)
+    console.log('🌍 Dashboard language applied:', language)
+  }, [theme, language])
+
   const loadDashboardData = async () => {
     const token = localStorage.getItem('pro_token')
     if (!token) return
