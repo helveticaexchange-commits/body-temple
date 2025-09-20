@@ -4,14 +4,14 @@ import { MongoClient } from 'mongodb'
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
 
-// MongoDB Configuration
+// MongoDB Configuration - FIXED DB NAME
 const client = new MongoClient(process.env.MONGO_URL)
 let database = null
 
 async function connectDB() {
   if (!database) {
     await client.connect()
-    database = client.db('body_temple')
+    database = client.db('body_temple_spa') // FIXED: Use correct database name
   }
   return database
 }
