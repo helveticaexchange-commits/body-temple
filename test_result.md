@@ -207,9 +207,9 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Professional Profile API - Complete Backend Testing"
-    - "Profile Interface - Security and Functionality Testing"
-    - "Password Reset Flow - Security and UX Testing"
+    - "Complete Admin Endpoint Audit - CRUD Operations"
+    - "Admin Panel Missing Functionality Restoration"
+    - "Revenue Calculations and Export Features"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
