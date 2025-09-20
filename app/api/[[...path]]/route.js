@@ -5679,15 +5679,6 @@ startxref
         ))
       }
     }
-        
-      } catch (error) {
-        console.error('Calendar rooms error:', error)
-        return handleCORS(NextResponse.json(
-          { error: 'Authentication failed' },
-          { status: 401 }
-        ))
-      }
-    }
     
     // GENERATE ICAL EXPORT FOR PROFESSIONAL CALENDAR
     if (route === '/pro/calendar/export/ical' && method === 'GET') {
