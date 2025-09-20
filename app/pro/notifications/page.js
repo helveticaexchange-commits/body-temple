@@ -126,7 +126,7 @@ export default function ProNotifications() {
     setSaving(true)
     const token = localStorage.getItem('pro_token')
     
-    console.log('Saving preferences:', preferences)
+    console.log('Saving PERSONAL preferences:', preferences)
     
     try {
       const response = await fetch('/api/pro/notifications/preferences', {
@@ -144,27 +144,23 @@ export default function ProNotifications() {
       
       if (response.ok) {
         const data = JSON.parse(responseText)
-        setMessage(language === 'fr' ? 'Préférences sauvegardées avec succès!' : 'Preferences saved successfully!')
+        setMessage(preferences.language === 'fr' ? 'Préférences personnelles sauvegardées!' : 'Personal preferences saved!')
         setTimeout(() => setMessage(''), 3000)
         
-        // CRITICAL FIX: Save theme and language to localStorage AND apply immediately
-        localStorage.setItem('pro_theme', preferences.theme)
-        localStorage.setItem('pro_language', preferences.language)
+        // Save PERSONAL theme and language to localStorage (affects only this user)
+        localStorage.setItem(`pro_theme_${professional?.proCode}`, preferences.theme)
+        localStorage.setItem(`pro_language_${professional?.proCode}`, preferences.language)
         
-        // Apply theme immediately to DOM
+        // Apply theme only to current session (not globally)
         document.documentElement.setAttribute('data-theme', preferences.theme)
         document.body.setAttribute('data-theme', preferences.theme)
-        document.body.className = `${document.body.className.replace(/data-theme-\w+/g, '')} data-theme-${preferences.theme}`.trim()
         
-        console.log('Theme applied and saved:', preferences.theme)
-        console.log('Language applied and saved:', preferences.language)
+        console.log('Personal theme applied for this user only:', preferences.theme)
+        console.log('Personal language applied for this user only:', preferences.language)
         
-        // Force page refresh to apply theme everywhere
-        setTimeout(() => {
-          window.location.reload()
-        }, 1000)
+        // NO PAGE RELOAD - preferences are personal only
       } else {
-        setMessage(language === 'fr' ? 'Erreur lors de la sauvegarde' : 'Failed to save preferences')
+        setMessage(preferences.language === 'fr' ? 'Erreur lors de la sauvegarde' : 'Failed to save preferences')
         console.error('Save failed:', responseText)
       }
     } catch (error) {
