@@ -241,10 +241,28 @@ def test_revenue_calculation_logic():
         # Check monthly revenue calculation
         current_month = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         
-        monthly_paid_bookings = [
-            booking for booking in paid_bookings
-            if booking.get('date') and datetime.fromisoformat(booking['date'].replace('Z', '+00:00')) >= current_month
-        ]
+        monthly_paid_bookings = []
+        for booking in paid_bookings:
+            if booking.get('date'):
+                try:
+                    # Handle different date formats
+                    booking_date_str = booking['date']
+                    if isinstance(booking_date_str, str):
+                        # Remove timezone info for comparison
+                        booking_date_str = booking_date_str.replace('Z', '').replace('+00:00', '')
+                        if 'T' in booking_date_str:
+                            booking_date = datetime.fromisoformat(booking_date_str)
+                        else:
+                            booking_date = datetime.strptime(booking_date_str, '%Y-%m-%d')
+                    else:
+                        continue
+                    
+                    # Make both dates timezone-naive for comparison
+                    if booking_date.replace(tzinfo=None) >= current_month:
+                        monthly_paid_bookings.append(booking)
+                except (ValueError, TypeError) as e:
+                    print(f"   ⚠️  Skipping booking with invalid date format: {booking.get('date')}")
+                    continue
         
         manual_monthly_revenue = sum(
             float(booking.get('totalPrice', 0) or booking.get('totalAmount', 0) or booking.get('price', 0))
