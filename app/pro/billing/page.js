@@ -174,24 +174,40 @@ export default function ProBilling() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900">
+    <div className={`min-h-screen transition-colors ${
+      theme === 'dark' 
+        ? 'bg-gray-900' 
+        : 'bg-gradient-to-br from-slate-900 via-emerald-900/20 to-slate-900'
+    }`}>
       {/* Header */}
-      <header className="bg-black/30 backdrop-blur-sm border-b border-emerald-500/20">
+      <header className={`backdrop-blur-sm border-b transition-colors ${
+        theme === 'dark' 
+          ? 'bg-gray-800 border-gray-700' 
+          : 'bg-black/30 border-emerald-500/20'
+      }`}>
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-4">
               <Button
                 onClick={() => router.push('/pro/dashboard')}
-                className="bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 px-4 py-2 rounded-md transition-colors"
+                className={`border px-4 py-2 rounded-md transition-colors ${
+                  theme === 'dark' 
+                    ? 'bg-gray-700 hover:bg-gray-600 text-white border-gray-600' 
+                    : 'bg-gray-800 hover:bg-gray-700 text-white border-gray-600'
+                }`}
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Dashboard
+                {t('dashboard')}
               </Button>
               <div className="flex items-center space-x-3">
                 <Crown className="h-6 w-6 text-emerald-400" />
                 <div>
-                  <h1 className="text-xl font-bold text-white">Billing & Invoices</h1>
-                  <p className="text-gray-300 text-sm">Professional Portal</p>
+                  <h1 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-white'}`}>
+                    {t('billingInvoices')}
+                  </h1>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-300'}`}>
+                    {t('professionalPortal')}
+                  </p>
                 </div>
               </div>
             </div>
@@ -209,10 +225,12 @@ export default function ProBilling() {
                 )}
               </div>
               <div className="text-right">
-                <p className="text-white font-medium text-base">
+                <p className={`font-medium text-base ${theme === 'dark' ? 'text-white' : 'text-white'}`}>
                   {professional?.nameFirst} {professional?.nameLast}
                 </p>
-                <p className="text-gray-300 text-base font-medium">{professional?.proCode}</p>
+                <p className={`text-base font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-300'}`}>
+                  {professional?.proCode}
+                </p>
               </div>
             </div>
           </div>
@@ -222,36 +240,44 @@ export default function ProBilling() {
       {/* Tab Navigation */}
       <div className="max-w-6xl mx-auto px-4 py-6">
         <div className="flex justify-center mb-6">
-          <div className="flex items-center space-x-1 bg-gray-800 rounded-lg p-1">
+          <div className={`flex items-center space-x-1 rounded-lg p-1 ${
+            theme === 'dark' ? 'bg-gray-800' : 'bg-gray-800'
+          }`}>
             <Button
               onClick={() => setActiveTab('overview')}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'overview' 
                   ? 'bg-emerald-600 text-white shadow-md' 
-                  : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                  : theme === 'dark'
+                    ? 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                    : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
               }`}
             >
-              Overview
+              {t('overview')}
             </Button>
             <Button
               onClick={() => setActiveTab('history')}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'history' 
                   ? 'bg-emerald-600 text-white shadow-md' 
-                  : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                  : theme === 'dark'
+                    ? 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                    : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
               }`}
             >
-              Credit History
+              {t('creditHistory')}
             </Button>
             <Button
               onClick={() => setActiveTab('invoices')}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 activeTab === 'invoices' 
                   ? 'bg-emerald-600 text-white shadow-md' 
-                  : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                  : theme === 'dark'
+                    ? 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
+                    : 'bg-transparent text-gray-300 hover:text-white hover:bg-gray-700'
               }`}
             >
-              Invoices
+              {t('invoices')}
             </Button>
           </div>
         </div>
