@@ -173,9 +173,12 @@ def test_dashboard_theme_compatibility(token):
         
         preferences = response.json()
         
+        # The preferences are nested under 'preferences' key
+        prefs_data = preferences.get('preferences', {})
+        
         # Check if theme field is present
-        if 'theme' in preferences:
-            theme_value = preferences['theme']
+        if 'theme' in prefs_data:
+            theme_value = prefs_data['theme']
             print(f"✅ Theme field present in preferences: {theme_value}")
             
             # Test theme update
@@ -193,7 +196,8 @@ def test_dashboard_theme_compatibility(token):
                 verify_response = requests.get(f"{BASE_URL}/pro/notifications/preferences", headers=headers)
                 if verify_response.status_code == 200:
                     updated_preferences = verify_response.json()
-                    if updated_preferences.get('theme') == test_theme:
+                    updated_prefs_data = updated_preferences.get('preferences', {})
+                    if updated_prefs_data.get('theme') == test_theme:
                         print(f"✅ Theme persistence verified: {test_theme}")
                         
                         # Restore original theme
@@ -206,7 +210,7 @@ def test_dashboard_theme_compatibility(token):
                         
                         return True
                     else:
-                        print(f"❌ Theme persistence failed: Expected {test_theme}, got {updated_preferences.get('theme')}")
+                        print(f"❌ Theme persistence failed: Expected {test_theme}, got {updated_prefs_data.get('theme')}")
                         return False
                 else:
                     print(f"❌ Theme verification failed: {verify_response.status_code}")
