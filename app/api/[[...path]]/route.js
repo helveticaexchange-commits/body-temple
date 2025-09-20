@@ -5011,8 +5011,8 @@ startxref
             runningBalance: runningBalance.toFixed(1)
           }
           
-          // If this is a booking entry, get booking details
-          if (entry.type === 'BOOKING' && entry.bookingId) {
+          // If this is a booking entry, get booking details - FIXED LOGIC
+          if ((entry.type === 'BOOKING' || entry.reason === 'BOOKING') && entry.bookingId) {
             try {
               const bookingsCollection = database.collection('proBookings')
               const booking = await bookingsCollection.findOne({ id: entry.bookingId })
