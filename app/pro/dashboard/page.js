@@ -375,7 +375,9 @@ export default function ProDashboard() {
               <div className="flex flex-col items-center">
                 <CreditCard className="h-12 w-12 mb-4" style={{ color: '#D4AF37' }} />
                 <h3 className="text-slate-900 font-semibold">{t('billing')}</h3>
-                <p className="text-slate-600 text-sm">Credits & invoices</p>
+                <p className="text-slate-600 text-sm">
+                  {language === 'fr' ? 'Crédits et factures' : 'Credits & invoices'}
+                </p>
               </div>
             </CardContent>
           </Card>
