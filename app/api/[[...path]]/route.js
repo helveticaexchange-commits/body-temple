@@ -7810,7 +7810,7 @@ startxref
         })
         
         // Import nodemailer dynamically for testing
-        const nodemailer = (await import('nodemailer')).default
+        const { default: nodemailer } = await import('nodemailer')
         
         const testTransporter = nodemailer.createTransporter({
           host: smtpSettings.host,
