@@ -69,6 +69,7 @@ import CalendarView from '../../components/CalendarViewSimple'
 import EmailSettingsModule from './email-settings'
 import RecurringBookingsModule from './recurring-bookings'
 import DashboardCharts from '../../components/DashboardCharts'
+import NotificationCenter from '../../components/NotificationCenter'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
