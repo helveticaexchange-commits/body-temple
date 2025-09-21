@@ -2359,6 +2359,16 @@ export default function AdminPanel() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Notification Settings Modal */}
+      <NotificationSettingsModal 
+        isOpen={showNotificationSettings}
+        onClose={() => setShowNotificationSettings(false)}
+        onSave={(newSettings) => {
+          console.log('💾 NOTIFICATION SETTINGS SAVED:', newSettings)
+          // Settings are saved in the modal, just close it
+        }}
+      />
     </div>
   )
 }
