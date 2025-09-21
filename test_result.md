@@ -1868,8 +1868,8 @@ backend:
           comment: "✅ BUG 3 FIXED: Implemented complete filter functionality with status filter, date range filters, reset button, and improved filteredBookings logic with date range validation. Added showFilters state and collapsible filter interface."
 
   - task: "Admin Bookings Data Display - Fix Missing Client Info"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
@@ -1878,6 +1878,9 @@ backend:
         - working: false
           agent: "user"
           comment: "❌ INCOMPLETE BOOKING DETAILS: VIEW fonctionne, mais les informations sont incomplètes : Pas de nom du client, Pas de numéro de téléphone, Pas de nom du service, TRAPPIST s'affiche parfois avec 'NO PREFERENCE'. MODIFIER ne fonctionne pas du tout."
+        - working: true
+          agent: "main"
+          comment: "✅ BUG 4 FIXED: Enhanced admin bookings API to include service and therapist name lookups, added missing client fields (clientPhone, clientEmail). Updated VIEW modal to display complete information and created functional EDIT modal with full booking modification capabilities."
 
   - task: "Admin Data Consistency - Fix Service Names and Booking IDs"
     implemented: false
