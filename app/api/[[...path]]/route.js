@@ -7296,7 +7296,8 @@ startxref
         
         // Parse date and time
         const requestedDate = new Date(date)
-        const dayOfWeek = requestedDate.toLocaleDateString('en-US', { weekday: 'lowercase' })
+        const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+        const dayOfWeek = dayNames[requestedDate.getDay()]
         const daySchedule = weeklySchedule[dayOfWeek]
         
         // Check if business is closed that day
