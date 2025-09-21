@@ -2002,8 +2002,23 @@ export default function AdminPanel() {
                         // ÉTAPE 1: Vérifier la disponibilité
                         const availabilityCheck = await checkAvailabilityForEdit(editingBooking)
                         
+                        console.log('🔍 AVAILABILITY RESULT:', availabilityCheck)
+                        
                         if (!availabilityCheck.available) {
-                          alert(`❌ Créneau non disponible !\n\n${availabilityCheck.message}\n\nVeuillez choisir une autre date/heure ou modifier la durée.`)
+                          // Show detailed error message based on reason
+                          let errorMessage = `❌ Créneau non disponible !\n\n${availabilityCheck.message}`
+                          
+                          if (availabilityCheck.reason === 'business_closed') {
+                            errorMessage += '\n\n💡 Astuce : Choisissez un jour ouvert'
+                          } else if (availabilityCheck.reason === 'outside_hours') {
+                            errorMessage += '\n\n💡 Astuce : Heures d\'ouverture - ' + (availabilityCheck.businessHours?.open || '09:00') + ' à ' + (availabilityCheck.businessHours?.close || '19:00')
+                          } else if (availabilityCheck.reason === 'booking_conflict') {
+                            errorMessage += '\n\n💡 Conflit avec : ' + (availabilityCheck.conflictBooking?.id || 'Réservation existante')
+                          }
+                          
+                          errorMessage += '\n\nVeuillez choisir une autre date/heure ou modifier la durée.'
+                          
+                          alert(errorMessage)
                           return
                         }
                         
