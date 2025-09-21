@@ -1756,16 +1756,80 @@ export default function AdminPanel() {
                 </div>
               </div>
 
-              {/* Add-ons Section (Future Enhancement) */}
+              {/* Add-ons Section - DYNAMIC IMPLEMENTATION */}
               <div className="border rounded-lg p-6 bg-gradient-to-r from-orange-50 to-orange-100">
                 <h3 className="flex items-center gap-2 font-semibold mb-4 text-orange-800">
                   <Plus className="h-5 w-5" />
                   Add-ons & Extras
                 </h3>
-                <div className="text-center py-4 text-gray-500">
-                  <p className="text-sm">Fonctionnalité Add-ons à implémenter prochainement</p>
-                  <p className="text-xs">Permettra la sélection d'options supplémentaires</p>
-                </div>
+                
+                {availableAddons.length > 0 ? (
+                  <div className="space-y-3">
+                    {availableAddons.map((addon) => {
+                      const isSelected = selectedAddons.some(selected => selected.id === addon.id)
+                      
+                      return (
+                        <div key={addon.id} className="flex items-center justify-between p-3 bg-white rounded border">
+                          <div className="flex items-center space-x-3">
+                            <Checkbox
+                              checked={isSelected}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setSelectedAddons(prev => [...prev, addon])
+                                  // Update total duration and price
+                                  setEditingBooking(prev => ({
+                                    ...prev,
+                                    duration: (prev.duration || 60) + addon.duration,
+                                    totalPrice: (prev.totalPrice || 0) + addon.price
+                                  }))
+                                } else {
+                                  setSelectedAddons(prev => prev.filter(a => a.id !== addon.id))
+                                  // Remove from total duration and price
+                                  setEditingBooking(prev => ({
+                                    ...prev,
+                                    duration: (prev.duration || 60) - addon.duration,
+                                    totalPrice: (prev.totalPrice || 0) - addon.price
+                                  }))
+                                }
+                              }}
+                            />
+                            <div>
+                              <div className="font-medium">{addon.name?.fr || addon.name}</div>
+                              <div className="text-sm text-gray-600">{addon.description?.fr || addon.description}</div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="font-medium">CHF {addon.price}</div>
+                            <div className="text-sm text-gray-600">{addon.duration}min</div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                    
+                    {/* Live Calculation Summary */}
+                    <div className="bg-gradient-to-r from-green-100 to-blue-100 p-4 rounded border-2 border-green-200">
+                      <div className="flex justify-between items-center">
+                        <div>
+                          <span className="font-medium">Durée totale calculée:</span>
+                          <span className="ml-2 text-lg font-bold text-green-700">{editingBooking.duration || 60} minutes</span>
+                        </div>
+                        <div>
+                          <span className="font-medium">Prix total calculé:</span>
+                          <span className="ml-2 text-lg font-bold text-green-700">CHF {(editingBooking.totalPrice || 0).toFixed(2)}</span>
+                        </div>
+                      </div>
+                      {selectedAddons.length > 0 && (
+                        <div className="mt-2 text-sm text-gray-600">
+                          Add-ons sélectionnés: {selectedAddons.map(a => a.name?.fr || a.name).join(', ')}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-4 text-gray-500">
+                    <p className="text-sm">Chargement des add-ons...</p>
+                  </div>
+                )}
               </div>
 
               {/* Pricing & Payment Section */}
