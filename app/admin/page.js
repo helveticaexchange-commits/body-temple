@@ -1665,27 +1665,6 @@ export default function AdminPanel() {
               </DialogDescription>
             </DialogHeader>
             
-            {/* Force Load Add-ons Effect */}
-            {(() => {
-              // Force load add-ons when modal opens
-              React.useEffect(() => {
-                if (editingBooking) {
-                  console.log('🔄 MODAL OPENED - FORCE LOADING ADD-ONS')
-                  fetch('/api/addons')
-                    .then(response => response.json())
-                    .then(data => {
-                      console.log('✅ ADD-ONS FORCE LOADED:', data.length)
-                      setAvailableAddons(data.filter(addon => addon.isActive !== false))
-                      setAddons(data)
-                    })
-                    .catch(error => {
-                      console.error('❌ FORCE LOAD ERROR:', error)
-                    })
-                }
-              }, [editingBooking?.id])
-              return null
-            })()}
-            
             <div className="space-y-6">
               {/* Client Information Section */}
               <div className="border rounded-lg p-6 bg-gradient-to-r from-blue-50 to-blue-100">
