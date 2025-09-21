@@ -416,6 +416,22 @@ export default function AdminPanel() {
       matches = matches && reservationFilters.status.includes(booking.status)
     }
 
+    // Date range filter
+    if (reservationFilters.dateRange.start || reservationFilters.dateRange.end) {
+      const bookingDate = new Date(booking.date || booking.startTime || booking.createdAt)
+      
+      if (reservationFilters.dateRange.start) {
+        const startDate = new Date(reservationFilters.dateRange.start)
+        matches = matches && bookingDate >= startDate
+      }
+      
+      if (reservationFilters.dateRange.end) {
+        const endDate = new Date(reservationFilters.dateRange.end)
+        endDate.setHours(23, 59, 59) // Include the entire end day
+        matches = matches && bookingDate <= endDate
+      }
+    }
+
     if (reservationFilters.therapist) {
       matches = matches && booking.therapistName?.includes(reservationFilters.therapist)
     }
