@@ -51,13 +51,20 @@ export default function NotificationCenter({
     // Notifications for pending bookings
     if (notificationSettings.pendingBookings) {
       pendingBookings.forEach(booking => {
+        const notificationId = `pending-${booking.id}`
+        
+        // Skip if already read
+        if (readNotifications.has(notificationId)) {
+          return
+        }
+        
         const bookingDate = new Date(booking.date || booking.createdAt)
         const hoursUntilBooking = (bookingDate - new Date()) / (1000 * 60 * 60)
         
         // Alert if booking is within 24 hours and still pending
         if (hoursUntilBooking <= 24 && hoursUntilBooking > 0) {
           newNotifications.push({
-            id: `pending-${booking.id}`,
+            id: notificationId,
             type: 'warning',
             title: 'Réservation en attente urgente',
             message: `${booking.clientDisplayName || booking.clientName} - ${booking.serviceName || booking.treatmentId}`,
@@ -69,7 +76,7 @@ export default function NotificationCenter({
           })
         } else if (booking.status === 'pending') {
           newNotifications.push({
-            id: `pending-${booking.id}`,
+            id: notificationId,
             type: 'info',
             title: 'Réservation en attente',
             message: `${booking.clientDisplayName || booking.clientName} - ${booking.serviceName || booking.treatmentId}`,
@@ -94,6 +101,12 @@ export default function NotificationCenter({
 
     setNotifications(newNotifications)
     setUnreadCount(newNotifications.filter(n => !n.read).length)
+    
+    console.log('🔔 NOTIFICATIONS GENERATED:', {
+      total: newNotifications.length,
+      unread: newNotifications.filter(n => !n.read).length,
+      readSet: readNotifications.size
+    })
   }
 
   const getNotificationIcon = (type, priority) => {
