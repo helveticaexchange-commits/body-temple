@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Implémenter la gestion complète du profil professionnel avec photo, bio, changement de mot de passe et réinitialisation par email"
+user_problem_statement: "Correction de bugs critiques dans le module Réservations de l'Admin Dashboard : Manual Booking (erreur Select.Item), Export CSV (format incorrect), Filtre (non fonctionnel), Boutons Actions (informations incomplètes), et données incohérentes (services et IDs)"
 
 backend:
   - task: "Professional Profile API - Profile Information and Update"
