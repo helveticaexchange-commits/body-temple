@@ -118,15 +118,8 @@ export default function AdminPanel() {
   const [editingGiftCard, setEditingGiftCard] = useState(null)
   const [showDetailedStats, setShowDetailedStats] = useState(null)
 
-  // Filters
-  const [reservationFilters, setReservationFilters] = useState({
-    dateRange: { start: '', end: '' },
-    status: [],
-    therapist: '',
-    service: '',
-    client: '',
-    source: ''
-  })
+  // Filters state  
+  const [showFilters, setShowFilters] = useState(false)
 
   // Form states
   const [treatmentForm, setTreatmentForm] = useState({
