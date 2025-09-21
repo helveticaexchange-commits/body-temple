@@ -3158,7 +3158,7 @@ async function handleRoute(request, { params }) {
         const hashedPassword = await bcrypt.hash(temporaryPassword, 12)
         
         const newProfessional = {
-          id: 'pro-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          id: generateBookingId().replace('BT-', 'PRO-'),
           proCode: proCode,
           nameFirst: body.nameFirst.trim(),
           nameLast: body.nameLast.trim(),
