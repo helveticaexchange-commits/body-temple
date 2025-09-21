@@ -548,6 +548,7 @@ export default function AdminPanel() {
   const navigationSections = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'reservations', label: 'Reservations', icon: Calendar },
+    { id: 'calendar', label: 'Calendrier', icon: CalendarIcon },
     { id: 'services', label: 'Services', icon: Scissors },
     { id: 'therapists', label: 'Therapists', icon: Users },
     { id: 'addons', label: 'Add-ons', icon: Plus },
