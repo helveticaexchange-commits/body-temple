@@ -30,6 +30,8 @@ export default function NotificationCenter({
   const [notifications, setNotifications] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
   const [showNotifications, setShowNotifications] = useState(false)
+  const [readNotifications, setReadNotifications] = useState(new Set()) // Track read notifications persistently
+  const [showSettings, setShowSettings] = useState(false)
   const [notificationSettings, setNotificationSettings] = useState({
     pendingBookings: true,
     newBookings: true,
