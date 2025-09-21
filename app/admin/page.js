@@ -1674,6 +1674,69 @@ export default function AdminPanel() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Modification History Modal */}
+      {viewingHistory && (
+        <Dialog open={!!viewingHistory} onOpenChange={() => setViewingHistory(null)}>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Modification History</DialogTitle>
+              <DialogDescription>
+                Booking ID: <span className="font-mono bg-gray-100 px-2 py-1 rounded">{viewingHistory.id}</span>
+                {viewingHistory.id?.match(/^BT\d{6}-[A-Z]{2}$/) && (
+                  <span className="ml-2 text-green-600 text-sm">✨ New Unified Format</span>
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              {viewingHistory.modificationHistory && viewingHistory.modificationHistory.length > 0 ? (
+                <div className="space-y-4">
+                  {viewingHistory.modificationHistory.map((modification, index) => (
+                    <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="font-medium text-gray-900">
+                          Modification #{viewingHistory.modificationHistory.length - index}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          {new Date(modification.modifiedAt).toLocaleString('fr-FR')} • {modification.modifiedBy}
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        {modification.changes?.map((change, changeIndex) => (
+                          <div key={changeIndex} className="text-sm text-gray-700 bg-white p-2 rounded border-l-4 border-blue-400">
+                            {change}
+                          </div>
+                        ))}
+                      </div>
+                      {modification.fieldsChanged?.length > 0 && (
+                        <div className="mt-2 text-xs text-gray-500">
+                          Fields modified: {modification.fieldsChanged.join(', ')}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <Clock className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                  <p>No modification history available</p>
+                  <p className="text-sm">This booking hasn't been modified since creation</p>
+                </div>
+              )}
+              
+              <div className="border-t pt-4">
+                <div className="text-sm text-gray-600">
+                  <strong>Created:</strong> {new Date(viewingHistory.createdAt).toLocaleString('fr-FR')}
+                  {viewingHistory.createdBy && <span> • {viewingHistory.createdBy}</span>}
+                </div>
+                <div className="text-sm text-gray-600 mt-1">
+                  <strong>Last Updated:</strong> {new Date(viewingHistory.updatedAt || viewingHistory.createdAt).toLocaleString('fr-FR')}
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   )
 }
