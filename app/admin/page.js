@@ -97,6 +97,13 @@ export default function AdminPanel() {
     monthlyComparison: {},
     realTimeStats: {}
   })
+  const [monthlyComparisonData, setMonthlyComparisonData] = useState({
+    monthlyData: [],
+    performanceMetrics: {},
+    insights: [],
+    seasonalData: {},
+    summary: {}
+  })
   const [configuration, setConfiguration] = useState({
     weeklySchedule: {
       monday: { open: '09:00', close: '19:00', closed: false },
