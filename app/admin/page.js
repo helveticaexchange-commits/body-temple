@@ -1525,95 +1525,210 @@ export default function AdminPanel() {
         </Dialog>
       )}
 
-      {/* Booking Edit Modal */}
+      {/* Booking Edit Modal - ENHANCED COMPLETE VERSION */}
       {editingBooking && (
         <Dialog open={!!editingBooking} onOpenChange={() => setEditingBooking(null)}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Edit Booking</DialogTitle>
-              <DialogDescription>Modify booking details for {editingBooking.clientDisplayName}</DialogDescription>
+              <DialogTitle>Edit Booking - {editingBooking.clientDisplayName}</DialogTitle>
+              <DialogDescription>Modify booking details • ID: {editingBooking.id}</DialogDescription>
             </DialogHeader>
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="editClientName">Client Name</Label>
-                  <Input
-                    id="editClientName"
-                    value={editingBooking.clientDisplayName || ''}
-                    onChange={(e) => setEditingBooking(prev => ({ ...prev, clientDisplayName: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="editClientEmail">Client Email</Label>
-                  <Input
-                    id="editClientEmail"
-                    type="email"
-                    value={editingBooking.clientEmail || editingBooking.customerEmail || ''}
-                    onChange={(e) => setEditingBooking(prev => ({ ...prev, clientEmail: e.target.value }))}
-                  />
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="editClientPhone">Client Phone</Label>
-                  <Input
-                    id="editClientPhone"
-                    value={editingBooking.clientPhone || editingBooking.phone || ''}
-                    onChange={(e) => setEditingBooking(prev => ({ ...prev, clientPhone: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="editStatus">Status</Label>
-                  <Select 
-                    value={editingBooking.status || 'pending'}
-                    onValueChange={(value) => setEditingBooking(prev => ({ ...prev, status: value }))}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select status..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="confirmed">Confirmed</SelectItem>
-                      <SelectItem value="completed">Completed</SelectItem>
-                      <SelectItem value="cancelled">Cancelled</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="editDate">Date</Label>
-                  <Input
-                    id="editDate"
-                    type="date"
-                    value={editingBooking.date ? new Date(editingBooking.date).toISOString().split('T')[0] : ''}
-                    onChange={(e) => setEditingBooking(prev => ({ ...prev, date: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="editTime">Time</Label>
-                  <Input
-                    id="editTime"
-                    type="time"
-                    value={editingBooking.time || ''}
-                    onChange={(e) => setEditingBooking(prev => ({ ...prev, time: e.target.value }))}
-                  />
+            <div className="space-y-6">
+              {/* Client Information Section */}
+              <div className="border rounded-lg p-4 bg-gray-50">
+                <h3 className="font-semibold mb-3 text-gray-800">Client Information</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="editClientName">Client Name</Label>
+                    <Input
+                      id="editClientName"
+                      value={editingBooking.clientDisplayName || ''}
+                      onChange={(e) => setEditingBooking(prev => ({ ...prev, clientDisplayName: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="editClientEmail">Client Email</Label>
+                    <Input
+                      id="editClientEmail"
+                      type="email"
+                      value={editingBooking.clientEmail || editingBooking.customerEmail || ''}
+                      onChange={(e) => setEditingBooking(prev => ({ ...prev, clientEmail: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="editClientPhone">Client Phone</Label>
+                    <Input
+                      id="editClientPhone"
+                      value={editingBooking.clientPhone || editingBooking.phone || ''}
+                      onChange={(e) => setEditingBooking(prev => ({ ...prev, clientPhone: e.target.value }))}
+                      placeholder="+41 XX XXX XX XX"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="editStatus">Status</Label>
+                    <Select 
+                      value={editingBooking.status || 'pending'}
+                      onValueChange={(value) => setEditingBooking(prev => ({ ...prev, status: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="confirmed">Confirmed</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
-              
-              <div>
-                <Label htmlFor="editNotes">Notes</Label>
+
+              {/* Service Selection Section */}
+              <div className="border rounded-lg p-4 bg-blue-50">
+                <h3 className="font-semibold mb-3 text-gray-800">Service Details</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="editService">Service</Label>
+                    <Select 
+                      value={editingBooking.treatmentId || ''}
+                      onValueChange={(value) => {
+                        const selectedTreatment = treatments.find(t => t.id === value)
+                        setEditingBooking(prev => ({ 
+                          ...prev, 
+                          treatmentId: value,
+                          serviceName: selectedTreatment?.name?.fr || selectedTreatment?.name || value,
+                          duration: selectedTreatment?.durations?.[0]?.duration || prev.duration,
+                          totalPrice: selectedTreatment?.durations?.[0]?.price || prev.totalPrice
+                        }))
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select service..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {treatments.map(treatment => (
+                          <SelectItem key={treatment.id} value={treatment.id}>
+                            {treatment.name?.fr || treatment.name} - CHF {treatment.durations?.[0]?.price || treatment.price || 0}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="editTherapist">Therapist</Label>
+                    <Select 
+                      value={editingBooking.therapistId || 'no_preference'}
+                      onValueChange={(value) => {
+                        const selectedTherapist = therapists.find(t => t.id === value)
+                        setEditingBooking(prev => ({ 
+                          ...prev, 
+                          therapistId: value,
+                          therapistName: value === 'no_preference' ? 'No preference' : (selectedTherapist?.name || `${selectedTherapist?.firstName} ${selectedTherapist?.lastName}` || value)
+                        }))
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select therapist..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="no_preference">No Preference / Aucun thérapeute préféré</SelectItem>
+                        {therapists.filter(t => t.isActive).map(therapist => (
+                          <SelectItem key={therapist.id} value={therapist.id}>
+                            {therapist.name || `${therapist.firstName} ${therapist.lastName}`}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Date & Time Section */}
+              <div className="border rounded-lg p-4 bg-green-50">
+                <h3 className="font-semibold mb-3 text-gray-800">Date & Time</h3>
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <Label htmlFor="editDate">Date</Label>
+                    <Input
+                      id="editDate"
+                      type="date"
+                      value={editingBooking.date ? new Date(editingBooking.date).toISOString().split('T')[0] : ''}
+                      onChange={(e) => setEditingBooking(prev => ({ ...prev, date: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="editTime">Time</Label>
+                    <Input
+                      id="editTime"
+                      type="time"
+                      value={editingBooking.time || ''}
+                      onChange={(e) => setEditingBooking(prev => ({ ...prev, time: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="editDuration">Duration (min)</Label>
+                    <Input
+                      id="editDuration"
+                      type="number"
+                      min="30"
+                      step="30"
+                      value={editingBooking.duration || 60}
+                      onChange={(e) => setEditingBooking(prev => ({ ...prev, duration: parseInt(e.target.value) }))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Pricing Section */}
+              <div className="border rounded-lg p-4 bg-yellow-50">
+                <h3 className="font-semibold mb-3 text-gray-800">Pricing & Payment</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="editTotalPrice">Total Price (CHF)</Label>
+                    <Input
+                      id="editTotalPrice"
+                      type="number"
+                      min="0"
+                      step="0.50"
+                      value={editingBooking.totalPrice || editingBooking.totalAmount || 0}
+                      onChange={(e) => setEditingBooking(prev => ({ ...prev, totalPrice: parseFloat(e.target.value) }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="editPaymentStatus">Payment Status</Label>
+                    <Select 
+                      value={editingBooking.paymentStatus || 'pending'}
+                      onValueChange={(value) => setEditingBooking(prev => ({ ...prev, paymentStatus: value }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="paid">Paid</SelectItem>
+                        <SelectItem value="refunded">Refunded</SelectItem>
+                        <SelectItem value="partial">Partial Payment</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Notes Section */}
+              <div className="border rounded-lg p-4">
+                <h3 className="font-semibold mb-3 text-gray-800">Internal Notes</h3>
                 <Textarea
                   id="editNotes"
                   value={editingBooking.notes || ''}
                   onChange={(e) => setEditingBooking(prev => ({ ...prev, notes: e.target.value }))}
-                  rows={3}
+                  placeholder="Internal notes for this booking..."
+                  rows={4}
                 />
               </div>
               
-              <div className="flex justify-end space-x-2">
+              {/* Action Buttons */}
+              <div className="flex justify-end space-x-2 pt-4">
                 <Button variant="outline" onClick={() => setEditingBooking(null)}>
                   Cancel
                 </Button>
@@ -1622,33 +1737,43 @@ export default function AdminPanel() {
                   style={{ backgroundColor: '#046A38' }}
                   onClick={async () => {
                     try {
-                      console.log('💾 SAVING BOOKING CHANGES:', editingBooking.id)
+                      console.log('💾 SAVING ENHANCED BOOKING CHANGES:', editingBooking.id)
+                      const updateData = {
+                        clientName: editingBooking.clientDisplayName,
+                        clientEmail: editingBooking.clientEmail,
+                        clientPhone: editingBooking.clientPhone,
+                        treatmentId: editingBooking.treatmentId,
+                        therapistId: editingBooking.therapistId,
+                        status: editingBooking.status,
+                        date: editingBooking.date,
+                        time: editingBooking.time,
+                        duration: editingBooking.duration,
+                        totalPrice: editingBooking.totalPrice,
+                        paymentStatus: editingBooking.paymentStatus,
+                        notes: editingBooking.notes,
+                        modifiedAt: new Date().toISOString(),
+                        modifiedBy: 'admin'
+                      }
+                      
                       const response = await fetch(`/api/admin/bookings/${editingBooking.id}`, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                          clientName: editingBooking.clientDisplayName,
-                          clientEmail: editingBooking.clientEmail,
-                          clientPhone: editingBooking.clientPhone,
-                          status: editingBooking.status,
-                          date: editingBooking.date,
-                          time: editingBooking.time,
-                          notes: editingBooking.notes
-                        })
+                        body: JSON.stringify(updateData)
                       })
                       
                       if (response.ok) {
-                        console.log('✅ BOOKING UPDATE SUCCESS')
+                        console.log('✅ ENHANCED BOOKING UPDATE SUCCESS')
                         alert('Booking updated successfully!')
                         setEditingBooking(null)
                         loadReservations() // Reload the bookings list
                       } else {
-                        console.error('❌ BOOKING UPDATE FAILED:', response.status)
-                        alert('Failed to update booking')
+                        const errorData = await response.json()
+                        console.error('❌ ENHANCED BOOKING UPDATE FAILED:', errorData)
+                        alert('Failed to update booking: ' + (errorData.error || 'Unknown error'))
                       }
                     } catch (error) {
-                      console.error('❌ BOOKING UPDATE ERROR:', error)
-                      alert('Error updating booking')
+                      console.error('❌ ENHANCED BOOKING UPDATE ERROR:', error)
+                      alert('Error updating booking: ' + error.message)
                     }
                   }}
                 >
