@@ -1826,11 +1826,11 @@ agent_communication:
 backend:
   - task: "Admin Manual Booking API - Fix Select.Item Empty Value Error"
     implemented: true
-    working: true
+    working: false
     file: "app/app/admin/page.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "user"
@@ -1838,6 +1838,9 @@ backend:
         - working: true
           agent: "main"
           comment: "✅ BUG 1 FIXED: Replaced SelectItem value='' with value='no_preference' to fix the empty value error. Also created a dedicated ManualBookingModal component to replace the inline modal code, improving maintainability."
+        - working: false
+          agent: "testing"
+          comment: "🚨 CRITICAL FRONTEND BUG IDENTIFIED: Backend API is working correctly - it properly rejects empty clientName with 400 error 'Client name, email, date, and time are required'. However, the frontend is sending empty clientName ('') to the backend even when user fills the field. ROOT CAUSE: Frontend form handling bug where clientName field value is not being properly captured or transmitted. The user-reported error 'Please fill in all required fields' is from frontend validation, not backend. ✅ BACKEND WORKING: New BT123456-AB ID format confirmed (BT187386-KP), API validation robust, booking creation successful with valid data. ❌ FRONTEND ISSUE: Form data transmission problem - clientName arrives empty at backend despite user input. URGENT FIX NEEDED: Frontend form handling for clientName field."
 
   - task: "Admin CSV Export Fix - Proper Table Format"
     implemented: true
