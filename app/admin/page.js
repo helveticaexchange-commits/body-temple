@@ -1936,8 +1936,22 @@ export default function AdminPanel() {
                   <Button 
                     className="text-white px-6" 
                     style={{ backgroundColor: '#046A38' }}
+                    disabled={isCheckingAvailability}
                     onClick={async () => {
                       try {
+                        console.log('🔍 VÉRIFICATION DISPONIBILITÉ AVANT SAUVEGARDE:', editingBooking.id)
+                        
+                        // ÉTAPE 1: Vérifier la disponibilité
+                        const availabilityCheck = await checkAvailabilityForEdit(editingBooking)
+                        
+                        if (!availabilityCheck.available) {
+                          alert(`❌ Créneau non disponible !\n\n${availabilityCheck.message}\n\nVeuillez choisir une autre date/heure ou modifier la durée.`)
+                          return
+                        }
+                        
+                        console.log('✅ DISPONIBILITÉ CONFIRMÉE - Procédure de sauvegarde')
+                        
+                        // ÉTAPE 2: Sauvegarder si disponible
                         console.log('💾 SAVING COMPLETE BOOKING CHANGES:', editingBooking.id)
                         const updateData = {
                           clientName: editingBooking.clientDisplayName,
@@ -1952,6 +1966,7 @@ export default function AdminPanel() {
                           totalPrice: editingBooking.totalPrice,
                           paymentStatus: editingBooking.paymentStatus,
                           notes: editingBooking.notes,
+                          addOns: selectedAddons, // Include selected add-ons
                           modifiedAt: new Date().toISOString(),
                           modifiedBy: 'admin'
                         }
@@ -1966,17 +1981,18 @@ export default function AdminPanel() {
                           const result = await response.json()
                           console.log('✅ COMPLETE BOOKING UPDATE SUCCESS')
                           console.log('🔄 CHANGES TRACKED:', result.changesTracked)
-                          alert(`Réservation mise à jour avec succès!\n\nModifications:\n${result.changesTracked?.join('\n') || 'Aucune modification détectée'}`)
+                          alert(`✅ Réservation mise à jour avec succès!\n\n📋 Modifications:\n${result.changesTracked?.join('\n') || 'Aucune modification détectée'}\n\n⏰ Disponibilité: ${availabilityCheck.message}`)
                           setEditingBooking(null)
+                          setSelectedAddons([]) // Reset add-ons
                           loadReservations() // Reload the bookings list
                         } else {
                           const errorData = await response.json()
                           console.error('❌ COMPLETE BOOKING UPDATE FAILED:', errorData)
-                          alert('Échec de la mise à jour: ' + (errorData.error || 'Erreur inconnue'))
+                          alert('❌ Échec de la mise à jour: ' + (errorData.error || 'Erreur inconnue'))
                         }
                       } catch (error) {
                         console.error('❌ COMPLETE BOOKING UPDATE ERROR:', error)
-                        alert('Erreur lors de la mise à jour: ' + error.message)
+                        alert('❌ Erreur lors de la mise à jour: ' + error.message)
                       }
                     }}
                   >
