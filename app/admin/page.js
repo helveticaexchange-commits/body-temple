@@ -1154,6 +1154,11 @@ export default function AdminPanel() {
             <GiftCardsModule />
           )}
 
+          {/* Email Settings Section - SMTP CONFIGURATION */}
+          {activeSection === 'email-settings' && (
+            <EmailSettingsModule />
+          )}
+
           {/* Professionals Sections */}
           {activeSection === 'professionals' && (
             <div className="space-y-6">
