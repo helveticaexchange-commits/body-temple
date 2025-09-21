@@ -965,7 +965,34 @@ export default function AdminPanel() {
                 </Card>
               )}
 
-              {/* Reservations Table */}
+              {/* Calendar View */}
+              {reservationViewMode === 'calendar' && (
+                <CalendarView 
+                  bookings={filteredBookings}
+                  onDateSelect={(selectedDate, booking) => {
+                    if (booking) {
+                      console.log('📅 CALENDAR: Moving booking', booking.id, 'to', selectedDate)
+                      // Handle drag & drop booking move
+                      alert(`🔄 Déplacer réservation ${booking.id}\nVers: ${selectedDate.toLocaleDateString('fr-FR')}\n\n(Fonctionnalité de déplacement à implémenter)`)
+                    } else {
+                      console.log('📅 CALENDAR: Date selected', selectedDate)
+                      // Handle date selection for new booking
+                      setShowManualBooking(true)
+                    }
+                  }}
+                  onBookingClick={(booking) => {
+                    console.log('📅 CALENDAR: Booking clicked', booking.id)
+                    setViewingBooking(booking)
+                  }}
+                  onCreateBooking={(selectedDateTime) => {
+                    console.log('📅 CALENDAR: Create booking at', selectedDateTime)
+                    setShowManualBooking(true)
+                  }}
+                />
+              )}
+
+              {/* Reservations Table - Only show in table mode */}
+              {reservationViewMode === 'table' && (
               <Card>
                 <CardContent className="p-0">
                   <div className="overflow-x-auto">
