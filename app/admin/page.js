@@ -584,6 +584,7 @@ export default function AdminPanel() {
   // Navigation sections in exact order requested
   const navigationSections = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'reservations', label: 'Reservations', icon: Calendar },
     { id: 'calendar', label: 'Calendrier', icon: CalendarIcon },
     { id: 'services', label: 'Services', icon: Scissors },
