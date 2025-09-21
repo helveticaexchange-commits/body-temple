@@ -712,9 +712,9 @@ export default function AdminPanel() {
                       className="pl-10 w-64"
                     />
                   </div>
-                  <Button variant="outline">
+                  <Button variant="outline" onClick={() => setShowFilters(!showFilters)}>
                     <Filter className="h-4 w-4 mr-2" />
-                    Filters
+                    Filters {showFilters ? '(Active)' : ''}
                   </Button>
                   <Button variant="outline" onClick={async () => {
                     try {
