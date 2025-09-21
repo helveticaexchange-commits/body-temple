@@ -1494,17 +1494,56 @@ async function handleRoute(request, { params }) {
           .sort({ date: -1, createdAt: -1 })
           .limit(100)
           .toArray()
+
+        // Enrich bookings with complete display data including service and therapist names
+        const servicesCollection = database.collection('services')  
+        const therapistsCollection = database.collection('therapists')
         
-        // Enrich bookings with complete display data
-        const enrichedBookings = bookings.map(booking => ({
-          ...booking,
-          displayDate: booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : new Date(booking.createdAt).toLocaleDateString('fr-FR'),
-          displayTime: booking.time || '00:00',
-          displayPrice: `CHF ${(booking.totalPrice || booking.totalAmount || booking.price || 0).toFixed(2)}`,
-          displayStatus: booking.status || 'pending',
-          displayPaymentStatus: booking.paymentStatus || 'pending',
-          clientDisplayName: booking.clientName || 'Client Name Missing'
-        }))
+        const enrichedBookings = []
+        
+        for (const booking of bookings) {
+          let serviceName = booking.treatmentId || 'Service Missing'
+          let therapistName = booking.therapistId || 'No preference'
+          
+          // Lookup service name
+          if (booking.treatmentId && booking.treatmentId !== 'Service Missing') {
+            try {
+              const service = await servicesCollection.findOne({ id: booking.treatmentId })
+              if (service && service.name) {
+                serviceName = typeof service.name === 'object' ? (service.name.fr || service.name.en || booking.treatmentId) : service.name
+              }
+            } catch (e) {
+              console.log(`⚠️ Service lookup failed for ${booking.treatmentId}:`, e.message)
+            }
+          }
+          
+          // Lookup therapist name  
+          if (booking.therapistId && booking.therapistId !== 'no_preference' && booking.therapistId !== 'No preference') {
+            try {
+              const therapist = await therapistsCollection.findOne({ id: booking.therapistId })
+              if (therapist) {
+                therapistName = `${therapist.firstName || ''} ${therapist.lastName || ''}`.trim() || therapist.name || booking.therapistId
+              }
+            } catch (e) {
+              console.log(`⚠️ Therapist lookup failed for ${booking.therapistId}:`, e.message)
+            }
+          }
+          
+          enrichedBookings.push({
+            ...booking,
+            displayDate: booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : new Date(booking.createdAt).toLocaleDateString('fr-FR'),
+            displayTime: booking.time || '00:00',
+            displayPrice: `CHF ${(booking.totalPrice || booking.totalAmount || booking.price || 0).toFixed(2)}`,
+            displayStatus: booking.status || 'pending',
+            displayPaymentStatus: booking.paymentStatus || 'pending',
+            clientDisplayName: booking.clientName || `${booking.firstName || ''} ${booking.lastName || ''}`.trim() || 'Client Name Missing',
+            serviceName: serviceName,
+            therapistName: therapistName,
+            // Add missing client details for VIEW modal  
+            clientPhone: booking.phone || booking.clientPhone || 'No phone',
+            clientEmail: booking.customerEmail || booking.clientEmail || booking.email || 'No email'
+          })
+        }
         
         console.log(`📋 BOOKINGS RETURNED: ${enrichedBookings.length} bookings with filters`)
         
