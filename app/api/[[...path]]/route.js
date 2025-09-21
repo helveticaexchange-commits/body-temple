@@ -7702,6 +7702,284 @@ startxref
       }
     }
     
+    // ========== EMAIL CONFIGURATION & NOTIFICATIONS ==========
+    
+    // EMAIL CONFIG - GET SMTP SETTINGS
+    if (route === '/admin/email-config' && method === 'GET') {
+      try {
+        const configCollection = database.collection('email_configuration')
+        const config = await configCollection.findOne({})
+        
+        console.log('📧 LOADING EMAIL CONFIG')
+        
+        return handleCORS(NextResponse.json(config || {
+          smtp: {
+            host: '',
+            port: '587',
+            secure: false,
+            username: '',
+            password: '',
+            senderEmail: ''
+          },
+          notifications: {
+            confirmationEnabled: true,
+            reminderEnabled: true,
+            modificationEnabled: true,
+            reminderHours: 24
+          },
+          templates: {
+            defaultLanguage: 'fr'
+          }
+        }))
+      } catch (error) {
+        console.error('Email config error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load email config' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // EMAIL CONFIG - SAVE SMTP SETTINGS
+    if (route === '/admin/email-config' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('💾 SAVING EMAIL CONFIG')
+        
+        const configCollection = database.collection('email_configuration')
+        
+        const configData = {
+          ...body,
+          updatedAt: new Date(),
+          updatedBy: 'admin'
+        }
+        
+        await configCollection.replaceOne(
+          {},
+          configData,
+          { upsert: true }
+        )
+        
+        console.log('✅ EMAIL CONFIG SAVED')
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Email configuration saved successfully'
+        }))
+      } catch (error) {
+        console.error('Save email config error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to save email config: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // EMAIL LOGS - GET SENT EMAILS HISTORY
+    if (route === '/admin/email-logs' && method === 'GET') {
+      try {
+        const logsCollection = database.collection('email_logs')
+        const logs = await logsCollection
+          .find({})
+          .sort({ sentAt: -1 })
+          .limit(50)
+          .toArray()
+        
+        console.log('📊 EMAIL LOGS LOADED:', logs.length, 'entries')
+        
+        return handleCORS(NextResponse.json(logs))
+      } catch (error) {
+        console.error('Email logs error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load email logs' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // EMAIL TEST - TEST SMTP CONNECTION
+    if (route === '/admin/email-test' && method === 'POST') {
+      try {
+        const smtpSettings = await request.json()
+        
+        console.log('🧪 TESTING SMTP CONNECTION:', { 
+          host: smtpSettings.host, 
+          port: smtpSettings.port, 
+          username: smtpSettings.username 
+        })
+        
+        // Import nodemailer dynamically for testing
+        const nodemailer = (await import('nodemailer')).default
+        
+        const testTransporter = nodemailer.createTransporter({
+          host: smtpSettings.host,
+          port: parseInt(smtpSettings.port),
+          secure: smtpSettings.port === '465' || smtpSettings.secure,
+          auth: {
+            user: smtpSettings.username,
+            pass: smtpSettings.password,
+          },
+          tls: {
+            rejectUnauthorized: false
+          }
+        })
+
+        await testTransporter.verify()
+        
+        console.log('✅ SMTP CONNECTION TEST SUCCESSFUL')
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Connexion SMTP réussie'
+        }))
+        
+      } catch (error) {
+        console.error('❌ SMTP CONNECTION TEST FAILED:', error)
+        
+        return handleCORS(NextResponse.json({
+          success: false,
+          message: `Connexion échouée: ${error.message}`,
+          error: error.code || 'UNKNOWN_ERROR'
+        }))
+      }
+    }
+    
+    // SEND TEST EMAIL
+    if (route === '/admin/send-test-email' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('📧 SENDING TEST EMAIL TO:', body.recipientEmail)
+        
+        // Get SMTP config
+        const configCollection = database.collection('email_configuration')
+        const config = await configCollection.findOne({})
+        
+        if (!config || !config.smtp) {
+          return handleCORS(NextResponse.json(
+            { success: false, message: 'Configuration SMTP non trouvée' },
+            { status: 400 }
+          ))
+        }
+        
+        // Get business info
+        const businessCollection = database.collection('configuration')
+        const businessConfig = await businessCollection.findOne({})
+        const businessInfo = businessConfig?.businessInfo || {}
+        
+        // Import and use email service
+        const nodemailer = (await import('nodemailer')).default
+        
+        const transporter = nodemailer.createTransporter({
+          host: config.smtp.host,
+          port: parseInt(config.smtp.port),
+          secure: config.smtp.port === '465' || config.smtp.secure,
+          auth: {
+            user: config.smtp.username,
+            pass: config.smtp.password,
+          },
+          tls: {
+            rejectUnauthorized: false
+          }
+        })
+
+        const testBooking = {
+          id: 'TEST-' + Date.now(),
+          clientName: 'Client Test',
+          serviceName: 'Test Service',
+          displayDate: new Date().toLocaleDateString('fr-FR'),
+          displayTime: '14:00',
+          duration: 60,
+          therapistName: 'Thérapeute Test',
+          displayPrice: 'CHF 120.00'
+        }
+
+        const language = body.language || 'fr'
+        const subject = language === 'fr' ? 'Test Email - Body Temple' : 'Test Email - Body Temple'
+        
+        const html = `
+          <html>
+            <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <div style="background: linear-gradient(135deg, #046A38 0%, #D4AF37 100%); padding: 20px; text-align: center; color: white;">
+                <h1 style="margin: 0;">🧪 Email de Test</h1>
+                <p style="margin: 10px 0 0 0; opacity: 0.9;">${businessInfo.name || 'Body Temple'}</p>
+              </div>
+              
+              <div style="padding: 20px; background-color: white;">
+                <h2 style="color: #046A38;">Test de Configuration SMTP</h2>
+                <p>Cet email confirme que votre configuration SMTP fonctionne correctement.</p>
+                
+                <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                  <h3>Paramètres testés :</h3>
+                  <ul>
+                    <li>Serveur SMTP : ${config.smtp.host}:${config.smtp.port}</li>
+                    <li>Authentification : ${config.smtp.username}</li>
+                    <li>Email expéditeur : ${config.smtp.senderEmail}</li>
+                    <li>Date du test : ${new Date().toLocaleString('fr-FR')}</li>
+                  </ul>
+                </div>
+                
+                <p style="color: #046A38; font-weight: bold;">✅ Configuration validée avec succès !</p>
+              </div>
+            </body>
+          </html>
+        `
+
+        const mailOptions = {
+          from: config.smtp.senderEmail,
+          to: body.recipientEmail,
+          subject,
+          html
+        }
+
+        const result = await transporter.sendMail(mailOptions)
+        
+        // Log the test email
+        const logsCollection = database.collection('email_logs')
+        await logsCollection.insertOne({
+          recipient: body.recipientEmail,
+          subject,
+          type: 'test',
+          status: 'sent',
+          sentAt: new Date(),
+          messageId: result.messageId,
+          smtpResponse: result.response
+        })
+        
+        console.log('✅ TEST EMAIL SENT:', result.messageId)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Email de test envoyé avec succès',
+          messageId: result.messageId
+        }))
+        
+      } catch (error) {
+        console.error('❌ TEST EMAIL FAILED:', error)
+        
+        // Log the failed attempt
+        try {
+          const logsCollection = database.collection('email_logs')
+          await logsCollection.insertOne({
+            recipient: body?.recipientEmail || 'unknown',
+            subject: 'Test Email (Failed)',
+            type: 'test',
+            status: 'failed',
+            sentAt: new Date(),
+            error: error.message
+          })
+        } catch (logError) {
+          console.error('Failed to log error:', logError)
+        }
+        
+        return handleCORS(NextResponse.json({
+          success: false,
+          message: `Échec de l'envoi: ${error.message}`
+        }))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
