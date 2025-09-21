@@ -319,9 +319,12 @@ export default function MonthlyComparisonCharts({
                     <div className="text-lg font-bold text-green-700">
                       {formatCurrency(performanceMetrics.quarterComparison.current.revenue)}
                     </div>
-                    <p className="text-sm text-green-600">3 Derniers Mois</p>
+                    <p className="text-sm text-green-600">{performanceMetrics.quarterComparison.current.period}</p>
                     <p className="text-xs text-gray-600">
                       {performanceMetrics.quarterComparison.current.bookings} réservations
+                    </p>
+                    <p className="text-xs text-blue-600">
+                      Mois: {performanceMetrics.quarterComparison.current.months?.join(', ')}
                     </p>
                   </div>
                   
@@ -329,9 +332,12 @@ export default function MonthlyComparisonCharts({
                     <div className="text-lg font-bold text-gray-700">
                       {formatCurrency(performanceMetrics.quarterComparison.previous.revenue)}
                     </div>
-                    <p className="text-sm text-gray-600">3 Mois Précédents</p>
+                    <p className="text-sm text-gray-600">{performanceMetrics.quarterComparison.previous.period}</p>
                     <p className="text-xs text-gray-600">
                       {performanceMetrics.quarterComparison.previous.bookings} réservations
+                    </p>
+                    <p className="text-xs text-blue-600">
+                      Mois: {performanceMetrics.quarterComparison.previous.months?.join(', ')}
                     </p>
                   </div>
                 </div>
