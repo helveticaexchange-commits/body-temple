@@ -329,16 +329,6 @@ export default function AdminPanel() {
       console.error('Error loading add-ons:', error)
     }
   }
-    try {
-      const response = await fetch('/api/addons')
-      if (response.ok) {
-        const data = await response.json()
-        setAddons(data)
-      }
-    } catch (error) {
-      console.error('Error loading add-ons:', error)
-    }
-  }
 
   const loadSubscriptions = async () => {
     try {
