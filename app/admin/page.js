@@ -1715,6 +1715,141 @@ export default function AdminPanel() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Booking Edit Modal */}
+      {editingBooking && (
+        <Dialog open={!!editingBooking} onOpenChange={() => setEditingBooking(null)}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Edit Booking</DialogTitle>
+              <DialogDescription>Modify booking details for {editingBooking.clientDisplayName}</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="editClientName">Client Name</Label>
+                  <Input
+                    id="editClientName"
+                    value={editingBooking.clientDisplayName || ''}
+                    onChange={(e) => setEditingBooking(prev => ({ ...prev, clientDisplayName: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="editClientEmail">Client Email</Label>
+                  <Input
+                    id="editClientEmail"
+                    type="email"
+                    value={editingBooking.clientEmail || editingBooking.customerEmail || ''}
+                    onChange={(e) => setEditingBooking(prev => ({ ...prev, clientEmail: e.target.value }))}
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="editClientPhone">Client Phone</Label>
+                  <Input
+                    id="editClientPhone"
+                    value={editingBooking.clientPhone || editingBooking.phone || ''}
+                    onChange={(e) => setEditingBooking(prev => ({ ...prev, clientPhone: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="editStatus">Status</Label>
+                  <Select 
+                    value={editingBooking.status || 'pending'}
+                    onValueChange={(value) => setEditingBooking(prev => ({ ...prev, status: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="confirmed">Confirmed</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                      <SelectItem value="cancelled">Cancelled</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="editDate">Date</Label>
+                  <Input
+                    id="editDate"
+                    type="date"
+                    value={editingBooking.date ? new Date(editingBooking.date).toISOString().split('T')[0] : ''}
+                    onChange={(e) => setEditingBooking(prev => ({ ...prev, date: e.target.value }))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="editTime">Time</Label>
+                  <Input
+                    id="editTime"
+                    type="time"
+                    value={editingBooking.time || ''}
+                    onChange={(e) => setEditingBooking(prev => ({ ...prev, time: e.target.value }))}
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <Label htmlFor="editNotes">Notes</Label>
+                <Textarea
+                  id="editNotes"
+                  value={editingBooking.notes || ''}
+                  onChange={(e) => setEditingBooking(prev => ({ ...prev, notes: e.target.value }))}
+                  rows={3}
+                />
+              </div>
+              
+              <div className="flex justify-end space-x-2">
+                <Button variant="outline" onClick={() => setEditingBooking(null)}>
+                  Cancel
+                </Button>
+                <Button 
+                  className="text-white" 
+                  style={{ backgroundColor: '#046A38' }}
+                  onClick={async () => {
+                    try {
+                      console.log('💾 SAVING BOOKING CHANGES:', editingBooking.id)
+                      const response = await fetch(`/api/admin/bookings/${editingBooking.id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          clientName: editingBooking.clientDisplayName,
+                          clientEmail: editingBooking.clientEmail,
+                          clientPhone: editingBooking.clientPhone,
+                          status: editingBooking.status,
+                          date: editingBooking.date,
+                          time: editingBooking.time,
+                          notes: editingBooking.notes
+                        })
+                      })
+                      
+                      if (response.ok) {
+                        console.log('✅ BOOKING UPDATE SUCCESS')
+                        alert('Booking updated successfully!')
+                        setEditingBooking(null)
+                        loadReservations() // Reload the bookings list
+                      } else {
+                        console.error('❌ BOOKING UPDATE FAILED:', response.status)
+                        alert('Failed to update booking')
+                      }
+                    } catch (error) {
+                      console.error('❌ BOOKING UPDATE ERROR:', error)
+                      alert('Error updating booking')
+                    }
+                  }}
+                >
+                  Save Changes
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   )
 }
