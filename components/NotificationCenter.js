@@ -136,14 +136,68 @@ export default function NotificationCenter({
   }
 
   const markAsRead = (notificationId) => {
+    console.log('📖 MARKING AS READ:', notificationId)
+    
+    // Add to persistent read set
+    setReadNotifications(prev => new Set([...prev, notificationId]))
+    
+    // Update notifications state
     setNotifications(prev => prev.map(notification => 
       notification.id === notificationId 
         ? { ...notification, read: true }
         : notification
     ))
+    
+    // Update unread count
     setUnreadCount(prev => Math.max(0, prev - 1))
+    
+    // Call parent callback
     onMarkAsRead && onMarkAsRead(notificationId)
+    
+    // Persist to localStorage for session persistence
+    try {
+      const currentReadSet = JSON.parse(localStorage.getItem('admin-read-notifications') || '[]')
+      const updatedReadSet = [...new Set([...currentReadSet, notificationId])]
+      localStorage.setItem('admin-read-notifications', JSON.stringify(updatedReadSet))
+      console.log('💾 READ STATUS PERSISTED TO LOCALSTORAGE')
+    } catch (error) {
+      console.log('⚠️ Could not persist read status:', error.message)
+    }
   }
+
+  const markAllAsRead = () => {
+    console.log('📖 MARKING ALL AS READ')
+    
+    const allNotificationIds = notifications.map(n => n.id)
+    
+    // Add all to persistent read set
+    setReadNotifications(prev => new Set([...prev, ...allNotificationIds]))
+    
+    // Update all notifications as read
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })))
+    setUnreadCount(0)
+    
+    // Persist to localStorage
+    try {
+      const currentReadSet = JSON.parse(localStorage.getItem('admin-read-notifications') || '[]')
+      const updatedReadSet = [...new Set([...currentReadSet, ...allNotificationIds])]
+      localStorage.setItem('admin-read-notifications', JSON.stringify(updatedReadSet))
+      console.log('💾 ALL READ STATUS PERSISTED TO LOCALSTORAGE')
+    } catch (error) {
+      console.log('⚠️ Could not persist read status:', error.message)
+    }
+  }
+
+  // Load read notifications from localStorage on mount
+  useEffect(() => {
+    try {
+      const savedReadNotifications = JSON.parse(localStorage.getItem('admin-read-notifications') || '[]')
+      setReadNotifications(new Set(savedReadNotifications))
+      console.log('📖 LOADED READ NOTIFICATIONS FROM LOCALSTORAGE:', savedReadNotifications.length)
+    } catch (error) {
+      console.log('⚠️ Could not load read status from localStorage:', error.message)
+    }
+  }, [])
 
   return (
     <div className="relative">
