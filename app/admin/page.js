@@ -597,7 +597,7 @@ export default function AdminPanel() {
         </div>
 
         {/* Navigation Menu */}
-        <nav className="p-4 space-y-2">
+        <nav className="p-4 space-y-2 overflow-y-auto scrollbar-hide" style={{ maxHeight: 'calc(100vh - 200px)' }}>
           {navigationSections.map((section) => {
             const Icon = section.icon
             const isActive = activeSection === section.id
