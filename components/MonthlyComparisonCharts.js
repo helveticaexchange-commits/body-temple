@@ -78,6 +78,78 @@ export default function MonthlyComparisonCharts({
 
   return (
     <div className="space-y-6">
+      {/* Global Totals Summary - CORRECTED */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-3xl font-bold text-green-700">
+                  {performanceMetrics.globalTotals?.totalBookings || 0}
+                </div>
+                <p className="text-sm text-green-600">Total Réservations</p>
+                <p className="text-xs text-gray-600">
+                  {performanceMetrics.globalTotals?.totalConfirmedBookings || 0} confirmées
+                </p>
+              </div>
+              <Calendar className="h-8 w-8 text-green-600" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-3xl font-bold text-blue-700">
+                  CHF {(performanceMetrics.globalTotals?.totalRevenue || 0).toLocaleString()}
+                </div>
+                <p className="text-sm text-blue-600">Total Revenus</p>
+                <p className="text-xs text-gray-600">
+                  Toutes réservations payées
+                </p>
+              </div>
+              <DollarSign className="h-8 w-8 text-blue-600" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-amber-50 to-orange-100 border-amber-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-3xl font-bold text-amber-700">
+                  {performanceMetrics.globalTotals?.totalPendingBookings || 0}
+                </div>
+                <p className="text-sm text-amber-600">En Attente</p>
+                <p className="text-xs text-gray-600">
+                  Nécessitent attention
+                </p>
+              </div>
+              <AlertTriangle className="h-8 w-8 text-amber-600" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-3xl font-bold text-purple-700">
+                  CHF {performanceMetrics.globalTotals?.totalRevenue && performanceMetrics.globalTotals?.totalConfirmedBookings ? 
+                    Math.round(performanceMetrics.globalTotals.totalRevenue / performanceMetrics.globalTotals.totalConfirmedBookings) : 0}
+                </div>
+                <p className="text-sm text-purple-600">Valeur Moyenne</p>
+                <p className="text-xs text-gray-600">
+                  Par réservation
+                </p>
+              </div>
+              <Target className="h-8 w-8 text-purple-600" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Performance Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
