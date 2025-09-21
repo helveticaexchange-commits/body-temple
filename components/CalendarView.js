@@ -488,3 +488,5 @@ export default function CalendarView({ bookings = [], onDateSelect, onBookingCli
 
   return null
 }
+
+export default CalendarView
