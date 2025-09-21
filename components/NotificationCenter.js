@@ -284,10 +284,7 @@ export default function NotificationCenter({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => {
-                  setNotifications(prev => prev.map(n => ({ ...n, read: true })))
-                  setUnreadCount(0)
-                }}
+                onClick={markAllAsRead}
                 className="text-xs"
               >
                 Marquer toutes comme lues
