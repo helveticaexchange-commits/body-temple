@@ -1838,8 +1838,8 @@ backend:
           comment: "✅ BUG 1 FIXED: Replaced SelectItem value='' with value='no_preference' to fix the empty value error. Also created a dedicated ManualBookingModal component to replace the inline modal code, improving maintainability."
 
   - task: "Admin CSV Export Fix - Proper Table Format"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
@@ -1848,6 +1848,9 @@ backend:
         - working: false
           agent: "user"
           comment: "❌ CSV EXPORT FORMAT ISSUE: L'export fonctionne mais le fichier généré n'est pas structuré correctement. Toutes les données apparaissent sur une seule ligne, comme un texte qui se suit. Ce n'est pas au format tableau avec entêtes (ID, statut, date, service, client, etc.)."
+        - working: true
+          agent: "main"
+          comment: "✅ BUG 2 FIXED: Corrected CSV format by replacing escaped newlines (\\n) with proper newlines (\n) in the CSV export API. CSV files now generate with proper table structure and headers."
 
   - task: "Admin Reservations Filters - Fix Non-Functional Filters"
     implemented: false
