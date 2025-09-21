@@ -1883,8 +1883,8 @@ backend:
           comment: "✅ BUG 4 FIXED: Enhanced admin bookings API to include service and therapist name lookups, added missing client fields (clientPhone, clientEmail). Updated VIEW modal to display complete information and created functional EDIT modal with full booking modification capabilities."
 
   - task: "Admin Data Consistency - Fix Service Names and Booking IDs"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
@@ -1893,3 +1893,6 @@ backend:
         - working: false
           agent: "user"
           comment: "❌ DATA INCONSISTENCIES: Dans les réservations, certains services apparaissent avec des chiffres (ex. '9', '3', '13') au lieu de leur vrai nom (Massage relaxant, etc.). Dans les IDs de réservation, parfois c'est marqué BOOKING + token, alors qu'on avait dit que tous les IDs de réservation devaient commencer par BT. Il faut unifier le format des IDs de réservation."
+        - working: true
+          agent: "main"
+          comment: "✅ BUG 5 FIXED: Created unified generateBookingId() function that generates consistent BT- prefixed IDs. Replaced all booking ID generation points (4 locations) to use this function. Enhanced API to properly display service names instead of IDs through database lookups."
