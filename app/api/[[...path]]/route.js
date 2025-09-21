@@ -7290,9 +7290,37 @@ startxref
         const configCollection = database.collection('configuration')
         const bookingsCollection = database.collection('bookings')
         
-        // Get business hours configuration
-        const config = await configCollection.findOne({})
-        const weeklySchedule = config?.weeklySchedule || {}
+        // Get business hours configuration - USE SAME LOGIC AS ADMIN/CONFIGURATION
+        let weeklySchedule = {}
+        try {
+          // Try to get from database first
+          const config = await configCollection.findOne({})
+          weeklySchedule = config?.weeklySchedule || {}
+          
+          // If empty, use default schedule
+          if (!weeklySchedule || Object.keys(weeklySchedule).length === 0) {
+            weeklySchedule = {
+              monday: { open: '09:00', close: '19:00', closed: false },
+              tuesday: { open: '09:00', close: '19:00', closed: false },
+              wednesday: { open: '09:00', close: '19:00', closed: false },
+              thursday: { open: '09:00', close: '23:00', closed: false },
+              friday: { open: '09:00', close: '19:00', closed: false },
+              saturday: { open: '09:00', close: '17:00', closed: false },
+              sunday: { open: '09:00', close: '17:00', closed: true }
+            }
+          }
+        } catch (configError) {
+          console.log('⚠️ Config error, using defaults:', configError.message)
+          weeklySchedule = {
+            monday: { open: '09:00', close: '19:00', closed: false },
+            tuesday: { open: '09:00', close: '19:00', closed: false },
+            wednesday: { open: '09:00', close: '19:00', closed: false },
+            thursday: { open: '09:00', close: '23:00', closed: false },
+            friday: { open: '09:00', close: '19:00', closed: false },
+            saturday: { open: '09:00', close: '17:00', closed: false },
+            sunday: { open: '09:00', close: '17:00', closed: true }
+          }
+        }
         
         console.log('📅 CONFIG LOADED:', { 
           configExists: !!config, 
