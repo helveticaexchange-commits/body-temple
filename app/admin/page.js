@@ -946,7 +946,13 @@ export default function AdminPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => setEditingBooking(booking)}
+                                  onClick={() => {
+                                    setEditingBooking(booking)
+                                    // Load add-ons when opening edit modal
+                                    loadAddons()
+                                    // Initialize selected add-ons from booking data
+                                    setSelectedAddons(booking.addOns || booking.addons || [])
+                                  }}
                                   title="Edit booking"
                                 >
                                   <Edit className="h-3 w-3" />
