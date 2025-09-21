@@ -7268,6 +7268,132 @@ startxref
         ))
       }
     }
+    
+    // ========== AVAILABILITY CHECK ENDPOINT ==========
+    
+    // AVAILABILITY CHECK FOR EDIT - NEW ENDPOINT
+    if (route === '/availability/check' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('🔍 CHECKING AVAILABILITY FOR EDIT:', body)
+        
+        const { date, time, duration, therapistId, excludeBookingId } = body
+        
+        if (!date || !time || !duration) {
+          return handleCORS(NextResponse.json(
+            { available: false, message: 'Date, heure et durée requis' },
+            { status: 400 }
+          ))
+        }
+        
+        const configCollection = database.collection('configuration')
+        const bookingsCollection = database.collection('bookings')
+        
+        // Get business hours configuration
+        const config = await configCollection.findOne({})
+        const weeklySchedule = config?.weeklySchedule || {}
+        
+        // Parse date and time
+        const requestedDate = new Date(date)
+        const dayOfWeek = requestedDate.toLocaleDateString('en-US', { weekday: 'lowercase' })
+        const daySchedule = weeklySchedule[dayOfWeek]
+        
+        // Check if business is closed that day
+        if (daySchedule?.closed) {
+          return handleCORS(NextResponse.json({
+            available: false,
+            message: `Nous sommes fermés le ${dayOfWeek}`,
+            reason: 'business_closed'
+          }))
+        }
+        
+        // Check business hours
+        if (daySchedule?.open && daySchedule?.close) {
+          const [requestHour, requestMinute] = time.split(':').map(Number)
+          const [openHour, openMinute] = daySchedule.open.split(':').map(Number)
+          const [closeHour, closeMinute] = daySchedule.close.split(':').map(Number)
+          
+          const requestTimeMinutes = requestHour * 60 + requestMinute
+          const openTimeMinutes = openHour * 60 + openMinute
+          const endTimeMinutes = requestTimeMinutes + duration
+          const closeTimeMinutes = closeHour * 60 + closeMinute
+          
+          if (requestTimeMinutes < openTimeMinutes || endTimeMinutes > closeTimeMinutes) {
+            return handleCORS(NextResponse.json({
+              available: false,
+              message: `Hors des heures d'ouverture (${daySchedule.open} - ${daySchedule.close})`,
+              reason: 'outside_hours'
+            }))
+          }
+        }
+        
+        // Check for conflicts with existing bookings
+        const startDateTime = new Date(`${date}T${time}`)
+        const endDateTime = new Date(startDateTime.getTime() + (duration * 60000))
+        
+        const conflictFilter = {
+          date: {
+            $gte: new Date(date.split('T')[0] + 'T00:00:00'),
+            $lte: new Date(date.split('T')[0] + 'T23:59:59')
+          },
+          status: { $in: ['confirmed', 'booked', 'pending'] }
+        }
+        
+        // Exclude current booking from conflict check
+        if (excludeBookingId) {
+          conflictFilter.id = { $ne: excludeBookingId }
+        }
+        
+        // Filter by therapist if specified
+        if (therapistId && therapistId !== 'no_preference') {
+          conflictFilter.therapistId = therapistId
+        }
+        
+        const existingBookings = await bookingsCollection.find(conflictFilter).toArray()
+        
+        console.log(`🔍 CHECKING ${existingBookings.length} existing bookings for conflicts`)
+        
+        for (const booking of existingBookings) {
+          const bookingStart = new Date(`${booking.date.toISOString().split('T')[0]}T${booking.time}`)
+          const bookingEnd = new Date(bookingStart.getTime() + ((booking.duration || 60) * 60000))
+          
+          // Check for time overlap
+          const hasOverlap = (startDateTime < bookingEnd && endDateTime > bookingStart)
+          
+          if (hasOverlap) {
+            return handleCORS(NextResponse.json({
+              available: false,
+              message: `Conflit avec réservation existante ${booking.id} (${booking.time})`,
+              reason: 'booking_conflict',
+              conflictBooking: {
+                id: booking.id,
+                clientName: booking.clientName,
+                time: booking.time,
+                duration: booking.duration
+              }
+            }))
+          }
+        }
+        
+        return handleCORS(NextResponse.json({
+          available: true,
+          message: 'Créneau disponible',
+          checkedDate: date,
+          checkedTime: time,
+          checkedDuration: duration
+        }))
+        
+      } catch (error) {
+        console.error('Availability check error:', error)
+        return handleCORS(NextResponse.json(
+          { available: false, message: 'Erreur lors de la vérification: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
     return handleCORS(NextResponse.json(
