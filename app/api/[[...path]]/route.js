@@ -26,9 +26,21 @@ function handleCORS(response) {
   return response
 }
 
-// Helper function to generate consistent booking IDs 
+// Helper function to generate consistent booking IDs - NEW UNIFIED FORMAT
+// Format: BT + 6 digits + 2 random letters (ex: BT123456-AB)
+// Capacité: 1M réservations * 676 combinaisons = 676M IDs possibles
 function generateBookingId() {
-  return `BT-${Date.now().toString()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`
+  // Generate 6-digit sequential number (you may want to store this in DB for true sequential)
+  const timestamp = Date.now()
+  const sixDigits = (timestamp % 1000000).toString().padStart(6, '0')
+  
+  // Generate 2 random uppercase letters (A-Z)
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  const randomLetters = Array.from({length: 2}, () => 
+    letters.charAt(Math.floor(Math.random() * letters.length))
+  ).join('')
+  
+  return `BT${sixDigits}-${randomLetters}`
 }
 
 // Helper function to generate email content
