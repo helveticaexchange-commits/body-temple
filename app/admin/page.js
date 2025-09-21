@@ -72,6 +72,7 @@ import RecurringBookingsModule from './recurring-bookings'
 import DashboardCharts from '../../components/DashboardCharts'
 import NotificationCenter from '../../components/NotificationCenter'
 import NotificationSettingsModal from '../../components/NotificationSettingsModal'
+import MonthlyComparisonCharts from '../../components/MonthlyComparisonCharts'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
