@@ -7869,7 +7869,7 @@ startxref
         const businessInfo = businessConfig?.businessInfo || {}
         
         // Import and use email service
-        const nodemailer = (await import('nodemailer')).default
+        const { default: nodemailer } = await import('nodemailer')
         
         const transporter = nodemailer.createTransporter({
           host: config.smtp.host,
