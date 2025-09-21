@@ -51,7 +51,8 @@ import {
   Building,
   ChevronDown,
   ChevronRight,
-  Repeat
+  Repeat,
+  BellRing
 } from 'lucide-react'
 import TherapistsModule from './therapists'
 import ServicesModule from './services'
