@@ -279,6 +279,24 @@ export default function AdminPanel() {
     }
   }
 
+  const loadAnalyticsData = async () => {
+    try {
+      const response = await fetch('/api/admin/analytics/overview')
+      if (response.ok) {
+        const data = await response.json()
+        setAnalyticsData(data)
+        console.log('📊 ANALYTICS DATA LOADED:', {
+          revenuePoints: data.revenueData?.length,
+          bookingPoints: data.bookingsData?.length,
+          therapists: data.therapistStats?.length,
+          services: data.serviceStats?.length
+        })
+      }
+    } catch (error) {
+      console.error('Error loading analytics data:', error)
+    }
+  }
+
   const loadDashboardStats = async () => {
     try {
       const response = await fetch('/api/admin/overview')
