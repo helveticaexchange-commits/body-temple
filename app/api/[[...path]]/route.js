@@ -3579,7 +3579,7 @@ async function handleRoute(request, { params }) {
         
         // Create booking
         const newBooking = {
-          id: 'booking-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          id: generateBookingId(),
           professionalId,
           roomId,
           serviceId: serviceId || null,
