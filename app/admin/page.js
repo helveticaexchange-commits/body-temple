@@ -975,12 +975,29 @@ export default function AdminPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => {
+                                  onClick={async () => {
+                                    console.log('🔧 OPENING EDIT MODAL FOR:', booking.id)
                                     setEditingBooking(booking)
-                                    // Load add-ons when opening edit modal
-                                    loadAddons()
+                                    
+                                    // Load add-ons when opening edit modal  
+                                    console.log('🔄 LOADING ADD-ONS FOR EDIT...')
+                                    try {
+                                      const response = await fetch('/api/addons')
+                                      if (response.ok) {
+                                        const addonsData = await response.json()
+                                        console.log('✅ ADD-ONS LOADED:', addonsData.length, 'add-ons')
+                                        setAvailableAddons(addonsData.filter(addon => addon.isActive !== false))
+                                        setAddons(addonsData) // Also update the main addons state
+                                      } else {
+                                        console.error('❌ ADD-ONS LOADING FAILED:', response.status)
+                                      }
+                                    } catch (error) {
+                                      console.error('❌ ADD-ONS LOADING ERROR:', error)
+                                    }
+                                    
                                     // Initialize selected add-ons from booking data
                                     setSelectedAddons(booking.addOns || booking.addons || [])
+                                    console.log('🎯 INITIALIZED SELECTED ADDONS:', booking.addOns || booking.addons || [])
                                   }}
                                   title="Edit booking"
                                 >
