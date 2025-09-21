@@ -8571,6 +8571,77 @@ startxref
       }
     }
     
+    // GET NOTIFICATION PREFERENCES
+    if (route === '/admin/notifications/preferences' && method === 'GET') {
+      try {
+        console.log('📥 LOADING NOTIFICATION PREFERENCES')
+        
+        const database = await connectDB()
+        const settingsCollection = database.collection('admin_settings')
+        
+        const settings = await settingsCollection.findOne({ type: 'notifications' })
+        
+        if (settings && settings.preferences) {
+          console.log('✅ NOTIFICATION PREFERENCES LOADED FROM DATABASE')
+          return handleCORS(NextResponse.json(settings.preferences))
+        } else {
+          // Return default settings if none exist
+          const defaultSettings = {
+            emailNotifications: {
+              enabled: true,
+              newBookings: true,
+              pendingBookings: true,
+              cancellations: true,
+              modifications: true,
+              urgentAlerts: true,
+              dailySummary: false
+            },
+            pushNotifications: {
+              enabled: true,
+              newBookings: true,
+              pendingBookings: true,
+              urgentOnly: false
+            },
+            smsNotifications: {
+              enabled: false,
+              phoneNumber: '',
+              urgentOnly: true,
+              businessHours: true
+            },
+            soundSettings: {
+              enabled: true,
+              volume: 70,
+              urgentSound: true,
+              standardSound: false
+            },
+            timingSettings: {
+              urgentThreshold: 24,
+              overdueThreshold: 4,
+              reminderInterval: 30,
+              quietHoursStart: '22:00',
+              quietHoursEnd: '08:00'
+            },
+            displaySettings: {
+              showBadge: true,
+              showPopup: true,
+              autoMarkRead: false,
+              maxNotifications: 50
+            }
+          }
+          
+          console.log('✅ RETURNING DEFAULT NOTIFICATION PREFERENCES')
+          return handleCORS(NextResponse.json(defaultSettings))
+        }
+        
+      } catch (error) {
+        console.error('Load notification preferences error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load notification preferences' },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // SAVE NOTIFICATION PREFERENCES
     if (route === '/admin/notifications/preferences' && method === 'POST') {
       try {
