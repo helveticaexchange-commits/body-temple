@@ -7294,11 +7294,24 @@ startxref
         const config = await configCollection.findOne({})
         const weeklySchedule = config?.weeklySchedule || {}
         
+        console.log('📅 CONFIG LOADED:', { 
+          configExists: !!config, 
+          weeklyScheduleExists: !!weeklySchedule,
+          scheduleKeys: Object.keys(weeklySchedule)
+        })
+        
         // Parse date and time
         const requestedDate = new Date(date)
         const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
         const dayOfWeek = dayNames[requestedDate.getDay()]
         const daySchedule = weeklySchedule[dayOfWeek]
+        
+        console.log('📅 DAY SCHEDULE CHECK:', {
+          requestedDate: date,
+          dayOfWeek,
+          daySchedule,
+          isClosed: daySchedule?.closed
+        })
         
         // Check if business is closed that day
         if (daySchedule?.closed) {
