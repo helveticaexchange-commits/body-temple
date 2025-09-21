@@ -112,6 +112,7 @@ export default function AdminPanel() {
   const [viewingBooking, setViewingBooking] = useState(null)
   const [editingBooking, setEditingBooking] = useState(null)
   const [showManualBooking, setShowManualBooking] = useState(false)
+  const [viewingHistory, setViewingHistory] = useState(null)
   const [editingTreatment, setEditingTreatment] = useState(null)
   const [editingTherapist, setEditingTherapist] = useState(null)
   const [editingAddon, setEditingAddon] = useState(null)
