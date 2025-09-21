@@ -13,7 +13,7 @@ import sys
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = "https://roomrental-pro.preview.emergentagent.com"
+BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 def test_notification_endpoints_without_auth():

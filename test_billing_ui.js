@@ -4,7 +4,7 @@ test('Professional Billing Interface Test', async ({ page }) => {
   console.log('🧪 Testing Professional Billing Interface...')
   
   // Navigate to login
-  await page.goto('https://spa-management-1.preview.emergentagent.com/pro/login')
+  await page.goto('https://zenspa-dashboard.preview.emergentagent.com/pro/login')
   await page.waitForLoadState('networkidle')
   
   // Login with Marie Dubois credentials
@@ -17,7 +17,7 @@ test('Professional Billing Interface Test', async ({ page }) => {
   await page.waitForTimeout(3000)
   
   // Navigate to billing
-  await page.goto('https://spa-management-1.preview.emergentagent.com/pro/billing')
+  await page.goto('https://zenspa-dashboard.preview.emergentagent.com/pro/billing')
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(5000)
   

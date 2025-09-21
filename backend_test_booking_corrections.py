@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 import sys
 
 # Configuration
-BASE_URL = "https://roomrental-pro.preview.emergentagent.com"
+BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 # Test credentials

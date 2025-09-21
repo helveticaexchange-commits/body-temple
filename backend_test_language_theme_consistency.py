@@ -22,7 +22,7 @@ import sys
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://roomrental-pro.preview.emergentagent.com/api"
+BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com/api"
 
 # Test professionals with different credentials
 TEST_PROFESSIONALS = [

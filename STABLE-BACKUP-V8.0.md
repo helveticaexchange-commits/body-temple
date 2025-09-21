@@ -123,8 +123,8 @@ Version: V8.0-STABLE-RESTORED
 - **Mot de passe universel**: body2025
 
 ### URLs de Test :
-- **Admin**: https://spa-management-1.preview.emergentagent.com/admin
-- **Professional Portal**: https://spa-management-1.preview.emergentagent.com/pro/login
+- **Admin**: https://zenspa-dashboard.preview.emergentagent.com/admin
+- **Professional Portal**: https://zenspa-dashboard.preview.emergentagent.com/pro/login
 
 ## 📦 SAUVEGARDE PHYSIQUE CRÉÉE
 

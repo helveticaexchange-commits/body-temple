@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 import sys
 
 # Configuration
-BASE_URL = "https://roomrental-pro.preview.emergentagent.com/api"
+BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com/api"
 
 def test_admin_overview_endpoint():
     """Test GET /api/admin/overview for correct stats and data"""

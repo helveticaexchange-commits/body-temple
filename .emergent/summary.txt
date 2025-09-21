@@ -1,0 +1,104 @@
+<analysis>
+The AI engineer's work spanned several major feature implementations and extensive bug fixing for the Professional Portal and Admin Dashboard. Initially, the focus was on the Calendar Views, which involved API creation, UI implementation, and fixing critical deployment/caching issues with the  finally identifying an authentication token problem. This was followed by developing the Billing Interface, including dynamic PDF generation and Admin configuration, which also encountered numerous bugs related to display, data persistence, and PDF accuracy. Profile Management was then implemented, leading to critical security fixes for password reset flows, including making ProCode read-only and adding Admin-initiated resets. Multi-language support and theme persistence were also addressed, facing challenges with consistency across pages and user-specific application. A significant data loss incident occurred, requiring restoration from GitHub and a complex API reconstruction. The trajectory concludes with the AI engineer diligently fixing persistent issues in the Admin Dashboard's Overview and Reservations modules, specifically around data display, revenue calculation, and functionality like Manual Booking, Export, and Filters.
+</analysis>
+
+<product_requirements>
+The application aims to be a bilingual luxury spa website with a PWA and admin dashboard, adhering to a 5-star Persian aesthetic. Core client features include a 5-step booking flow, online payments, memberships, gift cards, and loyalty programs. The Admin Panel requires comprehensive CRUD for Reservations, Services, Subscriptions, Add-ons, Therapists, Gift Cards, and Configuration.
+
+Recent focus was on the **Professional Module (Room Rental)**, including:
+-   **Authentication**: ProCode + Password login (JWT), secure session.
+-   **Dashboard**: Real-time credits, upcoming bookings, Book a Room button.
+-   **Booking System for Pros**: Self-service booking with validations, anti-abuse rules.
+-   **Calendar Views**: Personal day/week, room filters, iCal/Google Calendar export.
+-   **Billing**: View/download invoices (PDF, ZIP), full credit history, payment tracking. Admin to configure invoice layout (logo, header, watermark, footer, colors).
+-   **Profile Management**: Update photo, bio, contact, change/reset password (secure email-based flow for users, Admin-initiated reset). ProCode read-only.
+-   **Dynamic Branding**: Consistent logo, name, slogan, copyright.
+-   **Notifications**: Email confirmations, cancellations, 24h reminders; configurable preferences.
+-   **Multi-language**: FR/EN support system-wide.
+-   **Theme**: Personal dark/light mode toggle.
+-   **Admin Management**: View/approve/reject professional applications, manage credentials.
+
+Recent bug fixes and enhancements covered UI/readability, phone number sync across portals, proper display of notifications (especially SMS), and ensuring a consistent user experience for language and theme settings across the professional portal.
+</product_requirements>
+
+<key_technical_concepts>
+-   Next.js (App Router, Client/Server Components) & React (Hooks, Context)
+-   MongoDB (Mongoose/Prisma) for data persistence
+-   Tailwind CSS & shadcn/ui for UI design
+-   JWT for authentication &  for password hashing
+-   Modular API design ()
+-    for client-side state persistence (theme, language)
+-   Dynamic PDF generation (potentially using a PDF library)
+-   i18n (internationalization) with a  hook
+</key_technical_concepts>
+
+<code_architecture>
+
+-   : Central API handler.
+    -   **Summary**: This file underwent extensive modifications, including adding numerous new endpoints for professional calendar bookings, billing, profile management (change password, reset password), notification preferences, and admin billing configuration. Crucially, it was at the heart of several syntax errors and data loss incidents, being repeatedly rebuilt, simplified, and then restored from a GitHub stable version (). It now dynamically generates PDF invoices, handles image uploads ( for removal), manages professional credits, and performs validation for bookings (e.g., 24h rule for edits/cancellations, opening hours). It also includes debug endpoints for password testing and professional listings.
+-   : Main admin dashboard.
+    -   **Summary**: Modified to integrate  as a new tab, fix UI transparency issues in modals/dialogs, and underwent significant refactoring to correctly display Overview statistics (revenue, booking counts, recent bookings with full details), and to make Reservations module features (Manual Booking, Export CSV, Filters, Edit/Delete) fully functional. It was adapted to correctly fetch data from new  endpoint instead of .
+-   : New file. Dedicated module for Admin Billing Configuration.
+    -   **Summary**: Created to allow admin users to configure invoice header (logo, text), watermark, footer (text, image), colors, and fonts. It features a toggle for using the main  logo, image upload/change/remove controls, and a PDF preview that dynamically reflects saved configurations.
+-   : Admin for managing professionals.
+    -   **Summary**: Enhanced to include a Send Reset Email button for each professional, enabling admins to trigger password resets. Logic for handling ProCode as read-only and preventing reset token exposure was implemented.
+-   : Professional Calendar View.
+    -   **Summary**: Major overhaul to implement day/week views, room filtering, navigation, and iCal/Google Calendar export. It required extensive debugging related to deployment, authentication, and displaying booking blocks correctly (single continuous blocks for duration). It now filters bookings by the authenticated professional's  for privacy and includes Edit/Cancel buttons for bookings with 24h rule validation.
+-   : Professional Billing interface.
+    -   **Summary**: Implemented to display a complete credit history, list invoices, and allow PDF downloads. It was extensively translated to French and styled for readability in both light and dark themes.
+-   : Professional Profile Management.
+    -   **Summary**: Developed for updating profile photo, bio, email, and phone number. Crucially, it includes secure password change and reset-by-email functionalities. ProCode is strictly read-only. It was also made fully multi-language and theme-aware.
+-   : Professional Self-Service Booking System.
+    -   **Summary**: Received theme consistency fixes for dark mode, ensuring all elements are readable. A critical confirmation popup was added before finalizing a booking, summarizing details. It dynamically respects Admin opening hours and closed days.
+-   : New file. Professional Notification Preferences.
+    -   **Summary**: Created to allow professionals to configure email notification preferences (confirmation, cancellation, reminders), choose language (FR/EN), and toggle dark/light theme. It was central to fixing theme persistence issues.
+-   : Reusable component for image uploads.
+    -   **Summary**: Modified and then effectively replaced or deeply integrated its logic into  to ensure upload/change/remove functionality works reliably across different image fields (logo, header, watermark, footer).
+-   : New file. Modal for manual booking in Admin.
+    -   **Summary**: Created to provide a comprehensive form for admin users to manually create bookings, integrated into .
+-   :
+    -   **Summary**: Updated  schema to support detailed invoice configurations (header, watermark, footer, colors, fonts, invoice content) and  schema to support more properties (photoUrl, isPopular, appearOnWebsite, displayOrder).
+-   :
+    -   **Summary**: Updated to include new properties for room seeding and to facilitate seeding of test professionals with default passwords for easier testing.
+-   : New file. Custom hook for multi-language support.
+    -   **Summary**: Centralized translation logic, allowing dynamic language switching (FR/EN) across the professional portal based on user preferences stored in the API and .
+-    and : Global styling.
+    -   **Summary**: Modified to ensure proper dark/light theme application, contrast, and readability across various UI components and modals, and to remove transparency issues.
+</code_architecture>
+
+<pending_tasks>
+-   Full integration of Stripe (robust production setup).
+-   Implement PWA enhancements and user authentication (magic link/passwordless) for clients.
+-   Complete email delivery workflow for gift cards.
+-   Implement detailed features for Reservations module (filters beyond basic, view/edit with more options).
+-   Implement Reports/Analytics section in the Dashboard.
+-   Ensure full frontend linkage for all admin-managed data (beyond basic display).
+-   Final fixes for Invalid date in Reservations (though improved, may need further robust validation).
+-   Complete the Apply Form with actual document uploads (PDF, DOC, JPG) and photo upload.
+-   Implement Admin panel to view pending professional applications, approve/reject, and manage credentials.
+-   Implement client login/dashboard (client portal).
+-   Implement Admin Override (emergency) to generate temporary passwords for professionals.
+-   Implement Optional SMS Integration for password resets.
+</pending_tasks>
+
+<current_work>
+The AI engineer is currently focused on fixing critical bugs and improving the Admin Dashboard, specifically addressing issues reported in the Overview and Reservations modules.
+
+**Overview Fixes:**
+-   **Recent Bookings:** Previously showed Invalid Date At and inconsistent pricing. The backend API () was updated to correctly return  and  for each booking. The frontend () has been modified to consume these new fields, ensuring dates and prices are displayed accurately.
+-   **Revenue Calculation:** Was incorrect or displayed as 0 francs. The backend now correctly calculates , , and /. The frontend is updated to fetch and display these statistics properly.
+-   **Booking Counts:** The display now differentiates between , , and  for clearer statistics.
+
+**Reservations Module Fixes:**
+-   **Manual Booking:** The Manual Booking button was not functional. A  component has been created and integrated into  to provide a functional form for admins to create bookings.
+-   **Export CSV:** The Export CSV functionality was not working. This has been fixed at the API level and verified to generate a CSV file with complete booking data, including filters.
+-   **Filters:** Filters were non-functional. The backend API supports filtering by status, search term, and date, and the frontend has been adjusted to interact with these filters correctly.
+-   **Edit/Delete Booking:** These actions were previously non-functional. The backend APIs are in place for these operations, and the frontend buttons are now correctly linked.
+-   **Display Fields:** Previously, important details like therapist names and correct amounts were missing or incorrect. The frontend for reservations () has been updated to correctly display , , and include therapist names.
+
+The most recent actions involved correcting the frontend display logic in  to ensure it correctly consumes the enhanced data from the backend APIs, including , , and other computed statistics. The manual booking modal and export/filter functionalities have also been implemented/re-implemented in the frontend.
+</current_work>
+
+<optional_next_step>
+The next step is to test the Admin Dashboard's Overview and Reservations modules to confirm all recent fixes for data display, revenue calculation, Manual Booking, Export, Filter, and Edit functionalities.
+</optional_next_step>
