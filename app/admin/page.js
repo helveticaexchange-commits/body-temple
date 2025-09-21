@@ -1105,8 +1105,8 @@ export default function AdminPanel() {
                     bookings={bookings}
                     onDateSelect={(selectedDate, booking) => {
                       if (booking) {
-                        console.log('📅 CALENDAR: Moving booking', booking.id, 'to', selectedDate)
-                        alert(`🔄 Déplacement de réservation\n\nRéservation: ${booking.id} (${booking.clientDisplayName})\nVers: ${selectedDate.toLocaleDateString('fr-FR')}\n\n✨ Fonctionnalité de déplacement sera implémentée dans la Phase 1.2`)
+                        console.log('📅 CALENDAR: Booking moved, refreshing data')
+                        loadReservations() // Refresh bookings after move
                       } else {
                         console.log('📅 CALENDAR: Date selected for new booking', selectedDate)
                         setShowManualBooking(true)
