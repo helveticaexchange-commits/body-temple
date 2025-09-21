@@ -1893,11 +1893,14 @@ export default function AdminPanel() {
             <div className="space-y-4">
               {viewingHistory.modificationHistory && viewingHistory.modificationHistory.length > 0 ? (
                 <div className="space-y-4">
-                  {viewingHistory.modificationHistory.map((modification, index) => (
+                  {/* Sort by most recent first and renumber on display */}
+                  {[...viewingHistory.modificationHistory]
+                    .sort((a, b) => new Date(b.modifiedAt) - new Date(a.modifiedAt))
+                    .map((modification, index) => (
                     <div key={index} className="border rounded-lg p-4 bg-gray-50">
                       <div className="flex justify-between items-start mb-2">
                         <div className="font-medium text-gray-900">
-                          Modification #{viewingHistory.modificationHistory.length - index}
+                          Modification #{index + 1}
                         </div>
                         <div className="text-sm text-gray-600">
                           {new Date(modification.modifiedAt).toLocaleString('fr-FR')} • {modification.modifiedBy}
