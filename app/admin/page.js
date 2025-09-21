@@ -50,7 +50,8 @@ import {
   Globe,
   Building,
   ChevronDown,
-  ChevronRight
+  ChevronRight,
+  Repeat
 } from 'lucide-react'
 import TherapistsModule from './therapists'
 import ServicesModule from './services'
