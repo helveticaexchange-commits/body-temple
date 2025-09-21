@@ -1823,8 +1823,8 @@ agent_communication:
 
 backend:
   - task: "Admin Manual Booking API - Fix Select.Item Empty Value Error"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "app/app/admin/page.js"
     stuck_count: 0
     priority: "high"
@@ -1833,6 +1833,9 @@ backend:
         - working: false
           agent: "user"
           comment: "❌ ERROR REPORTED: Manuel Booking button shows 'Unhandled Runtime Error: A <Select.Item /> must have a value prop that is not an empty string'. The SelectItem with value='' at line 1457 needs to be fixed to use a non-empty placeholder value."
+        - working: true
+          agent: "main"
+          comment: "✅ BUG 1 FIXED: Replaced SelectItem value='' with value='no_preference' to fix the empty value error. Also created a dedicated ManualBookingModal component to replace the inline modal code, improving maintainability."
 
   - task: "Admin CSV Export Fix - Proper Table Format"
     implemented: false
