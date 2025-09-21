@@ -438,7 +438,10 @@ export default function AdminPanel() {
   }
 
   const checkAvailabilityForEdit = async (bookingData) => {
+    console.log('🔍 FRONTEND AVAILABILITY CHECK CALLED:', bookingData)
+    
     if (!bookingData.date || !bookingData.time || !bookingData.duration) {
+      console.log('❌ MISSING REQUIRED FIELDS FOR AVAILABILITY')
       return { available: false, message: 'Date, heure et durée requis pour vérifier la disponibilité' }
     }
 
@@ -452,25 +455,35 @@ export default function AdminPanel() {
         excludeBookingId: bookingData.id // Exclude current booking from conflict check
       }
 
+      console.log('📡 SENDING AVAILABILITY REQUEST:', checkData)
+
       const response = await fetch('/api/availability/check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(checkData)
       })
 
+      console.log('📡 AVAILABILITY RESPONSE STATUS:', response.status)
+
       if (response.ok) {
         const result = await response.json()
+        console.log('📡 AVAILABILITY RESPONSE DATA:', result)
         return {
           available: result.available,
           message: result.message || (result.available ? 'Créneau disponible' : 'Créneau non disponible'),
-          conflictDetails: result.conflicts || []
+          reason: result.reason,
+          conflictDetails: result.conflicts || [],
+          businessHours: result.businessHours,
+          conflictBooking: result.conflictBooking
         }
       } else {
-        return { available: false, message: 'Erreur lors de la vérification de disponibilité' }
+        const errorText = await response.text()
+        console.error('❌ AVAILABILITY CHECK HTTP ERROR:', response.status, errorText)
+        return { available: false, message: 'Erreur HTTP lors de la vérification de disponibilité: ' + response.status }
       }
     } catch (error) {
-      console.error('Availability check error:', error)
-      return { available: false, message: 'Erreur de connexion lors de la vérification' }
+      console.error('❌ AVAILABILITY CHECK FETCH ERROR:', error)
+      return { available: false, message: 'Erreur de connexion lors de la vérification: ' + error.message }
     } finally {
       setIsCheckingAvailability(false)
     }
