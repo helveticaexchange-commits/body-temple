@@ -1820,3 +1820,64 @@ agent_communication:
       message: "🚨 FINAL VERIFICATION COMPLETED - MIXED RESULTS IDENTIFIED! Comprehensive testing of the two specific improvements reveals: ✅ IMPROVEMENT 2 SUCCESS: Dashboard Dark Theme compatibility is 100% operational - all dashboard endpoints work correctly with theme preferences, theme persistence verified ❌ IMPROVEMENT 1 CRITICAL ISSUE: Enhanced Credit History API has structural problems - booking entries exist with bookingId but enhancement fields (enhancedDescription, bookingDetails) are not being added. The enhancement logic in API code (lines 4741-4774) appears to not be executing properly. This requires immediate investigation of booking lookup logic and collection structure. URGENT: Main agent should investigate why booking enhancement is not working despite correct API structure and existing booking data."
     - agent: "testing"
       message: "🎉 COMPREHENSIVE FINAL TEST - ENHANCED CREDIT HISTORY, EDIT/CANCEL BOOKINGS COMPLETED WITH 66.7% SUCCESS! Extensive testing of all remaining improvements reveals: ✅ EDIT BOOKING API (24H RULE): 100% operational - correctly enforced 24h rule with proper error message 'Modifications are only allowed 24h before the booking' for booking PRO-1758360621046-1GRCOU ✅ CANCEL BOOKING API (COUNTER): 100% operational - successfully cancelled booking PRO-1758375445917-CRM8ED, refunded 2.5h credits, incremented cancellation counter to 1 ✅ PROFESSIONAL PORTAL INTEGRATION: 100% operational - all 5 endpoints (/pro/profile, /pro/billing/credit-history, /pro/billing/invoices, /pro/calendar/rooms, /pro/notifications/preferences) working with professional authentication ❌ ENHANCED CREDIT HISTORY: ROOT CAUSE IDENTIFIED - credit ledger entries have type: 'UNKNOWN' instead of type: 'BOOKING', so enhancement logic (lines 5014-5055) never executes. Found 3 booking entries (PRO-1758375445917-CRM8ED, PRO-1758374708344-W5QSC2, PRO-1758360621046-1GRCOU) all with type: 'UNKNOWN' and reason: 'BOOKING'. FIX NEEDED: Change credit ledger creation to use type: 'BOOKING' or update enhancement logic to check entry.reason === 'BOOKING'. ❌ THEME PERSISTENCE: Theme switching works but persistence fails (returns None instead of saved theme). CRITICAL BOOKING MANAGEMENT FEATURES ARE 75% OPERATIONAL!"
+
+backend:
+  - task: "Admin Manual Booking API - Fix Select.Item Empty Value Error"
+    implemented: false
+    working: false
+    file: "app/app/admin/page.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "❌ ERROR REPORTED: Manuel Booking button shows 'Unhandled Runtime Error: A <Select.Item /> must have a value prop that is not an empty string'. The SelectItem with value='' at line 1457 needs to be fixed to use a non-empty placeholder value."
+
+  - task: "Admin CSV Export Fix - Proper Table Format"
+    implemented: false
+    working: false
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "❌ CSV EXPORT FORMAT ISSUE: L'export fonctionne mais le fichier généré n'est pas structuré correctement. Toutes les données apparaissent sur une seule ligne, comme un texte qui se suit. Ce n'est pas au format tableau avec entêtes (ID, statut, date, service, client, etc.)."
+
+  - task: "Admin Reservations Filters - Fix Non-Functional Filters"
+    implemented: false
+    working: false
+    file: "app/app/admin/page.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "❌ FILTERS NOT WORKING: La fonction Filter ne marche pas du tout. The filter functionality in reservations module is completely broken."
+
+  - task: "Admin Bookings Data Display - Fix Missing Client Info"
+    implemented: false
+    working: false
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "❌ INCOMPLETE BOOKING DETAILS: VIEW fonctionne, mais les informations sont incomplètes : Pas de nom du client, Pas de numéro de téléphone, Pas de nom du service, TRAPPIST s'affiche parfois avec 'NO PREFERENCE'. MODIFIER ne fonctionne pas du tout."
+
+  - task: "Admin Data Consistency - Fix Service Names and Booking IDs"
+    implemented: false
+    working: false
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "❌ DATA INCONSISTENCIES: Dans les réservations, certains services apparaissent avec des chiffres (ex. '9', '3', '13') au lieu de leur vrai nom (Massage relaxant, etc.). Dans les IDs de réservation, parfois c'est marqué BOOKING + token, alors qu'on avait dit que tous les IDs de réservation devaient commencer par BT. Il faut unifier le format des IDs de réservation."
