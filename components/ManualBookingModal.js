@@ -325,13 +325,21 @@ export default function ManualBookingModal({ isOpen, onClose, onBookingCreated }
               Cancel
             </Button>
             <Button 
-              className="text-white" 
+              className="text-white px-6" 
               style={{ backgroundColor: '#046A38' }}
               onClick={handleSubmit}
-              disabled={loading}
+              disabled={loading || !formData.clientName || !formData.clientEmail || !formData.date || !formData.time}
             >
               {loading ? 'Creating...' : 'Create Booking'}
+              {(!formData.clientName || !formData.clientEmail || !formData.date || !formData.time) && (
+                <span className="ml-2 text-red-200">⚠️</span>
+              )}
             </Button>
+            
+            {/* Debug Info Panel */}
+            <div className="absolute bottom-4 left-4 bg-gray-100 p-2 rounded text-xs font-mono">
+              <div>Debug: {formData.clientName ? '✅ Name' : '❌ Name'} | {formData.clientEmail ? '✅ Email' : '❌ Email'} | {formData.date ? '✅ Date' : '❌ Date'} | {formData.time ? '✅ Time' : '❌ Time'}</div>
+            </div>
           </div>
         </div>
       </DialogContent>
