@@ -979,14 +979,19 @@ export default function AdminPanel() {
                                     console.log('🔧 OPENING EDIT MODAL FOR:', booking.id)
                                     setEditingBooking(booking)
                                     
-                                    // Load add-ons when opening edit modal  
+                                    // Load add-ons when opening edit modal WITH AWAIT
                                     console.log('🔄 LOADING ADD-ONS FOR EDIT...')
                                     try {
                                       const response = await fetch('/api/addons')
                                       if (response.ok) {
                                         const addonsData = await response.json()
                                         console.log('✅ ADD-ONS LOADED:', addonsData.length, 'add-ons')
-                                        setAvailableAddons(addonsData.filter(addon => addon.isActive !== false))
+                                        console.log('📋 ADD-ONS DATA:', addonsData.map(a => ({ id: a.id, name: a.name, isActive: a.isActive })))
+                                        
+                                        const activeAddons = addonsData.filter(addon => addon.isActive !== false)
+                                        console.log('✅ ACTIVE ADD-ONS FILTERED:', activeAddons.length, 'active add-ons')
+                                        
+                                        setAvailableAddons(activeAddons)
                                         setAddons(addonsData) // Also update the main addons state
                                       } else {
                                         console.error('❌ ADD-ONS LOADING FAILED:', response.status)
