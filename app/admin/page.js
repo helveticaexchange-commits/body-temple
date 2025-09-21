@@ -1899,8 +1899,20 @@ export default function AdminPanel() {
                     </div>
                   </div>
                 ) : (
-                  <div className="text-center py-4 text-gray-500">
-                    <p className="text-sm">Chargement des add-ons...</p>
+                  <div className="text-center py-6 text-gray-500">
+                    <div className="flex items-center justify-center space-x-2">
+                      <Activity className="h-5 w-5 animate-spin text-blue-500" />
+                      <span>Chargement des add-ons...</span>
+                    </div>
+                    <p className="text-xs mt-2">Disponible: {availableAddons.length} add-ons | Total: {addons.length} add-ons</p>
+                    
+                    {/* Debug Info */}
+                    <div className="mt-3 p-2 bg-yellow-50 rounded text-xs">
+                      <div>État debug:</div>
+                      <div>• availableAddons.length: {availableAddons.length}</div>
+                      <div>• addons.length: {addons.length}</div>
+                      <div>• Modal ouvert: {!!editingBooking}</div>
+                    </div>
                   </div>
                 )}
               </div>
