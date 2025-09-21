@@ -1581,7 +1581,7 @@ async function handleRoute(request, { params }) {
         const bookingsCollection = database.collection('bookings')
         
         const newBooking = {
-          id: 'booking-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+          id: generateBookingId(),
           clientName: body.clientName.trim(),
           clientEmail: body.clientEmail.trim(),
           clientPhone: body.clientPhone?.trim() || '',
