@@ -1864,7 +1864,8 @@ export default function AdminPanel() {
                   Add-ons & Extras
                 </h3>
                 
-                {availableAddons.length > 0 ? (
+                {/* Show either loading or addons based on actual state */}
+                {availableAddons && availableAddons.length > 0 ? (
                   <div className="space-y-3">
                     <div className="text-sm text-green-600 bg-green-50 p-2 rounded">
                       ✅ {availableAddons.length} add-ons chargés avec succès
