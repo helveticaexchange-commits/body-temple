@@ -1773,7 +1773,16 @@ export default function AdminPanel() {
                     <Label htmlFor="editDuration">Durée (min) *</Label>
                     <Select
                       value={editingBooking.duration?.toString() || '60'}
-                      onValueChange={(value) => setEditingBooking(prev => ({ ...prev, duration: parseInt(value) }))}
+                      onValueChange={async (value) => {
+                        setEditingBooking(prev => ({ ...prev, duration: parseInt(value) }))
+                        
+                        // Check availability when duration changes
+                        if (editingBooking.date && editingBooking.time) {
+                          const updatedBooking = { ...editingBooking, duration: parseInt(value) }
+                          const availabilityCheck = await checkAvailabilityForEdit(updatedBooking)
+                          console.log('🔍 AVAILABILITY CHECK (Duration Change):', availabilityCheck)
+                        }
+                      }}
                     >
                       <SelectTrigger>
                         <SelectValue />
@@ -1787,6 +1796,14 @@ export default function AdminPanel() {
                         <SelectItem value="180">180 minutes</SelectItem>
                       </SelectContent>
                     </Select>
+                    
+                    {/* Live Availability Indicator */}
+                    {isCheckingAvailability && (
+                      <p className="text-blue-600 text-xs mt-1 flex items-center">
+                        <Activity className="h-3 w-3 mr-1 animate-spin" />
+                        Vérification disponibilité...
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
