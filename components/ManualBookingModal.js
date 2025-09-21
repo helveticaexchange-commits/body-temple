@@ -59,26 +59,28 @@ export default function ManualBookingModal({ isOpen, onClose, onBookingCreated }
   }
 
   const handleSubmit = async () => {
-    console.log('🔍 DEBUGGING FORM DATA:', formData)
-    console.log('🔍 VALIDATION CHECK:', {
-      clientName: formData.clientName,
-      clientEmail: formData.clientEmail, 
-      date: formData.date,
-      time: formData.time,
-      hasClientName: !!formData.clientName,
-      hasClientEmail: !!formData.clientEmail,
-      hasDate: !!formData.date,
-      hasTime: !!formData.time
+    console.log('🔍 DEBUGGING FORM DATA COMPLET:', {
+      formData,
+      clientNameValue: formData.clientName,
+      clientEmailValue: formData.clientEmail,
+      dateValue: formData.date,
+      timeValue: formData.time,
+      clientNameEmpty: !formData.clientName,
+      clientEmailEmpty: !formData.clientEmail,
+      dateEmpty: !formData.date,
+      timeEmpty: !formData.time
     })
 
-    if (!formData.clientName || !formData.clientEmail || !formData.date || !formData.time) {
-      console.log('❌ VALIDATION FAILED - Missing required fields:', {
-        clientName: !formData.clientName ? 'MISSING' : 'OK',
-        clientEmail: !formData.clientEmail ? 'MISSING' : 'OK', 
-        date: !formData.date ? 'MISSING' : 'OK',
-        time: !formData.time ? 'MISSING' : 'OK'
-      })
-      alert('Please fill in all required fields')
+    // Enhanced validation with specific field checking
+    const missingFields = []
+    if (!formData.clientName || formData.clientName.trim() === '') missingFields.push('Client Name')
+    if (!formData.clientEmail || formData.clientEmail.trim() === '') missingFields.push('Client Email')
+    if (!formData.date || formData.date.trim() === '') missingFields.push('Date')
+    if (!formData.time || formData.time.trim() === '') missingFields.push('Time')
+
+    if (missingFields.length > 0) {
+      console.log('❌ VALIDATION FAILED - Missing fields:', missingFields)
+      alert(`Veuillez remplir tous les champs obligatoires:\n\n${missingFields.join('\n')}`)
       return
     }
 
