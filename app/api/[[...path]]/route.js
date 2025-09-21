@@ -1634,7 +1634,7 @@ async function handleRoute(request, { params }) {
       }
     }
     
-    // EDIT BOOKING - FIXED
+    // EDIT BOOKING - ENHANCED WITH MODIFICATION HISTORY
     if (route.startsWith('/admin/bookings/') && method === 'PUT') {
       try {
         const bookingId = route.split('/')[3]
@@ -1643,6 +1643,44 @@ async function handleRoute(request, { params }) {
         console.log('✏️ EDITING BOOKING:', bookingId, body)
         
         const bookingsCollection = database.collection('bookings')
+        
+        // Get original booking for change tracking
+        const originalBooking = await bookingsCollection.findOne({ id: bookingId })
+        if (!originalBooking) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Track changes for history
+        const changes = {}
+        const changeLog = []
+        
+        if (body.clientName && body.clientName !== originalBooking.clientName) {
+          changes.clientName = body.clientName
+          changeLog.push(`Client name changed from "${originalBooking.clientName}" to "${body.clientName}"`)
+        }
+        if (body.treatmentId && body.treatmentId !== originalBooking.treatmentId) {
+          changes.treatmentId = body.treatmentId
+          changeLog.push(`Service changed from "${originalBooking.treatmentId}" to "${body.treatmentId}"`)
+        }
+        if (body.therapistId !== originalBooking.therapistId) {
+          changes.therapistId = body.therapistId
+          changeLog.push(`Therapist changed from "${originalBooking.therapistId || 'no_preference'}" to "${body.therapistId || 'no_preference'}"`)
+        }
+        if (body.date && new Date(body.date).toISOString() !== new Date(originalBooking.date).toISOString()) {
+          changes.date = body.date
+          changeLog.push(`Date changed from "${originalBooking.date}" to "${body.date}"`)
+        }
+        if (body.status && body.status !== originalBooking.status) {
+          changes.status = body.status
+          changeLog.push(`Status changed from "${originalBooking.status}" to "${body.status}"`)
+        }
+        if (body.totalPrice && parseFloat(body.totalPrice) !== (originalBooking.totalPrice || originalBooking.totalAmount)) {
+          changes.totalPrice = parseFloat(body.totalPrice)
+          changeLog.push(`Price changed from "CHF ${originalBooking.totalPrice || originalBooking.totalAmount}" to "CHF ${body.totalPrice}"`)
+        }
         
         const updateData = {
           clientName: body.clientName?.trim(),
@@ -1659,7 +1697,17 @@ async function handleRoute(request, { params }) {
           status: body.status,
           paymentStatus: body.paymentStatus,
           notes: body.notes || '',
-          updatedAt: new Date()
+          updatedAt: new Date(),
+          modifiedBy: body.modifiedBy || 'admin',
+          modificationHistory: [
+            ...(originalBooking.modificationHistory || []),
+            {
+              modifiedAt: new Date(),
+              modifiedBy: body.modifiedBy || 'admin',
+              changes: changeLog,
+              fieldsChanged: Object.keys(changes)
+            }
+          ].slice(-10) // Keep only last 10 modifications
         }
         
         // Remove undefined values
@@ -1681,12 +1729,13 @@ async function handleRoute(request, { params }) {
           ))
         }
         
-        console.log('✅ BOOKING UPDATED:', bookingId)
+        console.log('✅ BOOKING UPDATED WITH HISTORY:', bookingId, 'Changes:', changeLog)
         
         return handleCORS(NextResponse.json({
           success: true,
           message: 'Booking updated successfully',
-          modifiedCount: result.modifiedCount
+          modifiedCount: result.modifiedCount,
+          changesTracked: changeLog
         }))
         
       } catch (error) {
