@@ -1162,6 +1162,11 @@ export default function AdminPanel() {
             <EmailSettingsModule />
           )}
 
+          {/* Recurring Bookings Section - CLIENTS RÉGULIERS */}
+          {activeSection === 'recurring' && (
+            <RecurringBookingsModule />
+          )}
+
           {/* Professionals Sections */}
           {activeSection === 'professionals' && (
             <div className="space-y-6">
