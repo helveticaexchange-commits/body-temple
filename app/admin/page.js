@@ -121,6 +121,14 @@ export default function AdminPanel() {
   const [availableAddons, setAvailableAddons] = useState([])
   const [selectedAddons, setSelectedAddons] = useState([])
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false)
+  const [analyticsData, setAnalyticsData] = useState({
+    revenueData: [],
+    bookingsData: [],
+    therapistStats: [],
+    serviceStats: [],
+    monthlyComparison: {},
+    realTimeStats: {}
+  })
   const [editingTreatment, setEditingTreatment] = useState(null)
   const [editingTherapist, setEditingTherapist] = useState(null)
   const [editingAddon, setEditingAddon] = useState(null)
