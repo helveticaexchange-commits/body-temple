@@ -421,6 +421,45 @@ export default function AdminPanel() {
     return `CHF ${amount?.toLocaleString() || 0}`
   }
 
+  const checkAvailabilityForEdit = async (bookingData) => {
+    if (!bookingData.date || !bookingData.time || !bookingData.duration) {
+      return { available: false, message: 'Date, heure et durée requis pour vérifier la disponibilité' }
+    }
+
+    setIsCheckingAvailability(true)
+    try {
+      const checkData = {
+        date: bookingData.date,
+        time: bookingData.time,
+        duration: bookingData.duration,
+        therapistId: bookingData.therapistId === 'no_preference' ? null : bookingData.therapistId,
+        excludeBookingId: bookingData.id // Exclude current booking from conflict check
+      }
+
+      const response = await fetch('/api/availability/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(checkData)
+      })
+
+      if (response.ok) {
+        const result = await response.json()
+        return {
+          available: result.available,
+          message: result.message || (result.available ? 'Créneau disponible' : 'Créneau non disponible'),
+          conflictDetails: result.conflicts || []
+        }
+      } else {
+        return { available: false, message: 'Erreur lors de la vérification de disponibilité' }
+      }
+    } catch (error) {
+      console.error('Availability check error:', error)
+      return { available: false, message: 'Erreur de connexion lors de la vérification' }
+    } finally {
+      setIsCheckingAvailability(false)
+    }
+  }
+
   // Filter bookings
   const filteredBookings = bookings.filter(booking => {
     let matches = true
