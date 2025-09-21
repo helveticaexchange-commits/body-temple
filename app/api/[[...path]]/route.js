@@ -8719,6 +8719,24 @@ startxref
         
         console.log('📊 LOADING MONTHLY COMPARISON ANALYTICS')
         
+        // FIRST: Get ALL bookings for global totals
+        const allBookings = await bookingsCollection.find({}).toArray()
+        const allConfirmedBookings = allBookings.filter(b => 
+          b.status === 'confirmed' || b.status === 'completed' || b.status === 'paid'
+        )
+        
+        const globalTotals = {
+          totalBookings: allBookings.length,
+          totalConfirmedBookings: allConfirmedBookings.length,
+          totalRevenue: allConfirmedBookings.reduce((sum, booking) => 
+            sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0
+          ),
+          totalPendingBookings: allBookings.filter(b => b.status === 'pending').length,
+          totalCancelledBookings: allBookings.filter(b => b.status === 'cancelled').length
+        }
+        
+        console.log('📊 GLOBAL TOTALS CALCULATED:', globalTotals)
+        
         const currentDate = new Date()
         const monthlyData = []
         
