@@ -85,6 +85,14 @@ export default function AdminPanel() {
   const [addons, setAddons] = useState([])
   const [subscriptions, setSubscriptions] = useState([])
   const [giftCards, setGiftCards] = useState([])
+  const [analyticsData, setAnalyticsData] = useState({
+    revenueData: [],
+    bookingsData: [],
+    therapistStats: [],
+    serviceStats: [],
+    monthlyComparison: {},
+    realTimeStats: {}
+  })
   const [configuration, setConfiguration] = useState({
     weeklySchedule: {
       monday: { open: '09:00', close: '19:00', closed: false },
