@@ -193,6 +193,8 @@ export default function CalendarViewSimple({ bookings = [], onDateSelect, onBook
                 className={`min-h-[100px] p-2 border-r border-b cursor-pointer hover:bg-gray-50 ${
                   !isCurrentMonth ? 'bg-gray-100 text-gray-400' : ''
                 } ${isToday ? 'bg-blue-50 border-blue-200' : ''}`}
+                onDragOver={handleDragOver}
+                onDrop={(e) => handleDrop(e, day)}
                 onClick={() => onDateSelect && onDateSelect(day)}
               >
                 <div className={`text-sm font-medium mb-1 ${isToday ? 'text-blue-600' : ''}`}>
