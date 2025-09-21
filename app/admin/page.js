@@ -222,6 +222,30 @@ export default function AdminPanel() {
     loadAddons()
   }, [])
 
+  // Effect to load add-ons when editing modal opens
+  useEffect(() => {
+    if (editingBooking) {
+      console.log('🔄 MODAL OPENED - LOADING ADD-ONS FOR EDIT')
+      const loadAddonsForEdit = async () => {
+        try {
+          const response = await fetch('/api/addons')
+          if (response.ok) {
+            const addonsData = await response.json()
+            console.log('✅ ADD-ONS LOADED FOR EDIT:', addonsData.length)
+            setAvailableAddons(addonsData.filter(addon => addon.isActive !== false))
+            setAddons(addonsData)
+          }
+        } catch (error) {
+          console.error('❌ ADD-ONS LOADING ERROR:', error)
+        }
+      }
+      loadAddonsForEdit()
+      
+      // Initialize selected add-ons from booking data
+      setSelectedAddons(editingBooking.addOns || editingBooking.addons || [])
+    }
+  }, [editingBooking?.id])
+
   const loadAllData = async () => {
     setLoading(true)
     try {
