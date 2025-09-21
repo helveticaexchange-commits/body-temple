@@ -663,6 +663,7 @@ export default function AdminPanel() {
               <p className="text-gray-600 text-sm">
                 {activeSection === 'overview' && 'Dashboard overview and key metrics'}
                 {activeSection === 'reservations' && 'Manage bookings and appointments'}
+                {activeSection === 'calendar' && 'Vue calendrier interactive des réservations'}
                 {activeSection === 'services' && 'Manage treatments and rituals'}
                 {activeSection === 'therapists' && 'Manage staff and their schedules'}
                 {activeSection === 'addons' && 'Manage additional services'}
