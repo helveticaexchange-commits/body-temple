@@ -6376,7 +6376,7 @@ startxref
         }
         
         // Create the booking
-        const bookingId = `PRO-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`
+        const bookingId = generateBookingId()
         
         const newBooking = {
           id: bookingId,
