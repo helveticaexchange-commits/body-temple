@@ -64,7 +64,7 @@ import ProSettingsModule from './pro-settings'
 import RoomsModule from './rooms'
 import BillingConfigModule from './billing-config'
 import ManualBookingModal from '../../components/ManualBookingModal'
-import CalendarView from '../../components/CalendarView'
+import CalendarView from '../../components/CalendarViewSimple'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
