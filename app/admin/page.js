@@ -1454,7 +1454,7 @@ export default function AdminPanel() {
                       <SelectValue placeholder="Select therapist..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Any therapist</SelectItem>
+                      <SelectItem value="no_preference">Any therapist</SelectItem>
                       {therapists.filter(t => t.isActive).map(therapist => (
                         <SelectItem key={therapist.id} value={therapist.id}>
                           {therapist.name}
