@@ -8444,6 +8444,161 @@ startxref
       }
     }
     
+    // ========== REAL-TIME NOTIFICATIONS SYSTEM ==========
+    
+    // GET PENDING BOOKINGS ALERTS
+    if (route === '/admin/notifications/pending' && method === 'GET') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        
+        console.log('🔔 CHECKING PENDING BOOKINGS FOR NOTIFICATIONS')
+        
+        // Get all pending bookings
+        const pendingBookings = await bookingsCollection
+          .find({ status: 'pending' })
+          .sort({ createdAt: -1 })
+          .toArray()
+        
+        // Categorize notifications by urgency
+        const urgentNotifications = []
+        const standardNotifications = []
+        
+        const now = new Date()
+        
+        for (const booking of pendingBookings) {
+          const bookingDate = new Date(booking.date || booking.createdAt)
+          const hoursUntilBooking = (bookingDate - now) / (1000 * 60 * 60)
+          const minutesSinceCreated = (now - new Date(booking.createdAt)) / (1000 * 60)
+          
+          const notification = {
+            id: booking.id,
+            bookingId: booking.id,
+            clientName: booking.clientDisplayName || booking.clientName,
+            clientEmail: booking.clientEmail || booking.customerEmail,
+            serviceName: booking.serviceName || booking.treatmentId,
+            therapistName: booking.therapistName || 'À assigner',
+            bookingDate: booking.displayDate || new Date(booking.date).toLocaleDateString('fr-FR'),
+            bookingTime: booking.displayTime || booking.time,
+            price: booking.displayPrice || `CHF ${(booking.totalPrice || 0).toFixed(2)}`,
+            createdAt: booking.createdAt,
+            hoursUntilBooking: Math.round(hoursUntilBooking),
+            minutesSinceCreated: Math.round(minutesSinceCreated)
+          }
+          
+          // URGENT: Booking within 24 hours still pending
+          if (hoursUntilBooking <= 24 && hoursUntilBooking > 0) {
+            urgentNotifications.push({
+              ...notification,
+              type: 'urgent',
+              priority: 'high',
+              message: `Réservation dans ${Math.floor(hoursUntilBooking)}h encore en attente !`,
+              action: 'Confirmer rapidement'
+            })
+          }
+          // URGENT: Booking created more than 4 hours ago, still pending
+          else if (minutesSinceCreated > 240) {
+            urgentNotifications.push({
+              ...notification,
+              type: 'overdue',
+              priority: 'high',
+              message: `En attente depuis ${Math.floor(minutesSinceCreated / 60)}h`,
+              action: 'Action requise'
+            })
+          }
+          // STANDARD: Regular pending notification
+          else {
+            standardNotifications.push({
+              ...notification,
+              type: 'pending',
+              priority: 'medium',
+              message: `Nouvelle réservation en attente`,
+              action: 'À traiter'
+            })
+          }
+        }
+        
+        const allNotifications = [...urgentNotifications, ...standardNotifications]
+        
+        console.log('🔔 NOTIFICATIONS GENERATED:', {
+          total: allNotifications.length,
+          urgent: urgentNotifications.length,
+          standard: standardNotifications.length
+        })
+        
+        return handleCORS(NextResponse.json({
+          notifications: allNotifications,
+          summary: {
+            total: allNotifications.length,
+            urgent: urgentNotifications.length,
+            standard: standardNotifications.length,
+            totalPending: pendingBookings.length
+          }
+        }))
+        
+      } catch (error) {
+        console.error('Pending notifications error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load pending notifications' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // MARK NOTIFICATION AS READ
+    if (route === '/admin/notifications/read' && method === 'POST') {
+      try {
+        const body = await request.json()
+        const { notificationId, bookingId } = body
+        
+        console.log('✅ MARKING NOTIFICATION AS READ:', notificationId)
+        
+        // In a real implementation, you'd store read status in database
+        // For now, we'll just acknowledge it
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Notification marked as read',
+          notificationId
+        }))
+        
+      } catch (error) {
+        console.error('Mark notification read error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to mark notification as read' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // GET NOTIFICATION PREFERENCES
+    if (route === '/admin/notifications/preferences' && method === 'GET') {
+      try {
+        const database = await connectDB()
+        const settingsCollection = database.collection('admin_settings')
+        
+        const settings = await settingsCollection.findOne({ type: 'notifications' })
+        
+        return handleCORS(NextResponse.json(settings?.preferences || {
+          pendingBookings: true,
+          newBookings: true,
+          cancellations: true,
+          modifications: true,
+          soundEnabled: true,
+          emailAlerts: false,
+          urgentThreshold: 24, // hours
+          overdueThreshold: 4 // hours
+        }))
+        
+      } catch (error) {
+        console.error('Get notification preferences error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load notification preferences' },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
