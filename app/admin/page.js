@@ -821,6 +821,16 @@ export default function AdminPanel() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Advanced Analytics Charts - PHASE 2 */}
+              <DashboardCharts 
+                revenueData={analyticsData.revenueData}
+                bookingsData={analyticsData.bookingsData}
+                therapistStats={analyticsData.therapistStats}
+                serviceStats={analyticsData.serviceStats}
+                monthlyComparison={analyticsData.monthlyComparison}
+                realTimeStats={analyticsData.realTimeStats}
+              />
             </div>
           )}
 
