@@ -1001,35 +1001,7 @@ export default function AdminPanel() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={async () => {
-                                    console.log('🔧 OPENING EDIT MODAL FOR:', booking.id)
-                                    setEditingBooking(booking)
-                                    
-                                    // Load add-ons when opening edit modal WITH AWAIT
-                                    console.log('🔄 LOADING ADD-ONS FOR EDIT...')
-                                    try {
-                                      const response = await fetch('/api/addons')
-                                      if (response.ok) {
-                                        const addonsData = await response.json()
-                                        console.log('✅ ADD-ONS LOADED:', addonsData.length, 'add-ons')
-                                        console.log('📋 ADD-ONS DATA:', addonsData.map(a => ({ id: a.id, name: a.name, isActive: a.isActive })))
-                                        
-                                        const activeAddons = addonsData.filter(addon => addon.isActive !== false)
-                                        console.log('✅ ACTIVE ADD-ONS FILTERED:', activeAddons.length, 'active add-ons')
-                                        
-                                        setAvailableAddons(activeAddons)
-                                        setAddons(addonsData) // Also update the main addons state
-                                      } else {
-                                        console.error('❌ ADD-ONS LOADING FAILED:', response.status)
-                                      }
-                                    } catch (error) {
-                                      console.error('❌ ADD-ONS LOADING ERROR:', error)
-                                    }
-                                    
-                                    // Initialize selected add-ons from booking data
-                                    setSelectedAddons(booking.addOns || booking.addons || [])
-                                    console.log('🎯 INITIALIZED SELECTED ADDONS:', booking.addOns || booking.addons || [])
-                                  }}
+                                  onClick={() => setEditingBooking(booking)}
                                   title="Edit booking"
                                 >
                                   <Edit className="h-3 w-3" />
