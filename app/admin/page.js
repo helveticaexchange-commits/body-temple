@@ -755,6 +755,80 @@ export default function AdminPanel() {
                 </Button>
               </div>
 
+              {/* Filters Interface */}
+              {showFilters && (
+                <Card className="mb-6">
+                  <CardContent className="p-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div>
+                        <Label htmlFor="statusFilter">Status</Label>
+                        <Select 
+                          value={reservationFilters.status[0] || 'all'}
+                          onValueChange={(value) => setReservationFilters(prev => ({
+                            ...prev,
+                            status: value === 'all' ? [] : [value]
+                          }))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="All statuses" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">All Statuses</SelectItem>
+                            <SelectItem value="confirmed">Confirmed</SelectItem>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                            <SelectItem value="completed">Completed</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="dateStart">Start Date</Label>
+                        <Input
+                          id="dateStart"
+                          type="date"
+                          value={reservationFilters.dateRange.start}
+                          onChange={(e) => setReservationFilters(prev => ({
+                            ...prev,
+                            dateRange: { ...prev.dateRange, start: e.target.value }
+                          }))}
+                        />
+                      </div>
+                      
+                      <div>
+                        <Label htmlFor="dateEnd">End Date</Label>
+                        <Input
+                          id="dateEnd"
+                          type="date"
+                          value={reservationFilters.dateRange.end}
+                          onChange={(e) => setReservationFilters(prev => ({
+                            ...prev,
+                            dateRange: { ...prev.dateRange, end: e.target.value }
+                          }))}
+                        />
+                      </div>
+                      
+                      <div className="flex items-end gap-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setReservationFilters({
+                            dateRange: { start: '', end: '' },
+                            status: [],
+                            therapist: '',
+                            service: '',
+                            client: '',
+                            source: ''
+                          })}
+                        >
+                          Reset Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Reservations Table */}
               <Card>
                 <CardContent className="p-0">
