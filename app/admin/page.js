@@ -717,6 +717,23 @@ export default function AdminPanel() {
               </p>
             </div>
             <div className="flex items-center space-x-4">
+              {/* Notification Center - PHASE 2.2 */}
+              <NotificationCenter 
+                pendingBookings={bookings.filter(b => b.status === 'pending')}
+                onNotificationClick={(booking) => {
+                  console.log('🔔 NOTIFICATION CLICKED:', booking.id)
+                  setViewingBooking(booking)
+                }}
+                onMarkAsRead={(notificationId) => {
+                  console.log('✅ NOTIFICATION MARKED AS READ:', notificationId)
+                }}
+                onNotificationSettings={() => {
+                  console.log('⚙️ NOTIFICATION SETTINGS CLICKED')
+                  // Could open a settings modal here
+                  alert('🔔 Paramètres de notifications\n\n(Interface à implémenter dans une future version)')
+                }}
+              />
+              
               <div className="text-right text-sm text-gray-600">
                 <div>Welcome back</div>
                 <div className="font-medium">Admin User</div>
