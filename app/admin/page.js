@@ -730,9 +730,8 @@ export default function AdminPanel() {
                   console.log('✅ NOTIFICATION MARKED AS READ:', notificationId)
                 }}
                 onNotificationSettings={() => {
-                  console.log('⚙️ NOTIFICATION SETTINGS CLICKED')
-                  // Could open a settings modal here
-                  alert('🔔 Paramètres de notifications\n\n(Interface à implémenter dans une future version)')
+                  console.log('⚙️ OPENING NOTIFICATION SETTINGS')
+                  setShowNotificationSettings(true)
                 }}
               />
               
