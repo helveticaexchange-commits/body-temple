@@ -1623,7 +1623,11 @@ export default function AdminPanel() {
 
       {/* Booking Edit Modal - FORMULAIRE COMPLET COMME DEMANDÉ */}
       {editingBooking && (
-        <Dialog open={!!editingBooking} onOpenChange={() => setEditingBooking(null)}>
+        <Dialog open={!!editingBooking} onOpenChange={() => {
+          setEditingBooking(null)
+          setAvailableAddons([]) // Reset add-ons when closing
+          setSelectedAddons([])
+        }}>
           <DialogContent className="max-w-5xl max-h-[95vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-xl">Édition Réservation - {editingBooking.clientDisplayName}</DialogTitle>
@@ -1634,6 +1638,27 @@ export default function AdminPanel() {
                 )}
               </DialogDescription>
             </DialogHeader>
+            
+            {/* Force Load Add-ons Effect */}
+            {(() => {
+              // Force load add-ons when modal opens
+              React.useEffect(() => {
+                if (editingBooking) {
+                  console.log('🔄 MODAL OPENED - FORCE LOADING ADD-ONS')
+                  fetch('/api/addons')
+                    .then(response => response.json())
+                    .then(data => {
+                      console.log('✅ ADD-ONS FORCE LOADED:', data.length)
+                      setAvailableAddons(data.filter(addon => addon.isActive !== false))
+                      setAddons(data)
+                    })
+                    .catch(error => {
+                      console.error('❌ FORCE LOAD ERROR:', error)
+                    })
+                }
+              }, [editingBooking?.id])
+              return null
+            })()}
             
             <div className="space-y-6">
               {/* Client Information Section */}
