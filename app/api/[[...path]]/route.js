@@ -7309,7 +7309,7 @@ startxref
           }))
         }
         
-        // Check business hours
+        // Check business hours - FIXED VALIDATION
         if (daySchedule?.open && daySchedule?.close) {
           const [requestHour, requestMinute] = time.split(':').map(Number)
           const [openHour, openMinute] = daySchedule.open.split(':').map(Number)
@@ -7320,11 +7320,27 @@ startxref
           const endTimeMinutes = requestTimeMinutes + duration
           const closeTimeMinutes = closeHour * 60 + closeMinute
           
+          console.log('🕐 BUSINESS HOURS CHECK:', {
+            requestTime: `${requestHour}:${requestMinute.toString().padStart(2, '0')}`,
+            businessHours: `${daySchedule.open} - ${daySchedule.close}`,
+            requestTimeMinutes,
+            openTimeMinutes,
+            endTimeMinutes,
+            closeTimeMinutes,
+            withinHours: requestTimeMinutes >= openTimeMinutes && endTimeMinutes <= closeTimeMinutes
+          })
+          
           if (requestTimeMinutes < openTimeMinutes || endTimeMinutes > closeTimeMinutes) {
             return handleCORS(NextResponse.json({
               available: false,
               message: `Hors des heures d'ouverture (${daySchedule.open} - ${daySchedule.close})`,
-              reason: 'outside_hours'
+              reason: 'outside_hours',
+              businessHours: {
+                open: daySchedule.open,
+                close: daySchedule.close,
+                requestedTime: time,
+                endTime: `${Math.floor(endTimeMinutes/60)}:${(endTimeMinutes%60).toString().padStart(2, '0')}`
+              }
             }))
           }
         }
