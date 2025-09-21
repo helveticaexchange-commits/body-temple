@@ -68,7 +68,6 @@ import ManualBookingModal from '../../components/ManualBookingModal'
 import CalendarView from '../../components/CalendarViewSimple'
 import EmailSettingsModule from './email-settings'
 import RecurringBookingsModule from './recurring-bookings'
-import DashboardCharts from '../../components/DashboardCharts'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
@@ -121,14 +120,6 @@ export default function AdminPanel() {
   const [availableAddons, setAvailableAddons] = useState([])
   const [selectedAddons, setSelectedAddons] = useState([])
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false)
-  const [analyticsData, setAnalyticsData] = useState({
-    revenueData: [],
-    bookingsData: [],
-    therapistStats: [],
-    serviceStats: [],
-    monthlyComparison: {},
-    realTimeStats: {}
-  })
   const [editingTreatment, setEditingTreatment] = useState(null)
   const [editingTherapist, setEditingTherapist] = useState(null)
   const [editingAddon, setEditingAddon] = useState(null)
@@ -264,7 +255,6 @@ export default function AdminPanel() {
     try {
       await Promise.all([
         loadDashboardStats(),
-        loadAnalyticsData(), // New analytics data
         loadReservations(), // Changed from loadBookings to loadReservations
         loadTreatments(),
         loadTherapists(),
@@ -280,23 +270,7 @@ export default function AdminPanel() {
     }
   }
 
-  const loadAnalyticsData = async () => {
-    try {
-      const response = await fetch('/api/admin/analytics/overview')
-      if (response.ok) {
-        const data = await response.json()
-        setAnalyticsData(data)
-        console.log('📊 ANALYTICS DATA LOADED:', {
-          revenuePoints: data.revenueData?.length,
-          bookingPoints: data.bookingsData?.length,
-          therapists: data.therapistStats?.length,
-          services: data.serviceStats?.length
-        })
-      }
-    } catch (error) {
-      console.error('Error loading analytics data:', error)
-    }
-  }
+  const loadDashboardStats = async () => {
     try {
       const response = await fetch('/api/admin/overview')
       if (response.ok) {
