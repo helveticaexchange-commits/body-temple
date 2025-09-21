@@ -2004,6 +2004,19 @@ export default function AdminPanel() {
                   <Button variant="outline" onClick={() => setEditingBooking(null)}>
                     Annuler
                   </Button>
+                  
+                  {/* Quick Availability Test Button */}
+                  <Button 
+                    variant="outline"
+                    onClick={async () => {
+                      const testResult = await checkAvailabilityForEdit(editingBooking)
+                      alert(`🔍 Test Disponibilité:\n\nDisponible: ${testResult.available ? 'OUI' : 'NON'}\nMessage: ${testResult.message}\nRaison: ${testResult.reason || 'N/A'}\n\nDate: ${editingBooking.date}\nHeure: ${editingBooking.time}\nDurée: ${editingBooking.duration}min`)
+                    }}
+                    disabled={isCheckingAvailability}
+                  >
+                    🔍 Test Disponibilité
+                  </Button>
+                  
                   <Button 
                     className="text-white px-6" 
                     style={{ backgroundColor: '#046A38' }}
