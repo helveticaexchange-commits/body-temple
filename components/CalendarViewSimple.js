@@ -206,12 +206,14 @@ export default function CalendarViewSimple({ bookings = [], onDateSelect, onBook
                   {dayBookings.slice(0, 2).map((booking) => (
                     <div
                       key={booking.id}
-                      className={`text-xs p-1 rounded cursor-pointer ${getStatusColor(booking.status)} hover:opacity-80`}
+                      className={`text-xs p-1 rounded cursor-move ${getStatusColor(booking.status)} hover:opacity-80 transition-opacity border-l-4`}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, booking)}
                       onClick={(e) => {
                         e.stopPropagation()
                         onBookingClick && onBookingClick(booking)
                       }}
-                      title={`${booking.clientDisplayName} - ${booking.time}`}
+                      title={`${booking.clientDisplayName} - ${booking.time} - Drag pour déplacer`}
                     >
                       <div className="font-medium">{booking.time || '00:00'}</div>
                       <div className="truncate">{booking.clientDisplayName || 'Client'}</div>
