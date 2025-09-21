@@ -810,51 +810,77 @@ export default function AdminPanel() {
           {/* Reservations Section */}
           {activeSection === 'reservations' && (
             <div className="space-y-6">
-              {/* Filters and Actions */}
+              {/* View Mode Toggle */}
               <div className="flex justify-between items-start gap-4">
                 <div className="flex items-center space-x-4">
-                  <div className="relative">
-                    <Search className="h-4 w-4 absolute left-3 top-3 text-gray-500" />
-                    <Input
-                      placeholder="Search reservations..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 w-64"
-                    />
+                  {/* View Mode Buttons */}
+                  <div className="flex bg-gray-100 rounded-lg p-1">
+                    <Button
+                      variant={reservationViewMode === 'table' ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setReservationViewMode('table')}
+                      className={reservationViewMode === 'table' ? 'bg-white shadow-sm' : ''}
+                    >
+                      📋 Tableau
+                    </Button>
+                    <Button
+                      variant={reservationViewMode === 'calendar' ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => setReservationViewMode('calendar')}
+                      className={reservationViewMode === 'calendar' ? 'bg-white shadow-sm' : ''}
+                    >
+                      📅 Calendrier
+                    </Button>
                   </div>
-                  <Button variant="outline" onClick={() => setShowFilters(!showFilters)}>
-                    <Filter className="h-4 w-4 mr-2" />
-                    Filters {showFilters ? '(Active)' : ''}
-                  </Button>
-                  <Button variant="outline" onClick={async () => {
-                    try {
-                      console.log('📤 STARTING CSV EXPORT')
-                      const response = await fetch('/api/admin/bookings/export/csv')
-                      
-                      if (response.ok) {
-                        const blob = await response.blob()
-                        const url = window.URL.createObjectURL(blob)
-                        const a = document.createElement('a')
-                        a.href = url
-                        a.download = `body-temple-reservations-${new Date().toISOString().split('T')[0]}.csv`
-                        document.body.appendChild(a)
-                        a.click()
-                        document.body.removeChild(a)
-                        window.URL.revokeObjectURL(url)
-                        console.log('✅ CSV EXPORT SUCCESSFUL')
-                      } else {
-                        console.error('CSV export failed:', response.status)
-                        alert('Export failed')
-                      }
-                    } catch (error) {
-                      console.error('CSV export error:', error)
-                      alert('Export error')
-                    }
-                  }}>
-                    <Download className="h-4 w-4 mr-2" />
-                    Export CSV
-                  </Button>
+                  
+                  {/* Search and Filters - only show in table mode */}
+                  {reservationViewMode === 'table' && (
+                    <>
+                      <div className="relative">
+                        <Search className="h-4 w-4 absolute left-3 top-3 text-gray-500" />
+                        <Input
+                          placeholder="Search reservations..."
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          className="pl-10 w-64"
+                        />
+                      </div>
+                      <Button variant="outline" onClick={() => setShowFilters(!showFilters)}>
+                        <Filter className="h-4 w-4 mr-2" />
+                        Filters {showFilters ? '(Active)' : ''}
+                      </Button>
+                      <Button variant="outline" onClick={async () => {
+                        try {
+                          console.log('📤 STARTING CSV EXPORT')
+                          const response = await fetch('/api/admin/bookings/export/csv')
+                          
+                          if (response.ok) {
+                            const blob = await response.blob()
+                            const url = window.URL.createObjectURL(blob)
+                            const a = document.createElement('a')
+                            a.href = url
+                            a.download = `body-temple-reservations-${new Date().toISOString().split('T')[0]}.csv`
+                            document.body.appendChild(a)
+                            a.click()
+                            document.body.removeChild(a)
+                            window.URL.revokeObjectURL(url)
+                            console.log('✅ CSV EXPORT SUCCESSFUL')
+                          } else {
+                            console.error('CSV export failed:', response.status)
+                            alert('Export failed')
+                          }
+                        } catch (error) {
+                          console.error('CSV export error:', error)
+                          alert('Export error')
+                        }
+                      }}>
+                        <Download className="h-4 w-4 mr-2" />
+                        Export CSV
+                      </Button>
+                    </>
+                  )}
                 </div>
+                
                 <Button 
                   className="text-white" 
                   style={{ backgroundColor: '#046A38' }}
