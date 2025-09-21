@@ -2005,16 +2005,47 @@ export default function AdminPanel() {
                     Annuler
                   </Button>
                   
-                  {/* Quick Availability Test Button */}
+                  {/* Availability Test Button - PRODUCTION READY */}
                   <Button 
                     variant="outline"
+                    className="border-blue-200 hover:bg-blue-50 text-blue-700"
                     onClick={async () => {
                       const testResult = await checkAvailabilityForEdit(editingBooking)
-                      alert(`🔍 Test Disponibilité:\n\nDisponible: ${testResult.available ? 'OUI' : 'NON'}\nMessage: ${testResult.message}\nRaison: ${testResult.reason || 'N/A'}\n\nDate: ${editingBooking.date}\nHeure: ${editingBooking.time}\nDurée: ${editingBooking.duration}min`)
+                      
+                      let resultMessage = `🔍 Vérification de Disponibilité\n\n`
+                      resultMessage += `📅 Date: ${editingBooking.date}\n`
+                      resultMessage += `🕒 Heure: ${editingBooking.time}\n`
+                      resultMessage += `⏱️ Durée: ${editingBooking.duration} minutes\n`
+                      resultMessage += `👤 Thérapeute: ${editingBooking.therapistName || 'Aucun préféré'}\n\n`
+                      
+                      if (testResult.available) {
+                        resultMessage += `✅ DISPONIBLE\n${testResult.message}`
+                      } else {
+                        resultMessage += `❌ NON DISPONIBLE\n${testResult.message}`
+                        
+                        if (testResult.reason === 'business_closed') {
+                          resultMessage += '\n\n💡 Conseil : Choisissez un jour ouvert'
+                        } else if (testResult.reason === 'outside_hours') {
+                          resultMessage += `\n\n💡 Heures d'ouverture : ${testResult.businessHours?.open || '09:00'} - ${testResult.businessHours?.close || '19:00'}`
+                        } else if (testResult.reason === 'booking_conflict') {
+                          resultMessage += `\n\n⚠️ Conflit avec : ${testResult.conflictBooking?.id || 'Réservation existante'}`
+                        }
+                      }
+                      
+                      alert(resultMessage)
                     }}
-                    disabled={isCheckingAvailability}
+                    disabled={isCheckingAvailability || !editingBooking.date || !editingBooking.time}
                   >
-                    🔍 Test Disponibilité
+                    {isCheckingAvailability ? (
+                      <>
+                        <Activity className="h-4 w-4 mr-2 animate-spin" />
+                        Vérification...
+                      </>
+                    ) : (
+                      <>
+                        🔍 Test Disponibilité
+                      </>
+                    )}
                   </Button>
                   
                   <Button 
