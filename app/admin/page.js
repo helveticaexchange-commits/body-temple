@@ -878,7 +878,17 @@ export default function AdminPanel() {
                       <tbody>
                         {filteredBookings.map((booking, index) => (
                           <tr key={booking.id} className={`border-b hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}>
-                            <td className="p-4 text-sm font-mono">{booking.id || booking._id}</td>
+                            <td className="p-4">
+                              <div className="flex items-center space-x-2">
+                                <span className="text-sm font-mono">{booking.id || booking._id}</span>
+                                {/* Show badge for new unified format */}
+                                {booking.id?.match(/^BT\d{6}-[A-Z]{2}$/) && (
+                                  <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
+                                    NEW
+                                  </Badge>
+                                )}
+                              </div>
+                            </td>
                             <td className="p-4">
                               <Badge className={getStatusColor(booking.status)}>
                                 {getStatusIcon(booking.status)}
