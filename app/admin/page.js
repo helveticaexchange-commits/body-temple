@@ -121,6 +121,14 @@ export default function AdminPanel() {
 
   // Filters state  
   const [showFilters, setShowFilters] = useState(false)
+  const [reservationFilters, setReservationFilters] = useState({
+    dateRange: { start: '', end: '' },
+    status: [],
+    therapist: '',
+    service: '',
+    client: '',
+    source: ''
+  })
 
   // Form states
   const [treatmentForm, setTreatmentForm] = useState({
