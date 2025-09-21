@@ -1092,6 +1092,7 @@ export default function AdminPanel() {
                   </div>
                 </CardContent>
               </Card>
+              )}
             </div>
           )}
 
