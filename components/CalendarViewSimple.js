@@ -16,7 +16,74 @@ export default function CalendarViewSimple({ bookings = [], onDateSelect, onBook
   const [currentDate, setCurrentDate] = useState(new Date())
   const [viewMode, setViewMode] = useState('month')
 
-  // Navigation functions
+  // Handle drag and drop functions
+  const handleDragStart = (e, booking) => {
+    e.dataTransfer.setData('text/plain', JSON.stringify(booking))
+    e.dataTransfer.effectAllowed = 'move'
+    console.log('🎯 DRAG STARTED:', booking.id)
+  }
+
+  const handleDragOver = (e) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+  }
+
+  const handleDrop = async (e, targetDate) => {
+    e.preventDefault()
+    try {
+      const bookingData = JSON.parse(e.dataTransfer.getData('text/plain'))
+      console.log('📅 DROP DETECTED:', bookingData.id, 'to', targetDate.toLocaleDateString('fr-FR'))
+      
+      // Call API to move booking
+      const response = await fetch('/api/admin/bookings/move', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: bookingData.id,
+          newDate: targetDate.toISOString().split('T')[0],
+          newTime: bookingData.time, // Keep same time initially
+          forceMove: false
+        })
+      })
+      
+      if (response.ok) {
+        const result = await response.json()
+        console.log('✅ BOOKING MOVED:', result)
+        alert(`✅ Réservation déplacée avec succès !\n\n${bookingData.clientDisplayName}\nDe: ${new Date(bookingData.date).toLocaleDateString('fr-FR')}\nVers: ${targetDate.toLocaleDateString('fr-FR')}`)
+        
+        // Trigger refresh of bookings
+        onDateSelect && onDateSelect(targetDate, bookingData)
+      } else {
+        const errorData = await response.json()
+        if (errorData.canForce && errorData.conflict) {
+          const confirmMove = confirm(`⚠️ Conflit détecté !\n\n${errorData.conflict.message}\n\nVoulez-vous forcer le déplacement ?`)
+          if (confirmMove) {
+            // Force move
+            const forceResponse = await fetch('/api/admin/bookings/move', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                bookingId: bookingData.id,
+                newDate: targetDate.toISOString().split('T')[0],
+                newTime: bookingData.time,
+                forceMove: true
+              })
+            })
+            
+            if (forceResponse.ok) {
+              alert('✅ Réservation déplacée (forcée)')
+              onDateSelect && onDateSelect(targetDate, bookingData)
+            }
+          }
+        } else {
+          alert(`❌ Impossible de déplacer :\n${errorData.error || 'Erreur inconnue'}`)
+        }
+      }
+    } catch (error) {
+      console.error('❌ DROP ERROR:', error)
+      alert('Erreur lors du déplacement')
+    }
+  }
   const navigateMonth = (direction) => {
     const newDate = new Date(currentDate)
     newDate.setMonth(currentDate.getMonth() + direction)
