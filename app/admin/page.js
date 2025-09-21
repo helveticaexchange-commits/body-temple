@@ -670,6 +670,7 @@ export default function AdminPanel() {
                 {activeSection === 'reservations' && 'Manage bookings and appointments'}
                 {activeSection === 'calendar' && 'Vue calendrier interactive des réservations'}
                 {activeSection === 'email-settings' && 'Configuration SMTP et notifications automatiques'}
+                {activeSection === 'recurring' && 'Modèles pour clients réguliers - réservations automatiques'}
                 {activeSection === 'services' && 'Manage treatments and rituals'}
                 {activeSection === 'therapists' && 'Manage staff and their schedules'}
                 {activeSection === 'addons' && 'Manage additional services'}
