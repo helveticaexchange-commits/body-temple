@@ -7292,9 +7292,10 @@ startxref
         
         // Get business hours configuration - USE SAME LOGIC AS ADMIN/CONFIGURATION
         let weeklySchedule = {}
+        let config = null
         try {
           // Try to get from database first
-          const config = await configCollection.findOne({})
+          config = await configCollection.findOne({})
           weeklySchedule = config?.weeklySchedule || {}
           
           // If empty, use default schedule
