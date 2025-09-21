@@ -928,7 +928,7 @@ async function handleRoute(request, { params }) {
       }
       
       // CRÉER LA RÉSERVATION AVEC VRAIES DONNÉES
-      const bookingId = `BT-${Date.now().toString().slice(-6)}`
+      const bookingId = generateBookingId()
       const newBooking = {
         _id: bookingId,
         id: bookingId,
