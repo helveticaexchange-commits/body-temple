@@ -7591,6 +7591,117 @@ startxref
       }
     }
     
+    // ========== DOUBLE BOOKING PROTECTION ==========
+    
+    // DUPLICATE BOOKING PREVENTION CHECK
+    if (route === '/admin/bookings/check-duplicate' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('🛡️ CHECKING FOR DUPLICATE BOOKINGS:', body)
+        
+        const { clientEmail, date, time, excludeBookingId } = body
+        
+        if (!clientEmail || !date || !time) {
+          return handleCORS(NextResponse.json(
+            { error: 'Client email, date, and time are required' },
+            { status: 400 }
+          ))
+        }
+        
+        const bookingsCollection = database.collection('bookings')
+        
+        // Check for existing booking by same client on same day
+        const duplicateFilter = {
+          clientEmail: clientEmail.toLowerCase(),
+          date: {
+            $gte: new Date(date.split('T')[0] + 'T00:00:00'),
+            $lte: new Date(date.split('T')[0] + 'T23:59:59')
+          },
+          status: { $in: ['confirmed', 'booked', 'pending'] }
+        }
+        
+        if (excludeBookingId) {
+          duplicateFilter.id = { $ne: excludeBookingId }
+        }
+        
+        const existingBookings = await bookingsCollection.find(duplicateFilter).toArray()
+        
+        if (existingBookings.length > 0) {
+          const conflictBooking = existingBookings[0]
+          
+          return handleCORS(NextResponse.json({
+            isDuplicate: true,
+            warning: 'Possible duplicate booking detected',
+            existingBooking: {
+              id: conflictBooking.id,
+              clientName: conflictBooking.clientName,
+              time: conflictBooking.time,
+              status: conflictBooking.status,
+              message: `Client ${conflictBooking.clientName} a déjà une réservation le ${new Date(conflictBooking.date).toLocaleDateString('fr-FR')} à ${conflictBooking.time}`
+            },
+            canProceed: true, // Allow admin to proceed if needed
+            recommendations: [
+              'Vérifiez avec le client',
+              'Considérez grouper les services',
+              'Vérifiez les coordonnées'
+            ]
+          }))
+        }
+        
+        // Also check for very close time slots (within 2 hours)
+        const timeRangeFilter = {
+          clientEmail: clientEmail.toLowerCase(),
+          date: {
+            $gte: new Date(date.split('T')[0] + 'T00:00:00'),
+            $lte: new Date(date.split('T')[0] + 'T23:59:59')
+          },
+          status: { $in: ['confirmed', 'booked', 'pending'] }
+        }
+        
+        if (excludeBookingId) {
+          timeRangeFilter.id = { $ne: excludeBookingId }
+        }
+        
+        const nearbyBookings = await bookingsCollection.find(timeRangeFilter).toArray()
+        
+        for (const nearby of nearbyBookings) {
+          const requestTime = new Date(`${date}T${time}`)
+          const existingTime = new Date(`${nearby.date.toISOString().split('T')[0]}T${nearby.time}`)
+          const timeDiffHours = Math.abs(requestTime - existingTime) / (1000 * 60 * 60)
+          
+          if (timeDiffHours < 2) {
+            return handleCORS(NextResponse.json({
+              isDuplicate: false,
+              isCloseBooking: true,
+              warning: 'Réservation rapprochée détectée',
+              closeBooking: {
+                id: nearby.id,
+                time: nearby.time,
+                timeDifference: `${Math.round(timeDiffHours * 60)} minutes`,
+                message: `Réservation existante à ${nearby.time} (écart: ${Math.round(timeDiffHours * 60)}min)`
+              },
+              canProceed: true
+            }))
+          }
+        }
+        
+        return handleCORS(NextResponse.json({
+          isDuplicate: false,
+          isCloseBooking: false,
+          message: 'Aucun doublon détecté',
+          safe: true
+        }))
+        
+      } catch (error) {
+        console.error('Duplicate check error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to check duplicates: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
