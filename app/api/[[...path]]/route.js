@@ -8826,22 +8826,30 @@ startxref
         }
         
         // Calculate overall performance metrics
-        const last3Months = monthlyData.slice(-3)
+        const last3Months = monthlyData.slice(-3)  // Mois -2, -1, 0 (actuel)
+        const previous3Months = monthlyData.slice(-6, -3)  // Mois -5, -4, -3 (avant les 3 derniers)
         const last6Months = monthlyData.slice(-6)
         const last12Months = monthlyData
         
         const performanceMetrics = {
-          // Quarter comparison (last 3 months vs previous 3)
+          // Global totals - CORRECTED
+          globalTotals,
+          
+          // Quarter comparison (3 derniers mois vs 3 mois d'avant)  
           quarterComparison: {
             current: {
+              period: "3 Derniers Mois",
               revenue: last3Months.reduce((sum, m) => sum + m.revenue, 0),
               bookings: last3Months.reduce((sum, m) => sum + m.totalBookings, 0),
-              averageMonthlyRevenue: last3Months.reduce((sum, m) => sum + m.revenue, 0) / 3
+              averageMonthlyRevenue: last3Months.length > 0 ? last3Months.reduce((sum, m) => sum + m.revenue, 0) / last3Months.length : 0,
+              months: last3Months.map(m => m.month)
             },
             previous: {
-              revenue: monthlyData.slice(-6, -3).reduce((sum, m) => sum + m.revenue, 0),
-              bookings: monthlyData.slice(-6, -3).reduce((sum, m) => sum + m.totalBookings, 0),
-              averageMonthlyRevenue: monthlyData.slice(-6, -3).reduce((sum, m) => sum + m.revenue, 0) / 3
+              period: "3 Mois d'Avant",
+              revenue: previous3Months.reduce((sum, m) => sum + m.revenue, 0),
+              bookings: previous3Months.reduce((sum, m) => sum + m.totalBookings, 0),
+              averageMonthlyRevenue: previous3Months.length > 0 ? previous3Months.reduce((sum, m) => sum + m.revenue, 0) / previous3Months.length : 0,
+              months: previous3Months.map(m => m.month)
             }
           },
           
