@@ -1501,7 +1501,7 @@ async function handleRoute(request, { params }) {
           .toArray()
 
         // Enrich bookings with complete display data including service and therapist names
-        const servicesCollection = database.collection('services')  
+        const treatmentsCollection = database.collection('treatments')  
         const therapistsCollection = database.collection('therapists')
         
         const enrichedBookings = []
