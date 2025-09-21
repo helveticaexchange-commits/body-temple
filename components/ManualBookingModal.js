@@ -59,11 +59,30 @@ export default function ManualBookingModal({ isOpen, onClose, onBookingCreated }
   }
 
   const handleSubmit = async () => {
+    console.log('🔍 DEBUGGING FORM DATA:', formData)
+    console.log('🔍 VALIDATION CHECK:', {
+      clientName: formData.clientName,
+      clientEmail: formData.clientEmail, 
+      date: formData.date,
+      time: formData.time,
+      hasClientName: !!formData.clientName,
+      hasClientEmail: !!formData.clientEmail,
+      hasDate: !!formData.date,
+      hasTime: !!formData.time
+    })
+
     if (!formData.clientName || !formData.clientEmail || !formData.date || !formData.time) {
+      console.log('❌ VALIDATION FAILED - Missing required fields:', {
+        clientName: !formData.clientName ? 'MISSING' : 'OK',
+        clientEmail: !formData.clientEmail ? 'MISSING' : 'OK', 
+        date: !formData.date ? 'MISSING' : 'OK',
+        time: !formData.time ? 'MISSING' : 'OK'
+      })
       alert('Please fill in all required fields')
       return
     }
 
+    console.log('✅ VALIDATION PASSED - All required fields present')
     setLoading(true)
     try {
       console.log('🎯 CREATING MANUAL BOOKING:', formData)
