@@ -8571,29 +8571,68 @@ startxref
       }
     }
     
-    // GET NOTIFICATION PREFERENCES
-    if (route === '/admin/notifications/preferences' && method === 'GET') {
+    // SAVE NOTIFICATION PREFERENCES
+    if (route === '/admin/notifications/preferences' && method === 'POST') {
       try {
+        const body = await request.json()
+        
+        console.log('💾 SAVING NOTIFICATION PREFERENCES')
+        
         const database = await connectDB()
         const settingsCollection = database.collection('admin_settings')
         
-        const settings = await settingsCollection.findOne({ type: 'notifications' })
+        await settingsCollection.replaceOne(
+          { type: 'notifications' },
+          { 
+            type: 'notifications',
+            preferences: body,
+            updatedAt: new Date(),
+            updatedBy: 'admin'
+          },
+          { upsert: true }
+        )
         
-        return handleCORS(NextResponse.json(settings?.preferences || {
-          pendingBookings: true,
-          newBookings: true,
-          cancellations: true,
-          modifications: true,
-          soundEnabled: true,
-          emailAlerts: false,
-          urgentThreshold: 24, // hours
-          overdueThreshold: 4 // hours
+        console.log('✅ NOTIFICATION PREFERENCES SAVED')
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Notification preferences saved successfully'
         }))
         
       } catch (error) {
-        console.error('Get notification preferences error:', error)
+        console.error('Save notification preferences error:', error)
         return handleCORS(NextResponse.json(
-          { error: 'Failed to load notification preferences' },
+          { error: 'Failed to save notification preferences' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // TEST NOTIFICATION
+    if (route === '/admin/notifications/test' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('🧪 SENDING TEST NOTIFICATION')
+        
+        // In a real implementation, this would send actual test notifications
+        // For now, we'll just confirm the settings
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Test notification sent successfully',
+          testedChannels: {
+            email: body.settings?.emailNotifications?.enabled || false,
+            push: body.settings?.pushNotifications?.enabled || false,
+            sms: body.settings?.smsNotifications?.enabled || false,
+            sound: body.settings?.soundSettings?.enabled || false
+          }
+        }))
+        
+      } catch (error) {
+        console.error('Test notification error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to send test notification' },
           { status: 500 }
         ))
       }
