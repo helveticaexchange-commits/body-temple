@@ -882,14 +882,14 @@ export default function AdminPanel() {
                               </div>
                             </td>
                             <td className="p-4">
-                              <div className="font-medium">{booking.treatmentId || 'Treatment Missing'}</div>
+                              <div className="font-medium">{booking.serviceName || booking.treatmentId || 'Service Missing'}</div>
                               {booking.addons && booking.addons.length > 0 && (
                                 <div className="text-sm text-gray-600">
                                   +{booking.addons.length} add-on{booking.addons.length > 1 ? 's' : ''}
                                 </div>
                               )}
                             </td>
-                            <td className="p-4">{booking.therapistId || booking.therapistName || 'No preference'}</td>
+                            <td className="p-4">{booking.therapistName || 'No preference'}</td>
                             <td className="p-4">{booking.displayDate || formatDate(booking.date || booking.startTime)}</td>
                             <td className="p-4">{booking.displayTime || formatTime(booking.time || booking.startTime)}</td>
                             <td className="p-4">{booking.duration || booking.totalDuration}min</td>
