@@ -26,6 +26,11 @@ function handleCORS(response) {
   return response
 }
 
+// Helper function to generate consistent booking IDs 
+function generateBookingId() {
+  return `BT-${Date.now().toString()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`
+}
+
 // Helper function to generate email content
 function generateEmailContent(type, booking, professional, room, language = 'fr') {
   const roomName = room?.name || 'Room'
