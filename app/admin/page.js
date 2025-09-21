@@ -292,6 +292,23 @@ export default function AdminPanel() {
     }
   }
 
+  const loadMonthlyComparisonData = async () => {
+    try {
+      const response = await fetch('/api/admin/analytics/monthly-comparison')
+      if (response.ok) {
+        const data = await response.json()
+        setMonthlyComparisonData(data)
+        console.log('📊 MONTHLY COMPARISON DATA LOADED:', {
+          months: data.monthlyData?.length,
+          insights: data.insights?.length,
+          avgGrowth: data.summary?.averageGrowthRate
+        })
+      }
+    } catch (error) {
+      console.error('Error loading monthly comparison data:', error)
+    }
+  }
+
   const loadAnalyticsData = async () => {
     try {
       const response = await fetch('/api/admin/analytics/overview')
