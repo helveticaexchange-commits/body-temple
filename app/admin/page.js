@@ -1834,6 +1834,10 @@ export default function AdminPanel() {
                 
                 {availableAddons.length > 0 ? (
                   <div className="space-y-3">
+                    <div className="text-sm text-green-600 bg-green-50 p-2 rounded">
+                      ✅ {availableAddons.length} add-ons chargés avec succès
+                    </div>
+                    
                     {availableAddons.map((addon) => {
                       const isSelected = selectedAddons.some(selected => selected.id === addon.id)
                       
