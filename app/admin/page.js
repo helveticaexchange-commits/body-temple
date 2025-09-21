@@ -264,6 +264,7 @@ export default function AdminPanel() {
     try {
       await Promise.all([
         loadDashboardStats(),
+        loadAnalyticsData(), // PHASE 2: Advanced analytics
         loadReservations(), // Changed from loadBookings to loadReservations
         loadTreatments(),
         loadTherapists(),
