@@ -218,6 +218,8 @@ export default function AdminPanel() {
   // Load data on component mount
   useEffect(() => {
     loadAllData()
+    // Pre-load add-ons for faster edit modal
+    loadAddons()
   }, [])
 
   const loadAllData = async () => {
