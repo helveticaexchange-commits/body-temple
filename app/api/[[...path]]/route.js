@@ -1713,15 +1713,15 @@ async function handleRoute(request, { params }) {
         
         console.log(`📤 EXPORTING ${bookings.length} BOOKINGS TO CSV`)
         
-        // Create comprehensive CSV with all data
-        let csvContent = 'Date,Time,Client Name,Client Email,Client Phone,Treatment ID,Therapist ID,Duration (min),Total Price (CHF),Status,Payment Status,Created At,Notes\\n'
+        // Create comprehensive CSV with all data  
+        let csvContent = 'Date,Time,Client Name,Client Email,Client Phone,Treatment ID,Therapist ID,Duration (min),Total Price (CHF),Status,Payment Status,Created At,Notes\n'
         
         for (const booking of bookings) {
           const date = booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : new Date(booking.createdAt).toLocaleDateString('fr-FR')
           const createdAt = new Date(booking.createdAt).toLocaleString('fr-FR')
           const price = (booking.totalPrice || booking.totalAmount || booking.price || 0).toFixed(2)
           
-          csvContent += `"${date}","${booking.time || '00:00'}","${booking.clientName || 'Missing'}","${booking.clientEmail || ''}","${booking.clientPhone || ''}","${booking.treatmentId || ''}","${booking.therapistId || ''}","${booking.duration || 60}","${price}","${booking.status || 'pending'}","${booking.paymentStatus || 'pending'}","${createdAt}","${booking.notes || ''}"\\n`
+          csvContent += `"${date}","${booking.time || '00:00'}","${booking.clientName || 'Missing'}","${booking.clientEmail || ''}","${booking.clientPhone || ''}","${booking.treatmentId || ''}","${booking.therapistId || ''}","${booking.duration || 60}","${price}","${booking.status || 'pending'}","${booking.paymentStatus || 'pending'}","${createdAt}","${booking.notes || ''}"\n`
         }
         
         return new Response(csvContent, {
