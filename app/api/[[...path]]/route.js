@@ -8709,6 +8709,225 @@ startxref
       }
     }
     
+    // ========== MONTHLY GROWTH ANALYSIS & PREDICTIONS ==========
+    
+    // MONTHLY COMPARISON ANALYTICS
+    if (route === '/admin/analytics/monthly-comparison' && method === 'GET') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        
+        console.log('📊 LOADING MONTHLY COMPARISON ANALYTICS')
+        
+        const currentDate = new Date()
+        const monthlyData = []
+        
+        // Generate data for last 12 months
+        for (let i = 11; i >= 0; i--) {
+          const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
+          const nextMonthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i + 1, 1)
+          
+          const monthBookings = await bookingsCollection.find({
+            date: {
+              $gte: monthDate,
+              $lt: nextMonthDate
+            }
+          }).toArray()
+          
+          const confirmedBookings = monthBookings.filter(b => 
+            b.status === 'confirmed' || b.status === 'completed'
+          )
+          
+          const revenue = confirmedBookings.reduce((sum, booking) => 
+            sum + (booking.totalPrice || booking.totalAmount || 0), 0
+          )
+          
+          const averageBookingValue = confirmedBookings.length > 0 ? 
+            revenue / confirmedBookings.length : 0
+          
+          // Calculate service distribution
+          const serviceDistribution = {}
+          confirmedBookings.forEach(booking => {
+            const service = booking.serviceName || booking.treatmentId || 'Unknown'
+            serviceDistribution[service] = (serviceDistribution[service] || 0) + 1
+          })
+          
+          // Calculate therapist performance
+          const therapistPerformance = {}
+          confirmedBookings.forEach(booking => {
+            const therapist = booking.therapistName || booking.therapistId || 'No preference'
+            if (therapist !== 'No preference' && therapist !== 'no_preference') {
+              therapistPerformance[therapist] = (therapistPerformance[therapist] || 0) + 1
+            }
+          })
+          
+          monthlyData.push({
+            month: monthDate.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }),
+            fullDate: monthDate,
+            totalBookings: monthBookings.length,
+            confirmedBookings: confirmedBookings.length,
+            pendingBookings: monthBookings.filter(b => b.status === 'pending').length,
+            cancelledBookings: monthBookings.filter(b => b.status === 'cancelled').length,
+            revenue: revenue,
+            averageBookingValue: Math.round(averageBookingValue),
+            conversionRate: monthBookings.length > 0 ? 
+              Math.round((confirmedBookings.length / monthBookings.length) * 100) : 0,
+            serviceDistribution,
+            therapistPerformance,
+            
+            // Growth calculations (will be added in next step)
+            revenueGrowth: 0,
+            bookingGrowth: 0,
+            trend: 'stable'
+          })
+        }
+        
+        // Calculate growth percentages
+        for (let i = 1; i < monthlyData.length; i++) {
+          const current = monthlyData[i]
+          const previous = monthlyData[i - 1]
+          
+          // Revenue growth
+          if (previous.revenue > 0) {
+            current.revenueGrowth = Math.round(((current.revenue - previous.revenue) / previous.revenue) * 100)
+          }
+          
+          // Booking growth
+          if (previous.totalBookings > 0) {
+            current.bookingGrowth = Math.round(((current.totalBookings - previous.totalBookings) / previous.totalBookings) * 100)
+          }
+          
+          // Determine trend
+          if (current.revenueGrowth > 5) {
+            current.trend = 'growing'
+          } else if (current.revenueGrowth < -5) {
+            current.trend = 'declining'
+          } else {
+            current.trend = 'stable'
+          }
+        }
+        
+        // Calculate overall performance metrics
+        const last3Months = monthlyData.slice(-3)
+        const last6Months = monthlyData.slice(-6)
+        const last12Months = monthlyData
+        
+        const performanceMetrics = {
+          // Quarter comparison (last 3 months vs previous 3)
+          quarterComparison: {
+            current: {
+              revenue: last3Months.reduce((sum, m) => sum + m.revenue, 0),
+              bookings: last3Months.reduce((sum, m) => sum + m.totalBookings, 0),
+              averageMonthlyRevenue: last3Months.reduce((sum, m) => sum + m.revenue, 0) / 3
+            },
+            previous: {
+              revenue: monthlyData.slice(-6, -3).reduce((sum, m) => sum + m.revenue, 0),
+              bookings: monthlyData.slice(-6, -3).reduce((sum, m) => sum + m.totalBookings, 0),
+              averageMonthlyRevenue: monthlyData.slice(-6, -3).reduce((sum, m) => sum + m.revenue, 0) / 3
+            }
+          },
+          
+          // Year-over-year (if available)
+          yearOverYear: {
+            currentMonth: monthlyData[monthlyData.length - 1],
+            sameMonthLastYear: monthlyData.length > 11 ? monthlyData[0] : null
+          },
+          
+          // Trends
+          trends: {
+            averageGrowthRate: last6Months.reduce((sum, m) => sum + m.revenueGrowth, 0) / last6Months.length,
+            bestMonth: monthlyData.reduce((best, current) => 
+              current.revenue > best.revenue ? current : best, monthlyData[0]
+            ),
+            worstMonth: monthlyData.reduce((worst, current) => 
+              current.revenue < worst.revenue ? current : worst, monthlyData[0]
+            ),
+            mostGrowth: monthlyData.reduce((best, current) => 
+              current.revenueGrowth > best.revenueGrowth ? current : best, monthlyData[0]
+            )
+          },
+          
+          // Predictions (simple linear projection)
+          predictions: {
+            nextMonthRevenue: monthlyData.length >= 3 ? 
+              Math.round(last3Months.reduce((sum, m) => sum + m.revenue, 0) / 3 * 1.05) : 0,
+            next3MonthsRevenue: monthlyData.length >= 6 ?
+              Math.round(last6Months.reduce((sum, m) => sum + m.revenue, 0) / 6 * 3 * 1.03) : 0
+          }
+        }
+        
+        // Business insights
+        const insights = []
+        
+        if (performanceMetrics.trends.averageGrowthRate > 10) {
+          insights.push({
+            type: 'success',
+            title: 'Croissance excellente',
+            message: `Taux de croissance moyen de ${Math.round(performanceMetrics.trends.averageGrowthRate)}% sur 6 mois`,
+            recommendation: 'Continuez sur cette lancée ! Considérez augmenter les prix ou ajouter des services premium.'
+          })
+        } else if (performanceMetrics.trends.averageGrowthRate < -5) {
+          insights.push({
+            type: 'warning',
+            title: 'Déclin préoccupant',
+            message: `Baisse moyenne de ${Math.abs(Math.round(performanceMetrics.trends.averageGrowthRate))}% sur 6 mois`,
+            recommendation: 'Analysez les causes : concurrence, qualité service, prix, marketing.'
+          })
+        } else {
+          insights.push({
+            type: 'info',
+            title: 'Croissance stable',
+            message: `Croissance stable autour de ${Math.round(performanceMetrics.trends.averageGrowthRate)}%`,
+            recommendation: 'Opportunité d\'accélération : campagnes marketing, nouveaux services.'
+          })
+        }
+        
+        // Seasonal analysis
+        const seasonalData = {
+          spring: monthlyData.filter(m => [2, 3, 4].includes(m.fullDate.getMonth())),
+          summer: monthlyData.filter(m => [5, 6, 7].includes(m.fullDate.getMonth())),
+          autumn: monthlyData.filter(m => [8, 9, 10].includes(m.fullDate.getMonth())),
+          winter: monthlyData.filter(m => [11, 0, 1].includes(m.fullDate.getMonth()))
+        }
+        
+        Object.keys(seasonalData).forEach(season => {
+          const seasonRevenue = seasonalData[season].reduce((sum, m) => sum + m.revenue, 0)
+          const seasonBookings = seasonalData[season].reduce((sum, m) => sum + m.totalBookings, 0)
+          seasonalData[season] = {
+            revenue: seasonRevenue,
+            bookings: seasonBookings,
+            averageMonthlyRevenue: seasonalData[season].length > 0 ? seasonRevenue / seasonalData[season].length : 0
+          }
+        })
+        
+        console.log('📊 MONTHLY COMPARISON COMPUTED:', {
+          months: monthlyData.length,
+          insights: insights.length,
+          avgGrowth: performanceMetrics.trends.averageGrowthRate
+        })
+        
+        return handleCORS(NextResponse.json({
+          monthlyData,
+          performanceMetrics,
+          insights,
+          seasonalData,
+          summary: {
+            totalMonths: monthlyData.length,
+            bestPerformingMonth: performanceMetrics.trends.bestMonth.month,
+            averageGrowthRate: Math.round(performanceMetrics.trends.averageGrowthRate),
+            predictedNextMonth: performanceMetrics.predictions.nextMonthRevenue
+          }
+        }))
+        
+      } catch (error) {
+        console.error('Monthly comparison analytics error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load monthly comparison data: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
