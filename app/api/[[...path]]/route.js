@@ -7980,6 +7980,284 @@ startxref
       }
     }
     
+    // ========== RECURRING BOOKINGS MANAGEMENT ==========
+    
+    // CREATE RECURRING BOOKING TEMPLATE
+    if (route === '/admin/recurring-bookings' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('🔄 CREATING RECURRING BOOKING TEMPLATE:', body)
+        
+        const {
+          templateName,
+          clientEmail,
+          clientName,
+          clientPhone,
+          treatmentId,
+          therapistId,
+          duration,
+          totalPrice,
+          recurrenceType, // 'weekly', 'biweekly', 'monthly'
+          dayOfWeek, // 0-6 (Sunday-Saturday)
+          time,
+          startDate,
+          endDate,
+          exceptions, // Array of exception dates
+          notes
+        } = body
+        
+        if (!templateName || !clientEmail || !recurrenceType || !time) {
+          return handleCORS(NextResponse.json(
+            { error: 'Template name, client email, recurrence type, and time are required' },
+            { status: 400 }
+          ))
+        }
+        
+        const recurringCollection = database.collection('recurring_bookings')
+        
+        const recurringTemplate = {
+          id: `RECURRING-${Date.now()}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
+          templateName,
+          clientEmail: clientEmail.toLowerCase(),
+          clientName,
+          clientPhone: clientPhone || '',
+          treatmentId: treatmentId || '',
+          therapistId: therapistId || 'no_preference',
+          duration: parseInt(duration) || 60,
+          totalPrice: parseFloat(totalPrice) || 0,
+          recurrenceType,
+          dayOfWeek: parseInt(dayOfWeek),
+          time,
+          startDate: new Date(startDate),
+          endDate: new Date(endDate),
+          exceptions: exceptions || [],
+          notes: notes || '',
+          isActive: true,
+          createdAt: new Date(),
+          createdBy: 'admin',
+          totalBookingsCreated: 0,
+          lastBookingCreated: null
+        }
+        
+        const result = await recurringCollection.insertOne(recurringTemplate)
+        
+        console.log('✅ RECURRING TEMPLATE CREATED:', recurringTemplate.id)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Recurring booking template created successfully',
+          template: recurringTemplate
+        }))
+        
+      } catch (error) {
+        console.error('Create recurring template error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to create recurring template: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // GET RECURRING BOOKING TEMPLATES
+    if (route === '/admin/recurring-bookings' && method === 'GET') {
+      try {
+        const recurringCollection = database.collection('recurring_bookings')
+        const templates = await recurringCollection.find({ isActive: true })
+          .sort({ createdAt: -1 })
+          .toArray()
+        
+        console.log('📋 RECURRING TEMPLATES LOADED:', templates.length)
+        
+        return handleCORS(NextResponse.json(templates))
+        
+      } catch (error) {
+        console.error('Get recurring templates error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load recurring templates' },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // GENERATE BOOKINGS FROM RECURRING TEMPLATE
+    if (route === '/admin/recurring-bookings/generate' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('🔄 GENERATING BOOKINGS FROM TEMPLATE:', body)
+        
+        const { templateId, generateMonths = 1 } = body
+        
+        const recurringCollection = database.collection('recurring_bookings')
+        const bookingsCollection = database.collection('bookings')
+        
+        const template = await recurringCollection.findOne({ id: templateId })
+        if (!template) {
+          return handleCORS(NextResponse.json(
+            { error: 'Recurring template not found' },
+            { status: 404 }
+          ))
+        }
+        
+        const generatedBookings = []
+        const currentDate = new Date()
+        const endGeneration = new Date()
+        endGeneration.setMonth(currentDate.getMonth() + generateMonths)
+        
+        // Calculate booking dates based on recurrence
+        const bookingDates = []
+        let nextDate = new Date(Math.max(currentDate, template.startDate))
+        
+        // Align to the correct day of week
+        while (nextDate.getDay() !== template.dayOfWeek) {
+          nextDate.setDate(nextDate.getDate() + 1)
+        }
+        
+        while (nextDate <= template.endDate && nextDate <= endGeneration) {
+          // Check if this date is not in exceptions
+          const dateStr = nextDate.toISOString().split('T')[0]
+          if (!template.exceptions.includes(dateStr)) {
+            bookingDates.push(new Date(nextDate))
+          }
+          
+          // Move to next occurrence
+          switch (template.recurrenceType) {
+            case 'weekly':
+              nextDate.setDate(nextDate.getDate() + 7)
+              break
+            case 'biweekly':
+              nextDate.setDate(nextDate.getDate() + 14)
+              break
+            case 'monthly':
+              nextDate.setMonth(nextDate.getMonth() + 1)
+              break
+          }
+        }
+        
+        console.log(`📅 GENERATING ${bookingDates.length} BOOKINGS FOR TEMPLATE`)
+        
+        // Create bookings for each date
+        for (const bookingDate of bookingDates) {
+          // Check if booking already exists for this date
+          const existingBooking = await bookingsCollection.findOne({
+            clientEmail: template.clientEmail,
+            date: {
+              $gte: new Date(bookingDate.toISOString().split('T')[0] + 'T00:00:00'),
+              $lte: new Date(bookingDate.toISOString().split('T')[0] + 'T23:59:59')
+            },
+            time: template.time
+          })
+          
+          if (existingBooking) {
+            console.log(`⏭️ SKIPPING ${bookingDate.toISOString().split('T')[0]} - Already exists`)
+            continue
+          }
+          
+          const newBooking = {
+            id: generateBookingId(),
+            clientName: template.clientName,
+            clientEmail: template.clientEmail,
+            clientPhone: template.clientPhone,
+            treatmentId: template.treatmentId,
+            therapistId: template.therapistId,
+            date: bookingDate,
+            time: template.time,
+            duration: template.duration,
+            totalPrice: template.totalPrice,
+            totalAmount: template.totalPrice,
+            price: template.totalPrice,
+            status: 'confirmed',
+            paymentStatus: 'pending',
+            notes: `${template.notes} (Récurrent: ${template.templateName})`,
+            source: 'recurring_template',
+            recurringTemplateId: template.id,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            createdBy: 'admin_recurring'
+          }
+          
+          await bookingsCollection.insertOne(newBooking)
+          generatedBookings.push(newBooking)
+          
+          console.log(`✅ RECURRING BOOKING CREATED: ${newBooking.id} for ${bookingDate.toLocaleDateString('fr-FR')}`)
+        }
+        
+        // Update template with generation stats
+        await recurringCollection.updateOne(
+          { id: templateId },
+          { 
+            $set: { 
+              totalBookingsCreated: (template.totalBookingsCreated || 0) + generatedBookings.length,
+              lastBookingCreated: new Date(),
+              lastGeneration: {
+                date: new Date(),
+                bookingsCount: generatedBookings.length,
+                generatedBy: 'admin'
+              }
+            }
+          }
+        )
+        
+        console.log(`✅ RECURRING GENERATION COMPLETE: ${generatedBookings.length} bookings created`)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: `${generatedBookings.length} réservations récurrentes créées avec succès`,
+          generatedCount: generatedBookings.length,
+          bookings: generatedBookings.map(b => ({
+            id: b.id,
+            date: b.date.toLocaleDateString('fr-FR'),
+            time: b.time
+          }))
+        }))
+        
+      } catch (error) {
+        console.error('Generate recurring bookings error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to generate recurring bookings: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // DELETE RECURRING TEMPLATE
+    if (route.startsWith('/admin/recurring-bookings/') && method === 'DELETE') {
+      try {
+        const templateId = route.split('/')[3]
+        
+        console.log('🗑️ DELETING RECURRING TEMPLATE:', templateId)
+        
+        const recurringCollection = database.collection('recurring_bookings')
+        
+        const result = await recurringCollection.updateOne(
+          { id: templateId },
+          { $set: { isActive: false, deletedAt: new Date(), deletedBy: 'admin' } }
+        )
+        
+        if (result.matchedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Recurring template not found' },
+            { status: 404 }
+          ))
+        }
+        
+        console.log('✅ RECURRING TEMPLATE DEACTIVATED:', templateId)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Recurring template deactivated successfully'
+        }))
+        
+      } catch (error) {
+        console.error('Delete recurring template error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to delete recurring template: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
