@@ -160,10 +160,17 @@ export default function ManualBookingModal({ isOpen, onClose, onBookingCreated }
               <Input
                 id="clientName"
                 value={formData.clientName}
-                onChange={(e) => setFormData(prev => ({ ...prev, clientName: e.target.value }))}
+                onChange={(e) => {
+                  console.log('📝 CLIENTNAME CHANGE:', e.target.value)
+                  setFormData(prev => ({ ...prev, clientName: e.target.value }))
+                }}
                 placeholder="Jean Dupont"
                 required
+                className="border-2 border-blue-200 focus:border-blue-500"
               />
+              {!formData.clientName && (
+                <p className="text-red-500 text-xs mt-1">⚠️ Nom client requis</p>
+              )}
             </div>
             <div>
               <Label htmlFor="clientEmail">Client Email *</Label>
