@@ -7452,6 +7452,145 @@ startxref
       }
     }
     
+    // ========== DRAG & DROP BOOKING MANAGEMENT ==========
+    
+    // MOVE BOOKING - DRAG & DROP API
+    if (route === '/admin/bookings/move' && method === 'POST') {
+      try {
+        const body = await request.json()
+        
+        console.log('🔄 MOVING BOOKING VIA DRAG & DROP:', body)
+        
+        const { bookingId, newDate, newTime, forceMove } = body
+        
+        if (!bookingId || !newDate) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking ID and new date are required' },
+            { status: 400 }
+          ))
+        }
+        
+        const bookingsCollection = database.collection('bookings')
+        
+        // Get original booking
+        const originalBooking = await bookingsCollection.findOne({ id: bookingId })
+        if (!originalBooking) {
+          return handleCORS(NextResponse.json(
+            { error: 'Booking not found' },
+            { status: 404 }
+          ))
+        }
+        
+        // Prepare new datetime
+        const moveToTime = newTime || originalBooking.time || '09:00'
+        const moveToDate = new Date(newDate)
+        
+        console.log('🔍 MOVE DETAILS:', {
+          from: { date: originalBooking.date, time: originalBooking.time },
+          to: { date: moveToDate, time: moveToTime },
+          duration: originalBooking.duration || 60
+        })
+        
+        // STEP 1: Check availability for new slot (unless forced)
+        if (!forceMove) {
+          // Use same availability check logic
+          const checkData = {
+            date: newDate,
+            time: moveToTime,
+            duration: originalBooking.duration || 60,
+            therapistId: originalBooking.therapistId,
+            excludeBookingId: bookingId // Exclude current booking
+          }
+          
+          // Simple availability check (can be enhanced)
+          const conflictFilter = {
+            date: {
+              $gte: new Date(newDate.split('T')[0] + 'T00:00:00'),
+              $lte: new Date(newDate.split('T')[0] + 'T23:59:59')
+            },
+            status: { $in: ['confirmed', 'booked', 'pending'] },
+            id: { $ne: bookingId } // Exclude current booking
+          }
+          
+          const conflicts = await bookingsCollection.find(conflictFilter).toArray()
+          
+          // Check for time overlaps
+          const startDateTime = new Date(`${newDate}T${moveToTime}`)
+          const endDateTime = new Date(startDateTime.getTime() + ((originalBooking.duration || 60) * 60000))
+          
+          for (const conflict of conflicts) {
+            const conflictStart = new Date(`${conflict.date.toISOString().split('T')[0]}T${conflict.time}`)
+            const conflictEnd = new Date(conflictStart.getTime() + ((conflict.duration || 60) * 60000))
+            
+            if (startDateTime < conflictEnd && endDateTime > conflictStart) {
+              return handleCORS(NextResponse.json({
+                success: false,
+                error: 'Slot not available',
+                conflict: {
+                  bookingId: conflict.id,
+                  clientName: conflict.clientName,
+                  time: conflict.time,
+                  message: `Conflit avec réservation ${conflict.id} à ${conflict.time}`
+                },
+                canForce: true // Allow admin to force move
+              }))
+            }
+          }
+        }
+        
+        // STEP 2: Update booking with new date/time
+        const updateData = {
+          date: moveToDate,
+          time: moveToTime,
+          updatedAt: new Date(),
+          modifiedBy: 'admin_drag_drop',
+          modificationHistory: [
+            ...(originalBooking.modificationHistory || []),
+            {
+              modifiedAt: new Date(),
+              modifiedBy: 'admin_drag_drop',
+              changes: [`Booking moved from ${originalBooking.date.toLocaleDateString('fr-FR')} ${originalBooking.time} to ${moveToDate.toLocaleDateString('fr-FR')} ${moveToTime}`],
+              fieldsChanged: ['date', 'time'],
+              actionType: 'drag_drop_move'
+            }
+          ].slice(-10)
+        }
+        
+        const result = await bookingsCollection.updateOne(
+          { id: bookingId },
+          { $set: updateData }
+        )
+        
+        if (result.modifiedCount === 0) {
+          return handleCORS(NextResponse.json(
+            { error: 'Failed to move booking' },
+            { status: 500 }
+          ))
+        }
+        
+        console.log('✅ BOOKING MOVED SUCCESSFULLY:', bookingId, 'to', moveToDate.toLocaleDateString('fr-FR'), moveToTime)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Booking moved successfully',
+          booking: {
+            id: bookingId,
+            oldDate: originalBooking.date,
+            oldTime: originalBooking.time,
+            newDate: moveToDate,
+            newTime: moveToTime
+          }
+        }))
+        
+      } catch (error) {
+        console.error('Move booking error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to move booking: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
