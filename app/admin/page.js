@@ -117,6 +117,7 @@ export default function AdminPanel() {
   const [availableAddons, setAvailableAddons] = useState([])
   const [selectedAddons, setSelectedAddons] = useState([])
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false)
+  const [reservationViewMode, setReservationViewMode] = useState('table') // 'table' or 'calendar'
   const [editingTreatment, setEditingTreatment] = useState(null)
   const [editingTherapist, setEditingTherapist] = useState(null)
   const [editingAddon, setEditingAddon] = useState(null)
