@@ -901,6 +901,34 @@ export default function AdminPanel() {
             </div>
           )}
 
+          {/* Analytics Section - PHASE 2.3 MONTHLY COMPARISONS */}
+          {activeSection === 'analytics' && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold" style={{ color: '#046A38' }}>Analytics & Business Intelligence</h2>
+                  <p className="text-gray-600">Comparaisons mensuelles, croissance et insights business</p>
+                </div>
+                <Button 
+                  variant="outline" 
+                  onClick={loadMonthlyComparisonData}
+                  className="bg-blue-50 border-blue-200"
+                >
+                  <BarChart3 className="h-4 w-4 mr-2" />
+                  Actualiser Analytics
+                </Button>
+              </div>
+              
+              <MonthlyComparisonCharts 
+                monthlyData={monthlyComparisonData.monthlyData}
+                performanceMetrics={monthlyComparisonData.performanceMetrics}
+                insights={monthlyComparisonData.insights}
+                seasonalData={monthlyComparisonData.seasonalData}
+                summary={monthlyComparisonData.summary}
+              />
+            </div>
+          )}
+
           {/* Reservations Section */}
           {activeSection === 'reservations' && (
             <div className="space-y-6">
