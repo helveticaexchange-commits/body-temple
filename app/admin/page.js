@@ -363,8 +363,10 @@ export default function AdminPanel() {
     }
   }
 
-  // Utility functions
-  const getStatusColor = (status) => {
+  // Utility function to get localized "No Preference" text
+  const getNoPreferenceText = (language = 'fr') => {
+    return language === 'fr' ? 'Aucun thérapeute préféré' : 'No Preference'
+  }
     switch (status?.toUpperCase()) {
       case 'CONFIRMED': return 'bg-emerald-500 text-white'
       case 'PENDING': 
