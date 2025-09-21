@@ -910,11 +910,12 @@ export default function AdminPanel() {
                               </Badge>
                             </td>
                             <td className="p-4">
-                              <div className="flex space-x-2">
+                              <div className="flex space-x-1">
                                 <Button
                                   size="sm"
                                   variant="outline"
                                   onClick={() => setViewingBooking(booking)}
+                                  title="View booking details"
                                 >
                                   <Eye className="h-3 w-3" />
                                 </Button>
@@ -922,9 +923,22 @@ export default function AdminPanel() {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => setEditingBooking(booking)}
+                                  title="Edit booking"
                                 >
                                   <Edit className="h-3 w-3" />
                                 </Button>
+                                {/* Show History button only for bookings with new ID format or modification history */}
+                                {(booking.id?.match(/^BT\d{6}-[A-Z]{2}$/) || booking.modificationHistory) && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => setViewingHistory(booking)}
+                                    title="View modification history"
+                                    className="bg-blue-50 hover:bg-blue-100"
+                                  >
+                                    <Clock className="h-3 w-3 text-blue-600" />
+                                  </Button>
+                                )}
                               </div>
                             </td>
                           </tr>
