@@ -558,6 +558,7 @@ export default function AdminPanel() {
     { id: 'subscriptions', label: 'Subscriptions & Packs', icon: Star },
     { id: 'giftcards', label: 'Gift Cards', icon: Gift },
     { id: 'email-settings', label: 'Email Settings', icon: Mail },
+    { id: 'recurring', label: 'Réservations Récurrentes', icon: Repeat },
     { id: 'professionals', label: 'Professionals', icon: Users, 
       subSections: [
         { id: 'professionals-directory', label: 'Directory', icon: Users },
