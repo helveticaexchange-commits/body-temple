@@ -1665,15 +1665,15 @@ export default function AdminPanel() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>Client Name</Label>
-                  <div className="font-medium">{viewingBooking.firstName} {viewingBooking.lastName}</div>
+                  <div className="font-medium">{viewingBooking.clientDisplayName || `${viewingBooking.firstName || ''} ${viewingBooking.lastName || ''}`.trim() || 'Client Name Missing'}</div>
                 </div>
                 <div>
                   <Label>Email</Label>
-                  <div>{viewingBooking.customerEmail}</div>
+                  <div>{viewingBooking.clientEmail || viewingBooking.customerEmail || 'No email'}</div>
                 </div>
                 <div>
                   <Label>Phone</Label>
-                  <div>{viewingBooking.phone}</div>
+                  <div>{viewingBooking.clientPhone || viewingBooking.phone || 'No phone'}</div>
                 </div>
                 <div>
                   <Label>Status</Label>
@@ -1685,7 +1685,7 @@ export default function AdminPanel() {
               </div>
               <div>
                 <Label>Service</Label>
-                <div className="font-medium">{viewingBooking.treatmentName}</div>
+                <div className="font-medium">{viewingBooking.serviceName || viewingBooking.treatmentId || 'Service Missing'}</div>
               </div>
               <div>
                 <Label>Date & Time</Label>
