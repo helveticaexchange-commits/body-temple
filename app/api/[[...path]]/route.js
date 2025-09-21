@@ -1513,7 +1513,7 @@ async function handleRoute(request, { params }) {
           // Lookup service name
           if (booking.treatmentId && booking.treatmentId !== 'Service Missing') {
             try {
-              const service = await servicesCollection.findOne({ id: booking.treatmentId })
+              const service = await treatmentsCollection.findOne({ id: booking.treatmentId })
               if (service && service.name) {
                 serviceName = typeof service.name === 'object' ? (service.name.fr || service.name.en || booking.treatmentId) : service.name
               }
