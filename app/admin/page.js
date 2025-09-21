@@ -68,6 +68,9 @@ import ManualBookingModal from '../../components/ManualBookingModal'
 import CalendarView from '../../components/CalendarViewSimple'
 import EmailSettingsModule from './email-settings'
 import RecurringBookingsModule from './recurring-bookings'
+import DashboardCharts from '../../components/DashboardCharts'
+import EmailSettingsModule from './email-settings'
+import RecurringBookingsModule from './recurring-bookings'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
