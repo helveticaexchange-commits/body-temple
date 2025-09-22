@@ -142,6 +142,8 @@ export default function AdminPanel() {
   const [selectedAddons, setSelectedAddons] = useState([])
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false)
   const [showNotificationSettings, setShowNotificationSettings] = useState(false)
+  const [reservationSortBy, setReservationSortBy] = useState('date') // 'client', 'therapist', 'date', 'status'
+  const [reservationSortOrder, setReservationSortOrder] = useState('desc') // 'asc', 'desc'
   const [editingTreatment, setEditingTreatment] = useState(null)
   const [editingTherapist, setEditingTherapist] = useState(null)
   const [editingAddon, setEditingAddon] = useState(null)
