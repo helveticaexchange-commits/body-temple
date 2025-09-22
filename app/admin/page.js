@@ -975,11 +975,11 @@ export default function AdminPanel() {
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="text-3xl font-bold text-green-700">
-                          {bookings.length}
+                          {dashboardStats.totalBookings || 0}
                         </div>
                         <p className="text-sm text-green-600">Total Réservations</p>
                         <p className="text-xs text-gray-600">
-                          <strong>{bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').length}</strong> confirmées/payées
+                          <strong>{(dashboardStats.totalBookings || 0) - (dashboardStats.pendingBookings || 0)}</strong> confirmées/payées
                         </p>
                         <p className="text-xs text-gray-500">
                           📅 Historique complet
