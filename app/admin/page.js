@@ -403,24 +403,70 @@ export default function AdminPanel() {
       if (response.ok) {
         const data = await response.json()
         
-        // CORRECTION: Ajouter tri par date DESC (plus récent en premier)
-        const sortedBookings = data.sort((a, b) => {
-          const dateA = new Date(a.date || a.startTime || a.createdAt)
-          const dateB = new Date(b.date || b.startTime || b.createdAt)
-          return dateB - dateA // Descending order - plus récent en premier
+        // CORRECTION: Tri intelligent par date + statut automatique
+        const today = new Date()
+        today.setHours(0, 0, 0, 0) // Start of today
+        
+        const processedBookings = data.map(booking => {
+          const bookingDate = new Date(booking.date || booking.createdAt)
+          
+          // Auto-update status for past reservations
+          if (bookingDate < today && booking.status === 'confirmed') {
+            return {
+              ...booking,
+              status: 'completed',
+              displayStatus: 'completed',
+              autoUpdated: true
+            }
+          }
+          
+          return booking
+        })
+        
+        // Sort: Upcoming (confirmed) first, then past (completed), all by date DESC
+        const sortedBookings = processedBookings.sort((a, b) => {
+          const dateA = new Date(a.date || a.createdAt)
+          const dateB = new Date(b.date || b.createdAt)
+          
+          // Upcoming reservations (confirmed) - sort by date ASC (nearest first)
+          if (a.status === 'confirmed' && b.status === 'confirmed') {
+            return dateA - dateB
+          }
+          
+          // Past reservations (completed) - sort by date DESC (most recent first)
+          if (a.status === 'completed' && b.status === 'completed') {
+            return dateB - dateA
+          }
+          
+          // Mix: Confirmed always before completed
+          if (a.status === 'confirmed' && b.status !== 'confirmed') {
+            return -1
+          }
+          if (b.status === 'confirmed' && a.status !== 'confirmed') {
+            return 1
+          }
+          
+          // Default: by date DESC
+          return dateB - dateA
         })
         
         setBookings(sortedBookings)
-        console.log('📋 RESERVATIONS LOADED & SORTED:', sortedBookings.length, 'bookings')
+        console.log('📋 RESERVATIONS LOADED & SORTED BY LOGIC:', {
+          total: sortedBookings.length,
+          upcoming: sortedBookings.filter(b => b.status === 'confirmed').length,
+          completed: sortedBookings.filter(b => b.status === 'completed').length,
+          autoUpdated: sortedBookings.filter(b => b.autoUpdated).length
+        })
         
-        // Debug: Log first booking to verify sorting
+        // Debug: Log first few bookings to verify sorting
         if (sortedBookings.length > 0) {
-          console.log('🔝 MOST RECENT BOOKING:', {
-            id: sortedBookings[0].id,
-            date: sortedBookings[0].date,
-            client: sortedBookings[0].clientDisplayName || sortedBookings[0].clientName,
-            price: sortedBookings[0].displayPrice || sortedBookings[0].totalPrice
-          })
+          console.log('🔝 FIRST 3 BOOKINGS:', sortedBookings.slice(0, 3).map(b => ({
+            id: b.id,
+            date: b.date,
+            status: b.status,
+            client: b.clientDisplayName || b.clientName,
+            autoUpdated: b.autoUpdated || false
+          })))
         }
       } else {
         console.error('Failed to load reservations:', response.status)
