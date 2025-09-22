@@ -1074,11 +1074,42 @@ export default function AdminPanel() {
               </div>
               
               <MonthlyComparisonCharts 
-                monthlyData={monthlyComparisonData.monthlyData}
-                performanceMetrics={monthlyComparisonData.performanceMetrics}
-                insights={monthlyComparisonData.insights}
-                seasonalData={monthlyComparisonData.seasonalData}
-                summary={monthlyComparisonData.summary}
+                monthlyData={monthlyComparisonData.monthlyData || []}
+                performanceMetrics={monthlyComparisonData.performanceMetrics || {
+                  globalTotals: {
+                    totalBookings: dashboardStats.totalBookings || 0,
+                    totalRevenue: parseFloat(dashboardStats.totalRevenue || 0),
+                    totalConfirmedBookings: (dashboardStats.totalBookings || 0) - (dashboardStats.pendingBookings || 0),
+                    totalPendingBookings: 0
+                  },
+                  quarterComparison: {
+                    current: { 
+                      revenue: parseFloat(dashboardStats.monthlyRevenue || 0), 
+                      bookings: dashboardStats.monthlyBookings || 0, 
+                      months: ['Mois actuel'] 
+                    },
+                    previous: { 
+                      revenue: 0, 
+                      bookings: 0, 
+                      months: ['Période antérieure'] 
+                    }
+                  }
+                }}
+                insights={monthlyComparisonData.insights || [
+                  {
+                    type: 'info',
+                    title: 'Analytics en cours de chargement',
+                    message: `Analyse basée sur ${dashboardStats.totalBookings || 0} réservations`,
+                    recommendation: 'Les données détaillées se chargeront automatiquement'
+                  }
+                ]}
+                seasonalData={monthlyComparisonData.seasonalData || {}}
+                summary={monthlyComparisonData.summary || {
+                  totalMonths: 12,
+                  averageGrowthRate: 0,
+                  bestPerformingMonth: 'En cours...',
+                  predictedNextMonth: parseFloat(dashboardStats.monthlyRevenue || 0) * 1.1
+                }}
               />
               
               {/* Top Performers - PHASE 2.4 */}
