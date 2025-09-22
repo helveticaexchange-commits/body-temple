@@ -50,6 +50,32 @@ export default function MonthlyComparisonCharts({
     info: '#3B82F6'
   }
 
+  // SAFETY CHECK: Return early if no data
+  if (!performanceMetrics || !performanceMetrics.quarterComparison) {
+    return (
+      <div className="space-y-6">
+        <Card>
+          <CardContent className="p-8 text-center">
+            <div className="text-gray-500">
+              <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+              <p className="text-lg font-medium">Analytics en préparation</p>
+              <p className="text-sm">Les données de comparaison se chargeront automatiquement</p>
+              <p className="text-xs mt-2 text-blue-600">
+                💡 Tip: Attendez que toutes les données se chargent ou actualisez la page
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  // SAFETY CHECK: Ensure quarterComparison has required structure
+  const quarterComparison = performanceMetrics.quarterComparison || {
+    current: { revenue: 0, bookings: 0, months: [] },
+    previous: { revenue: 0, bookings: 0, months: [] }
+  }
+
   const getInsightIcon = (type) => {
     switch (type) {
       case 'success': return <CheckCircle className="h-5 w-5 text-green-600" />
