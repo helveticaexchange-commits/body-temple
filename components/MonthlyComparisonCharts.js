@@ -30,7 +30,8 @@ import {
   Info,
   CheckCircle,
   Eye,
-  Zap
+  Zap,
+  BarChart3
 } from 'lucide-react'
 
 export default function MonthlyComparisonCharts({ 
