@@ -81,11 +81,36 @@ export default function MonthlyComparisonCharts({
       {/* Global Totals Summary - AVEC EXPLICATIONS CLAIRES */}
       <div className="mb-6">
         <div className="bg-gradient-to-r from-blue-50 to-green-50 p-4 rounded-lg border border-blue-200 mb-6">
-          <h3 className="text-lg font-semibold text-blue-800 mb-2">📊 Vue d'Ensemble Complète</h3>
-          <p className="text-sm text-blue-700">
-            Les totaux ci-dessous incluent <strong>toutes les réservations</strong> depuis le début (historique complet).
-            Les graphiques plus bas montrent la répartition par mois et les comparaisons de croissance.
-          </p>
+          <h3 className="text-lg font-semibold text-blue-800 mb-2 flex items-center gap-2">
+            <Eye className="h-5 w-5" />
+            📊 Explication des Totaux
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div className="bg-white p-3 rounded border">
+              <div className="font-medium text-blue-700 mb-1">💰 Total Global (en haut)</div>
+              <p className="text-blue-600">
+                <strong>CHF {(performanceMetrics.globalTotals?.totalRevenue || 0).toLocaleString()}</strong> = 
+                Historique complet depuis le début
+              </p>
+              <p className="text-xs text-gray-600 mt-1">
+                Inclut toutes les réservations payées de tous les mois
+              </p>
+            </div>
+            <div className="bg-white p-3 rounded border">
+              <div className="font-medium text-green-700 mb-1">📅 Période Récente (graphiques)</div>
+              <p className="text-green-600">
+                <strong>CHF {performanceMetrics.quarterComparison?.current?.revenue || 0}</strong> = 
+                Seulement les 3 derniers mois
+              </p>
+              <p className="text-xs text-gray-600 mt-1">
+                Utilisé pour mesurer la croissance récente
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 p-2 bg-blue-100 rounded text-blue-800 text-xs">
+            💡 <strong>Pourquoi la différence ?</strong> Le total global inclut l'historique complet, 
+            tandis que les comparaisons se focalisent sur les périodes récentes pour analyser les tendances.
+          </div>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
