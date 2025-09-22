@@ -937,52 +937,121 @@ export default function AdminPanel() {
                 </CardContent>
               </Card>
 
-              {/* Advanced Analytics Charts - PHASE 2 - DEBUGGING */}
+              {/* Advanced Analytics Charts - PHASE 2 - VERSION STABLE */}
               <Card>
                 <CardHeader>
-                  <CardTitle>📊 Debug Analytics Data</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" style={{ color: '#046A38' }} />
+                    📊 Analytics & Performance
+                  </CardTitle>
+                  <CardDescription>
+                    Graphiques basés sur vos {bookings.length} réservations • Total: CHF {bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || 0), 0).toLocaleString()}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                      <div className="bg-blue-50 p-3 rounded">
-                        <div className="font-medium">Revenue Data Points</div>
-                        <div className="text-xl font-bold">{analyticsData.revenueData?.length || 0}</div>
-                      </div>
-                      <div className="bg-green-50 p-3 rounded">
-                        <div className="font-medium">Booking Data Points</div>
-                        <div className="text-xl font-bold">{analyticsData.bookingsData?.length || 0}</div>
-                      </div>
-                      <div className="bg-yellow-50 p-3 rounded">
-                        <div className="font-medium">Therapist Stats</div>
-                        <div className="text-xl font-bold">{analyticsData.therapistStats?.length || 0}</div>
-                      </div>
-                      <div className="bg-purple-50 p-3 rounded">
-                        <div className="font-medium">Service Stats</div>
-                        <div className="text-xl font-bold">{analyticsData.serviceStats?.length || 0}</div>
-                      </div>
+                  {analyticsData.revenueData?.length > 0 ? (
+                    <DashboardCharts 
+                      revenueData={analyticsData.revenueData}
+                      bookingsData={analyticsData.bookingsData}
+                      therapistStats={analyticsData.therapistStats}
+                      serviceStats={analyticsData.serviceStats}
+                      monthlyComparison={analyticsData.monthlyComparison}
+                      realTimeStats={analyticsData.realTimeStats}
+                    />
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <p>Chargement des graphiques en cours...</p>
+                      <p className="text-sm">Analytics basées sur {bookings.length} réservations</p>
                     </div>
-                    
-                    {analyticsData.revenueData?.length > 0 && (
-                      <div className="bg-white p-4 border rounded">
-                        <div className="font-medium mb-2">Sample Revenue Data:</div>
-                        <pre className="text-xs bg-gray-50 p-2 rounded overflow-x-auto">
-                          {JSON.stringify(analyticsData.revenueData.slice(0, 3), null, 2)}
-                        </pre>
-                      </div>
-                    )}
-                    
-                    {analyticsData.serviceStats?.length > 0 && (
-                      <div className="bg-white p-4 border rounded">
-                        <div className="font-medium mb-2">Sample Service Stats:</div>
-                        <pre className="text-xs bg-gray-50 p-2 rounded overflow-x-auto">
-                          {JSON.stringify(analyticsData.serviceStats, null, 2)}
-                        </pre>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </CardContent>
               </Card>
+              
+              {/* Performance Summary Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-3xl font-bold text-green-700">
+                          {bookings.length}
+                        </div>
+                        <p className="text-sm text-green-600">Total Réservations</p>
+                        <p className="text-xs text-gray-600">
+                          <strong>{bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').length}</strong> confirmées/payées
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          📅 Historique complet
+                        </p>
+                      </div>
+                      <CalendarIcon className="h-8 w-8 text-green-600" />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-3xl font-bold text-blue-700">
+                          CHF {bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || 0), 0).toLocaleString()}
+                        </div>
+                        <p className="text-sm text-blue-600">Revenus Totaux</p>
+                        <p className="text-xs text-gray-600">
+                          Toutes réservations payées
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          💰 Depuis le début
+                        </p>
+                      </div>
+                      <DollarSign className="h-8 w-8 text-blue-600" />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-amber-50 to-orange-100 border-amber-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-3xl font-bold text-amber-700">
+                          {bookings.filter(b => b.status === 'pending').length}
+                        </div>
+                        <p className="text-sm text-amber-600">En Attente</p>
+                        <p className="text-xs text-gray-600">
+                          Nécessitent attention
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          ⏰ Action requise
+                        </p>
+                      </div>
+                      <AlertCircle className="h-8 w-8 text-amber-600" />
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-3xl font-bold text-purple-700">
+                          CHF {bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').length > 0 ? 
+                            Math.round(bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || 0), 0) / 
+                            bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').length) : 0}
+                        </div>
+                        <p className="text-sm text-purple-600">Valeur Moyenne</p>
+                        <p className="text-xs text-gray-600">
+                          Par réservation payée
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          📈 Panier moyen
+                        </p>
+                      </div>
+                      <TrendingUp className="h-8 w-8 text-purple-600" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           )}
 
