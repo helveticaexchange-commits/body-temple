@@ -52,7 +52,10 @@ import {
   ChevronDown,
   ChevronRight,
   Repeat,
-  BellRing
+  BellRing,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown
 } from 'lucide-react'
 import TherapistsModule from './therapists'
 import ServicesModule from './services'
