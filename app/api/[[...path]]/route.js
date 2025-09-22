@@ -8747,25 +8747,15 @@ startxref
           
           console.log(`📅 PROCESSING MONTH ${i}: ${monthDate.toLocaleDateString('fr-FR')} to ${nextMonthDate.toLocaleDateString('fr-FR')}`)
           
-          // Use both booking.date AND booking.createdAt for proper filtering
+          // Use BOOKING DATE (not creation date) for monthly distribution
           const monthBookings = await bookingsCollection.find({
-            $or: [
-              {
-                date: {
-                  $gte: monthDate,
-                  $lt: nextMonthDate
-                }
-              },
-              {
-                createdAt: {
-                  $gte: monthDate,
-                  $lt: nextMonthDate
-                }
-              }
-            ]
+            date: {
+              $gte: monthDate,
+              $lt: nextMonthDate
+            }
           }).toArray()
           
-          console.log(`📊 MONTH ${monthDate.toLocaleDateString('fr-FR', { month: 'short' })}: Found ${monthBookings.length} bookings`)
+          console.log(`📊 MONTH ${monthDate.toLocaleDateString('fr-FR', { month: 'short' })}: Found ${monthBookings.length} bookings by BOOKING DATE`)
           
           const confirmedBookings = monthBookings.filter(b => 
             b.status === 'confirmed' || b.status === 'completed' || b.status === 'paid'
