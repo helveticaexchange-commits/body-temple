@@ -1345,11 +1345,69 @@ export default function AdminPanel() {
                       <thead className="sticky top-0 bg-gray-50 border-b">
                         <tr>
                           <th className="text-left p-4 font-medium text-gray-900">ID</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Status</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Client</th>
+                          
+                          <th 
+                            className="text-left p-4 font-medium text-gray-900 cursor-pointer hover:bg-gray-100 transition-colors"
+                            onClick={() => handleSort('status')}
+                          >
+                            <div className="flex items-center gap-2">
+                              Status
+                              {reservationSortBy === 'status' && (
+                                reservationSortOrder === 'desc' ? 
+                                <ArrowDown className="h-3 w-3" /> : 
+                                <ArrowUp className="h-3 w-3" />
+                              )}
+                              {reservationSortBy !== 'status' && <ArrowUpDown className="h-3 w-3 opacity-30" />}
+                            </div>
+                          </th>
+                          
+                          <th 
+                            className="text-left p-4 font-medium text-gray-900 cursor-pointer hover:bg-gray-100 transition-colors"
+                            onClick={() => handleSort('client')}
+                          >
+                            <div className="flex items-center gap-2">
+                              Client
+                              {reservationSortBy === 'client' && (
+                                reservationSortOrder === 'desc' ? 
+                                <ArrowDown className="h-3 w-3" /> : 
+                                <ArrowUp className="h-3 w-3" />
+                              )}
+                              {reservationSortBy !== 'client' && <ArrowUpDown className="h-3 w-3 opacity-30" />}
+                            </div>
+                          </th>
+                          
                           <th className="text-left p-4 font-medium text-gray-900">Service(s)</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Therapist</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Date</th>
+                          
+                          <th 
+                            className="text-left p-4 font-medium text-gray-900 cursor-pointer hover:bg-gray-100 transition-colors"
+                            onClick={() => handleSort('therapist')}
+                          >
+                            <div className="flex items-center gap-2">
+                              Therapist
+                              {reservationSortBy === 'therapist' && (
+                                reservationSortOrder === 'desc' ? 
+                                <ArrowDown className="h-3 w-3" /> : 
+                                <ArrowUp className="h-3 w-3" />
+                              )}
+                              {reservationSortBy !== 'therapist' && <ArrowUpDown className="h-3 w-3 opacity-30" />}
+                            </div>
+                          </th>
+                          
+                          <th 
+                            className="text-left p-4 font-medium text-gray-900 cursor-pointer hover:bg-gray-100 transition-colors"
+                            onClick={() => handleSort('date')}
+                          >
+                            <div className="flex items-center gap-2">
+                              Date
+                              {reservationSortBy === 'date' && (
+                                reservationSortOrder === 'desc' ? 
+                                <ArrowDown className="h-3 w-3" /> : 
+                                <ArrowUp className="h-3 w-3" />
+                              )}
+                              {reservationSortBy !== 'date' && <ArrowUpDown className="h-3 w-3 opacity-30" />}
+                            </div>
+                          </th>
+                          
                           <th className="text-left p-4 font-medium text-gray-900">Time</th>
                           <th className="text-left p-4 font-medium text-gray-900">Duration</th>
                           <th className="text-left p-4 font-medium text-gray-900">Amount</th>
