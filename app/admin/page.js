@@ -937,15 +937,52 @@ export default function AdminPanel() {
                 </CardContent>
               </Card>
 
-              {/* Advanced Analytics Charts - PHASE 2 */}
-              <DashboardCharts 
-                revenueData={analyticsData.revenueData}
-                bookingsData={analyticsData.bookingsData}
-                therapistStats={analyticsData.therapistStats}
-                serviceStats={analyticsData.serviceStats}
-                monthlyComparison={analyticsData.monthlyComparison}
-                realTimeStats={analyticsData.realTimeStats}
-              />
+              {/* Advanced Analytics Charts - PHASE 2 - DEBUGGING */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>📊 Debug Analytics Data</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                      <div className="bg-blue-50 p-3 rounded">
+                        <div className="font-medium">Revenue Data Points</div>
+                        <div className="text-xl font-bold">{analyticsData.revenueData?.length || 0}</div>
+                      </div>
+                      <div className="bg-green-50 p-3 rounded">
+                        <div className="font-medium">Booking Data Points</div>
+                        <div className="text-xl font-bold">{analyticsData.bookingsData?.length || 0}</div>
+                      </div>
+                      <div className="bg-yellow-50 p-3 rounded">
+                        <div className="font-medium">Therapist Stats</div>
+                        <div className="text-xl font-bold">{analyticsData.therapistStats?.length || 0}</div>
+                      </div>
+                      <div className="bg-purple-50 p-3 rounded">
+                        <div className="font-medium">Service Stats</div>
+                        <div className="text-xl font-bold">{analyticsData.serviceStats?.length || 0}</div>
+                      </div>
+                    </div>
+                    
+                    {analyticsData.revenueData?.length > 0 && (
+                      <div className="bg-white p-4 border rounded">
+                        <div className="font-medium mb-2">Sample Revenue Data:</div>
+                        <pre className="text-xs bg-gray-50 p-2 rounded overflow-x-auto">
+                          {JSON.stringify(analyticsData.revenueData.slice(0, 3), null, 2)}
+                        </pre>
+                      </div>
+                    )}
+                    
+                    {analyticsData.serviceStats?.length > 0 && (
+                      <div className="bg-white p-4 border rounded">
+                        <div className="font-medium mb-2">Sample Service Stats:</div>
+                        <pre className="text-xs bg-gray-50 p-2 rounded overflow-x-auto">
+                          {JSON.stringify(analyticsData.serviceStats, null, 2)}
+                        </pre>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           )}
 
