@@ -239,15 +239,28 @@ async function handleRoute(request, { params }) {
         // Get all bookings with complete data
         const allBookings = await bookingsCollection.find({}).sort({ date: -1 }).toArray()
         
-        // Calculate revenue correctly from all paid bookings
+        // Calculate revenue correctly from all paid bookings - FIXED LOGIC
         const paidBookings = allBookings.filter(booking => 
-          booking.paymentStatus === 'paid' || booking.status === 'confirmed'
+          booking.paymentStatus === 'paid' || 
+          booking.paymentStatus === 'paid_online' ||
+          booking.paymentStatus === 'paid_onsite' ||
+          booking.status === 'confirmed' ||
+          booking.status === 'completed'
         )
+        
+        console.log('💰 REVENUE CALCULATION:', {
+          totalBookings: allBookings.length,
+          paidBookings: paidBookings.length,
+          criteria: 'paid/paid_online/paid_onsite/confirmed/completed'
+        })
         
         const totalRevenue = paidBookings.reduce((sum, booking) => {
           const amount = booking.totalPrice || booking.totalAmount || booking.price || 0
+          console.log(`💰 Adding ${amount} from booking ${booking.id} (${booking.paymentStatus}/${booking.status})`)
           return sum + parseFloat(amount)
         }, 0)
+        
+        console.log('💰 TOTAL REVENUE CALCULATED:', totalRevenue)
         
         // Calculate monthly stats
         const now = new Date()
