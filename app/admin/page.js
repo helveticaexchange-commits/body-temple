@@ -945,7 +945,7 @@ export default function AdminPanel() {
                     📊 Analytics & Performance
                   </CardTitle>
                   <CardDescription>
-                    Graphiques basés sur vos {bookings.length} réservations • Total: CHF {bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || 0), 0).toLocaleString()}
+                    Graphiques basés sur vos {dashboardStats.totalBookings || 0} réservations • Total: CHF {parseFloat(dashboardStats.totalRevenue || 0).toLocaleString()}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
