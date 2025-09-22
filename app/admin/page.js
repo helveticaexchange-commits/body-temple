@@ -1073,58 +1073,119 @@ export default function AdminPanel() {
                 </Button>
               </div>
               
-              <MonthlyComparisonCharts 
-                monthlyData={monthlyComparisonData.monthlyData || []}
-                performanceMetrics={monthlyComparisonData.performanceMetrics || {
-                  globalTotals: {
-                    totalBookings: dashboardStats.totalBookings || 0,
-                    totalRevenue: parseFloat(dashboardStats.totalRevenue || 0),
-                    totalConfirmedBookings: (dashboardStats.totalBookings || 0) - (dashboardStats.pendingBookings || 0),
-                    totalPendingBookings: 0
-                  },
-                  quarterComparison: {
-                    current: { 
-                      revenue: parseFloat(dashboardStats.monthlyRevenue || 0), 
-                      bookings: dashboardStats.monthlyBookings || 0, 
-                      months: ['Mois actuel'] 
-                    },
-                    previous: { 
-                      revenue: 0, 
-                      bookings: 0, 
-                      months: ['Période antérieure'] 
-                    }
-                  }
-                }}
-                insights={monthlyComparisonData.insights || [
-                  {
-                    type: 'info',
-                    title: 'Analytics en cours de chargement',
-                    message: `Analyse basée sur ${dashboardStats.totalBookings || 0} réservations`,
-                    recommendation: 'Les données détaillées se chargeront automatiquement'
-                  }
-                ]}
-                seasonalData={monthlyComparisonData.seasonalData || {}}
-                summary={monthlyComparisonData.summary || {
-                  totalMonths: 12,
-                  averageGrowthRate: 0,
-                  bestPerformingMonth: 'En cours...',
-                  predictedNextMonth: parseFloat(dashboardStats.monthlyRevenue || 0) * 1.1
-                }}
-              />
-              
-              {/* Top Performers - PHASE 2.4 */}
-              <TopPerformersSection 
-                therapistStats={analyticsData.therapistStats}
-                serviceStats={analyticsData.serviceStats}
-                onTherapistClick={(therapist) => {
-                  console.log('👨‍⚕️ THERAPIST CLICKED:', therapist.name)
-                  alert(`👨‍⚕️ Performance de ${therapist.name}\n\n📊 ${therapist.bookings} réservations\n💰 CHF ${therapist.revenue} revenus\n⭐ ${therapist.satisfaction}% satisfaction\n\n(Détails avancés à implémenter)`)
-                }}
-                onServiceClick={(service) => {
-                  console.log('✂️ SERVICE CLICKED:', service.name)
-                  alert(`✂️ Analyse de ${service.name}\n\n📊 ${service.bookings} réservations\n💰 CHF ${service.revenue} revenus\n📈 CHF ${Math.round(service.revenue / Math.max(service.bookings, 1))} par réservation\n\n(Analytics détaillées à venir)`)
-                }}
-              />
+              {/* Analytics Simple - VERSION STABLE */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" style={{ color: '#046A38' }} />
+                    📊 Analytics & Performance
+                  </CardTitle>
+                  <CardDescription>
+                    Vue analytique basée sur vos données actuelles
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-6">
+                    {/* Totaux Corrects */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                      <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-3xl font-bold text-green-700">
+                                {dashboardStats.totalBookings || 0}
+                              </div>
+                              <p className="text-sm text-green-600">Total Réservations</p>
+                              <p className="text-xs text-gray-600">
+                                Historique complet
+                              </p>
+                            </div>
+                            <CalendarIcon className="h-8 w-8 text-green-600" />
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-3xl font-bold text-blue-700">
+                                CHF {parseFloat(dashboardStats.totalRevenue || 0).toLocaleString()}
+                              </div>
+                              <p className="text-sm text-blue-600">Revenus Totaux</p>
+                              <p className="text-xs text-gray-600">
+                                Toutes réservations payées
+                              </p>
+                            </div>
+                            <DollarSign className="h-8 w-8 text-blue-600" />
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card className="bg-gradient-to-br from-amber-50 to-orange-100 border-amber-200">
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-3xl font-bold text-amber-700">
+                                {dashboardStats.monthlyBookings || 0}
+                              </div>
+                              <p className="text-sm text-amber-600">Ce Mois</p>
+                              <p className="text-xs text-gray-600">
+                                CHF {parseFloat(dashboardStats.monthlyRevenue || 0).toFixed(2)}
+                              </p>
+                            </div>
+                            <TrendingUp className="h-8 w-8 text-amber-600" />
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-3xl font-bold text-purple-700">
+                                CHF {dashboardStats.totalRevenue && dashboardStats.totalBookings ? 
+                                  Math.round(parseFloat(dashboardStats.totalRevenue) / dashboardStats.totalBookings) : 0}
+                              </div>
+                              <p className="text-sm text-purple-600">Valeur Moyenne</p>
+                              <p className="text-xs text-gray-600">
+                                Par réservation
+                              </p>
+                            </div>
+                            <Target className="h-8 w-8 text-purple-600" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    {/* Graphiques avec données existantes */}
+                    {analyticsData.revenueData?.length > 0 && (
+                      <DashboardCharts 
+                        revenueData={analyticsData.revenueData}
+                        bookingsData={analyticsData.bookingsData}
+                        therapistStats={analyticsData.therapistStats}
+                        serviceStats={analyticsData.serviceStats}
+                        monthlyComparison={analyticsData.monthlyComparison}
+                        realTimeStats={analyticsData.realTimeStats}
+                      />
+                    )}
+                    
+                    {/* Top Performers */}
+                    {analyticsData.therapistStats?.length > 0 && (
+                      <TopPerformersSection 
+                        therapistStats={analyticsData.therapistStats}
+                        serviceStats={analyticsData.serviceStats}
+                        onTherapistClick={(therapist) => {
+                          alert(`👨‍⚕️ ${therapist.name}\n📊 ${therapist.bookings} réservations\n💰 CHF ${therapist.revenue}`)
+                        }}
+                        onServiceClick={(service) => {
+                          alert(`✂️ ${service.name}\n📊 ${service.bookings} réservations\n💰 CHF ${service.revenue}`)
+                        }}
+                      />
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           )}
 
