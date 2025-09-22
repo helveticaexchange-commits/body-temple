@@ -402,8 +402,26 @@ export default function AdminPanel() {
       const response = await fetch('/api/admin/bookings')
       if (response.ok) {
         const data = await response.json()
-        setBookings(data)
-        console.log('📋 ALL RESERVATIONS LOADED:', data.length)
+        
+        // CORRECTION: Ajouter tri par date DESC (plus récent en premier)
+        const sortedBookings = data.sort((a, b) => {
+          const dateA = new Date(a.date || a.startTime || a.createdAt)
+          const dateB = new Date(b.date || b.startTime || b.createdAt)
+          return dateB - dateA // Descending order - plus récent en premier
+        })
+        
+        setBookings(sortedBookings)
+        console.log('📋 RESERVATIONS LOADED & SORTED:', sortedBookings.length, 'bookings')
+        
+        // Debug: Log first booking to verify sorting
+        if (sortedBookings.length > 0) {
+          console.log('🔝 MOST RECENT BOOKING:', {
+            id: sortedBookings[0].id,
+            date: sortedBookings[0].date,
+            client: sortedBookings[0].clientDisplayName || sortedBookings[0].clientName,
+            price: sortedBookings[0].displayPrice || sortedBookings[0].totalPrice
+          })
+        }
       } else {
         console.error('Failed to load reservations:', response.status)
       }
