@@ -1,0 +1,131 @@
+/* Dark Theme Styles - IMPROVED READABILITY */
+[data-theme="dark"] {
+  --background: #1a1a1a;
+  --foreground: #ffffff;
+  --muted: #2a2a2a;
+  --muted-foreground: #cccccc;
+  --popover: #2a2a2a;
+  --popover-foreground: #ffffff;
+  --card: #2a2a2a;
+  --card-foreground: #ffffff;
+  --border: #505050;
+  --input: #2a2a2a;
+  --primary: #10b981;
+  --primary-foreground: #ffffff;
+  --secondary: #404040;
+  --secondary-foreground: #ffffff;
+  --accent: #404040;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --ring: #10b981;
+  --radius: 0.5rem;
+}
+
+/* Light Theme Styles (default) */
+[data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --border: #e5e5e5;
+  --input: #ffffff;
+  --primary: #059669;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #0a0a0a;
+  --accent: #f5f5f5;
+  --accent-foreground: #0a0a0a;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --ring: #059669;
+  --radius: 0.5rem;
+}
+
+/* Apply theme colors to components */
+.bg-background { background-color: var(--background); }
+.text-foreground { color: var(--foreground); }
+.bg-card { background-color: var(--card); }
+.text-card-foreground { color: var(--card-foreground); }
+.bg-muted { background-color: var(--muted); }
+.text-muted-foreground { color: var(--muted-foreground); }
+.border-border { border-color: var(--border); }
+.bg-primary { background-color: var(--primary); }
+.text-primary-foreground { color: var(--primary-foreground); }
+
+/* CRITICAL FIX: Dialog and Modal Backgrounds */
+[data-radix-dialog-content] {
+  background-color: white !important;
+  border: 1px solid #e5e5e5 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+[data-theme="dark"] [data-radix-dialog-content] {
+  background-color: #2a2a2a !important;
+  border: 1px solid #505050 !important;
+  color: white !important;
+}
+
+/* Fix for all dialog overlays */
+[data-radix-dialog-overlay] {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Fix for modal content transparency */
+.modal-content,
+.dialog-content,
+[role="dialog"] {
+  background-color: white !important;
+  border: 1px solid #e5e5e5 !important;
+}
+
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .dialog-content,
+[data-theme="dark"] [role="dialog"] {
+  background-color: #2a2a2a !important;
+  border: 1px solid #505050 !important;
+  color: white !important;
+}
+
+/* CRITICAL FIX: Dark Theme Input and Button Readability */
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: #2a2a2a !important;
+  color: #ffffff !important;
+  border: 1px solid #505050 !important;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #cccccc !important;
+}
+
+[data-theme="dark"] button {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .bg-gray-800 {
+  background-color: #1f1f1f !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .bg-gray-200 {
+  background-color: #404040 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .text-gray-700,
+[data-theme="dark"] .text-gray-800,
+[data-theme="dark"] .text-gray-600 {
+  color: #cccccc !important;
+}
+
+/* Dark theme transitions */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
