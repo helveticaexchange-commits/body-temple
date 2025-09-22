@@ -1052,137 +1052,36 @@ export default function AdminPanel() {
             </div>
           )}
 
-          {/* Analytics Section - PHASE 2.3 MONTHLY COMPARISONS */}
-          {activeSection === 'analytics' && (
+          {/* Calendar Section - KEEP (seems working) */}
+          {activeSection === 'calendar' && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold" style={{ color: '#046A38' }}>Analytics & Business Intelligence</h2>
-                  <p className="text-gray-600">Comparaisons mensuelles, croissance et insights business</p>
+                  <h2 className="text-2xl font-bold" style={{ color: '#046A38' }}>Vue Calendrier</h2>
+                  <p className="text-gray-600">Calendrier interactif des réservations</p>
                 </div>
-                <Button 
-                  variant="outline" 
-                  onClick={loadMonthlyComparisonData}
-                  className="bg-blue-50 border-blue-200"
-                >
-                  <BarChart3 className="h-4 w-4 mr-2" />
-                  Actualiser Analytics
-                </Button>
               </div>
               
-              {/* Analytics Simple - VERSION STABLE */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5" style={{ color: '#046A38' }} />
-                    📊 Analytics & Performance
-                  </CardTitle>
-                  <CardDescription>
-                    Vue analytique basée sur vos données actuelles
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-6">
-                    {/* Totaux Corrects */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                      <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
-                        <CardContent className="p-6">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <div className="text-3xl font-bold text-green-700">
-                                {dashboardStats.totalBookings || 0}
-                              </div>
-                              <p className="text-sm text-green-600">Total Réservations</p>
-                              <p className="text-xs text-gray-600">
-                                Historique complet
-                              </p>
-                            </div>
-                            <CalendarIcon className="h-8 w-8 text-green-600" />
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
-                        <CardContent className="p-6">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <div className="text-3xl font-bold text-blue-700">
-                                CHF {parseFloat(dashboardStats.totalRevenue || 0).toLocaleString()}
-                              </div>
-                              <p className="text-sm text-blue-600">Revenus Totaux</p>
-                              <p className="text-xs text-gray-600">
-                                Toutes réservations payées
-                              </p>
-                            </div>
-                            <DollarSign className="h-8 w-8 text-blue-600" />
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <Card className="bg-gradient-to-br from-amber-50 to-orange-100 border-amber-200">
-                        <CardContent className="p-6">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <div className="text-3xl font-bold text-amber-700">
-                                {dashboardStats.monthlyBookings || 0}
-                              </div>
-                              <p className="text-sm text-amber-600">Ce Mois</p>
-                              <p className="text-xs text-gray-600">
-                                CHF {parseFloat(dashboardStats.monthlyRevenue || 0).toFixed(2)}
-                              </p>
-                            </div>
-                            <TrendingUp className="h-8 w-8 text-amber-600" />
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
-                        <CardContent className="p-6">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <div className="text-3xl font-bold text-purple-700">
-                                CHF {dashboardStats.totalRevenue && dashboardStats.totalBookings ? 
-                                  Math.round(parseFloat(dashboardStats.totalRevenue) / dashboardStats.totalBookings) : 0}
-                              </div>
-                              <p className="text-sm text-purple-600">Valeur Moyenne</p>
-                              <p className="text-xs text-gray-600">
-                                Par réservation
-                              </p>
-                            </div>
-                            <Target className="h-8 w-8 text-purple-600" />
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </div>
-
-                    {/* Graphiques avec données existantes */}
-                    {analyticsData.revenueData?.length > 0 && (
-                      <DashboardCharts 
-                        revenueData={analyticsData.revenueData}
-                        bookingsData={analyticsData.bookingsData}
-                        therapistStats={analyticsData.therapistStats}
-                        serviceStats={analyticsData.serviceStats}
-                        monthlyComparison={analyticsData.monthlyComparison}
-                        realTimeStats={analyticsData.realTimeStats}
-                      />
-                    )}
-                    
-                    {/* Top Performers */}
-                    {analyticsData.therapistStats?.length > 0 && (
-                      <TopPerformersSection 
-                        therapistStats={analyticsData.therapistStats}
-                        serviceStats={analyticsData.serviceStats}
-                        onTherapistClick={(therapist) => {
-                          alert(`👨‍⚕️ ${therapist.name}\n📊 ${therapist.bookings} réservations\n💰 CHF ${therapist.revenue}`)
-                        }}
-                        onServiceClick={(service) => {
-                          alert(`✂️ ${service.name}\n📊 ${service.bookings} réservations\n💰 CHF ${service.revenue}`)
-                        }}
-                      />
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
+              <CalendarView 
+                bookings={bookings}
+                onDateSelect={(selectedDate, booking) => {
+                  if (booking) {
+                    console.log('📅 CALENDAR: Booking moved, refreshing data')
+                    loadReservations() // Refresh bookings after move
+                  } else {
+                    console.log('📅 CALENDAR: Date selected for new booking', selectedDate)
+                    setShowManualBooking(true)
+                  }
+                }}
+                onBookingClick={(booking) => {
+                  console.log('📅 CALENDAR: Booking clicked', booking.id)
+                  setViewingBooking(booking)
+                }}
+                onCreateBooking={(selectedDateTime) => {
+                  console.log('📅 CALENDAR: Create booking at', selectedDateTime)
+                  setShowManualBooking(true)
+                }}
+              />
             </div>
           )}
 
