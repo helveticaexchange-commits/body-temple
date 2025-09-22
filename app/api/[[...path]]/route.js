@@ -1477,7 +1477,7 @@ async function handleRoute(request, { params }) {
 
     // ========== RESERVATIONS MODULE - COMPLETE FUNCTIONALITY ==========
     
-    // GET BOOKINGS WITH FILTERS
+    // GET BOOKINGS WITH DYNAMIC STATUS UPDATE
     if (route === '/admin/bookings' && method === 'GET') {
       try {
         const { searchParams } = url
@@ -1525,13 +1525,72 @@ async function handleRoute(request, { params }) {
           .limit(100)
           .toArray()
 
+        // DYNAMIC STATUS UPDATE - TRÈS IMPORTANT
+        const now = new Date()
+        const updates = []
+        
+        console.log('🕒 CURRENT SERVER TIME:', now.toISOString())
+        
+        const updatedBookings = []
+        
+        for (const booking of bookings) {
+          let updatedBooking = { ...booking }
+          
+          // Only update Confirmed reservations that are in the past
+          if (booking.status === 'confirmed') {
+            const bookingDateTime = new Date(booking.date)
+            
+            // Add time to booking date
+            if (booking.time) {
+              const [hours, minutes] = booking.time.split(':')
+              bookingDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0)
+            }
+            
+            console.log(`🕒 CHECKING BOOKING ${booking.id}: ${bookingDateTime.toISOString()} vs NOW: ${now.toISOString()}`)
+            
+            // If booking date/time is in the past, auto-update to completed
+            if (bookingDateTime < now) {
+              console.log(`✅ AUTO-UPDATE TO COMPLETED: ${booking.id} (was: ${bookingDateTime.toISOString()})`)
+              
+              updatedBooking.status = 'completed'
+              updatedBooking.displayStatus = 'completed'
+              updatedBooking.autoUpdatedAt = now
+              updatedBooking.autoUpdatedBy = 'system_dynamic'
+              
+              // Update in database
+              await bookingsCollection.updateOne(
+                { id: booking.id },
+                { 
+                  $set: { 
+                    status: 'completed',
+                    updatedAt: now,
+                    autoUpdatedAt: now,
+                    autoUpdatedBy: 'system_dynamic'
+                  }
+                }
+              )
+              
+              updates.push({
+                bookingId: booking.id,
+                oldStatus: 'confirmed',
+                newStatus: 'completed',
+                reason: 'past_date_time'
+              })
+            }
+          }
+          
+          updatedBookings.push(updatedBooking)
+        }
+        
+        console.log(`🔄 DYNAMIC STATUS UPDATES APPLIED: ${updates.length} bookings updated`)
+        
         // Enrich bookings with complete display data including service and therapist names
         const treatmentsCollection = database.collection('treatments')  
         const therapistsCollection = database.collection('therapists')
         
         const enrichedBookings = []
         
-        for (const booking of bookings) {
+        for (const booking of updatedBookings) {
           let serviceName = booking.treatmentId || 'Service Missing'
           let therapistName = booking.therapistId || 'No preference'
           
@@ -1576,6 +1635,7 @@ async function handleRoute(request, { params }) {
         }
         
         console.log(`📋 BOOKINGS RETURNED: ${enrichedBookings.length} bookings with filters`)
+        console.log(`🔄 STATUS UPDATES: ${updates.length} bookings auto-updated to completed`)
         
         return handleCORS(NextResponse.json(enrichedBookings))
         
