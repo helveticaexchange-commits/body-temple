@@ -1383,7 +1383,41 @@ export default function AdminPanel() {
                         </tr>
                       </thead>
                       <tbody>
-                        {sortedAndFilteredBookings.map((booking, index) => (
+                        {(() => {
+                          // Apply sorting to filtered bookings IN JSX
+                          const sortedBookings = [...filteredBookings].sort((a, b) => {
+                            let valueA, valueB
+                            
+                            switch (reservationSortBy) {
+                              case 'client':
+                                valueA = (a.clientDisplayName || a.clientName || '').toLowerCase()
+                                valueB = (b.clientDisplayName || b.clientName || '').toLowerCase()
+                                break
+                              case 'therapist':
+                                valueA = (a.therapistName || 'zzz').toLowerCase()
+                                valueB = (b.therapistName || 'zzz').toLowerCase()
+                                break
+                              case 'date':
+                                valueA = new Date(a.date || a.createdAt)
+                                valueB = new Date(b.date || b.createdAt)
+                                break
+                              case 'status':
+                                valueA = a.status || 'pending'
+                                valueB = b.status || 'pending'
+                                break
+                              default:
+                                valueA = new Date(a.date || a.createdAt)
+                                valueB = new Date(b.date || b.createdAt)
+                            }
+                            
+                            if (reservationSortOrder === 'asc') {
+                              return valueA > valueB ? 1 : valueA < valueB ? -1 : 0
+                            } else {
+                              return valueA < valueB ? 1 : valueA > valueB ? -1 : 0
+                            }
+                          })
+                          
+                          return sortedBookings.map((booking, index) => (
                           <tr key={booking.id} className={`border-b hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}>
                             <td className="p-4">
                               <div className="flex items-center space-x-2">
