@@ -8745,9 +8745,14 @@ startxref
           const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
           const nextMonthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i + 1, 1)
           
+        // Generate data for last 11 months + current month + next month (pour inclure futures)
+        for (let i = 11; i >= -1; i--) { // Include next month (i = -1)
+          const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
+          const nextMonthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i + 1, 1)
+          
           console.log(`📅 PROCESSING MONTH ${i}: ${monthDate.toLocaleDateString('fr-FR')} to ${nextMonthDate.toLocaleDateString('fr-FR')}`)
           
-          // Use BOOKING DATE (not creation date) for monthly distribution
+          // Use BOOKING DATE for monthly distribution (not creation date)
           const monthBookings = await bookingsCollection.find({
             date: {
               $gte: monthDate,
