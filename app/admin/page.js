@@ -927,6 +927,20 @@ export default function AdminPanel() {
                 seasonalData={monthlyComparisonData.seasonalData}
                 summary={monthlyComparisonData.summary}
               />
+              
+              {/* Top Performers - PHASE 2.4 */}
+              <TopPerformersSection 
+                therapistStats={analyticsData.therapistStats}
+                serviceStats={analyticsData.serviceStats}
+                onTherapistClick={(therapist) => {
+                  console.log('👨‍⚕️ THERAPIST CLICKED:', therapist.name)
+                  alert(`👨‍⚕️ Performance de ${therapist.name}\n\n📊 ${therapist.bookings} réservations\n💰 ${formatCurrency(therapist.revenue)} revenus\n⭐ ${therapist.satisfaction}% satisfaction\n\n(Détails avancés à implémenter)`)
+                }}
+                onServiceClick={(service) => {
+                  console.log('✂️ SERVICE CLICKED:', service.name)
+                  alert(`✂️ Analyse de ${service.name}\n\n📊 ${service.bookings} réservations\n💰 ${formatCurrency(service.revenue)} revenus\n📈 CHF ${Math.round(service.revenue / Math.max(service.bookings, 1))} par réservation\n\n(Analytics détaillées à venir)`)
+                }}
+              />
             </div>
           )}
 
