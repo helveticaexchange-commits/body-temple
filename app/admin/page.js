@@ -570,6 +570,53 @@ export default function AdminPanel() {
     }
   }
 
+  // Sorting function for reservations
+  const handleSort = (column) => {
+    if (reservationSortBy === column) {
+      // Toggle order if same column
+      setReservationSortOrder(reservationSortOrder === 'asc' ? 'desc' : 'asc')
+    } else {
+      // New column - default to DESC
+      setReservationSortBy(column)
+      setReservationSortOrder('desc')
+    }
+    
+    console.log('📊 SORTING CHANGED:', { column, order: reservationSortOrder === 'asc' ? 'desc' : 'asc' })
+  }
+
+  // Apply sorting to filtered bookings
+  const sortedAndFilteredBookings = [...filteredBookings].sort((a, b) => {
+    let valueA, valueB
+    
+    switch (reservationSortBy) {
+      case 'client':
+        valueA = (a.clientDisplayName || a.clientName || '').toLowerCase()
+        valueB = (b.clientDisplayName || b.clientName || '').toLowerCase()
+        break
+      case 'therapist':
+        valueA = (a.therapistName || 'zzz').toLowerCase() // 'zzz' to put 'No preference' at end
+        valueB = (b.therapistName || 'zzz').toLowerCase()
+        break
+      case 'date':
+        valueA = new Date(a.date || a.createdAt)
+        valueB = new Date(b.date || b.createdAt)
+        break
+      case 'status':
+        valueA = a.status || 'pending'
+        valueB = b.status || 'pending'
+        break
+      default:
+        valueA = new Date(a.date || a.createdAt)
+        valueB = new Date(b.date || b.createdAt)
+    }
+    
+    if (reservationSortOrder === 'asc') {
+      return valueA > valueB ? 1 : valueA < valueB ? -1 : 0
+    } else {
+      return valueA < valueB ? 1 : valueA > valueB ? -1 : 0
+    }
+  })
+
   // Utility functions
   const getStatusColor = (status) => {
     switch (status?.toUpperCase()) {
