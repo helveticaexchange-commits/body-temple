@@ -8740,25 +8740,44 @@ startxref
         const currentDate = new Date()
         const monthlyData = []
         
-        // Generate data for last 12 months
+        // Generate data for last 12 months - CORRECTED LOGIC
         for (let i = 11; i >= 0; i--) {
           const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1)
           const nextMonthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i + 1, 1)
           
+          console.log(`📅 PROCESSING MONTH ${i}: ${monthDate.toLocaleDateString('fr-FR')} to ${nextMonthDate.toLocaleDateString('fr-FR')}`)
+          
+          // Use both booking.date AND booking.createdAt for proper filtering
           const monthBookings = await bookingsCollection.find({
-            date: {
-              $gte: monthDate,
-              $lt: nextMonthDate
-            }
+            $or: [
+              {
+                date: {
+                  $gte: monthDate,
+                  $lt: nextMonthDate
+                }
+              },
+              {
+                createdAt: {
+                  $gte: monthDate,
+                  $lt: nextMonthDate
+                }
+              }
+            ]
           }).toArray()
           
+          console.log(`📊 MONTH ${monthDate.toLocaleDateString('fr-FR', { month: 'short' })}: Found ${monthBookings.length} bookings`)
+          
           const confirmedBookings = monthBookings.filter(b => 
-            b.status === 'confirmed' || b.status === 'completed'
+            b.status === 'confirmed' || b.status === 'completed' || b.status === 'paid'
           )
           
-          const revenue = confirmedBookings.reduce((sum, booking) => 
-            sum + (booking.totalPrice || booking.totalAmount || 0), 0
-          )
+          const revenue = confirmedBookings.reduce((sum, booking) => {
+            const bookingRevenue = booking.totalPrice || booking.totalAmount || booking.price || 0
+            console.log(`💰 Adding revenue: ${bookingRevenue} from booking ${booking.id}`)
+            return sum + bookingRevenue
+          }, 0)
+          
+          console.log(`💰 MONTH ${monthDate.toLocaleDateString('fr-FR', { month: 'short' })} TOTAL REVENUE: ${revenue}`)
           
           const averageBookingValue = confirmedBookings.length > 0 ? 
             revenue / confirmedBookings.length : 0
