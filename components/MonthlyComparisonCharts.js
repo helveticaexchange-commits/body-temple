@@ -394,14 +394,14 @@ export default function MonthlyComparisonCharts({
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-green-50 p-4 rounded-lg border border-green-200">
                     <div className="text-lg font-bold text-green-700">
-                      {formatCurrency(performanceMetrics.quarterComparison.current.revenue)}
+                      {formatCurrency(quarterComparison.current.revenue)}
                     </div>
                     <p className="text-sm text-green-600">Période Récente (3 mois)</p>
                     <p className="text-xs text-gray-600">
-                      <strong>{performanceMetrics.quarterComparison.current.bookings}</strong> réservations
+                      <strong>{quarterComparison.current.bookings}</strong> réservations
                     </p>
                     <p className="text-xs text-blue-600">
-                      📅 {performanceMetrics.quarterComparison.current.months?.join(', ')}
+                      📅 {quarterComparison.current.months?.join(', ') || 'Données en cours...'}
                     </p>
                     <p className="text-xs text-green-700 bg-green-100 px-2 py-1 rounded mt-2">
                       💡 Période la plus récente pour comparaison
@@ -410,14 +410,14 @@ export default function MonthlyComparisonCharts({
                   
                   <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                     <div className="text-lg font-bold text-gray-700">
-                      {formatCurrency(performanceMetrics.quarterComparison.previous.revenue)}
+                      {formatCurrency(quarterComparison.previous.revenue)}
                     </div>
                     <p className="text-sm text-gray-600">Période Antérieure (3 mois)</p>
                     <p className="text-xs text-gray-600">
-                      <strong>{performanceMetrics.quarterComparison.previous.bookings}</strong> réservations
+                      <strong>{quarterComparison.previous.bookings}</strong> réservations
                     </p>
                     <p className="text-xs text-blue-600">
-                      📅 {performanceMetrics.quarterComparison.previous.months?.join(', ')}
+                      📅 {quarterComparison.previous.months?.join(', ') || 'Données en cours...'}
                     </p>
                     <p className="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded mt-2">
                       📊 Période de référence pour mesurer croissance
@@ -426,19 +426,19 @@ export default function MonthlyComparisonCharts({
                 </div>
                 
                 {/* Growth Calculation - AVEC EXPLICATIONS */}
-                {performanceMetrics.quarterComparison.previous.revenue > 0 && (
+                {quarterComparison.previous.revenue > 0 && (
                   <div className="bg-white p-4 rounded-lg border-2 border-blue-200">
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-medium text-gray-800">Évolution entre les deux périodes</span>
                       <div className="flex items-center gap-2">
                         {getTrendIcon(
-                          Math.round(((performanceMetrics.quarterComparison.current.revenue - performanceMetrics.quarterComparison.previous.revenue) / performanceMetrics.quarterComparison.previous.revenue) * 100)
+                          Math.round(((quarterComparison.current.revenue - quarterComparison.previous.revenue) / quarterComparison.previous.revenue) * 100)
                         )}
                         <span className={`font-bold text-lg ${
-                          performanceMetrics.quarterComparison.current.revenue > performanceMetrics.quarterComparison.previous.revenue ? 
+                          quarterComparison.current.revenue > quarterComparison.previous.revenue ? 
                           'text-green-600' : 'text-red-600'
                         }`}>
-                          {Math.round(((performanceMetrics.quarterComparison.current.revenue - performanceMetrics.quarterComparison.previous.revenue) / performanceMetrics.quarterComparison.previous.revenue) * 100)}%
+                          {Math.round(((quarterComparison.current.revenue - quarterComparison.previous.revenue) / quarterComparison.previous.revenue) * 100)}%
                         </span>
                       </div>
                     </div>
@@ -450,14 +450,14 @@ export default function MonthlyComparisonCharts({
                 )}
                 
                 {/* Si pas de données antérieures */}
-                {performanceMetrics.quarterComparison.previous.revenue === 0 && (
+                {quarterComparison.previous.revenue === 0 && (
                   <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
                     <div className="flex items-center gap-2 text-yellow-800">
                       <Info className="h-5 w-5" />
                       <span className="font-medium">Période de référence vide</span>
                     </div>
                     <p className="text-sm text-yellow-700 mt-2">
-                      La période antérieure ({performanceMetrics.quarterComparison.previous.months?.join(', ')}) 
+                      La période antérieure ({quarterComparison.previous.months?.join(', ') || 'non définie'}) 
                       n'a aucune réservation, donc pas de comparaison de croissance possible.
                     </p>
                     <p className="text-xs text-yellow-600 mt-1">
