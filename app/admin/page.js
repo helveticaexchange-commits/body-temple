@@ -1416,7 +1416,7 @@ export default function AdminPanel() {
                         </tr>
                       </thead>
                       <tbody>
-                        {filteredBookings.map((booking, index) => (
+                        {sortedAndFilteredBookings.map((booking, index) => (
                           <tr key={booking.id} className={`border-b hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}>
                             <td className="p-4">
                               <div className="flex items-center space-x-2">
