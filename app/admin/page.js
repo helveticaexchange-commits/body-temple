@@ -672,7 +672,7 @@ export default function AdminPanel() {
     return matches
   })
 
-  // Navigation sections - CLEANED VERSION (removed problematic tabs)
+  // Navigation sections - CORRECTED VERSION (keep email-settings, remove analytics only)
   const navigationSections = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'reservations', label: 'Reservations', icon: Calendar },
@@ -682,6 +682,8 @@ export default function AdminPanel() {
     { id: 'addons', label: 'Add-ons', icon: Plus },
     { id: 'subscriptions', label: 'Subscriptions & Packs', icon: Star },
     { id: 'giftcards', label: 'Gift Cards', icon: Gift },
+    { id: 'email-settings', label: 'Email Settings', icon: Mail },
+    { id: 'recurring', label: 'Réservations Récurrentes', icon: Repeat },
     { id: 'professionals', label: 'Professionals', icon: Users, 
       subSections: [
         { id: 'professionals-directory', label: 'Directory', icon: Users },
