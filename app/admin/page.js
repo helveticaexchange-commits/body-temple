@@ -943,7 +943,10 @@ export default function AdminPanel() {
                         <div className="text-right">
                           <div className="font-medium">{booking.displayPrice || `CHF ${(booking.totalPrice || booking.totalAmount || 0).toFixed(2)}`}</div>
                           <div className="text-sm text-gray-600">
-                            {booking.displayDate || (booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : 'Invalid Date')} à {booking.displayTime || booking.time || '00:00'}
+                            {booking.displayDate || (booking.date ? new Date(booking.date).toLocaleDateString('fr-FR') : 'Invalid Date')} • {booking.displayTime || booking.time || '00:00'}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            Créée: {new Date(booking.createdAt).toLocaleDateString('fr-FR')}
                           </div>
                         </div>
                       </div>
