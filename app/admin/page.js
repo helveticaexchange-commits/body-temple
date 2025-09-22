@@ -654,10 +654,9 @@ export default function AdminPanel() {
     return matches
   })
 
-  // Navigation sections in exact order requested
+  // Navigation sections - CLEANED VERSION (removed problematic tabs)
   const navigationSections = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'reservations', label: 'Reservations', icon: Calendar },
     { id: 'calendar', label: 'Calendrier', icon: CalendarIcon },
     { id: 'services', label: 'Services', icon: Scissors },
@@ -665,8 +664,6 @@ export default function AdminPanel() {
     { id: 'addons', label: 'Add-ons', icon: Plus },
     { id: 'subscriptions', label: 'Subscriptions & Packs', icon: Star },
     { id: 'giftcards', label: 'Gift Cards', icon: Gift },
-    { id: 'email-settings', label: 'Email Settings', icon: Mail },
-    { id: 'recurring', label: 'Réservations Récurrentes', icon: Repeat },
     { id: 'professionals', label: 'Professionals', icon: Users, 
       subSections: [
         { id: 'professionals-directory', label: 'Directory', icon: Users },
