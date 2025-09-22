@@ -790,7 +790,6 @@ export default function AdminPanel() {
               <h2 className="text-2xl font-bold text-gray-900 capitalize">{activeSection}</h2>
               <p className="text-gray-600 text-sm">
                 {activeSection === 'overview' && 'Dashboard overview and key metrics'}
-                {activeSection === 'analytics' && 'Comparaisons mensuelles et insights business'}
                 {activeSection === 'reservations' && 'Manage bookings and appointments'}
                 {activeSection === 'calendar' && 'Vue calendrier interactive des réservations'}
                 {activeSection === 'email-settings' && 'Configuration SMTP et notifications automatiques'}
