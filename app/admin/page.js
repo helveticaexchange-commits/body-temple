@@ -73,6 +73,7 @@ import DashboardCharts from '../../components/DashboardCharts'
 import NotificationCenter from '../../components/NotificationCenter'
 import NotificationSettingsModal from '../../components/NotificationSettingsModal'
 import MonthlyComparisonCharts from '../../components/MonthlyComparisonCharts'
+import TopPerformersSection from '../../components/TopPerformersSection'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
