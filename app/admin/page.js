@@ -995,7 +995,7 @@ export default function AdminPanel() {
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="text-3xl font-bold text-blue-700">
-                          CHF {bookings.filter(b => b.status === 'confirmed' || b.status === 'completed').reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || 0), 0).toLocaleString()}
+                          CHF {parseFloat(dashboardStats.totalRevenue || 0).toLocaleString()}
                         </div>
                         <p className="text-sm text-blue-600">Revenus Totaux</p>
                         <p className="text-xs text-gray-600">
