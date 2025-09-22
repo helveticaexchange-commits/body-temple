@@ -52,10 +52,7 @@ import {
   ChevronDown,
   ChevronRight,
   Repeat,
-  BellRing,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown
+  BellRing
 } from 'lucide-react'
 import TherapistsModule from './therapists'
 import ServicesModule from './services'
@@ -145,8 +142,6 @@ export default function AdminPanel() {
   const [selectedAddons, setSelectedAddons] = useState([])
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false)
   const [showNotificationSettings, setShowNotificationSettings] = useState(false)
-  const [reservationSortBy, setReservationSortBy] = useState('date') // 'client', 'therapist', 'date', 'status'
-  const [reservationSortOrder, setReservationSortOrder] = useState('desc') // 'asc', 'desc'
   const [editingTreatment, setEditingTreatment] = useState(null)
   const [editingTherapist, setEditingTherapist] = useState(null)
   const [editingAddon, setEditingAddon] = useState(null)
@@ -571,20 +566,6 @@ export default function AdminPanel() {
     } catch (error) {
       console.error('Error loading configuration:', error)
     }
-  }
-
-  // Sorting function for reservations
-  const handleSort = (column) => {
-    if (reservationSortBy === column) {
-      // Toggle order if same column
-      setReservationSortOrder(reservationSortOrder === 'asc' ? 'desc' : 'asc')
-    } else {
-      // New column - default to DESC
-      setReservationSortBy(column)
-      setReservationSortOrder('desc')
-    }
-    
-    console.log('📊 SORTING CHANGED:', { column, order: reservationSortOrder === 'asc' ? 'desc' : 'asc' })
   }
 
   // Utility functions
@@ -1312,69 +1293,11 @@ export default function AdminPanel() {
                       <thead className="sticky top-0 bg-gray-50 border-b">
                         <tr>
                           <th className="text-left p-4 font-medium text-gray-900">ID</th>
-                          
-                          <th 
-                            className="text-left p-4 font-medium text-gray-900 cursor-pointer hover:bg-gray-100 transition-colors"
-                            onClick={() => handleSort('status')}
-                          >
-                            <div className="flex items-center gap-2">
-                              Status
-                              {reservationSortBy === 'status' && (
-                                reservationSortOrder === 'desc' ? 
-                                <ArrowDown className="h-3 w-3" /> : 
-                                <ArrowUp className="h-3 w-3" />
-                              )}
-                              {reservationSortBy !== 'status' && <ArrowUpDown className="h-3 w-3 opacity-30" />}
-                            </div>
-                          </th>
-                          
-                          <th 
-                            className="text-left p-4 font-medium text-gray-900 cursor-pointer hover:bg-gray-100 transition-colors"
-                            onClick={() => handleSort('client')}
-                          >
-                            <div className="flex items-center gap-2">
-                              Client
-                              {reservationSortBy === 'client' && (
-                                reservationSortOrder === 'desc' ? 
-                                <ArrowDown className="h-3 w-3" /> : 
-                                <ArrowUp className="h-3 w-3" />
-                              )}
-                              {reservationSortBy !== 'client' && <ArrowUpDown className="h-3 w-3 opacity-30" />}
-                            </div>
-                          </th>
-                          
+                          <th className="text-left p-4 font-medium text-gray-900">Status</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Client</th>
                           <th className="text-left p-4 font-medium text-gray-900">Service(s)</th>
-                          
-                          <th 
-                            className="text-left p-4 font-medium text-gray-900 cursor-pointer hover:bg-gray-100 transition-colors"
-                            onClick={() => handleSort('therapist')}
-                          >
-                            <div className="flex items-center gap-2">
-                              Therapist
-                              {reservationSortBy === 'therapist' && (
-                                reservationSortOrder === 'desc' ? 
-                                <ArrowDown className="h-3 w-3" /> : 
-                                <ArrowUp className="h-3 w-3" />
-                              )}
-                              {reservationSortBy !== 'therapist' && <ArrowUpDown className="h-3 w-3 opacity-30" />}
-                            </div>
-                          </th>
-                          
-                          <th 
-                            className="text-left p-4 font-medium text-gray-900 cursor-pointer hover:bg-gray-100 transition-colors"
-                            onClick={() => handleSort('date')}
-                          >
-                            <div className="flex items-center gap-2">
-                              Date
-                              {reservationSortBy === 'date' && (
-                                reservationSortOrder === 'desc' ? 
-                                <ArrowDown className="h-3 w-3" /> : 
-                                <ArrowUp className="h-3 w-3" />
-                              )}
-                              {reservationSortBy !== 'date' && <ArrowUpDown className="h-3 w-3 opacity-30" />}
-                            </div>
-                          </th>
-                          
+                          <th className="text-left p-4 font-medium text-gray-900">Therapist</th>
+                          <th className="text-left p-4 font-medium text-gray-900">Date</th>
                           <th className="text-left p-4 font-medium text-gray-900">Time</th>
                           <th className="text-left p-4 font-medium text-gray-900">Duration</th>
                           <th className="text-left p-4 font-medium text-gray-900">Amount</th>
@@ -1383,41 +1306,7 @@ export default function AdminPanel() {
                         </tr>
                       </thead>
                       <tbody>
-                        {(() => {
-                          // Apply sorting to filtered bookings IN JSX
-                          const sortedBookings = [...filteredBookings].sort((a, b) => {
-                            let valueA, valueB
-                            
-                            switch (reservationSortBy) {
-                              case 'client':
-                                valueA = (a.clientDisplayName || a.clientName || '').toLowerCase()
-                                valueB = (b.clientDisplayName || b.clientName || '').toLowerCase()
-                                break
-                              case 'therapist':
-                                valueA = (a.therapistName || 'zzz').toLowerCase()
-                                valueB = (b.therapistName || 'zzz').toLowerCase()
-                                break
-                              case 'date':
-                                valueA = new Date(a.date || a.createdAt)
-                                valueB = new Date(b.date || b.createdAt)
-                                break
-                              case 'status':
-                                valueA = a.status || 'pending'
-                                valueB = b.status || 'pending'
-                                break
-                              default:
-                                valueA = new Date(a.date || a.createdAt)
-                                valueB = new Date(b.date || b.createdAt)
-                            }
-                            
-                            if (reservationSortOrder === 'asc') {
-                              return valueA > valueB ? 1 : valueA < valueB ? -1 : 0
-                            } else {
-                              return valueA < valueB ? 1 : valueA > valueB ? -1 : 0
-                            }
-                          })
-                          
-                          return sortedBookings.map((booking, index) => (
+                        {filteredBookings.map((booking, index) => (
                           <tr key={booking.id} className={`border-b hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}>
                             <td className="p-4">
                               <div className="flex items-center space-x-2">
