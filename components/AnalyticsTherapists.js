@@ -126,6 +126,7 @@ const AnalyticsTherapists = ({
 
   // Effect to reload data when filters change
   useEffect(() => {
+    console.log('🔄 Analytics filters changed:', { dateRange, statuses, includeConfirmed, customDateFrom, customDateTo })
     loadData()
   }, [dateRange, statuses, includeConfirmed, customDateFrom, customDateTo])
 
