@@ -489,101 +489,122 @@ const AnalyticsTherapists = ({
           </CardContent>
         </Card>
       ) : (
-        // CHART VIEW (Simple Horizontal Bar Ranking)
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              Therapists Ranking - {chartMetrics[chartMetric].label}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {chartData.length > 0 ? (
-              <div style={{ height: `${Math.min(48 * chartData.length, 480)}px` }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart 
-                    data={chartData} 
-                    layout="horizontal"
-                    margin={{ top: 20, right: 120, left: 150, bottom: 20 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
-                    <XAxis 
-                      type="number" 
-                      stroke="#6b7280" 
-                      fontSize={12}
-                    />
-                    <YAxis 
-                      dataKey="name" 
-                      type="category" 
-                      stroke="#6b7280" 
-                      fontSize={12}
-                      width={140}
-                    />
-                    <Tooltip 
-                      content={({ active, payload, label }) => {
-                        if (active && payload && payload.length) {
-                          const data = payload[0].payload
-                          return (
-                            <div className="bg-white p-4 border rounded-lg shadow-lg max-w-xs">
-                              <p className="font-medium mb-2">{data.name}</p>
-                              <div className="space-y-1 text-sm">
-                                <p>Revenue: CHF {data.revenue.toFixed(2)}</p>
-                                <p>Bookings: {data.bookings}</p>
-                                <p>Hours: {data.hoursWorked.toFixed(1)}h</p>
-                                <p>Occupancy: {data.occupancyPercent === 'N/A' ? 'N/A' : `${data.occupancyPercent}%`}</p>
-                                <p>Revenue/hour: CHF {data.revenuePerHour.toFixed(2)}</p>
-                              </div>
-                            </div>
-                          )
-                        }
-                        return null
-                      }}
-                    />
-                    <Bar 
-                      dataKey="value" 
-                      fill={chartMetrics[chartMetric].color}
-                      radius={[0, 4, 4, 0]}
-                      onClick={(data) => handleRowClick(data.rawTherapist)}
-                    >
-                      <LabelList 
-                        dataKey="formattedValue" 
-                        position="right" 
-                        fontSize={12}
-                        fill="#374151"
-                        fontWeight="medium"
-                      />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="h-64 flex items-center justify-center text-gray-500">
-                <div className="text-center">
-                  <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                  <p className="font-medium">No data for selected metric</p>
-                  <p className="text-sm">Auto-switching to table view...</p>
-                </div>
-                {/* Auto-fallback to table */}
-                <script dangerouslySetInnerHTML={{
-                  __html: `setTimeout(() => { 
-                    document.querySelector('button[class*="Table"]')?.click(); 
-                  }, 2000)`
-                }} />
-              </div>
-            )}
-            
-            {/* Show all button if we're showing top 10 */}
-            {processedData.filter(t => t[chartMetric] > 0 && t[chartMetric] !== 'N/A').length > 10 && (
-              <div className="mt-4 text-center">
+        // CHART VIEW - Individual Cards/Plaques for each therapist
+        <div className="space-y-4">
+          
+          {/* Chart Header */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span>Therapists Performance - {chartMetrics[chartMetric].label}</span>
+                <span className="text-sm font-normal text-gray-600">
+                  {chartData.length} therapists shown
+                </span>
+              </CardTitle>
+            </CardHeader>
+          </Card>
+
+          {/* Individual Therapist Cards */}
+          {chartData.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {chartData.map((therapist, index) => (
+                <Card 
+                  key={therapist.name}
+                  className="cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => handleRowClick(therapist.rawTherapist)}
+                >
+                  <CardContent className="p-4">
+                    
+                    {/* Therapist Header with Ranking */}
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm">
+                          {index + 1}
+                        </div>
+                        <h3 className="font-semibold text-gray-900">{therapist.name}</h3>
+                      </div>
+                      <Button variant="outline" size="sm">
+                        <Eye className="h-3 w-3 mr-1" />
+                        View
+                      </Button>
+                    </div>
+
+                    {/* Primary Metric (Large) */}
+                    <div className="text-center mb-4 p-3 bg-gray-50 rounded-lg">
+                      <div className="text-2xl font-bold text-blue-700">
+                        {therapist.formattedValue}
+                      </div>
+                      <div className="text-sm text-gray-600">
+                        {chartMetrics[chartMetric].label}
+                      </div>
+                    </div>
+
+                    {/* Secondary Metrics Grid */}
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div className="text-center p-2 bg-green-50 rounded">
+                        <div className="font-semibold text-green-700">
+                          CHF {therapist.revenue.toFixed(2)}
+                        </div>
+                        <div className="text-green-600 text-xs">Revenue</div>
+                      </div>
+                      <div className="text-center p-2 bg-blue-50 rounded">
+                        <div className="font-semibold text-blue-700">
+                          {therapist.bookings}
+                        </div>
+                        <div className="text-blue-600 text-xs">Bookings</div>
+                      </div>
+                      <div className="text-center p-2 bg-yellow-50 rounded">
+                        <div className="font-semibold text-yellow-700">
+                          {therapist.hoursWorked.toFixed(1)}h
+                        </div>
+                        <div className="text-yellow-600 text-xs">Hours</div>
+                      </div>
+                      <div className="text-center p-2 bg-purple-50 rounded">
+                        <div className="font-semibold text-purple-700">
+                          {therapist.occupancyPercent === 'N/A' ? 'N/A' : `${therapist.occupancyPercent}%`}
+                        </div>
+                        <div className="text-purple-600 text-xs">Occupancy</div>
+                      </div>
+                    </div>
+
+                    {/* Bottom Stats */}
+                    <div className="mt-3 pt-3 border-t border-gray-200 text-xs text-gray-600 flex justify-between">
+                      <span>CHF {therapist.revenuePerHour.toFixed(2)}/h</span>
+                      <span>Avg: CHF {therapist.rawTherapist.avgTicket.toFixed(2)}</span>
+                    </div>
+
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="p-8 text-center text-gray-500">
+                <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                <p className="font-medium">No data for selected metric</p>
+                <p className="text-sm">Auto-switching to table view...</p>
+              </CardContent>
+            </Card>
+          )}
+          
+          {/* Show all button if we're showing top 10 */}
+          {processedData.filter(t => t[chartMetric] > 0 && t[chartMetric] !== 'N/A').length > 10 && (
+            <Card>
+              <CardContent className="p-4 text-center">
+                <p className="text-sm text-gray-600 mb-3">
+                  Showing top 10 therapists. View table for complete list.
+                </p>
                 <Button 
                   variant="outline" 
                   onClick={() => setViewMode('table')}
                 >
-                  Show all therapists in table
+                  View All in Table
                 </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          )}
+
+        </div>
       )}
 
       {/* Therapist Detail Drawer */}
