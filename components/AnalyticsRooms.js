@@ -235,7 +235,7 @@ const AnalyticsRooms = ({
         </CardContent>
       </Card>
 
-      {/* Occupancy Overview Chart - Horizontal bars sorted by Occupancy % */}
+      {/* Occupancy Overview Chart - Vertical columns (like Bookings per day) */}
       <Card>
         <CardHeader>
           <CardTitle>Room Occupancy Overview</CardTitle>
@@ -245,23 +245,26 @@ const AnalyticsRooms = ({
             <div style={{ height: `${Math.min(48 * chartData.length, 480)}px` }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart 
-                  data={chartData} 
-                  layout="horizontal"
-                  margin={{ top: 20, right: 80, left: 120, bottom: 20 }}
+                  data={chartData}
+                  margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
+                  maxBarSize={12}
+                  barCategoryGap="40%"
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
                   <XAxis 
-                    type="number" 
+                    dataKey="name" 
+                    stroke="#6b7280" 
+                    fontSize={12}
+                    angle={-45}
+                    textAnchor="end"
+                    height={60}
+                    interval={0}
+                  />
+                  <YAxis 
                     stroke="#6b7280" 
                     fontSize={12}
                     tickFormatter={(value) => `${value}h`}
-                  />
-                  <YAxis 
-                    dataKey="name" 
-                    type="category" 
-                    stroke="#6b7280" 
-                    fontSize={12}
-                    width={110}
+                    label={{ value: 'Booked Hours', angle: -90, position: 'insideLeft' }}
                   />
                   <Tooltip 
                     content={({ active, payload, label }) => {
@@ -270,8 +273,9 @@ const AnalyticsRooms = ({
                         return (
                           <div className="bg-white p-3 border rounded-lg shadow-lg">
                             <p className="font-medium">{data.name}</p>
-                            <p className="text-blue-600">Booked: {data.formattedBookedHours}</p>
+                            <p className="text-blue-600">Booked Hours: {data.formattedBookedHours}</p>
                             <p className="text-green-600">Occupancy: {data.formattedOccupancy}</p>
+                            <p className="text-gray-600">Revenue: {data.formattedRevenue}</p>
                           </div>
                         )
                       }
@@ -281,11 +285,9 @@ const AnalyticsRooms = ({
                   <Bar 
                     dataKey="bookedHours" 
                     fill="#3B82F6"
-                    radius={[0, 4, 4, 0]}
-                  >
-                    {/* Data labels: Booked Hours + Occupancy % */}
-                    <text />
-                  </Bar>
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={12}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
