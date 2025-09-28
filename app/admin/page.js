@@ -83,6 +83,9 @@ import MonthlyComparisonCharts from '../../components/MonthlyComparisonCharts'
 import TopPerformersSection from '../../components/TopPerformersSection'
 import TherapistPerformance from '../../components/TherapistPerformance'
 import AnalyticsTherapists from '../../components/AnalyticsTherapists'
+import AnalyticsRooms from '../../components/AnalyticsRooms'
+import AnalyticsServices from '../../components/AnalyticsServices'
+import AnalyticsTrends from '../../components/AnalyticsTrends'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
