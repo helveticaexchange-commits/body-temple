@@ -1033,7 +1033,7 @@ export default function AdminPanel() {
             <div className="space-y-6">
               {/* Dashboard Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setShowDetailedStats('revenue')}>
+                <Card className="hover:shadow-lg transition-all duration-300 body-temple-card gelatine-hover" onClick={() => setShowDetailedStats('revenue')}>
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-sm font-medium text-gray-600">Revenue</CardTitle>
@@ -1041,7 +1041,7 @@ export default function AdminPanel() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold" style={{ color: '#046A38' }}>
+                    <div className="text-2xl font-bold body-temple-gradient bg-clip-text text-transparent">
                       CHF {parseFloat(dashboardStats.totalRevenue || 0).toFixed(2)}
                     </div>
                     <p className="text-xs text-gray-600 mt-1">
