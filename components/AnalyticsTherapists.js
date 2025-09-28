@@ -494,23 +494,13 @@ const AnalyticsTherapists = ({
                   <BarChart 
                     data={chartData} 
                     layout="horizontal"
-                    margin={{ top: 20, right: 100, left: 150, bottom: 20 }}
+                    margin={{ top: 20, right: 120, left: 150, bottom: 20 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
                     <XAxis 
                       type="number" 
                       stroke="#6b7280" 
                       fontSize={12}
-                      tickFormatter={(value) => {
-                        if (chartMetric === 'revenue' || chartMetric === 'revenuePerHour' || chartMetric === 'avgTicket') {
-                          return `CHF ${value}`
-                        } else if (chartMetric === 'occupancyPercent') {
-                          return `${value}%`
-                        } else if (chartMetric === 'hoursWorked') {
-                          return `${value}h`
-                        }
-                        return value.toString()
-                      }}
                     />
                     <YAxis 
                       dataKey="name" 
@@ -545,19 +535,13 @@ const AnalyticsTherapists = ({
                       radius={[0, 4, 4, 0]}
                       onClick={(data) => handleRowClick(data.rawTherapist)}
                     >
-                      {/* Data labels on bars */}
-                      {chartData.map((entry, index) => (
-                        <text
-                          key={index}
-                          x={entry.value + 10}
-                          y={index * (480 / chartData.length) + 30}
-                          fill="#374151"
-                          fontSize={12}
-                          fontWeight="medium"
-                        >
-                          {entry.formattedValue}
-                        </text>
-                      ))}
+                      <LabelList 
+                        dataKey="formattedValue" 
+                        position="right" 
+                        fontSize={12}
+                        fill="#374151"
+                        fontWeight="medium"
+                      />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -567,11 +551,14 @@ const AnalyticsTherapists = ({
                 <div className="text-center">
                   <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-300" />
                   <p className="font-medium">No data for selected metric</p>
-                  <p className="text-sm">Switching to table view...</p>
-                  <script>
-                    {setTimeout(() => setViewMode('table'), 2000)}
-                  </script>
+                  <p className="text-sm">Auto-switching to table view...</p>
                 </div>
+                {/* Auto-fallback to table */}
+                <script dangerouslySetInnerHTML={{
+                  __html: `setTimeout(() => { 
+                    document.querySelector('button[class*="Table"]')?.click(); 
+                  }, 2000)`
+                }} />
               </div>
             )}
             
