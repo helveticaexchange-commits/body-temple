@@ -51,7 +51,7 @@
 .body-temple-card {
   @apply bg-white border border-gray-200 rounded-xl shadow-lg;
   @apply hover:shadow-xl transition-all duration-300;
-  @apply hover:transform hover:scale-102;
+  @apply hover:transform hover:scale-105;
 }
 
 /* Table hover effects */
