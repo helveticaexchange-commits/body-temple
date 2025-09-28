@@ -110,6 +110,16 @@ const AnalyticsRooms = ({
     loadData()
   }, [dateRange, statuses, includeConfirmed, customDateFrom, customDateTo])
 
+  // Trigger chart resize on mount to avoid invisible charts
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (window.dispatchEvent) {
+        window.dispatchEvent(new Event('resize'))
+      }
+    }, 100)
+    return () => clearTimeout(timer)
+  }, [])
+
   // Filter and sort data
   const processedData = useMemo(() => {
     let filtered = [...data]
