@@ -9261,8 +9261,8 @@ startxref
           // Average ticket
           const avgTicket = bookings > 0 ? Math.round((revenue / bookings) * 100) / 100 : 0
           
-          // Calculate cancel rate
-          const allServiceBookings = await bookingsCollection.find({
+          // Calculate cancel rate PER SERVICE (not global)
+          const allServiceBookingsForCancel = await bookingsCollection.find({
             $or: [
               { serviceId: service.id },
               { treatmentId: service.id },
@@ -9277,14 +9277,21 @@ startxref
             ]
           }).toArray()
           
-          const cancelledBookings = allServiceBookings.filter(b => 
-            b.status && (b.status.toLowerCase() === 'cancelled' || b.status.toLowerCase() === 'canceled'))
+          console.log(`🔧 ${displayName}: Analyzing ${allServiceBookingsForCancel.length} total bookings for cancel rate`)
           
-          const totalForCancelRate = allServiceBookings.filter(b => 
-            b.status && ['completed', 'cancelled', 'canceled', 'confirmed'].includes(b.status.toLowerCase())).length
+          const completedForService = allServiceBookingsForCancel.filter(b => 
+            b.status && b.status.toLowerCase() === 'completed').length
+          const cancelledForService = allServiceBookingsForCancel.filter(b => 
+            b.status && (b.status.toLowerCase() === 'cancelled' || b.status.toLowerCase() === 'canceled')).length
+          const confirmedForService = allServiceBookingsForCancel.filter(b => 
+            b.status && b.status.toLowerCase() === 'confirmed').length
           
-          const cancelPercent = totalForCancelRate > 0 ? 
-            Math.round((cancelledBookings.length / totalForCancelRate) * 100 * 10) / 10 : 0
+          // Cancel % = cancelled / (completed + cancelled + confirmed)
+          const totalForCancelCalc = completedForService + cancelledForService + confirmedForService
+          const cancelPercent = totalForCancelCalc > 0 ? 
+            Math.round((cancelledForService / totalForCancelCalc) * 100 * 10) / 10 : 0
+          
+          console.log(`🔧 ${displayName}: ${cancelledForService} cancelled / ${totalForCancelCalc} total = ${cancelPercent}%`)
           
           serviceAnalytics.push({
             serviceId: service.id,
