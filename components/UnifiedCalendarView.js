@@ -327,15 +327,18 @@ export default function UnifiedCalendarView({
             ))}
           </div>
           
-          {/* Group By Toggle */}
-          <Select value={groupBy} onValueChange={setGroupBy}>
-            <SelectTrigger className="w-40">
+          {/* Group By Toggle - FIXED OPTIONS */}
+          <Select value={groupBy} onValueChange={(value) => {
+            console.log('👥 GROUPING CHANGED TO:', value)
+            setGroupBy(value)
+          }}>
+            <SelectTrigger className="w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">Pas de groupement</SelectItem>
-              <SelectItem value="room">Par Salle</SelectItem>
-              <SelectItem value="therapist">Par Thérapeute</SelectItem>
+              <SelectItem value="room">📍 Par Salle ({roomOptions.length} salles)</SelectItem>
+              <SelectItem value="therapist">👨‍⚕️ Par Thérapeute ({therapistOptions.length} thérapeutes)</SelectItem>
             </SelectContent>
           </Select>
         </div>
