@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, 
-  Tooltip, LineChart, Line
+  Tooltip, LineChart, Line, LabelList
 } from 'recharts'
 
 const AnalyticsTherapists = ({ 
