@@ -9030,6 +9030,432 @@ startxref
       }
     }
     
+    // ========== ROOMS ANALYTICS API ==========
+    
+    // GET ROOMS ANALYTICS
+    if (route === '/analytics/rooms' && method === 'GET') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        const roomsCollection = database.collection('rooms')
+        
+        console.log('🏠 LOADING ROOMS ANALYTICS DATA')
+        
+        // Parse query parameters
+        const url = new URL(request.url)
+        const fromDate = url.searchParams.get('from')
+        const toDate = url.searchParams.get('to')
+        const statusesParam = url.searchParams.get('statuses')
+        const includeConfirmed = url.searchParams.get('include') === 'confirmed'
+        
+        // Parse date range with Europe/Zurich timezone
+        const parseZurichDate = (dateStr) => {
+          if (!dateStr) return null
+          const [year, month, day] = dateStr.split('-').map(Number)
+          return new Date(year, month - 1, day, 0, 0, 0, 0)
+        }
+        
+        const startDate = parseZurichDate(fromDate) || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+        const endDate = parseZurichDate(toDate) || new Date()
+        endDate.setHours(23, 59, 59, 999)
+        
+        // Parse statuses
+        const statusList = statusesParam ? statusesParam.split(',') : ['completed']
+        if (includeConfirmed) statusList.push('confirmed')
+        
+        const normalizedStatuses = statusList.map(status => {
+          const lower = status.toLowerCase()
+          return [lower, lower.toUpperCase(), lower.charAt(0).toUpperCase() + lower.slice(1)]
+        }).flat()
+        
+        console.log('🏠 Date range:', startDate.toISOString(), 'to', endDate.toISOString())
+        
+        // Get bookings in date range
+        const allBookings = await bookingsCollection.find({
+          $or: [
+            { startAt: { $gte: startDate, $lte: endDate } },
+            { endAt: { $gte: startDate, $lte: endDate } },
+            { createdAt: { $gte: startDate, $lte: endDate } }
+          ],
+          status: { $in: normalizedStatuses }
+        }).toArray()
+        
+        // Get all rooms
+        const allRooms = await roomsCollection.find({ isActive: { $ne: false } }).toArray()
+        
+        console.log(`🏠 Found ${allBookings.length} bookings, ${allRooms.length} rooms`)
+        
+        const roomAnalytics = []
+        
+        // Calculate business hours for the period
+        const daysDiff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24))
+        const workingDays = Math.floor(daysDiff * 5 / 7) // Approximate working days
+        
+        for (const room of allRooms) {
+          const roomName = room.name || `Room ${room.id}`
+          
+          // Find bookings for this room
+          const roomBookings = allBookings.filter(booking => 
+            booking.roomId === room.id || booking.roomName === roomName
+          )
+          
+          // Calculate booked hours
+          const bookedMinutes = roomBookings.reduce((sum, booking) => 
+            sum + (booking.duration || booking.totalDuration || 60), 0)
+          const bookedHours = Math.round(bookedMinutes / 60 * 10) / 10
+          
+          // Calculate open hours (assume 10h per day, 5 days per week)
+          const openHours = workingDays * 10
+          
+          // Calculate occupancy
+          const occupancyPercent = openHours > 0 ? 
+            Math.round((bookedHours / openHours) * 100 * 10) / 10 : 0
+          
+          // Calculate revenue if room is associated
+          const roomRevenue = roomBookings.reduce((sum, booking) => 
+            sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
+          
+          // Detect conflicts (overlapping bookings)
+          let conflicts = 0
+          for (let i = 0; i < roomBookings.length; i++) {
+            for (let j = i + 1; j < roomBookings.length; j++) {
+              const booking1 = roomBookings[i]
+              const booking2 = roomBookings[j]
+              
+              const start1 = new Date(booking1.startAt || booking1.date)
+              const end1 = new Date(start1.getTime() + (booking1.duration || 60) * 60 * 1000)
+              const start2 = new Date(booking2.startAt || booking2.date)
+              const end2 = new Date(start2.getTime() + (booking2.duration || 60) * 60 * 1000)
+              
+              // Check for overlap
+              if (start1 < end2 && start2 < end1) {
+                conflicts++
+              }
+            }
+          }
+          
+          roomAnalytics.push({
+            roomId: room.id,
+            roomName,
+            bookedHours,
+            openHours,
+            occupancyPercent,
+            revenue: Math.round(roomRevenue * 100) / 100,
+            conflicts,
+            bookingsCount: roomBookings.length
+          })
+        }
+        
+        console.log(`🏠 Processed ${roomAnalytics.length} rooms`)
+        
+        return handleCORS(NextResponse.json(roomAnalytics))
+        
+      } catch (error) {
+        console.error('Rooms analytics error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load rooms analytics: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // ========== SERVICES ANALYTICS API ==========
+    
+    // GET SERVICES ANALYTICS
+    if (route === '/analytics/services' && method === 'GET') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        const treatmentsCollection = database.collection('treatments')
+        
+        console.log('🔧 LOADING SERVICES ANALYTICS DATA')
+        
+        // Parse query parameters (same as therapists)
+        const url = new URL(request.url)
+        const fromDate = url.searchParams.get('from')
+        const toDate = url.searchParams.get('to')
+        const statusesParam = url.searchParams.get('statuses')
+        const includeConfirmed = url.searchParams.get('include') === 'confirmed'
+        
+        const parseZurichDate = (dateStr) => {
+          if (!dateStr) return null
+          const [year, month, day] = dateStr.split('-').map(Number)
+          return new Date(year, month - 1, day, 0, 0, 0, 0)
+        }
+        
+        const startDate = parseZurichDate(fromDate) || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+        const endDate = parseZurichDate(toDate) || new Date()
+        endDate.setHours(23, 59, 59, 999)
+        
+        const statusList = statusesParam ? statusesParam.split(',') : ['completed']
+        if (includeConfirmed) statusList.push('confirmed')
+        
+        const normalizedStatuses = statusList.map(status => {
+          const lower = status.toLowerCase()
+          return [lower, lower.toUpperCase(), lower.charAt(0).toUpperCase() + lower.slice(1)]
+        }).flat()
+        
+        // Get bookings in date range
+        const allBookings = await bookingsCollection.find({
+          $or: [
+            { paidAt: { $gte: startDate, $lte: endDate } },
+            { endAt: { $gte: startDate, $lte: endDate } },
+            { startAt: { $gte: startDate, $lte: endDate } },
+            { createdAt: { $gte: startDate, $lte: endDate } }
+          ],
+          status: { $in: normalizedStatuses }
+        }).toArray()
+        
+        // Get all services
+        const allServices = await treatmentsCollection.find({ isActive: { $ne: false } }).toArray()
+        
+        console.log(`🔧 Found ${allBookings.length} bookings, ${allServices.length} services`)
+        
+        const serviceAnalytics = []
+        
+        for (const service of allServices) {
+          const serviceName = service.name || `Service ${service.id}`
+          const displayName = typeof serviceName === 'object' ? 
+            (serviceName.fr || serviceName.en || 'Service inconnu') : serviceName
+          
+          // Find bookings for this service
+          const serviceBookings = allBookings.filter(booking => {
+            return booking.serviceId === service.id || 
+                   booking.treatmentId === service.id ||
+                   booking.serviceName === displayName ||
+                   booking.treatmentName === displayName
+          })
+          
+          // Calculate metrics
+          const bookings = serviceBookings.length
+          const revenue = serviceBookings.reduce((sum, booking) => 
+            sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
+          
+          // Average duration
+          const totalDuration = serviceBookings.reduce((sum, booking) => 
+            sum + (booking.duration || booking.totalDuration || 60), 0)
+          const avgDuration = bookings > 0 ? Math.round(totalDuration / bookings) : 0
+          
+          // Average ticket
+          const avgTicket = bookings > 0 ? Math.round((revenue / bookings) * 100) / 100 : 0
+          
+          // Calculate cancel rate
+          const allServiceBookings = await bookingsCollection.find({
+            $or: [
+              { serviceId: service.id },
+              { treatmentId: service.id },
+              { serviceName: displayName },
+              { treatmentName: displayName }
+            ],
+            $or: [
+              { paidAt: { $gte: startDate, $lte: endDate } },
+              { endAt: { $gte: startDate, $lte: endDate } },
+              { startAt: { $gte: startDate, $lte: endDate } },
+              { createdAt: { $gte: startDate, $lte: endDate } }
+            ]
+          }).toArray()
+          
+          const cancelledBookings = allServiceBookings.filter(b => 
+            b.status && (b.status.toLowerCase() === 'cancelled' || b.status.toLowerCase() === 'canceled'))
+          
+          const totalForCancelRate = allServiceBookings.filter(b => 
+            b.status && ['completed', 'cancelled', 'canceled', 'confirmed'].includes(b.status.toLowerCase())).length
+          
+          const cancelPercent = totalForCancelRate > 0 ? 
+            Math.round((cancelledBookings.length / totalForCancelRate) * 100 * 10) / 10 : 0
+          
+          serviceAnalytics.push({
+            serviceId: service.id,
+            serviceName: displayName,
+            bookings,
+            revenue: Math.round(revenue * 100) / 100,
+            avgDuration,
+            avgTicket,
+            cancelPercent
+          })
+        }
+        
+        // Sort by bookings descending
+        serviceAnalytics.sort((a, b) => b.bookings - a.bookings)
+        
+        console.log(`🔧 Processed ${serviceAnalytics.length} services`)
+        
+        return handleCORS(NextResponse.json(serviceAnalytics))
+        
+      } catch (error) {
+        console.error('Services analytics error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load services analytics: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
+    // ========== TRENDS ANALYTICS API ==========
+    
+    // GET TRENDS ANALYTICS
+    if (route === '/analytics/trends' && method === 'GET') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        
+        console.log('📈 LOADING TRENDS ANALYTICS DATA')
+        
+        // Parse query parameters
+        const url = new URL(request.url)
+        const fromDate = url.searchParams.get('from')
+        const toDate = url.searchParams.get('to')
+        const statusesParam = url.searchParams.get('statuses')
+        const includeConfirmed = url.searchParams.get('include') === 'confirmed'
+        
+        const parseZurichDate = (dateStr) => {
+          if (!dateStr) return null
+          const [year, month, day] = dateStr.split('-').map(Number)
+          return new Date(year, month - 1, day, 0, 0, 0, 0)
+        }
+        
+        const startDate = parseZurichDate(fromDate) || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+        const endDate = parseZurichDate(toDate) || new Date()
+        endDate.setHours(23, 59, 59, 999)
+        
+        const statusList = statusesParam ? statusesParam.split(',') : ['completed']
+        if (includeConfirmed) statusList.push('confirmed')
+        
+        const normalizedStatuses = statusList.map(status => {
+          const lower = status.toLowerCase()
+          return [lower, lower.toUpperCase(), lower.charAt(0).toUpperCase() + lower.slice(1)]
+        }).flat()
+        
+        // Get all bookings for trends
+        const allBookings = await bookingsCollection.find({
+          $or: [
+            { paidAt: { $gte: startDate, $lte: endDate } },
+            { endAt: { $gte: startDate, $lte: endDate } },
+            { startAt: { $gte: startDate, $lte: endDate } },
+            { createdAt: { $gte: startDate, $lte: endDate } }
+          ]
+        }).toArray()
+        
+        console.log(`📈 Found ${allBookings.length} bookings for trends`)
+        
+        // Generate daily time series
+        const dailyStats = {}
+        const daysDiff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24))
+        
+        // Initialize all days
+        for (let i = 0; i < daysDiff; i++) {
+          const date = new Date(startDate)
+          date.setDate(date.getDate() + i)
+          const dateStr = date.toISOString().split('T')[0]
+          
+          dailyStats[dateStr] = {
+            date: dateStr,
+            bookings: 0,
+            revenue: 0,
+            completed: 0,
+            confirmed: 0,
+            cancelled: 0,
+            pending: 0
+          }
+        }
+        
+        // Aggregate daily data
+        allBookings.forEach(booking => {
+          const bookingDate = new Date(booking.paidAt || booking.endAt || booking.startAt || booking.createdAt)
+          const dateStr = bookingDate.toISOString().split('T')[0]
+          
+          if (dailyStats[dateStr]) {
+            const status = booking.status ? booking.status.toLowerCase() : 'pending'
+            
+            if (normalizedStatuses.some(s => s.toLowerCase() === status)) {
+              dailyStats[dateStr].bookings++
+            }
+            
+            if (status === 'completed' || status === 'confirmed') {
+              dailyStats[dateStr].revenue += (booking.totalPrice || booking.totalAmount || booking.price || 0)
+            }
+            
+            // Count by status
+            if (status === 'completed') dailyStats[dateStr].completed++
+            else if (status === 'confirmed') dailyStats[dateStr].confirmed++
+            else if (status === 'cancelled' || status === 'canceled') dailyStats[dateStr].cancelled++
+            else dailyStats[dateStr].pending++
+          }
+        })
+        
+        // Convert to arrays
+        const timeSeriesData = Object.values(dailyStats).sort((a, b) => new Date(a.date) - new Date(b.date))
+        
+        // Calculate quality metrics
+        const totalBookings = allBookings.length
+        const completedBookings = allBookings.filter(b => b.status && b.status.toLowerCase() === 'completed').length
+        const cancelledBookings = allBookings.filter(b => b.status && (b.status.toLowerCase() === 'cancelled' || b.status.toLowerCase() === 'canceled')).length
+        const confirmedBookings = allBookings.filter(b => b.status && b.status.toLowerCase() === 'confirmed').length
+        
+        const qualityMetrics = {
+          totalBookings,
+          completedBookings,
+          confirmedBookings,
+          cancelledBookings,
+          completionRate: totalBookings > 0 ? Math.round((completedBookings / totalBookings) * 100 * 10) / 10 : 0,
+          cancellationRate: totalBookings > 0 ? Math.round((cancelledBookings / totalBookings) * 100 * 10) / 10 : 0,
+          confirmationRate: totalBookings > 0 ? Math.round((confirmedBookings / totalBookings) * 100 * 10) / 10 : 0
+        }
+        
+        // Month over month comparison
+        const currentMonth = new Date()
+        const lastMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1)
+        const lastMonthEnd = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 0)
+        
+        const currentMonthBookings = await bookingsCollection.find({
+          paidAt: { $gte: new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1), $lte: currentMonth },
+          status: { $in: normalizedStatuses }
+        }).toArray()
+        
+        const lastMonthBookings = await bookingsCollection.find({
+          paidAt: { $gte: lastMonth, $lte: lastMonthEnd },
+          status: { $in: normalizedStatuses }
+        }).toArray()
+        
+        const currentMonthRevenue = currentMonthBookings.reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
+        const lastMonthRevenue = lastMonthBookings.reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
+        
+        const monthOverMonth = {
+          currentMonth: {
+            bookings: currentMonthBookings.length,
+            revenue: Math.round(currentMonthRevenue * 100) / 100
+          },
+          lastMonth: {
+            bookings: lastMonthBookings.length,
+            revenue: Math.round(lastMonthRevenue * 100) / 100
+          },
+          growth: {
+            bookings: lastMonthBookings.length > 0 ? 
+              Math.round(((currentMonthBookings.length - lastMonthBookings.length) / lastMonthBookings.length) * 100 * 10) / 10 : 0,
+            revenue: lastMonthRevenue > 0 ? 
+              Math.round(((currentMonthRevenue - lastMonthRevenue) / lastMonthRevenue) * 100 * 10) / 10 : 0
+          }
+        }
+        
+        const trendsData = {
+          timeSeriesData,
+          qualityMetrics,
+          monthOverMonth
+        }
+        
+        console.log(`📈 Processed trends with ${timeSeriesData.length} daily points`)
+        
+        return handleCORS(NextResponse.json(trendsData))
+        
+      } catch (error) {
+        console.error('Trends analytics error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load trends analytics: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== REAL-TIME NOTIFICATIONS SYSTEM ==========
     
     // GET PENDING BOOKINGS ALERTS
