@@ -110,11 +110,11 @@ export default function ReservationsTable({
     }
   }
 
-  // Filtering and sorting - FIXED PAGINATION
+  // Filtering and sorting - FIXED (NO AUTO-STATUS)
   const processedBookings = useMemo(() => {
     let filtered = [...bookings]
     
-    console.log('📊 PROCESSING BOOKINGS:', {
+    console.log('📊 PROCESSING BOOKINGS (NO AUTO-STATUS):', {
       totalBookings: bookings.length,
       search: search.trim(),
       statusFilter,
