@@ -8651,6 +8651,246 @@ startxref
       }
     }
     
+    // ========== ADVANCED THERAPIST ANALYTICS API ==========
+    
+    // GET THERAPISTS ANALYTICS
+    if (route === '/analytics/therapists' && method === 'GET') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        const therapistsCollection = database.collection('therapists')
+        
+        console.log('👨‍⚕️ LOADING THERAPIST ANALYTICS DATA')
+        
+        // Parse query parameters
+        const url = new URL(request.url)
+        const fromDate = url.searchParams.get('from')
+        const toDate = url.searchParams.get('to')
+        const statusesParam = url.searchParams.get('statuses')
+        const includeConfirmed = url.searchParams.get('include') === 'confirmed'
+        
+        console.log('📅 Date range:', fromDate, 'to', toDate)
+        console.log('📊 Include confirmed:', includeConfirmed)
+        
+        // Parse date range with Europe/Zurich timezone
+        const parseZurichDate = (dateStr) => {
+          if (!dateStr) return null
+          // Parse as YYYY-MM-DD and create date at start of day in Zurich timezone
+          const [year, month, day] = dateStr.split('-').map(Number)
+          return new Date(year, month - 1, day, 0, 0, 0, 0)
+        }
+        
+        const startDate = parseZurichDate(fromDate) || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) // Default: last 30 days
+        const endDate = parseZurichDate(toDate) || new Date()
+        
+        // Adjust end date to end of day
+        endDate.setHours(23, 59, 59, 999)
+        
+        console.log('📅 Parsed date range:', startDate.toISOString(), 'to', endDate.toISOString())
+        
+        // Parse statuses
+        const statusList = statusesParam ? statusesParam.split(',') : ['completed']
+        if (includeConfirmed) {
+          statusList.push('confirmed')
+        }
+        
+        // Convert status formats (handle both camelCase and UPPERCASE)
+        const normalizedStatuses = statusList.map(status => {
+          const lower = status.toLowerCase()
+          return [lower, lower.toUpperCase(), 
+                  lower.charAt(0).toUpperCase() + lower.slice(1)]
+        }).flat()
+        
+        console.log('📊 Status filter:', normalizedStatuses)
+        
+        // Get bookings in date range
+        const allBookings = await bookingsCollection.find({
+          $or: [
+            { paidAt: { $gte: startDate, $lte: endDate } },
+            { endAt: { $gte: startDate, $lte: endDate } },
+            { startAt: { $gte: startDate, $lte: endDate } },
+            { createdAt: { $gte: startDate, $lte: endDate } }
+          ],
+          status: { $in: normalizedStatuses }
+        }).toArray()
+        
+        console.log(`📊 Found ${allBookings.length} bookings in date range`)
+        
+        // Get all therapists
+        const allTherapists = await therapistsCollection.find({ isActive: true }).toArray()
+        
+        // Calculate business hours for the period (assuming 8h per day, 5 days per week)
+        const daysDiff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24))
+        const workingDays = Math.floor(daysDiff * 5 / 7) // Approximate working days
+        
+        const therapistAnalytics = []
+        
+        // Process each therapist
+        for (const therapist of allTherapists) {
+          const therapistName = therapist.name || `${therapist.firstName} ${therapist.lastName}`
+          
+          // Find bookings for this therapist
+          const therapistBookings = allBookings.filter(booking => {
+            // Match by name (more flexible) since IDs don't match
+            if (booking.therapistName && therapistName) {
+              return booking.therapistName.toLowerCase().includes(therapistName.toLowerCase()) ||
+                     therapistName.toLowerCase().includes(booking.therapistName.toLowerCase())
+            }
+            
+            // Match by ID (backup)
+            if (booking.therapistId === therapist.id) return true
+            
+            // Match by common patterns
+            if (booking.therapistId === 'therapist-sarah' && therapistName.toLowerCase().includes('sarah')) return true
+            if (booking.therapistId === 'therapist-emma' && therapistName.toLowerCase().includes('emma')) return true
+            if (booking.therapistId === 'therapist-aria' && therapistName.toLowerCase().includes('aria')) return true
+            
+            return false
+          })
+          
+          console.log(`👨‍⚕️ ${therapistName}: ${therapistBookings.length} bookings`)
+          
+          // Calculate metrics
+          const bookings = therapistBookings.length
+          
+          // Revenue calculation - use paidAt date preferably, fallback to endAt
+          const revenue = therapistBookings.reduce((sum, booking) => {
+            if (normalizedStatuses.some(status => status.toLowerCase() === 'completed')) {
+              return sum + (booking.totalPrice || booking.totalAmount || booking.price || 0)
+            }
+            return sum + (booking.totalPrice || booking.totalAmount || booking.price || 0)
+          }, 0)
+          
+          // Hours worked calculation
+          const bookedMinutes = therapistBookings.reduce((sum, booking) => 
+            sum + (booking.duration || booking.totalDuration || 60), 0)
+          const hoursWorked = Math.round(bookedMinutes / 60 * 10) / 10 // Round to 1 decimal
+          
+          // Available hours calculation (8h per working day)
+          const openMinutes = workingDays * 8 * 60 // 8 hours per day in minutes
+          
+          // Occupancy percentage
+          const occupancyPercent = openMinutes > 0 ? 
+            Math.round((bookedMinutes / openMinutes) * 100 * 10) / 10 : 0
+          
+          // Revenue per hour
+          const revenuePerHour = hoursWorked > 0 ? 
+            Math.round((revenue / hoursWorked) * 100) / 100 : 0
+          
+          // Average ticket
+          const avgTicket = bookings > 0 ? 
+            Math.round((revenue / bookings) * 100) / 100 : 0
+          
+          // Calculate cancellation rate for the period
+          const allBookingsForTherapist = await bookingsCollection.find({
+            $or: [
+              { therapistName: therapistName },
+              { therapistId: therapist.id }
+            ],
+            $or: [
+              { paidAt: { $gte: startDate, $lte: endDate } },
+              { endAt: { $gte: startDate, $lte: endDate } },
+              { startAt: { $gte: startDate, $lte: endDate } },
+              { createdAt: { $gte: startDate, $lte: endDate } }
+            ]
+          }).toArray()
+          
+          const cancelledBookings = allBookingsForTherapist.filter(b => 
+            b.status && (b.status.toLowerCase() === 'cancelled' || b.status.toLowerCase() === 'canceled'))
+          
+          const completedAndCancelledCount = allBookingsForTherapist.filter(b => 
+            b.status && ['completed', 'cancelled', 'canceled'].includes(b.status.toLowerCase())).length
+          
+          const cancelPercent = completedAndCancelledCount > 0 ? 
+            Math.round((cancelledBookings.length / completedAndCancelledCount) * 100 * 10) / 10 : 0
+          
+          // Revenue trend (last 30 days for sparkline)
+          const thirtyDaysAgo = new Date()
+          thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+          
+          const trendBookings = await bookingsCollection.find({
+            $or: [
+              { therapistName: therapistName },
+              { therapistId: therapist.id }
+            ],
+            paidAt: { $gte: thirtyDaysAgo, $lte: new Date() },
+            status: { $in: ['completed', 'COMPLETED', 'Completed'] }
+          }).toArray()
+          
+          // Group by day for trend
+          const trendData = {}
+          for (let i = 29; i >= 0; i--) {
+            const date = new Date()
+            date.setDate(date.getDate() - i)
+            const dateStr = date.toISOString().split('T')[0]
+            trendData[dateStr] = 0
+          }
+          
+          trendBookings.forEach(booking => {
+            const bookingDate = new Date(booking.paidAt || booking.endAt || booking.createdAt)
+            const dateStr = bookingDate.toISOString().split('T')[0]
+            if (trendData[dateStr] !== undefined) {
+              trendData[dateStr] += (booking.totalPrice || booking.totalAmount || booking.price || 0)
+            }
+          })
+          
+          const trendRevenueDaily = Object.entries(trendData).map(([date, value]) => ({
+            date,
+            value: Math.round(value * 100) / 100
+          }))
+          
+          // Service mix (top 3 services for this therapist)
+          const serviceCounts = therapistBookings.reduce((acc, booking) => {
+            const serviceName = booking.serviceName || booking.treatmentName || 'Service inconnu'
+            const serviceId = booking.serviceId || booking.treatmentId
+            
+            if (!acc[serviceId]) {
+              acc[serviceId] = { serviceId, name: serviceName, count: 0 }
+            }
+            acc[serviceId].count++
+            return acc
+          }, {})
+          
+          const serviceMix = Object.values(serviceCounts)
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 3)
+            .map(service => ({
+              serviceId: service.serviceId,
+              name: service.name,
+              count: service.count,
+              share: Math.round((service.count / bookings) * 100) / 100
+            }))
+          
+          therapistAnalytics.push({
+            therapistId: therapist.id,
+            name: therapistName,
+            bookings,
+            revenue: Math.round(revenue * 100) / 100,
+            bookedMinutes: Math.round(bookedMinutes),
+            openMinutes,
+            avgTicket,
+            cancelled: cancelledBookings.length,
+            occupancyPercent,
+            revenuePerHour,
+            cancelPercent,
+            trendRevenueDaily,
+            serviceMix
+          })
+        }
+        
+        console.log(`👨‍⚕️ Processed ${therapistAnalytics.length} therapists`)
+        
+        return handleCORS(NextResponse.json(therapistAnalytics))
+        
+      } catch (error) {
+        console.error('Therapist analytics error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to load therapist analytics: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== REAL-TIME NOTIFICATIONS SYSTEM ==========
     
     // GET PENDING BOOKINGS ALERTS
