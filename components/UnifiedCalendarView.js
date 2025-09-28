@@ -94,26 +94,59 @@ export default function UnifiedCalendarView({
     })
   }
 
-  // Group bookings by selected criteria
+  // Group bookings by selected criteria - FIXED LOGIC
   const getGroupedBookings = (dayBookings) => {
+    console.log('👥 GROUPING BOOKINGS:', { 
+      groupBy, 
+      dayBookings: dayBookings.length,
+      availableRooms: roomOptions.length,
+      availableTherapists: therapistOptions.length
+    })
+    
     if (groupBy === 'room') {
       const grouped = {}
-      rooms.forEach(room => {
-        grouped[room.id] = dayBookings.filter(b => b.roomId === room.id)
+      
+      // Group by actual rooms
+      roomOptions.forEach(room => {
+        grouped[room.id] = dayBookings.filter(b => 
+          b.roomId === room.id || 
+          (b.serviceName && b.serviceName.toLowerCase().includes(room.name.toLowerCase().split(' ')[1]))
+        )
+        console.log(`🏠 Room ${room.name}:`, grouped[room.id].length, 'bookings')
       })
+      
+      // Bookings without room assignment
       grouped['no-room'] = dayBookings.filter(b => !b.roomId)
+      console.log('🏠 Sans salle:', grouped['no-room'].length, 'bookings')
+      
       return grouped
     }
     
     if (groupBy === 'therapist') {
       const grouped = {}
-      therapists.forEach(therapist => {
-        grouped[therapist.id] = dayBookings.filter(b => b.therapistId === therapist.id)
+      
+      // Group by actual therapists
+      therapistOptions.forEach(therapist => {
+        grouped[therapist.id] = dayBookings.filter(b => 
+          b.therapistId === therapist.id ||
+          (b.therapistName && b.therapistName.toLowerCase().includes(therapist.name.toLowerCase().split(' ')[0]))
+        )
+        console.log(`👨‍⚕️ ${therapist.name}:`, grouped[therapist.id].length, 'bookings')
       })
-      grouped['no-therapist'] = dayBookings.filter(b => !b.therapistId || b.therapistId === 'no_preference')
+      
+      // Bookings without therapist or "no preference"
+      grouped['no-therapist'] = dayBookings.filter(b => 
+        !b.therapistId || 
+        b.therapistId === 'no_preference' || 
+        b.therapistId === 'no-preference' ||
+        b.therapistName === 'No preference'
+      )
+      console.log('👨‍⚕️ Sans préférence:', grouped['no-therapist'].length, 'bookings')
+      
       return grouped
     }
     
+    console.log('📊 No grouping - showing all:', dayBookings.length, 'bookings')
     return { all: dayBookings }
   }
 
