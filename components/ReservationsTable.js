@@ -110,59 +110,15 @@ export default function ReservationsTable({
     }
   }
 
-  // Advanced filtering and sorting with CORRECT auto-status logic
+  // Filtering and sorting - FIXED PAGINATION
   const processedBookings = useMemo(() => {
     let filtered = [...bookings]
     
-    // AUTO-STATUS CORRECTION - DATE + HEURE + TIMEZONE
-    const now = new Date()
-    
-    console.log('🕒 FRONTEND AUTO-STATUS CHECK - Current time:', now.toISOString())
-    
-    filtered = filtered.map(booking => {
-      // Only process CONFIRMED reservations (both cases)
-      if (booking.status === 'CONFIRMED' || booking.status === 'confirmed') {
-        
-        // Calculate EXACT booking end time
-        const bookingDate = new Date(booking.date)
-        let bookingDateTime = new Date(bookingDate)
-        
-        // Add booking time
-        if (booking.time) {
-          const [hours, minutes] = booking.time.split(':')
-          bookingDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0)
-        }
-        
-        // Add duration to get END time
-        const duration = booking.duration || 60
-        const endTime = new Date(bookingDateTime.getTime() + duration * 60000)
-        
-        // Add 15 minute grace period
-        const endTimeWithGrace = new Date(endTime.getTime() + 15 * 60000)
-        
-        console.log(`🔍 CHECKING ${booking.id}:`)
-        console.log(`   📅 Date: ${booking.date}`)
-        console.log(`   🕒 Time: ${booking.time}`)
-        console.log(`   ⏱️ Duration: ${duration}min`)
-        console.log(`   ⏰ End (with grace): ${endTimeWithGrace.toISOString()}`)
-        console.log(`   🌍 Now: ${now.toISOString()}`)
-        console.log(`   📊 Should complete? ${endTimeWithGrace < now}`)
-        
-        // CORRECT LOGIC: Only mark completed if END TIME + GRACE has passed
-        if (endTimeWithGrace < now) {
-          console.log(`✅ MARKING AS COMPLETED: ${booking.id}`)
-          return {
-            ...booking,
-            status: 'COMPLETED',
-            displayStatus: 'COMPLETED',
-            autoUpdated: true
-          }
-        } else {
-          console.log(`ℹ️ KEEPING CONFIRMED: ${booking.id} (not yet ended)`)
-        }
-      }
-      
-      return booking
+    console.log('📊 PROCESSING BOOKINGS:', {
+      totalBookings: bookings.length,
+      search: search.trim(),
+      statusFilter,
+      periodFilter
     })
     
     // Text search (nom/téléphone/email/référence)
