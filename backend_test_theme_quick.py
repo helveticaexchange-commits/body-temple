@@ -10,7 +10,7 @@ import os
 from datetime import datetime
 
 # Configuration
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://zenspa-dashboard.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://luxbooking.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
 # Marie Dubois credentials (BODY-EG67NV02 works, BODY-MD78AB12 mentioned in review request)

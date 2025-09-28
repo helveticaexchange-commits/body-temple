@@ -22,7 +22,7 @@ import sys
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com/api"
+BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
 MARIE_CREDENTIALS = {
     "proCode": "BODY-EG67NV02",
     "password": "body2025"

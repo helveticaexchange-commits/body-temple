@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 import sys
 
 # Configuration
-BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com"
+BASE_URL = "https://luxbooking.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 def investigate_room_data_structure():

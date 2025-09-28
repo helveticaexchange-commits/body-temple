@@ -18,7 +18,7 @@ import json
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com/api"
+BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
 MARIE_PROCODE = "BODY-MD78AB12"
 MARIE_DB_ID = "pro-marie-dubois"
 MARIE_PASSWORD = "body2025"

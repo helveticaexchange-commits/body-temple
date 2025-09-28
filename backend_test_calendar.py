@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import sys
 
 # Configuration
-BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com/api"
+BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
 
 # Marie Dubois credentials from review request
 MARIE_CREDENTIALS = {

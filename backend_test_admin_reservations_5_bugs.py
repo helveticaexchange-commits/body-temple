@@ -46,7 +46,7 @@ import sys
 import os
 
 # Configuration
-BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com/api"
+BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
 HEADERS = {
     'Content-Type': 'application/json',
     'Accept': 'application/json'

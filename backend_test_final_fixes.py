@@ -11,7 +11,7 @@ import os
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://zenspa-dashboard.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://luxbooking.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 HEADERS = {"Content-Type": "application/json"}
 

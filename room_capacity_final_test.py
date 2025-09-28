@@ -9,7 +9,7 @@ import json
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com/api"
+BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
 HEADERS = {"Content-Type": "application/json"}
 
 def test_room_capacity_final():

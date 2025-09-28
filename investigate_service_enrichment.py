@@ -6,7 +6,7 @@ Quick investigation of service name enrichment issue
 import requests
 import json
 
-BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com/api"
+BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
 HEADERS = {'Content-Type': 'application/json', 'Accept': 'application/json'}
 
 def investigate_service_enrichment():

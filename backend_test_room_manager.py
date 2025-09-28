@@ -10,7 +10,7 @@ import time
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://zenspa-dashboard.preview.emergentagent.com"
+BASE_URL = "https://luxbooking.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 def test_room_manager_system():
