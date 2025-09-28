@@ -1175,14 +1175,11 @@ export default function AdminPanel() {
                     Performance Analysis (Last 30 days)
                   </CardTitle>
                   <CardDescription>
-                    Based on {bookings.length} bookings • Total: {new Intl.NumberFormat('fr-CH', {
-                      style: 'currency',
-                      currency: 'CHF'
-                    }).format(bookings.filter(b => 
-                      (b.status === 'CONFIRMED' || b.status === 'confirmed' || 
-                       b.status === 'COMPLETED' || b.status === 'completed') &&
-                      b.status !== 'CANCELLED' && b.status !== 'cancelled'
-                    ).reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0))}
+                    Based on {dashboardStats.totalBookings || 0} bookings • Total: {dashboardStats.totalRevenue ? 
+                      new Intl.NumberFormat('fr-CH', {
+                        style: 'currency',
+                        currency: 'CHF'
+                      }).format(parseFloat(dashboardStats.totalRevenue)) : 'CHF 0'}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
