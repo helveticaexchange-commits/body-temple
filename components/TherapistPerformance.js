@@ -230,7 +230,7 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" style={{ color: colors.success }} />
+            <Users className="h-5 w-5" style={{ color: safeColors.success }} />
             Performance des Thérapeutes
           </CardTitle>
         </CardHeader>
@@ -245,12 +245,37 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
     )
   }
 
+  if (error) {
+    return (
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" style={{ color: safeColors.danger }} />
+            Performance des Thérapeutes
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8">
+            <div className="text-red-500 mb-2">❌ Erreur de chargement</div>
+            <div className="text-sm text-gray-600">{error}</div>
+            <button 
+              onClick={loadData}
+              className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+            >
+              Réessayer
+            </button>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
   if (!analyticsData || analyticsData.length === 0) {
     return (
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" style={{ color: colors.success }} />
+            <Users className="h-5 w-5" style={{ color: safeColors.success }} />
             Performance des Thérapeutes
           </CardTitle>
         </CardHeader>
@@ -259,6 +284,12 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
             <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
             <p className="font-medium">Aucune donnée disponible</p>
             <p className="text-sm">Ajustez la période ou les filtres</p>
+            <button 
+              onClick={loadData}
+              className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+            >
+              Recharger
+            </button>
           </div>
         </CardContent>
       </Card>
