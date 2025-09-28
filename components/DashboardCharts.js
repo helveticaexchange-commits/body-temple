@@ -20,6 +20,7 @@ import {
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { TrendingUp, TrendingDown, DollarSign, Calendar, Users, Scissors } from 'lucide-react'
+import TherapistPerformance from './TherapistPerformance'
 
 export default function DashboardCharts({ 
   revenueData = [], 
