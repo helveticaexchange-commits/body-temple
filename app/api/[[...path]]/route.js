@@ -8405,31 +8405,81 @@ startxref
           })
         }
         
-        // SERVICE STATS  
+        // SERVICE STATS - FIXED MATCHING + TOP 5
         const treatments = await treatmentsCollection.find({ isActive: { $ne: false } }).toArray()
         const serviceStats = []
         
+        console.log('📊 ANALYZING SERVICES:', treatments.length, 'treatments available')
+        
         for (const treatment of treatments) {
-          const serviceBookings = allBookings.filter(booking => 
-            booking.treatmentId === treatment.id && 
-            (booking.status === 'confirmed' || booking.status === 'completed')
+          // More flexible matching for service IDs
+          const serviceBookings = allBookings.filter(booking => {
+            const bookingTreatment = booking.treatmentId
+            const treatmentId = treatment.id
+            
+            // Direct match
+            if (bookingTreatment === treatmentId) return true
+            
+            // Flexible matching for mismatched IDs
+            if (bookingTreatment === 'massage-oriental' && treatmentId === 'oriental-massage') return true
+            if (bookingTreatment === 'massage-thai' && treatmentId === 'thai-massage') return true
+            if (bookingTreatment === 'massage-balinais' && treatmentId === 'balinese-massage') return true
+            if (bookingTreatment === 'massage-relaxation' && treatmentId === 'relaxation-massage-solo') return true
+            
+            // Name-based matching as fallback
+            if (booking.serviceName && treatment.name) {
+              const bookingName = booking.serviceName.toLowerCase()
+              const treatmentName = (typeof treatment.name === 'object' ? 
+                (treatment.name.fr || treatment.name.en) : treatment.name).toLowerCase()
+              return bookingName.includes(treatmentName) || treatmentName.includes(bookingName)
+            }
+            
+            return false
+          }).filter(booking => 
+            booking.status === 'confirmed' || 
+            booking.status === 'completed' || 
+            booking.status === 'CONFIRMED' || 
+            booking.status === 'COMPLETED'
           )
           
           const revenue = serviceBookings.reduce((sum, booking) => 
-            sum + (booking.totalPrice || booking.totalAmount || 0), 0)
+            sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
           
           if (serviceBookings.length > 0) {
             serviceStats.push({
-              name: treatment.name?.fr || treatment.name || treatment.id,
+              name: typeof treatment.name === 'object' ? 
+                (treatment.name.fr || treatment.name.en || treatment.id) : 
+                (treatment.name || treatment.id),
               bookings: serviceBookings.length,
-              revenue: revenue
+              revenue: revenue,
+              id: treatment.id
             })
+            
+            console.log(`✂️ ${treatment.name || treatment.id}:`, serviceBookings.length, 'bookings, CHF', revenue)
           }
         }
         
-        // Sort by popularity
+        // Sort by popularity (bookings count) and get TOP 5
         serviceStats.sort((a, b) => b.bookings - a.bookings)
+        const top5Services = serviceStats.slice(0, 5)
+        
+        // Add percentage of total
+        const totalServiceBookings = serviceStats.reduce((sum, s) => sum + s.bookings, 0)
+        top5Services.forEach(service => {
+          service.percentage = totalServiceBookings > 0 ? 
+            Math.round((service.bookings / totalServiceBookings) * 100) : 0
+        })
+        
+        console.log('📊 TOP 5 SERVICES:', top5Services.map(s => `${s.name}: ${s.bookings} (${s.percentage}%)`))
+        
+        // Sort therapists by popularity and add occupation rate
         therapistStats.sort((a, b) => b.bookings - a.bookings)
+        therapistStats.forEach(therapist => {
+          // Rough occupation rate calculation (hours booked / available hours)
+          const hoursBooked = therapist.bookings * 1.5 // Average 1.5h per booking
+          const availableHours = 30 * 8 // 30 days * 8h per day
+          therapist.occupationRate = Math.min(Math.round((hoursBooked / availableHours) * 100), 100)
+        })
         
         // MONTHLY COMPARISON
         const currentDate = new Date()
