@@ -8737,6 +8737,110 @@ startxref
       }
     }
     
+    // ========== AUTO-STATUS UPDATE SYSTEM (EUROPE/ZURICH) ==========
+    
+    // CRON-STYLE AUTO-STATUS UPDATE
+    if (route === '/admin/bookings/auto-update-status' && method === 'POST') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        
+        console.log('🔄 AUTO-STATUS UPDATE JOB STARTED')
+        
+        // Get all CONFIRMED bookings
+        const confirmedBookings = await bookingsCollection.find({ 
+          status: { $in: ['CONFIRMED', 'confirmed'] }
+        }).toArray()
+        
+        const now = new Date()
+        // Convert to Europe/Zurich timezone
+        const zurichOptions = { timeZone: "Europe/Zurich" }
+        const zurichTime = new Date(now.toLocaleString("en-US", zurichOptions))
+        
+        console.log('🕒 CRON JOB - ZURICH TIME:', zurichTime.toISOString())
+        console.log('📋 PROCESSING', confirmedBookings.length, 'CONFIRMED bookings')
+        
+        const updates = []
+        const gracePeriodMinutes = 15 // Variable grace period
+        
+        for (const booking of confirmedBookings) {
+          // Calculate booking end time
+          const bookingDate = new Date(booking.date)
+          if (booking.time) {
+            const [hours, minutes] = booking.time.split(':')
+            bookingDate.setHours(parseInt(hours), parseInt(minutes), 0, 0)
+          }
+          
+          const duration = booking.duration || 60
+          const endTime = new Date(bookingDate.getTime() + duration * 60000)
+          const endTimeWithGrace = new Date(endTime.getTime() + gracePeriodMinutes * 60000)
+          
+          console.log(`🕒 CHECKING ${booking.id}:`)
+          console.log(`   Start: ${bookingDate.toLocaleString('fr-FR', zurichOptions)}`)
+          console.log(`   End: ${endTime.toLocaleString('fr-FR', zurichOptions)}`)
+          console.log(`   End+Grace: ${endTimeWithGrace.toLocaleString('fr-FR', zurichOptions)}`)
+          console.log(`   Now: ${zurichTime.toLocaleString('fr-FR', zurichOptions)}`)
+          
+          // If end time + grace period has passed, update to completed
+          if (endTimeWithGrace < zurichTime) {
+            const result = await bookingsCollection.updateOne(
+              { id: booking.id },
+              { 
+                $set: { 
+                  status: 'COMPLETED',
+                  updatedAt: now,
+                  autoUpdatedAt: now,
+                  autoUpdatedBy: 'system_cron'
+                },
+                $push: {
+                  modificationHistory: {
+                    modifiedAt: now,
+                    modifiedBy: 'system_cron',
+                    changes: [`Auto-update Completed (cron): ended ${endTimeWithGrace.toLocaleString('fr-FR', zurichOptions)} + ${gracePeriodMinutes}min grace`],
+                    fieldsChanged: ['status'],
+                    actionType: 'auto_status_update'
+                  }
+                }
+              }
+            )
+            
+            if (result.modifiedCount > 0) {
+              updates.push({
+                bookingId: booking.id,
+                clientName: booking.clientName,
+                originalEndTime: endTime.toLocaleString('fr-FR', zurichOptions),
+                gracePeriod: gracePeriodMinutes,
+                updatedAt: now.toISOString()
+              })
+              
+              console.log(`✅ COMPLETED: ${booking.id} (ended ${endTimeWithGrace.toLocaleString('fr-FR', zurichOptions)})`)
+            }
+          } else {
+            console.log(`ℹ️ STILL ACTIVE: ${booking.id} (ends ${endTimeWithGrace.toLocaleString('fr-FR', zurichOptions)})`)
+          }
+        }
+        
+        console.log(`🔄 AUTO-STATUS JOB COMPLETED: ${updates.length}/${confirmedBookings.length} bookings updated`)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: `Auto-status update completed: ${updates.length} bookings updated to COMPLETED`,
+          processed: confirmedBookings.length,
+          updated: updates.length,
+          zurichTime: zurichTime.toISOString(),
+          gracePeriodMinutes,
+          updates
+        }))
+        
+      } catch (error) {
+        console.error('Auto-status update error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Auto-status update failed: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
