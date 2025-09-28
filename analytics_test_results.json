@@ -1,0 +1,128 @@
+[
+  {
+    "test": "Basic Endpoint Response Format",
+    "success": true,
+    "details": "Returned 6 therapists",
+    "timestamp": "2025-09-28T14:51:49.396913"
+  },
+  {
+    "test": "Date Filter Parameters",
+    "success": true,
+    "details": "Date range 2024-01-01 to 2025-12-31 accepted",
+    "timestamp": "2025-09-28T14:51:50.152859"
+  },
+  {
+    "test": "Date Filter Error Handling",
+    "success": false,
+    "details": "Status 500",
+    "timestamp": "2025-09-28T14:51:50.334888"
+  },
+  {
+    "test": "Status Filter - Completed",
+    "success": true,
+    "details": "Completed filter returned 6 therapists",
+    "timestamp": "2025-09-28T14:51:50.538544"
+  },
+  {
+    "test": "Status Filter - Confirmed",
+    "success": true,
+    "details": "Confirmed filter returned 6 therapists",
+    "timestamp": "2025-09-28T14:51:50.682377"
+  },
+  {
+    "test": "Status Filter - Include Confirmed",
+    "success": true,
+    "details": "Include confirmed returned 6 therapists",
+    "timestamp": "2025-09-28T14:51:50.847094"
+  },
+  {
+    "test": "Data Structure - Required Fields",
+    "success": true,
+    "details": "All 13 required fields present",
+    "timestamp": "2025-09-28T14:51:50.851053"
+  },
+  {
+    "test": "Data Structure - Trend Data",
+    "success": true,
+    "details": "Trend data has 30 entries",
+    "timestamp": "2025-09-28T14:51:50.851071"
+  },
+  {
+    "test": "Data Structure - Service Mix",
+    "success": true,
+    "details": "Service mix has 0 services",
+    "timestamp": "2025-09-28T14:51:50.851092"
+  },
+  {
+    "test": "Revenue/Hour Calculation - Sarah Martin",
+    "success": false,
+    "details": "Expected 120.0, got 121.74",
+    "timestamp": "2025-09-28T14:51:50.851124"
+  },
+  {
+    "test": "Business Calculations Accuracy",
+    "success": false,
+    "details": "Some calculation errors found",
+    "timestamp": "2025-09-28T14:51:50.851138"
+  },
+  {
+    "test": "Reference Data - Sarah Martin Present",
+    "success": true,
+    "details": "Found: 2 bookings, CHF 280",
+    "timestamp": "2025-09-28T14:51:50.851166"
+  },
+  {
+    "test": "Reference Data - Sarah Martin Data Quality",
+    "success": true,
+    "details": "Has bookings and revenue data",
+    "timestamp": "2025-09-28T14:51:50.851171"
+  },
+  {
+    "test": "Reference Data - Emma Dubois Present",
+    "success": true,
+    "details": "Found: 2 bookings, CHF 250",
+    "timestamp": "2025-09-28T14:51:50.851176"
+  },
+  {
+    "test": "Reference Data - Emma Dubois Data Quality",
+    "success": true,
+    "details": "Has bookings and revenue data",
+    "timestamp": "2025-09-28T14:51:50.851180"
+  },
+  {
+    "test": "Reference Data - Aria Chen Present",
+    "success": true,
+    "details": "Found: 1 bookings, CHF 350",
+    "timestamp": "2025-09-28T14:51:50.851185"
+  },
+  {
+    "test": "Reference Data - Aria Chen Data Quality",
+    "success": true,
+    "details": "Has bookings and revenue data",
+    "timestamp": "2025-09-28T14:51:50.851189"
+  },
+  {
+    "test": "Performance - Response Time",
+    "success": true,
+    "details": "0.13s",
+    "timestamp": "2025-09-28T14:51:50.977540"
+  },
+  {
+    "test": "Performance - Data Volume",
+    "success": true,
+    "details": "Returned 6 therapists",
+    "timestamp": "2025-09-28T14:51:50.977698"
+  },
+  {
+    "test": "Error Handling - Invalid Dates",
+    "success": false,
+    "details": "Unexpected status 500",
+    "timestamp": "2025-09-28T14:51:51.064785"
+  },
+  {
+    "test": "Error Handling - Invalid Status",
+    "success": true,
+    "details": "Status 200",
+    "timestamp": "2025-09-28T14:51:51.218587"
+  }
+]
