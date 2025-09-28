@@ -245,9 +245,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Admin Notifications System Bug Verification - COMPLETED"
-    - "Notification Settings Panel Complete Interface - VERIFIED"
-    - "Read Status Persistence Bug Fix - VERIFIED"
+    - "Nouvelle API Analytics Therapists - COMPLETED AND VERIFIED"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
