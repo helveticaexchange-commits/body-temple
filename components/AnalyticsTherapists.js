@@ -633,33 +633,45 @@ const AnalyticsTherapists = ({
                 </div>
               </div>
 
-              {/* 30-day Revenue Sparkline */}
+              {/* 30-day Revenue Sparkline - Fixed */}
               <div>
                 <h3 className="font-semibold mb-3">Revenue Trend (30 days)</h3>
                 {selectedTherapist.trendRevenueDaily && selectedTherapist.trendRevenueDaily.length > 0 ? (
-                  <div className="h-24">
+                  <div className="h-32 bg-gray-50 rounded-lg p-3">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={selectedTherapist.trendRevenueDaily}>
-                        <XAxis dataKey="date" fontSize={10} />
-                        <YAxis fontSize={10} />
+                      <LineChart 
+                        data={selectedTherapist.trendRevenueDaily}
+                        margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
+                      >
+                        <XAxis 
+                          dataKey="date" 
+                          fontSize={10} 
+                          tickFormatter={(date) => new Date(date).toLocaleDateString('fr-FR', { day: 'numeric' })}
+                        />
+                        <YAxis 
+                          fontSize={10}
+                          domain={['dataMin', 'dataMax']}
+                          tickFormatter={(value) => `CHF ${value}`}
+                        />
                         <Tooltip 
                           labelFormatter={(date) => new Date(date).toLocaleDateString('fr-FR')}
-                          formatter={(value) => [`CHF ${value}`, 'Revenue']}
+                          formatter={(value) => [`CHF ${value.toFixed(2)}`, 'Revenue']}
                         />
                         <Line 
                           type="monotone" 
                           dataKey="value" 
                           stroke="#046A38" 
                           strokeWidth={2}
-                          dot={false}
+                          dot={{ fill: '#046A38', strokeWidth: 2, r: 3 }}
+                          connectNulls={false}
                         />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
                 ) : (
-                  <div className="text-center py-4 text-gray-500">
+                  <div className="text-center py-6 bg-gray-50 rounded-lg">
                     <TrendingUp className="h-8 w-8 mx-auto mb-2 text-gray-300" />
-                    <p className="text-sm">No trend data available</p>
+                    <p className="text-sm text-gray-500">No revenue trend data available</p>
                   </div>
                 )}
               </div>
