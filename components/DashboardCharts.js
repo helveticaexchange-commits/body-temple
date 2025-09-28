@@ -178,70 +178,12 @@ export default function DashboardCharts({
         </CardContent>
       </Card>
 
-      {/* Therapist Performance */}
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" style={{ color: colors.success }} />
-            Performance des Thérapeutes
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {therapistStats && therapistStats.length > 0 ? (
-            <div>
-              <div className="mb-4 text-sm text-gray-600">
-                📊 Debug: {therapistStats.length} thérapeutes • {therapistStats.filter(t => t.bookings > 0).length} actifs
-              </div>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={therapistStats.filter(t => t.bookings > 0)} layout="horizontal">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
-                  <XAxis type="number" stroke="#6b7280" fontSize={12} />
-                  <YAxis 
-                    dataKey="name" 
-                    type="category" 
-                    stroke="#6b7280" 
-                    fontSize={12}
-                    width={120}
-                  />
-                  <Tooltip 
-                    content={({ active, payload, label }) => {
-                      if (active && payload && payload.length) {
-                        const data = payload[0].payload
-                        return (
-                          <div className="bg-white p-3 border rounded-lg shadow-lg">
-                            <p className="font-medium">{data.name}</p>
-                            <p style={{ color: colors.success }}>
-                              Réservations: {data.bookings}
-                            </p>
-                            <p style={{ color: colors.primary }}>
-                              Revenus: CHF {data.revenue}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              Occupation: {data.occupationRate}% ({data.hoursBooked}h)
-                            </p>
-                          </div>
-                        )
-                      }
-                      return null
-                    }}
-                  />
-                  <Bar dataKey="bookings" fill={colors.success} radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <div className="text-center py-8 text-gray-500">
-              <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-              <p className="font-medium">Aucune donnée thérapeute</p>
-              <p className="text-sm">Les données apparaîtront après analyse des réservations</p>
-              <p className="text-xs text-blue-600 mt-2">
-                💡 Debug: therapistStats = {therapistStats ? therapistStats.length : 'null'} | 
-                analyticsData = {JSON.stringify(Object.keys(analyticsData || {})).substring(0, 50)}
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {/* Therapist Performance - NOUVELLE VERSION */}
+      <TherapistPerformance 
+        colors={colors}
+        dateRange="30d"
+        onDateRangeChange={(range) => console.log('Date range changed:', range)}
+      />
 
       {/* Monthly Comparison */}
       <Card className="lg:col-span-2">
