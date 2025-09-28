@@ -2333,14 +2333,6 @@ export default function AdminPanel() {
                       <span>Chargement des add-ons...</span>
                     </div>
                     <p className="text-xs mt-2">Disponible: {availableAddons.length} add-ons | Total: {addons.length} add-ons</p>
-                    
-                    {/* Debug Info */}
-                    <div className="mt-3 p-2 bg-yellow-50 rounded text-xs">
-                      <div>État debug:</div>
-                      <div>• availableAddons.length: {availableAddons.length}</div>
-                      <div>• addons.length: {addons.length}</div>
-                      <div>• Modal ouvert: {!!editingBooking}</div>
-                    </div>
                   </div>
                 )}
               </div>
