@@ -80,6 +80,7 @@ import UnifiedCalendarView from '../../components/UnifiedCalendarView'
 import GelatineToggle from '../../components/GelatineToggle'
 import MonthlyComparisonCharts from '../../components/MonthlyComparisonCharts'
 import TopPerformersSection from '../../components/TopPerformersSection'
+import TherapistPerformance from '../../components/TherapistPerformance'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
