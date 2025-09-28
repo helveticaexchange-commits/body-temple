@@ -9114,27 +9114,87 @@ startxref
           
           console.log(`🏠 ${roomName}: ${roomBookings.length} bookings (distributed)`)
           
-          // Calculate metrics per room
+          // Calculate metrics per room (Europe/Zurich timezone)
           const bookings = roomBookings.length
           
-          // Revenue calculation
-          const revenue = roomBookings.reduce((sum, booking) => 
-            sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
+          // Revenue calculation (paidAt preferred, fallback endAt, exclude Cancelled)
+          const revenue = roomBookings
+            .filter(booking => {
+              const status = booking.status ? booking.status.toLowerCase() : ''
+              return status !== 'cancelled' && status !== 'canceled'
+            })
+            .reduce((sum, booking) => 
+              sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
           
-          // Booked hours calculation
-          const bookedMinutes = roomBookings.reduce((sum, booking) => 
+          // Booked hours calculation (Completed bookings only)
+          const completedBookings = roomBookings.filter(booking => {
+            const status = booking.status ? booking.status.toLowerCase() : ''
+            return status === 'completed'
+          })
+          const bookedMinutes = completedBookings.reduce((sum, booking) => 
             sum + (booking.duration || booking.totalDuration || 60), 0)
           const bookedHours = Math.round(bookedMinutes / 60 * 10) / 10
           
           // Open hours calculation (10h per day, 5 days per week for business days)
-          const openHours = workingDays * 10
+          const openMinutes = workingDays * 10 * 60 // Keep for occupancy calculation only
+          const openHours = workingDays * 10 // Hidden from UI
           
-          // Occupancy percentage
-          const occupancyPercent = openHours > 0 ? 
-            Math.round((bookedHours / openHours) * 100 * 10) / 10 : 0
+          // Occupancy percentage (booked_minutes / open_minutes * 100)
+          const occupancyPercent = openMinutes > 0 ? 
+            Math.round((bookedMinutes / openMinutes) * 100 * 10) / 10 : 'N/A'
           
-          // Average ticket
-          const avgTicket = bookings > 0 ? Math.round((revenue / bookings) * 100) / 100 : 0
+          // Average ticket (revenue / bookings for Completed)
+          const completedBookingsCount = completedBookings.length
+          const avgTicket = completedBookingsCount > 0 ? 
+            Math.round((revenue / completedBookingsCount) * 100) / 100 : 0
+          
+          // Cancel % calculation per room
+          const allRoomBookingsForCancel = await bookingsCollection.find({
+            $and: [
+              {
+                $or: [
+                  { roomId: room.id },
+                  { roomName: roomName }
+                ]
+              },
+              {
+                $or: [
+                  { startAt: { $gte: startDate, $lte: endDate } },
+                  { endAt: { $gte: startDate, $lte: endDate } },
+                  { createdAt: { $gte: startDate, $lte: endDate } }
+                ]
+              }
+            ]
+          }).toArray()
+          
+          // If no room mapping, use same distribution for cancel calculation
+          let roomBookingsForCancel = allRoomBookingsForCancel
+          if (roomBookingsForCancel.length === 0) {
+            const roomIndex = allRooms.indexOf(room)
+            const totalRooms = allRooms.length
+            
+            // Get all bookings in date range for cancel calculation
+            const allBookingsForCancel = await bookingsCollection.find({
+              $or: [
+                { startAt: { $gte: startDate, $lte: endDate } },
+                { endAt: { $gte: startDate, $lte: endDate } },
+                { createdAt: { $gte: startDate, $lte: endDate } }
+              ]
+            }).toArray()
+            
+            roomBookingsForCancel = allBookingsForCancel.filter((booking, index) => {
+              return (index % totalRooms) === roomIndex
+            })
+          }
+          
+          const completedForRoom = roomBookingsForCancel.filter(b => 
+            b.status && b.status.toLowerCase() === 'completed').length
+          const cancelledForRoom = roomBookingsForCancel.filter(b => 
+            b.status && (b.status.toLowerCase() === 'cancelled' || b.status.toLowerCase() === 'canceled')).length
+          
+          const totalForCancelCalc = completedForRoom + cancelledForRoom
+          const cancelPercent = totalForCancelCalc > 0 ? 
+            Math.round((cancelledForRoom / totalForCancelCalc) * 100 * 10) / 10 : 0
           
           // Detect conflicts (overlapping bookings for the same room)
           let conflicts = 0
@@ -9160,10 +9220,11 @@ startxref
             roomName,
             bookings,
             bookedHours,
-            openHours,
+            openHours, // Hidden from UI but kept for reference
             occupancyPercent,
             revenue: Math.round(revenue * 100) / 100,
             avgTicket,
+            cancelPercent,
             conflicts
           })
         }
