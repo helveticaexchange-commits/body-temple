@@ -1212,13 +1212,15 @@ export default function AdminPanel() {
               
               <UnifiedCalendarView 
                 bookings={bookings}
+                rooms={rooms}
+                therapists={therapistsForCalendar}
                 onBookingClick={(booking) => {
-                  console.log('📅 CALENDAR: Booking clicked', booking.id)
+                  console.log('📅 UNIFIED CALENDAR: Booking clicked', booking.id)
                   setViewingBooking(booking)
                 }}
                 onBookingMove={async (booking, newDate, newTime) => {
                   try {
-                    console.log('🔄 CALENDAR: Moving booking', booking.id, 'to', newDate, newTime)
+                    console.log('🔄 UNIFIED CALENDAR: Moving booking', booking.id, 'to', newDate, newTime)
                     
                     const response = await fetch('/api/admin/bookings/move', {
                       method: 'POST',
@@ -1233,22 +1235,47 @@ export default function AdminPanel() {
                     
                     if (response.ok) {
                       const result = await response.json()
-                      console.log('✅ BOOKING MOVED:', result)
-                      alert(`✅ Réservation déplacée avec succès !\n\n${booking.clientDisplayName}\nVers: ${newDate.toLocaleDateString('fr-FR')} ${newTime || booking.time}`)
+                      console.log('✅ UNIFIED CALENDAR MOVE SUCCESS:', result)
+                      alert(`✅ Réservation déplacée avec succès !\n\n📅 ${booking.clientDisplayName}\n🕒 Vers: ${newDate.toLocaleDateString('fr-FR')} ${newTime || booking.time}\n\n🔄 Le calendrier va se rafraîchir automatiquement`)
                       loadReservations() // Refresh data
                     } else {
                       const errorData = await response.json()
-                      alert(`❌ Impossible de déplacer :\n${errorData.error || 'Erreur inconnue'}`)
+                      if (errorData.canForce && errorData.conflict) {
+                        const confirmMove = confirm(`⚠️ Conflit détecté !\n\n${errorData.conflict.message}\n\nVoulez-vous forcer le déplacement ?`)
+                        if (confirmMove) {
+                          // Retry with force
+                          const forceResponse = await fetch('/api/admin/bookings/move', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              bookingId: booking.id,
+                              newDate: newDate.toISOString().split('T')[0],
+                              newTime: newTime || booking.time,
+                              forceMove: true
+                            })
+                          })
+                          
+                          if (forceResponse.ok) {
+                            alert('✅ Réservation déplacée (forcée)')
+                            loadReservations()
+                          }
+                        }
+                      } else {
+                        alert(`❌ Impossible de déplacer :\n${errorData.error || 'Erreur inconnue'}`)
+                      }
                     }
                   } catch (error) {
-                    console.error('❌ MOVE ERROR:', error)
+                    console.error('❌ UNIFIED CALENDAR MOVE ERROR:', error)
                     alert('❌ Erreur lors du déplacement : ' + error.message)
                   }
                 }}
                 onDateSelect={(date, time) => {
-                  console.log('📅 CALENDAR: Date/time selected', date, time)
-                  // Could pre-fill manual booking form with selected date/time
+                  console.log('📅 UNIFIED CALENDAR: Date/time selected', date, time)
+                  // Pre-fill manual booking with selected date/time
                   setShowManualBooking(true)
+                  
+                  // Could set default values in manual booking form
+                  // This would require passing the selected date/time to the modal
                 }}
               />
             </div>
