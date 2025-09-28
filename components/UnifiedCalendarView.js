@@ -20,6 +20,8 @@ import {
 
 export default function UnifiedCalendarView({ 
   bookings = [], 
+  rooms = [],
+  therapists = [],
   onBookingClick, 
   onBookingMove,
   onDateSelect 
@@ -28,16 +30,26 @@ export default function UnifiedCalendarView({
   const [viewMode, setViewMode] = useState('month') // 'day', 'week', 'month'
   const [groupBy, setGroupBy] = useState('none') // 'none', 'room', 'therapist'
   const [draggedBooking, setDraggedBooking] = useState(null)
-  const [rooms] = useState([
+  
+  // Use passed rooms and therapists, fallback to defaults if none
+  const roomOptions = rooms.length > 0 ? rooms : [
     { id: 'room-1', name: 'Salle Émeraude' },
     { id: 'room-2', name: 'Salle Diamant' },
     { id: 'room-3', name: 'Salle Rubis' }
-  ])
-  const [therapists] = useState([
-    { id: 'therapist-1', name: 'Sarah Martin' },
-    { id: 'therapist-2', name: 'Emma Dubois' },
-    { id: 'therapist-3', name: 'Aria Chen' }
-  ])
+  ]
+  
+  const therapistOptions = therapists.length > 0 ? therapists : [
+    { id: 'therapist-sarah', name: 'Sarah Martin' },
+    { id: 'therapist-emma', name: 'Emma Dubois' },
+    { id: 'therapist-aria', name: 'Aria Chen' }
+  ]
+  
+  console.log('📅 CALENDAR PROPS:', {
+    bookings: bookings.length,
+    rooms: roomOptions.length,
+    therapists: therapistOptions.length,
+    groupBy
+  })
 
   // Navigation functions
   const navigate = (direction) => {
