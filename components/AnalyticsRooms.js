@@ -126,6 +126,9 @@ const AnalyticsRooms = ({
   const processedData = useMemo(() => {
     let filtered = [...data]
 
+    console.log('🏠 Processing rooms data:', filtered.length, 'rooms')
+    console.log('🏠 First room sample:', filtered[0])
+
     // Search filter
     if (searchTerm) {
       filtered = filtered.filter(room =>
@@ -133,18 +136,27 @@ const AnalyticsRooms = ({
       )
     }
 
-    // Sort
+    // Sort - Handle N/A values properly
     filtered.sort((a, b) => {
-      const aVal = a[sortBy] || 0
-      const bVal = b[sortBy] || 0
+      let aVal = a[sortBy]
+      let bVal = b[sortBy]
+      
+      // Convert N/A to 0 for sorting
+      if (aVal === 'N/A') aVal = 0
+      if (bVal === 'N/A') bVal = 0
+      
+      // Ensure numeric comparison
+      aVal = Number(aVal) || 0
+      bVal = Number(bVal) || 0
       
       if (sortOrder === 'asc') {
-        return aVal > bVal ? 1 : -1
+        return aVal - bVal
       } else {
-        return aVal < bVal ? 1 : -1
+        return bVal - aVal
       }
     })
 
+    console.log('🏠 Processed data:', filtered.length, 'rooms after filtering/sorting')
     return filtered
   }, [data, searchTerm, sortBy, sortOrder])
 
