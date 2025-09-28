@@ -9450,12 +9450,18 @@ startxref
         console.log('📊 Previous period:', previousPeriodStart.toISOString(), 'to', previousPeriodEnd.toISOString())
         
         const currentPeriodBookings = await bookingsCollection.find({
-          paidAt: { $gte: currentPeriodStart, $lte: currentPeriodEnd },
+          $or: [
+            { paidAt: { $gte: currentPeriodStart, $lte: currentPeriodEnd } },
+            { createdAt: { $gte: currentPeriodStart, $lte: currentPeriodEnd } }
+          ],
           status: { $in: normalizedStatuses }
         }).toArray()
         
         const previousPeriodBookings = await bookingsCollection.find({
-          paidAt: { $gte: previousPeriodStart, $lte: previousPeriodEnd },
+          $or: [
+            { paidAt: { $gte: previousPeriodStart, $lte: previousPeriodEnd } },
+            { createdAt: { $gte: previousPeriodStart, $lte: previousPeriodEnd } }
+          ],
           status: { $in: normalizedStatuses }
         }).toArray()
         
