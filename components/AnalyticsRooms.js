@@ -316,7 +316,7 @@ const AnalyticsRooms = ({
             <table className="w-full">
               <thead className="bg-gray-50 border-b">
                 <tr>
-                  {columns.map((column) => (
+                  {displayColumns.map((column) => (
                     <th key={column.key} className="text-left p-4 font-medium text-gray-700">
                       {column.sortable ? (
                         <button
@@ -342,7 +342,7 @@ const AnalyticsRooms = ({
               <tbody>
                 {processedData.map((room) => (
                   <tr key={room.roomId} className="border-b hover:bg-gray-50">
-                    {columns.map((column) => (
+                    {displayColumns.map((column) => (
                       <td key={column.key} className="p-4">
                         {column.key === 'conflicts' && room.conflicts > 0 ? (
                           <span className="flex items-center gap-1 text-red-600">
