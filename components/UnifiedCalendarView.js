@@ -422,9 +422,19 @@ export default function UnifiedCalendarView({
                     </div>
 
                     <div className="space-y-1">
-                      {groupBy === 'none' ? (
-                        // Standard display - no grouping
-                        dayBookings.slice(0, 3).map((booking) => (
+                      {dayBookings.slice(0, 3).map((booking) => {
+                        // Add group indicator if grouping is active
+                        let groupIndicator = ''
+                        if (groupBy === 'room') {
+                          const roomName = roomOptions.find(r => r.id === booking.roomId)?.name || 'Sans salle'
+                          groupIndicator = `🏠 ${roomName}`
+                        } else if (groupBy === 'therapist') {
+                          const therapistName = therapistOptions.find(t => t.id === booking.therapistId)?.name || 
+                                              booking.therapistName || 'Sans préférence'
+                          groupIndicator = `👨‍⚕️ ${therapistName}`
+                        }
+                        
+                        return (
                           <div
                             key={booking.id}
                             className={`text-xs p-1 rounded cursor-move border ${getStatusColor(booking.status)} hover:opacity-80 transition-opacity`}
@@ -434,56 +444,20 @@ export default function UnifiedCalendarView({
                               e.stopPropagation()
                               onBookingClick && onBookingClick(booking)
                             }}
-                            title={`${booking.clientDisplayName} - ${booking.serviceName} - ${booking.time}`}
+                            title={`${booking.clientDisplayName} - ${booking.serviceName} - ${booking.time}${groupIndicator ? ' - ' + groupIndicator : ''}`}
                           >
                             <div className="font-medium">{booking.time || '00:00'}</div>
                             <div className="truncate">{booking.clientDisplayName || 'Client'}</div>
+                            {groupBy !== 'none' && (
+                              <div className="text-xs opacity-75 truncate">{groupIndicator}</div>
+                            )}
                           </div>
-                        ))
-                      ) : (
-                        // Grouped display
-                        (() => {
-                          const grouped = getGroupedBookings(dayBookings)
-                          const groupKeys = Object.keys(grouped)
-                          
-                          return groupKeys.slice(0, 2).map(groupKey => {
-                            const groupBookings = grouped[groupKey]
-                            if (groupBookings.length === 0) return null
-                            
-                            const groupName = groupBy === 'room' 
-                              ? (roomOptions.find(r => r.id === groupKey)?.name || 'Sans salle')
-                              : (therapistOptions.find(t => t.id === groupKey)?.name || 'Sans préférence')
-                            
-                            return (
-                              <div key={groupKey} className="space-y-1">
-                                <div className="text-xs font-medium text-gray-600 bg-gray-100 px-1 rounded">
-                                  {groupBy === 'room' ? '🏠' : '👨‍⚕️'} {groupName} ({groupBookings.length})
-                                </div>
-                                {groupBookings.slice(0, 2).map((booking) => (
-                                  <div
-                                    key={booking.id}
-                                    className={`text-xs p-1 rounded cursor-move border ${getStatusColor(booking.status)} hover:opacity-80`}
-                                    draggable
-                                    onDragStart={(e) => handleDragStart(e, booking)}
-                                    onClick={(e) => {
-                                      e.stopPropagation()
-                                      onBookingClick && onBookingClick(booking)
-                                    }}
-                                    title={`${booking.clientDisplayName} - ${booking.serviceName} - ${booking.time} - ${groupName}`}
-                                  >
-                                    <div className="font-medium">{booking.time}</div>
-                                    <div className="truncate">{booking.clientDisplayName}</div>
-                                  </div>
-                                ))}
-                              </div>
-                            )
-                          }).filter(Boolean)
-                        })()
-                      )}
+                        )
+                      })}
                       
-                      {dayBookings.length > (groupBy === 'none' ? 3 : 4) && (
+                      {dayBookings.length > 3 && (
                         <div className="text-xs text-gray-500 bg-gray-100 p-1 rounded text-center">
-                          +{dayBookings.length - (groupBy === 'none' ? 3 : 4)}
+                          +{dayBookings.length - 3}
                         </div>
                       )}
                     </div>
