@@ -1013,7 +1013,21 @@ export default function AdminPanel() {
                 <CardHeader>
                   <div className="flex justify-between items-center">
                     <CardTitle>Recent Bookings</CardTitle>
-                    <Button variant="outline" onClick={() => setActiveSection('reservations')}>
+                    <Button variant="outline" onClick={() => {
+                      // Ouvre Reservations avec paramètres (tri date, période 7 jours)
+                      console.log('📅 VIEW ALL CLICKED - Opening Reservations with 7-day filter')
+                      
+                      // Set localStorage for Reservations table to show last 7 days
+                      localStorage.setItem('admin-reservations-table-state', JSON.stringify({
+                        sortBy: 'date',
+                        sortOrder: 'asc', 
+                        periodFilter: 'week',
+                        statusFilter: 'all',
+                        pagination: { page: 1, size: 25 }
+                      }))
+                      
+                      setActiveSection('reservations')
+                    }}>
                       View All
                     </Button>
                   </div>
