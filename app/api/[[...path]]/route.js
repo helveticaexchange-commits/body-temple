@@ -8721,6 +8721,68 @@ startxref
       }
     }
     
+    // TEST AUTO-STATUS UPDATE - DIAGNOSTIC ENDPOINT  
+    if (route === '/admin/bookings/test-auto-status' && method === 'POST') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        
+        console.log('🧪 TESTING AUTO-STATUS LOGIC')
+        
+        // Get a few CONFIRMED bookings for testing
+        const testBookings = await bookingsCollection.find({ 
+          status: { $in: ['CONFIRMED', 'confirmed'] } 
+        }).limit(5).toArray()
+        
+        const now = new Date()
+        const zurichNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
+        
+        console.log('🕒 TEST - ZURICH TIME:', zurichNow.toISOString())
+        
+        const results = []
+        
+        for (const booking of testBookings) {
+          const bookingStart = new Date(booking.date)
+          if (booking.time) {
+            const [hours, minutes] = booking.time.split(':')
+            bookingStart.setHours(parseInt(hours), parseInt(minutes), 0, 0)
+          }
+          
+          const duration = booking.duration || 60
+          const bookingEnd = new Date(bookingStart.getTime() + (duration + 15) * 60000) // +15min grace
+          
+          const shouldComplete = bookingEnd < zurichNow
+          
+          results.push({
+            id: booking.id,
+            currentStatus: booking.status,
+            date: booking.date,
+            time: booking.time,
+            duration: duration,
+            startTime: bookingStart.toISOString(),
+            endTime: bookingEnd.toISOString(),
+            zurichNow: zurichNow.toISOString(),
+            shouldComplete: shouldComplete,
+            recommendation: shouldComplete ? 'SHOULD BE COMPLETED' : 'KEEP CONFIRMED'
+          })
+        }
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Auto-status logic test completed',
+          zurichTime: zurichNow.toISOString(),
+          testResults: results
+        }))
+        
+      } catch (error) {
+        console.error('Test auto-status error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Test failed: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
