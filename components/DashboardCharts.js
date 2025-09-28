@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import {
   LineChart,
   Line,
@@ -13,18 +13,18 @@ import {
   ResponsiveContainer
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { DollarSign, Calendar, Users, ArrowRight } from 'lucide-react'
+import { DollarSign, Calendar } from 'lucide-react'
 
 export default function DashboardCharts({ 
   revenueData = [], 
-  bookingsData = [], 
-  therapistStats = []
+  bookingsData = []
 }) {
+
+  const chartRef = useRef(null)
 
   // Colors for Body Temple theme
   const colors = {
     primary: '#046A38',
-    secondary: '#D4AF37', 
     success: '#10B981'
   }
 
@@ -37,39 +37,44 @@ export default function DashboardCharts({
     }).format(value)
   }
 
-  // Get top 5 therapists by revenue
-  const top5Therapists = therapistStats && therapistStats.length > 0 
-    ? therapistStats
-        .filter(t => t.revenue > 0)
-        .sort((a, b) => b.revenue - a.revenue)
-        .slice(0, 5)
-    : []
+  // Trigger resize on mount to avoid invisible charts
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (window.dispatchEvent) {
+        window.dispatchEvent(new Event('resize'))
+      }
+    }, 100)
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6 md:grid-cols-2">
       
-      {/* Two Charts Grid */}
-      <div className="grid gap-6 md:grid-cols-2">
-        
-        {/* Daily Bookings Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5" style={{ color: colors.success }} />
-              Réservations par Jour
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+      {/* Bookings per Day Chart */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Calendar className="h-4 w-4" style={{ color: colors.success }} />
+            Bookings per day
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div style={{ height: '320px' }} ref={chartRef}>
             {bookingsData && bookingsData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={bookingsData}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={bookingsData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
                   <XAxis 
                     dataKey="date" 
                     stroke="#6b7280" 
                     fontSize={12}
+                    tickLine={false}
                   />
-                  <YAxis stroke="#6b7280" fontSize={12} />
+                  <YAxis 
+                    stroke="#6b7280" 
+                    fontSize={12}
+                    tickLine={false}
+                  />
                   <Tooltip 
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
@@ -77,7 +82,7 @@ export default function DashboardCharts({
                           <div className="bg-white p-3 border rounded-lg shadow-lg">
                             <p className="font-medium">{label}</p>
                             <p style={{ color: colors.success }}>
-                              Réservations: {payload[0].value}
+                              Bookings: {payload[0].value}
                             </p>
                           </div>
                         )
@@ -85,42 +90,51 @@ export default function DashboardCharts({
                       return null
                     }}
                   />
-                  <Bar dataKey="bookings" fill={colors.success} radius={[4, 4, 0, 0]} />
+                  <Bar 
+                    dataKey="bookings" 
+                    fill={colors.success} 
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={60}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-80 flex items-center justify-center text-gray-500">
+              <div className="h-full flex items-center justify-center text-gray-500">
                 <div className="text-center">
-                  <Calendar className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                  <p className="font-medium">Aucune donnée disponible</p>
-                  <p className="text-sm">Les données de réservations apparaîtront ici</p>
+                  <Calendar className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                  <p className="font-medium">No booking data</p>
+                  <p className="text-sm">Booking trends will appear here</p>
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </CardContent>
+      </Card>
 
-        {/* Daily Revenue Chart */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5" style={{ color: colors.primary }} />
-              Revenus par Jour
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+      {/* Revenue per Day Chart */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <DollarSign className="h-4 w-4" style={{ color: colors.primary }} />
+            Revenue per day
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div style={{ height: '320px' }}>
             {revenueData && revenueData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={revenueData}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={revenueData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
                   <XAxis 
                     dataKey="date" 
                     stroke="#6b7280" 
                     fontSize={12}
+                    tickLine={false}
                   />
                   <YAxis 
                     stroke="#6b7280" 
                     fontSize={12}
+                    tickLine={false}
                     tickFormatter={(value) => `CHF ${value}`}
                   />
                   <Tooltip 
@@ -130,7 +144,7 @@ export default function DashboardCharts({
                           <div className="bg-white p-3 border rounded-lg shadow-lg">
                             <p className="font-medium">{label}</p>
                             <p style={{ color: colors.primary }}>
-                              Revenus: {formatCurrency(payload[0].value)}
+                              Revenue: {formatCurrency(payload[0].value)}
                             </p>
                           </div>
                         )
@@ -149,63 +163,15 @@ export default function DashboardCharts({
                 </LineChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-80 flex items-center justify-center text-gray-500">
+              <div className="h-full flex items-center justify-center text-gray-500">
                 <div className="text-center">
-                  <DollarSign className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                  <p className="font-medium">Aucune donnée disponible</p>
-                  <p className="text-sm">Les données de revenus apparaîtront ici</p>
+                  <DollarSign className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                  <p className="font-medium">No revenue data</p>
+                  <p className="text-sm">Revenue trends will appear here</p>
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Top 5 Therapists Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" style={{ color: colors.secondary }} />
-            Top 5 Thérapeutes
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {top5Therapists.length > 0 ? (
-            <div className="space-y-4">
-              {top5Therapists.map((therapist, index) => (
-                <div key={therapist.name} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 text-sm font-medium">
-                      {index + 1}
-                    </div>
-                    <div>
-                      <p className="font-medium text-gray-900">{therapist.name}</p>
-                      <p className="text-sm text-gray-600">{therapist.bookings} réservations</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-gray-900">{formatCurrency(therapist.revenue)}</p>
-                  </div>
-                </div>
-              ))}
-              
-              {/* Link to full analytics */}
-              <div className="pt-4 border-t">
-                <div className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors cursor-pointer">
-                  Voir l'analyse complète → Analytics / Therapists
-                  <ArrowRight className="h-4 w-4" />
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="h-40 flex items-center justify-center text-gray-500">
-              <div className="text-center">
-                <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                <p className="font-medium">Aucune donnée thérapeute</p>
-                <p className="text-sm">Les performances apparaîtront ici</p>
-              </div>
-            </div>
-          )}
+          </div>
         </CardContent>
       </Card>
 
