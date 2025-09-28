@@ -18,12 +18,28 @@ import {
 const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
   const [analyticsData, setAnalyticsData] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [selectedMetric, setSelectedMetric] = useState('revenue') // revenue, bookings, hoursWorked, occupancyPercent, revenuePerHour
   const [displayMode, setDisplayMode] = useState('values') // values, share
   const [statusFilter, setStatusFilter] = useState(['completed'])
   const [includeConfirmed, setIncludeConfirmed] = useState(false)
   const [selectedTherapist, setSelectedTherapist] = useState(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
+
+  console.log('🔧 TherapistPerformance: Component initializing...', { colors, dateRange })
+
+  // Provide default colors if not passed
+  const defaultColors = {
+    primary: '#046A38',
+    secondary: '#D4AF37', 
+    success: '#10B981',
+    warning: '#F59E0B',
+    danger: '#EF4444',
+    info: '#3B82F6',
+    accent: '#8B4513'
+  }
+  
+  const safeColors = colors || defaultColors
 
   // Date range presets
   const dateRangePresets = {
