@@ -1,0 +1,330 @@
+'use client'
+
+import React, { useState, useEffect, useMemo } from 'react'
+import { 
+  Card, CardContent, CardHeader, CardTitle 
+} from '@/components/ui/card'
+import { 
+  Button 
+} from '@/components/ui/button'
+import {
+  Building, Search, Download, ArrowUpDown, ArrowUp, ArrowDown,
+  BarChart3, Calendar, Clock, AlertTriangle
+} from 'lucide-react'
+import {
+  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, 
+  Tooltip, Cell
+} from 'recharts'
+
+const AnalyticsRooms = ({ 
+  dateRange, statuses, includeConfirmed, customDateFrom, customDateTo 
+}) => {
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [sortBy, setSortBy] = useState('occupancyPercent')
+  const [sortOrder, setSortOrder] = useState('desc')
+
+  // Column definitions
+  const columns = [
+    { key: 'roomName', label: 'Room', sortable: true },
+    { key: 'bookedHours', label: 'Booked Hours', sortable: true, format: (v) => `${v}h` },
+    { key: 'openHours', label: 'Open Hours', sortable: true, format: (v) => `${v}h` },
+    { key: 'occupancyPercent', label: 'Occupancy %', sortable: true, format: (v) => `${v}%` },
+    { key: 'revenue', label: 'Revenue', sortable: true, format: (v) => `CHF ${v.toFixed(2)}` },
+    { key: 'conflicts', label: 'Conflicts', sortable: true, format: (v) => `${v}` }
+  ]
+
+  // Calculate date range for API
+  const getDateRange = () => {
+    const today = new Date()
+    let startDate, endDate
+
+    if (dateRange === 'thisMonth') {
+      startDate = new Date(today.getFullYear(), today.getMonth(), 1)
+      endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+    } else if (dateRange === 'custom' && customDateFrom && customDateTo) {
+      startDate = new Date(customDateFrom)
+      endDate = new Date(customDateTo)
+    } else {
+      const days = dateRange === '7d' ? 7 : 30
+      startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+      endDate = today
+    }
+
+    return {
+      from: startDate.toISOString().split('T')[0],
+      to: endDate.toISOString().split('T')[0]
+    }
+  }
+
+  // Load data
+  const loadData = async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const { from, to } = getDateRange()
+      const statusList = [...statuses]
+      if (includeConfirmed) statusList.push('confirmed')
+      
+      console.log('🔄 Loading rooms analytics:', { from, to, statuses: statusList })
+      
+      const response = await fetch(
+        `/api/analytics/rooms?from=${from}&to=${to}&statuses=${statusList.join(',')}&include=${includeConfirmed ? 'confirmed' : ''}`,
+        { method: 'GET' }
+      )
+      
+      if (!response.ok) {
+        throw new Error(`Failed to load data: ${response.status}`)
+      }
+      
+      const apiData = await response.json()
+      console.log('✅ Rooms data loaded:', apiData.length, 'rooms')
+      setData(apiData)
+    } catch (err) {
+      console.error('❌ Error loading rooms:', err)
+      setError(err.message)
+      setData([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Effect to reload data when filters change
+  useEffect(() => {
+    console.log('🔄 Rooms analytics filters changed:', { dateRange, statuses, includeConfirmed })
+    loadData()
+  }, [dateRange, statuses, includeConfirmed, customDateFrom, customDateTo])
+
+  // Filter and sort data
+  const processedData = useMemo(() => {
+    let filtered = [...data]
+
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter(room =>
+        room.roomName.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    }
+
+    // Sort
+    filtered.sort((a, b) => {
+      const aVal = a[sortBy] || 0
+      const bVal = b[sortBy] || 0
+      
+      if (sortOrder === 'asc') {
+        return aVal > bVal ? 1 : -1
+      } else {
+        return aVal < bVal ? 1 : -1
+      }
+    })
+
+    return filtered
+  }, [data, searchTerm, sortBy, sortOrder])
+
+  // Chart data for occupancy visualization
+  const chartData = useMemo(() => {
+    return processedData.map(room => ({
+      name: room.roomName,
+      booked: room.bookedHours,
+      open: room.openHours,
+      occupancy: room.occupancyPercent
+    }))
+  }, [processedData])
+
+  // Handle sort
+  const handleSort = (columnKey) => {
+    if (sortBy === columnKey) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSortBy(columnKey)
+      setSortOrder('desc')
+    }
+  }
+
+  // CSV Export
+  const exportCSV = () => {
+    const headers = columns.map(c => c.label).join(',')
+    const rows = processedData.map(room => 
+      columns.map(col => {
+        const value = room[col.key]
+        return col.format ? col.format(value).replace('CHF ', '').replace('h', '').replace('%', '') : value
+      }).join(',')
+    ).join('\n')
+    
+    const csv = `${headers}\n${rows}`
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `rooms-analytics-${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-pulse text-gray-500">Loading rooms data...</div>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (error) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <div className="text-center py-8 text-red-500">
+            <p className="font-medium">Error loading data</p>
+            <p className="text-sm">{error}</p>
+            <Button onClick={loadData} className="mt-4">Retry</Button>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      
+      {/* Controls Bar */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-wrap gap-4 items-center justify-between">
+            
+            {/* Search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search rooms..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 pr-4 py-2 border rounded-lg text-sm w-64"
+              />
+            </div>
+
+            {/* CSV Export */}
+            <Button onClick={exportCSV} variant="outline" size="sm">
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Occupancy Chart */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Room Occupancy Overview</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {chartData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
+                <XAxis 
+                  dataKey="name" 
+                  stroke="#6b7280" 
+                  fontSize={12}
+                  angle={-45}
+                  textAnchor="end"
+                  height={60}
+                />
+                <YAxis stroke="#6b7280" fontSize={12} />
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-white p-3 border rounded-lg shadow-lg">
+                          <p className="font-medium">{label}</p>
+                          <p className="text-blue-600">Booked: {payload[0].value}h</p>
+                          <p className="text-gray-600">Open: {payload[1].value}h</p>
+                          <p className="text-green-600">Occupancy: {payload[0].payload.occupancy}%</p>
+                        </div>
+                      )
+                    }
+                    return null
+                  }}
+                />
+                <Bar dataKey="booked" fill="#3B82F6" name="Booked Hours" />
+                <Bar dataKey="open" fill="#E5E7EB" name="Open Hours" />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-64 flex items-center justify-center text-gray-500">
+              <div className="text-center">
+                <Building className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                <p className="font-medium">No room data available</p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Rooms Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Rooms Details</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b">
+                <tr>
+                  {columns.map((column) => (
+                    <th key={column.key} className="text-left p-4 font-medium text-gray-700">
+                      {column.sortable ? (
+                        <button
+                          onClick={() => handleSort(column.key)}
+                          className="flex items-center gap-1 hover:text-gray-900 transition-colors"
+                        >
+                          {column.label}
+                          {sortBy === column.key ? (
+                            sortOrder === 'asc' ? 
+                              <ArrowUp className="h-3 w-3" /> : 
+                              <ArrowDown className="h-3 w-3" />
+                          ) : (
+                            <ArrowUpDown className="h-3 w-3 text-gray-400" />
+                          )}
+                        </button>
+                      ) : (
+                        column.label
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {processedData.map((room) => (
+                  <tr key={room.roomId} className="border-b hover:bg-gray-50">
+                    {columns.map((column) => (
+                      <td key={column.key} className="p-4">
+                        {column.key === 'conflicts' && room.conflicts > 0 ? (
+                          <span className="flex items-center gap-1 text-red-600">
+                            <AlertTriangle className="h-4 w-4" />
+                            {column.format ? column.format(room[column.key]) : room[column.key]}
+                          </span>
+                        ) : (
+                          column.format ? column.format(room[column.key]) : room[column.key]
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+    </div>
+  )
+}
+
+export default AnalyticsRooms
