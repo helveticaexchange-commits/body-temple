@@ -69,7 +69,14 @@ export default function ReservationsTable({
 
   // Handle column sorting
   const handleSort = (column) => {
-    handleTableSort(column)
+    if (sortBy === column) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSortBy(column)
+      setSortOrder('asc') // Default ASC for new column
+    }
+    
+    console.log('📊 TABLE SORT CHANGED:', { column, order: sortOrder === 'asc' ? 'desc' : 'asc' })
   }
 
   // Get sort icon for column
