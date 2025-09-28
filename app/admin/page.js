@@ -1135,7 +1135,7 @@ export default function AdminPanel() {
                       Nécessitent attention
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      ⏰ Action requise • Mis à jour {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
+                      ⏰ Action requise
                     </p>
                   </CardContent>
                 </Card>
