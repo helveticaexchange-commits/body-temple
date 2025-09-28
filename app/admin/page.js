@@ -154,6 +154,8 @@ export default function AdminPanel() {
   const [sortOrder, setSortOrder] = useState('asc') // ASC for upcoming reservations first
   const [pagination, setPagination] = useState({ page: 1, size: 25 })
   const [tablePeriodFilter, setTablePeriodFilter] = useState('all') // 'today', 'week', 'custom', 'all'
+  const [rooms, setRooms] = useState([])
+  const [therapistsForCalendar, setTherapistsForCalendar] = useState([])
   const [editingTreatment, setEditingTreatment] = useState(null)
   const [editingTherapist, setEditingTherapist] = useState(null)
   const [editingAddon, setEditingAddon] = useState(null)
