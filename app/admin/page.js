@@ -295,7 +295,8 @@ export default function AdminPanel() {
         loadMonthlyComparisonData(), // PHASE 2.3: Monthly comparisons
         loadReservations(), // Changed from loadBookings to loadReservations
         loadTreatments(),
-        loadTherapists(),
+        loadTherapists(), // Now loads both therapists arrays
+        loadRooms(), // For calendar grouping
         loadAddons(),
         loadSubscriptions(),
         loadGiftCards(),
