@@ -1041,20 +1041,29 @@ export default function AdminPanel() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold body-temple-gradient bg-clip-text text-transparent">
-                      {new Intl.NumberFormat('fr-CH', {
-                        style: 'currency',
-                        currency: 'CHF'
-                      }).format(parseFloat(dashboardStats.totalRevenue || 0))}
+                    <div className="text-3xl font-bold" style={{ color: '#046A38' }}>
+                      {dashboardStats.totalRevenue ? 
+                        new Intl.NumberFormat('fr-CH', {
+                          style: 'currency',
+                          currency: 'CHF'
+                        }).format(parseFloat(dashboardStats.totalRevenue)) :
+                        'Chargement...'
+                      }
                     </div>
-                    <p className="text-xs text-gray-600 mt-1">
-                      {new Intl.NumberFormat('fr-CH', {
-                        style: 'currency',
-                        currency: 'CHF'
-                      }).format(parseFloat(dashboardStats.monthlyRevenue || 0))} ce mois
+                    <p className="text-sm text-gray-600 mt-2">
+                      {dashboardStats.monthlyRevenue ? 
+                        new Intl.NumberFormat('fr-CH', {
+                          style: 'currency',
+                          currency: 'CHF'
+                        }).format(parseFloat(dashboardStats.monthlyRevenue)) : 'CHF 0'
+                      } ce mois
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
                       📅 30 derniers jours • Mis à jour {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
+                    </p>
+                    {/* Debug info */}
+                    <p className="text-xs text-red-500 mt-1">
+                      Debug: {dashboardStats.totalRevenue || 'null'} | {JSON.stringify(dashboardStats).substring(0, 50)}...
                     </p>
                   </CardContent>
                 </Card>
