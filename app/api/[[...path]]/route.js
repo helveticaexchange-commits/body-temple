@@ -9261,16 +9261,14 @@ startxref
           // Average ticket
           const avgTicket = bookings > 0 ? Math.round((revenue / bookings) * 100) / 100 : 0
           
-          // Calculate cancel rate PER SERVICE (not global) - FIXED QUERY
+          // Calculate cancel rate PER SERVICE (not global) - FIXED QUERY WITH CORRECT FIELDS
           const allServiceBookingsForCancel = await bookingsCollection.find({
             $and: [
-              // Service filter
+              // Service filter - Use the correct field mappings
               {
                 $or: [
-                  { serviceId: service.id },
                   { treatmentId: service.id },
-                  { serviceName: displayName },
-                  { treatmentName: displayName }
+                  { serviceName: displayName }
                 ]
               },
               // Date filter
@@ -9285,7 +9283,7 @@ startxref
             ]
           }).toArray()
           
-          console.log(`🔧 ${displayName}: Analyzing ${allServiceBookingsForCancel.length} bookings SPECIFIC to this service`)
+          console.log(`🔧 ${displayName} (${service.id}): Found ${allServiceBookingsForCancel.length} bookings SPECIFIC to this service`)
           
           const completedForService = allServiceBookingsForCancel.filter(b => 
             b.status && b.status.toLowerCase() === 'completed').length
@@ -9299,7 +9297,7 @@ startxref
           const cancelPercent = totalForCancelCalc > 0 ? 
             Math.round((cancelledForService / totalForCancelCalc) * 100 * 10) / 10 : 0
           
-          console.log(`🔧 ${displayName}: ${cancelledForService} cancelled / ${totalForCancelCalc} THIS SERVICE = ${cancelPercent}%`)
+          console.log(`🔧 ${displayName}: ${cancelledForService} cancelled / ${totalForCancelCalc} specific bookings = ${cancelPercent}%`)
           
           serviceAnalytics.push({
             serviceId: service.id,
