@@ -118,7 +118,7 @@ export default function UnifiedCalendarView({
     return dayBookings
   }
 
-  // Group bookings by selected criteria - FIXED LOGIC
+  // Group bookings by selected criteria - FIXED LOGIC (Don't lose bookings!)
   const getGroupedBookings = (dayBookings) => {
     console.log('👥 GROUPING BOOKINGS:', { 
       groupBy, 
@@ -130,18 +130,21 @@ export default function UnifiedCalendarView({
     if (groupBy === 'room') {
       const grouped = {}
       
-      // Group by actual rooms
+      // Group by actual rooms - MORE FLEXIBLE MATCHING
       roomOptions.forEach(room => {
-        grouped[room.id] = dayBookings.filter(b => 
-          b.roomId === room.id || 
-          (b.serviceName && b.serviceName.toLowerCase().includes(room.name.toLowerCase().split(' ')[1]))
-        )
+        grouped[room.id] = dayBookings.filter(b => {
+          // Try multiple ways to match room
+          return b.roomId === room.id || 
+                 b.roomName === room.name ||
+                 (b.notes && b.notes.toLowerCase().includes(room.name.toLowerCase()))
+        })
         console.log(`🏠 Room ${room.name}:`, grouped[room.id].length, 'bookings')
       })
       
-      // Bookings without room assignment
-      grouped['no-room'] = dayBookings.filter(b => !b.roomId)
-      console.log('🏠 Sans salle:', grouped['no-room'].length, 'bookings')
+      // All other bookings go to "no-room" (IMPORTANT: don't lose them!)
+      const assignedBookings = Object.values(grouped).flat()
+      grouped['no-room'] = dayBookings.filter(b => !assignedBookings.includes(b))
+      console.log('🏠 Sans salle assignée:', grouped['no-room'].length, 'bookings')
       
       return grouped
     }
@@ -149,23 +152,21 @@ export default function UnifiedCalendarView({
     if (groupBy === 'therapist') {
       const grouped = {}
       
-      // Group by actual therapists
+      // Group by actual therapists - MORE FLEXIBLE MATCHING  
       therapistOptions.forEach(therapist => {
-        grouped[therapist.id] = dayBookings.filter(b => 
-          b.therapistId === therapist.id ||
-          (b.therapistName && b.therapistName.toLowerCase().includes(therapist.name.toLowerCase().split(' ')[0]))
-        )
+        grouped[therapist.id] = dayBookings.filter(b => {
+          // Try multiple ways to match therapist
+          return b.therapistId === therapist.id ||
+                 (b.therapistName && b.therapistName.toLowerCase().includes(therapist.name.toLowerCase())) ||
+                 (b.therapistName && therapist.name.toLowerCase().includes(b.therapistName.toLowerCase()))
+        })
         console.log(`👨‍⚕️ ${therapist.name}:`, grouped[therapist.id].length, 'bookings')
       })
       
-      // Bookings without therapist or "no preference"
-      grouped['no-therapist'] = dayBookings.filter(b => 
-        !b.therapistId || 
-        b.therapistId === 'no_preference' || 
-        b.therapistId === 'no-preference' ||
-        b.therapistName === 'No preference'
-      )
-      console.log('👨‍⚕️ Sans préférence:', grouped['no-therapist'].length, 'bookings')
+      // All other bookings go to "no-therapist" (IMPORTANT: don't lose them!)
+      const assignedBookings = Object.values(grouped).flat()
+      grouped['no-therapist'] = dayBookings.filter(b => !assignedBookings.includes(b))
+      console.log('👨‍⚕️ Sans thérapeute assigné:', grouped['no-therapist'].length, 'bookings')
       
       return grouped
     }
