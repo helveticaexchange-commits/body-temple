@@ -579,6 +579,43 @@ export default function AdminPanel() {
     }
   }
 
+  // Advanced sorting and filtering logic
+  const handleTableSort = (column) => {
+    if (sortBy === column) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSortBy(column)
+      setSortOrder('asc') // Default ASC for new column
+    }
+    
+    console.log('📊 TABLE SORT CHANGED:', { column, order: sortOrder === 'asc' ? 'desc' : 'asc' })
+    
+    // Save sort state to localStorage for persistence
+    localStorage.setItem('admin-reservations-sort', JSON.stringify({
+      sortBy: column,
+      sortOrder: sortOrder === 'asc' ? 'desc' : 'asc',
+      filters: reservationFilters
+    }))
+  }
+
+  // Load sort state from localStorage on mount
+  useEffect(() => {
+    try {
+      const savedSort = localStorage.getItem('admin-reservations-sort')
+      if (savedSort) {
+        const parsed = JSON.parse(savedSort)
+        setSortBy(parsed.sortBy || 'date')
+        setSortOrder(parsed.sortOrder || 'asc')
+        if (parsed.filters) {
+          setReservationFilters(parsed.filters)
+        }
+        console.log('📋 RESTORED SORT STATE FROM STORAGE:', parsed)
+      }
+    } catch (error) {
+      console.log('⚠️ Could not restore sort state:', error.message)
+    }
+  }, [])
+
   // Utility functions
   const getStatusColor = (status) => {
     switch (status?.toUpperCase()) {
