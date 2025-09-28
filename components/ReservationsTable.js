@@ -262,30 +262,17 @@ export default function ReservationsTable({
             />
           </div>
 
-          {/* Quick Period Filters */}
-          <div className="flex gap-2">
-            <Button
-              variant={periodFilter === 'today' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setPeriodFilter('today')}
-            >
-              Aujourd'hui
-            </Button>
-            <Button
-              variant={periodFilter === 'week' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setPeriodFilter('week')}
-            >
-              Cette Semaine
-            </Button>
-            <Button
-              variant={periodFilter === 'all' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setPeriodFilter('all')}
-            >
-              Toutes
-            </Button>
-          </div>
+          {/* Quick Period Filters - GELATINE STYLE */}
+          <GelatineToggle 
+            options={[
+              { value: 'today', label: 'Aujourd\'hui', icon: <Clock className="h-4 w-4" /> },
+              { value: 'week', label: 'Cette Semaine', icon: <CalendarIcon className="h-4 w-4" /> },
+              { value: 'all', label: 'Toutes', icon: <MoreHorizontal className="h-4 w-4" /> }
+            ]}
+            value={periodFilter}
+            onChange={setPeriodFilter}
+            size="sm"
+          />
 
           <Button 
             variant="outline" 
