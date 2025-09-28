@@ -2375,32 +2375,46 @@ export default function AdminPanel() {
                     disabled={isCheckingAvailability}
                     onClick={async () => {
                       try {
-                        console.log('🔍 VÉRIFICATION DISPONIBILITÉ AVANT SAUVEGARDE:', editingBooking.id)
+                        console.log('💾 STARTING BOOKING UPDATE:', editingBooking.id)
                         
-                        // ÉTAPE 1: Vérifier la disponibilité
-                        const availabilityCheck = await checkAvailabilityForEdit(editingBooking)
+                        // Get original booking to detect changes
+                        const originalBooking = bookings.find(b => b.id === editingBooking.id)
                         
-                        console.log('🔍 AVAILABILITY RESULT:', availabilityCheck)
+                        // Check if date/time/duration changed (only then verify availability)
+                        const dateTimeChanged = 
+                          originalBooking?.date !== editingBooking.date ||
+                          originalBooking?.time !== editingBooking.time ||
+                          originalBooking?.duration !== editingBooking.duration
                         
-                        if (!availabilityCheck.available) {
-                          // Show detailed error message based on reason
-                          let errorMessage = `❌ Créneau non disponible !\n\n${availabilityCheck.message}`
+                        console.log('🔍 CHANGE DETECTION:', {
+                          dateTimeChanged,
+                          originalDate: originalBooking?.date,
+                          newDate: editingBooking.date,
+                          originalTime: originalBooking?.time,
+                          newTime: editingBooking.time
+                        })
+                        
+                        // ÉTAPE 1: Vérifier disponibilité SEULEMENT si date/heure change
+                        if (dateTimeChanged) {
+                          console.log('🔍 DATE/TIME CHANGED - Checking availability')
+                          const availabilityCheck = await checkAvailabilityForEdit(editingBooking)
                           
-                          if (availabilityCheck.reason === 'business_closed') {
-                            errorMessage += '\n\n💡 Astuce : Choisissez un jour ouvert'
-                          } else if (availabilityCheck.reason === 'outside_hours') {
-                            errorMessage += '\n\n💡 Astuce : Heures d\'ouverture - ' + (availabilityCheck.businessHours?.open || '09:00') + ' à ' + (availabilityCheck.businessHours?.close || '19:00')
-                          } else if (availabilityCheck.reason === 'booking_conflict') {
-                            errorMessage += '\n\n💡 Conflit avec : ' + (availabilityCheck.conflictBooking?.id || 'Réservation existante')
+                          if (!availabilityCheck.available) {
+                            let errorMessage = `❌ Créneau non disponible !\n\n${availabilityCheck.message}`
+                            
+                            if (availabilityCheck.reason === 'business_closed') {
+                              errorMessage += '\n\n💡 Astuce : Choisissez un jour ouvert'
+                            } else if (availabilityCheck.reason === 'outside_hours') {
+                              errorMessage += '\n\n💡 Astuce : Heures d\'ouverture - ' + (availabilityCheck.businessHours?.open || '09:00') + ' à ' + (availabilityCheck.businessHours?.close || '19:00')
+                            }
+                            
+                            alert(errorMessage)
+                            return
                           }
-                          
-                          errorMessage += '\n\nVeuillez choisir une autre date/heure ou modifier la durée.'
-                          
-                          alert(errorMessage)
-                          return
+                          console.log('✅ DISPONIBILITÉ CONFIRMÉE')
+                        } else {
+                          console.log('ℹ️ NO DATE/TIME CHANGE - Skipping availability check')
                         }
-                        
-                        console.log('✅ DISPONIBILITÉ CONFIRMÉE - Procédure de sauvegarde')
                         
                         // ÉTAPE 2: Sauvegarder si disponible
                         console.log('💾 SAVING COMPLETE BOOKING CHANGES:', editingBooking.id)
