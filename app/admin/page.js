@@ -254,6 +254,82 @@ export default function AdminPanel() {
     notes: ''
   })
 
+  // Auto-status update scheduling
+  useEffect(() => {
+    // Run auto-status update every 5 minutes
+    const autoStatusJob = setInterval(async () => {
+      try {
+        console.log('🔄 AUTO-STATUS JOB - Running scheduled update')
+        const response = await fetch('/api/admin/bookings/auto-update-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        
+        if (response.ok) {
+          const result = await response.json()
+          console.log('✅ AUTO-STATUS JOB COMPLETED:', {
+            processed: result.processed,
+            updated: result.updated,
+            zurichTime: result.zurichTime
+          })
+          
+          // If any booking was updated, refresh the data
+          if (result.updated > 0) {
+            console.log('🔄 REFRESHING DATA - Bookings auto-updated')
+            loadReservations()
+            loadDashboardStats() // Update overview stats too
+          }
+        }
+      } catch (error) {
+        console.error('❌ AUTO-STATUS JOB ERROR:', error)
+      }
+    }, 5 * 60 * 1000) // Every 5 minutes
+    
+    console.log('⏰ AUTO-STATUS JOB SCHEDULED - Every 5 minutes')
+    
+    // Cleanup on unmount
+    return () => {
+      clearInterval(autoStatusJob)
+      console.log('🛑 AUTO-STATUS JOB STOPPED')
+    }
+  }, [])
+
+  // Run auto-status update when Reservations tab is opened
+  useEffect(() => {
+    if (activeSection === 'reservations') {
+      console.log('📅 RESERVATIONS TAB OPENED - Running auto-status update')
+      
+      const runAutoUpdate = async () => {
+        try {
+          const response = await fetch('/api/admin/bookings/auto-update-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          })
+          
+          if (response.ok) {
+            const result = await response.json()
+            console.log('✅ RESERVATIONS AUTO-UPDATE:', {
+              processed: result.processed,
+              updated: result.updated
+            })
+            
+            if (result.updated > 0) {
+              // Refresh data if any updates happened
+              setTimeout(() => {
+                loadReservations()
+                loadDashboardStats()
+              }, 1000)
+            }
+          }
+        } catch (error) {
+          console.error('❌ RESERVATIONS AUTO-UPDATE ERROR:', error)
+        }
+      }
+      
+      runAutoUpdate()
+    }
+  }, [activeSection])
+
   // Load data on component mount
   useEffect(() => {
     loadAllData()
