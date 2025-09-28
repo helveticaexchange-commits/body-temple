@@ -282,8 +282,8 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
         <CardContent>
           <div className="text-center py-8 text-gray-500">
             <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-            <p className="font-medium">Aucune donnée disponible</p>
-            <p className="text-sm">Ajustez la période ou les filtres</p>
+            <p className="font-medium">Aucun thérapeute trouvé</p>
+            <p className="text-sm">Vérifiez la configuration des thérapeutes</p>
             <button 
               onClick={loadData}
               className="mt-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
@@ -295,6 +295,8 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
       </Card>
     )
   }
+
+  // Always render the interface if we have therapist data, even with 0 bookings
 
   return (
     <>
