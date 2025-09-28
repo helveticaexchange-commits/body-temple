@@ -129,15 +129,6 @@ const AnalyticsTherapists = ({
     loadData()
   }, [dateRange, statuses, includeConfirmed, customDateFrom, customDateTo])
 
-  // Auto-fallback to table if chart has no data
-  useEffect(() => {
-    if (viewMode === 'chart' && chartData.length === 0 && data.length > 0) {
-      console.log('📊 Auto-fallback: Chart has no data, switching to table')
-      const timer = setTimeout(() => setViewMode('table'), 2000)
-      return () => clearTimeout(timer)
-    }
-  }, [viewMode, chartData, data])
-
   // Filter and sort data
   const processedData = useMemo(() => {
     let filtered = [...data]
@@ -167,14 +158,6 @@ const AnalyticsTherapists = ({
 
     return filtered
   }, [data, searchTerm, sortBy, sortOrder])
-
-  // Pagination
-  const paginatedData = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize
-    return processedData.slice(startIndex, startIndex + pageSize)
-  }, [processedData, currentPage, pageSize])
-
-  const totalPages = Math.ceil(processedData.length / pageSize)
 
   // Chart data for ranking view - Simple and readable
   const chartData = useMemo(() => {
@@ -207,6 +190,23 @@ const AnalyticsTherapists = ({
       rawTherapist: therapist
     }))
   }, [processedData, chartMetric, viewMode])
+
+  // Auto-fallback to table if chart has no data
+  useEffect(() => {
+    if (viewMode === 'chart' && chartData.length === 0 && data.length > 0) {
+      console.log('📊 Auto-fallback: Chart has no data, switching to table')
+      const timer = setTimeout(() => setViewMode('table'), 2000)
+      return () => clearTimeout(timer)
+    }
+  }, [viewMode, chartData, data])
+
+  // Pagination
+  const paginatedData = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize
+    return processedData.slice(startIndex, startIndex + pageSize)
+  }, [processedData, currentPage, pageSize])
+
+  const totalPages = Math.ceil(processedData.length / pageSize)
 
   // Handle sort
   const handleSort = (columnKey) => {
