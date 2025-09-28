@@ -370,67 +370,126 @@ export default function UnifiedCalendarView({
         <Badge className="bg-red-500 text-white">Annulée</Badge>
       </div>
 
-      {/* Calendar Grid - Month View */}
+      {/* Calendar Grid - Month View - WITH GROUPING DISPLAY */}
       {viewMode === 'month' && (
-        <div className="bg-white rounded-lg border shadow-sm">
-          {/* Day Headers */}
-          <div className="grid grid-cols-7 border-b">
-            {dayNames.map(day => (
-              <div key={day} className="p-3 text-center font-medium text-gray-700 bg-gray-50">
-                {day}
-              </div>
-            ))}
-          </div>
-
-          {/* Calendar Days */}
-          <div className="grid grid-cols-7">
-            {calendarData.dates.map((day, index) => {
-              const isCurrentMonth = day.getMonth() === currentDate.getMonth()
-              const isToday = day.toDateString() === new Date().toDateString()
-              const dayBookings = getBookingsForDate(day)
-              
-              return (
-                <div
-                  key={index}
-                  className={`min-h-[120px] p-2 border-r border-b cursor-pointer transition-colors hover:bg-gray-50 ${
-                    !isCurrentMonth ? 'bg-gray-100 text-gray-400' : ''
-                  } ${isToday ? 'bg-blue-50 border-blue-200' : ''}`}
-                  onDragOver={handleDragOver}
-                  onDrop={(e) => handleDrop(e, day)}
-                  onClick={() => onDateSelect && onDateSelect(day)}
-                >
-                  <div className={`text-sm font-medium mb-1 ${isToday ? 'text-blue-600' : ''}`}>
-                    {day.getDate()}
-                    {isToday && <span className="ml-1 text-xs bg-blue-500 text-white px-1 rounded">Auj.</span>}
-                  </div>
-
-                  <div className="space-y-1">
-                    {dayBookings.slice(0, 3).map((booking) => (
-                      <div
-                        key={booking.id}
-                        className={`text-xs p-1 rounded cursor-move border ${getStatusColor(booking.status)} hover:opacity-80 transition-opacity`}
-                        draggable
-                        onDragStart={(e) => handleDragStart(e, booking)}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onBookingClick && onBookingClick(booking)
-                        }}
-                        title={`${booking.clientDisplayName} - ${booking.serviceName} - ${booking.time}`}
-                      >
-                        <div className="font-medium">{booking.time || '00:00'}</div>
-                        <div className="truncate">{booking.clientDisplayName || 'Client'}</div>
-                      </div>
-                    ))}
-                    
-                    {dayBookings.length > 3 && (
-                      <div className="text-xs text-gray-500 bg-gray-100 p-1 rounded text-center">
-                        +{dayBookings.length - 3}
-                      </div>
-                    )}
-                  </div>
+        <div className="space-y-4">
+          {/* Grouping Header */}
+          {groupBy !== 'none' && (
+            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+              <h4 className="font-semibold text-blue-800 mb-2">
+                {groupBy === 'room' ? '🏠 Affichage par Salle' : '👨‍⚕️ Affichage par Thérapeute'}
+              </h4>
+              <p className="text-sm text-blue-700">
+                {groupBy === 'room' 
+                  ? `Les réservations sont organisées par salle. ${roomOptions.length} salles disponibles.`
+                  : `Les réservations sont organisées par thérapeute. ${therapistOptions.length} thérapeutes disponibles.`
+                }
+              </p>
+            </div>
+          )}
+          
+          <div className="bg-white rounded-lg border shadow-sm">
+            {/* Day Headers */}
+            <div className="grid grid-cols-7 border-b">
+              {dayNames.map(day => (
+                <div key={day} className="p-3 text-center font-medium text-gray-700 bg-gray-50">
+                  {day}
                 </div>
-              )
-            })}
+              ))}
+            </div>
+
+            {/* Calendar Days */}
+            <div className="grid grid-cols-7">
+              {calendarData.dates.map((day, index) => {
+                const isCurrentMonth = day.getMonth() === currentDate.getMonth()
+                const isToday = day.toDateString() === new Date().toDateString()
+                const dayBookings = getBookingsForDate(day)
+                
+                return (
+                  <div
+                    key={index}
+                    className={`min-h-[120px] p-2 border-r border-b cursor-pointer transition-colors hover:bg-gray-50 ${
+                      !isCurrentMonth ? 'bg-gray-100 text-gray-400' : ''
+                    } ${isToday ? 'bg-blue-50 border-blue-200' : ''}`}
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => handleDrop(e, day)}
+                    onClick={() => onDateSelect && onDateSelect(day)}
+                  >
+                    <div className={`text-sm font-medium mb-1 ${isToday ? 'text-blue-600' : ''}`}>
+                      {day.getDate()}
+                      {isToday && <span className="ml-1 text-xs bg-blue-500 text-white px-1 rounded">Auj.</span>}
+                    </div>
+
+                    <div className="space-y-1">
+                      {groupBy === 'none' ? (
+                        // Standard display - no grouping
+                        dayBookings.slice(0, 3).map((booking) => (
+                          <div
+                            key={booking.id}
+                            className={`text-xs p-1 rounded cursor-move border ${getStatusColor(booking.status)} hover:opacity-80 transition-opacity`}
+                            draggable
+                            onDragStart={(e) => handleDragStart(e, booking)}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onBookingClick && onBookingClick(booking)
+                            }}
+                            title={`${booking.clientDisplayName} - ${booking.serviceName} - ${booking.time}`}
+                          >
+                            <div className="font-medium">{booking.time || '00:00'}</div>
+                            <div className="truncate">{booking.clientDisplayName || 'Client'}</div>
+                          </div>
+                        ))
+                      ) : (
+                        // Grouped display
+                        (() => {
+                          const grouped = getGroupedBookings(dayBookings)
+                          const groupKeys = Object.keys(grouped)
+                          
+                          return groupKeys.slice(0, 2).map(groupKey => {
+                            const groupBookings = grouped[groupKey]
+                            if (groupBookings.length === 0) return null
+                            
+                            const groupName = groupBy === 'room' 
+                              ? (roomOptions.find(r => r.id === groupKey)?.name || 'Sans salle')
+                              : (therapistOptions.find(t => t.id === groupKey)?.name || 'Sans préférence')
+                            
+                            return (
+                              <div key={groupKey} className="space-y-1">
+                                <div className="text-xs font-medium text-gray-600 bg-gray-100 px-1 rounded">
+                                  {groupBy === 'room' ? '🏠' : '👨‍⚕️'} {groupName} ({groupBookings.length})
+                                </div>
+                                {groupBookings.slice(0, 2).map((booking) => (
+                                  <div
+                                    key={booking.id}
+                                    className={`text-xs p-1 rounded cursor-move border ${getStatusColor(booking.status)} hover:opacity-80`}
+                                    draggable
+                                    onDragStart={(e) => handleDragStart(e, booking)}
+                                    onClick={(e) => {
+                                      e.stopPropagation()
+                                      onBookingClick && onBookingClick(booking)
+                                    }}
+                                    title={`${booking.clientDisplayName} - ${booking.serviceName} - ${booking.time} - ${groupName}`}
+                                  >
+                                    <div className="font-medium">{booking.time}</div>
+                                    <div className="truncate">{booking.clientDisplayName}</div>
+                                  </div>
+                                ))}
+                              </div>
+                            )
+                          }).filter(Boolean)
+                        })()
+                      )}
+                      
+                      {dayBookings.length > (groupBy === 'none' ? 3 : 4) && (
+                        <div className="text-xs text-gray-500 bg-gray-100 p-1 rounded text-center">
+                          +{dayBookings.length - (groupBy === 'none' ? 3 : 4)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
           </div>
         </div>
       )}
