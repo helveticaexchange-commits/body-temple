@@ -3,126 +3,126 @@
     "test": "Basic Endpoint Response Format",
     "success": true,
     "details": "Returned 6 therapists",
-    "timestamp": "2025-09-28T14:51:49.396913"
+    "timestamp": "2025-09-28T17:06:16.319874"
   },
   {
     "test": "Date Filter Parameters",
     "success": true,
     "details": "Date range 2024-01-01 to 2025-12-31 accepted",
-    "timestamp": "2025-09-28T14:51:50.152859"
+    "timestamp": "2025-09-28T17:06:16.549128"
   },
   {
     "test": "Date Filter Error Handling",
     "success": false,
     "details": "Status 500",
-    "timestamp": "2025-09-28T14:51:50.334888"
+    "timestamp": "2025-09-28T17:06:16.659428"
   },
   {
     "test": "Status Filter - Completed",
     "success": true,
     "details": "Completed filter returned 6 therapists",
-    "timestamp": "2025-09-28T14:51:50.538544"
+    "timestamp": "2025-09-28T17:06:16.798084"
   },
   {
     "test": "Status Filter - Confirmed",
     "success": true,
     "details": "Confirmed filter returned 6 therapists",
-    "timestamp": "2025-09-28T14:51:50.682377"
+    "timestamp": "2025-09-28T17:06:17.033696"
   },
   {
     "test": "Status Filter - Include Confirmed",
     "success": true,
     "details": "Include confirmed returned 6 therapists",
-    "timestamp": "2025-09-28T14:51:50.847094"
+    "timestamp": "2025-09-28T17:06:17.205001"
   },
   {
     "test": "Data Structure - Required Fields",
     "success": true,
     "details": "All 13 required fields present",
-    "timestamp": "2025-09-28T14:51:50.851053"
+    "timestamp": "2025-09-28T17:06:17.208735"
   },
   {
     "test": "Data Structure - Trend Data",
     "success": true,
     "details": "Trend data has 30 entries",
-    "timestamp": "2025-09-28T14:51:50.851071"
+    "timestamp": "2025-09-28T17:06:17.208754"
   },
   {
     "test": "Data Structure - Service Mix",
     "success": true,
     "details": "Service mix has 0 services",
-    "timestamp": "2025-09-28T14:51:50.851092"
+    "timestamp": "2025-09-28T17:06:17.208760"
   },
   {
     "test": "Revenue/Hour Calculation - Sarah Martin",
     "success": false,
     "details": "Expected 120.0, got 121.74",
-    "timestamp": "2025-09-28T14:51:50.851124"
+    "timestamp": "2025-09-28T17:06:17.208791"
   },
   {
     "test": "Business Calculations Accuracy",
     "success": false,
     "details": "Some calculation errors found",
-    "timestamp": "2025-09-28T14:51:50.851138"
+    "timestamp": "2025-09-28T17:06:17.208803"
   },
   {
     "test": "Reference Data - Sarah Martin Present",
     "success": true,
     "details": "Found: 2 bookings, CHF 280",
-    "timestamp": "2025-09-28T14:51:50.851166"
+    "timestamp": "2025-09-28T17:06:17.208832"
   },
   {
     "test": "Reference Data - Sarah Martin Data Quality",
     "success": true,
     "details": "Has bookings and revenue data",
-    "timestamp": "2025-09-28T14:51:50.851171"
+    "timestamp": "2025-09-28T17:06:17.208837"
   },
   {
     "test": "Reference Data - Emma Dubois Present",
     "success": true,
     "details": "Found: 2 bookings, CHF 250",
-    "timestamp": "2025-09-28T14:51:50.851176"
+    "timestamp": "2025-09-28T17:06:17.208843"
   },
   {
     "test": "Reference Data - Emma Dubois Data Quality",
     "success": true,
     "details": "Has bookings and revenue data",
-    "timestamp": "2025-09-28T14:51:50.851180"
+    "timestamp": "2025-09-28T17:06:17.208847"
   },
   {
     "test": "Reference Data - Aria Chen Present",
     "success": true,
     "details": "Found: 1 bookings, CHF 350",
-    "timestamp": "2025-09-28T14:51:50.851185"
+    "timestamp": "2025-09-28T17:06:17.208853"
   },
   {
     "test": "Reference Data - Aria Chen Data Quality",
     "success": true,
     "details": "Has bookings and revenue data",
-    "timestamp": "2025-09-28T14:51:50.851189"
+    "timestamp": "2025-09-28T17:06:17.208858"
   },
   {
     "test": "Performance - Response Time",
     "success": true,
-    "details": "0.13s",
-    "timestamp": "2025-09-28T14:51:50.977540"
+    "details": "0.14s",
+    "timestamp": "2025-09-28T17:06:17.345848"
   },
   {
     "test": "Performance - Data Volume",
     "success": true,
     "details": "Returned 6 therapists",
-    "timestamp": "2025-09-28T14:51:50.977698"
+    "timestamp": "2025-09-28T17:06:17.346019"
   },
   {
     "test": "Error Handling - Invalid Dates",
     "success": false,
     "details": "Unexpected status 500",
-    "timestamp": "2025-09-28T14:51:51.064785"
+    "timestamp": "2025-09-28T17:06:17.432117"
   },
   {
     "test": "Error Handling - Invalid Status",
     "success": true,
     "details": "Status 200",
-    "timestamp": "2025-09-28T14:51:51.218587"
+    "timestamp": "2025-09-28T17:06:17.556779"
   }
 ]
