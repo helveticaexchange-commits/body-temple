@@ -480,7 +480,7 @@ const AnalyticsTherapists = ({
           </CardContent>
         </Card>
       ) : (
-        // CHART VIEW (Horizontal Bar Ranking)
+        // CHART VIEW (Simple Horizontal Bar Ranking)
         <Card>
           <CardHeader>
             <CardTitle>
@@ -489,67 +489,101 @@ const AnalyticsTherapists = ({
           </CardHeader>
           <CardContent>
             {chartData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={Math.max(400, chartData.length * 50)}>
-                <BarChart 
-                  data={chartData} 
-                  layout="horizontal"
-                  margin={{ top: 5, right: 80, left: 120, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
-                  <XAxis 
-                    type="number" 
-                    stroke="#6b7280" 
-                    fontSize={12}
-                    tickFormatter={(value) => chartMetrics[chartMetric].format(value)}
-                  />
-                  <YAxis 
-                    dataKey="name" 
-                    type="category" 
-                    stroke="#6b7280" 
-                    fontSize={12}
-                    width={120}
-                  />
-                  <Tooltip 
-                    content={({ active, payload, label }) => {
-                      if (active && payload && payload.length) {
-                        const data = payload[0].payload
-                        return (
-                          <div className="bg-white p-3 border rounded-lg shadow-lg">
-                            <p className="font-medium">{data.name}</p>
-                            <p style={{ color: chartMetrics[chartMetric].color }}>
-                              {chartMetrics[chartMetric].label}: {chartMetrics[chartMetric].format(data.displayValue)}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              Share: {data.sharePercent}%
-                            </p>
-                          </div>
-                        )
-                      }
-                      return null
-                    }}
-                  />
-                  <Bar 
-                    dataKey="displayValue" 
-                    fill={chartMetrics[chartMetric].color} 
-                    radius={[0, 4, 4, 0]}
-                    onClick={handleRowClick}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <div style={{ height: `${Math.min(48 * chartData.length, 480)}px` }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart 
+                    data={chartData} 
+                    layout="horizontal"
+                    margin={{ top: 20, right: 100, left: 150, bottom: 20 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
+                    <XAxis 
+                      type="number" 
+                      stroke="#6b7280" 
+                      fontSize={12}
+                      tickFormatter={(value) => {
+                        if (chartMetric === 'revenue' || chartMetric === 'revenuePerHour' || chartMetric === 'avgTicket') {
+                          return `CHF ${value}`
+                        } else if (chartMetric === 'occupancyPercent') {
+                          return `${value}%`
+                        } else if (chartMetric === 'hoursWorked') {
+                          return `${value}h`
+                        }
+                        return value.toString()
+                      }}
+                    />
+                    <YAxis 
+                      dataKey="name" 
+                      type="category" 
+                      stroke="#6b7280" 
+                      fontSize={12}
+                      width={140}
+                    />
+                    <Tooltip 
+                      content={({ active, payload, label }) => {
+                        if (active && payload && payload.length) {
+                          const data = payload[0].payload
+                          return (
+                            <div className="bg-white p-4 border rounded-lg shadow-lg max-w-xs">
+                              <p className="font-medium mb-2">{data.name}</p>
+                              <div className="space-y-1 text-sm">
+                                <p>Revenue: CHF {data.revenue.toFixed(2)}</p>
+                                <p>Bookings: {data.bookings}</p>
+                                <p>Hours: {data.hoursWorked.toFixed(1)}h</p>
+                                <p>Occupancy: {data.occupancyPercent === 'N/A' ? 'N/A' : `${data.occupancyPercent}%`}</p>
+                                <p>Revenue/hour: CHF {data.revenuePerHour.toFixed(2)}</p>
+                              </div>
+                            </div>
+                          )
+                        }
+                        return null
+                      }}
+                    />
+                    <Bar 
+                      dataKey="value" 
+                      fill={chartMetrics[chartMetric].color}
+                      radius={[0, 4, 4, 0]}
+                      onClick={(data) => handleRowClick(data.rawTherapist)}
+                    >
+                      {/* Data labels on bars */}
+                      {chartData.map((entry, index) => (
+                        <text
+                          key={index}
+                          x={entry.value + 10}
+                          y={index * (480 / chartData.length) + 30}
+                          fill="#374151"
+                          fontSize={12}
+                          fontWeight="medium"
+                        >
+                          {entry.formattedValue}
+                        </text>
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             ) : (
               <div className="h-64 flex items-center justify-center text-gray-500">
                 <div className="text-center">
                   <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                  <p className="font-medium">No data for chart</p>
-                  <p className="text-sm">Fallback to table view</p>
-                  <Button 
-                    onClick={() => setViewMode('table')} 
-                    className="mt-4"
-                    variant="outline"
-                  >
-                    Switch to Table
-                  </Button>
+                  <p className="font-medium">No data for selected metric</p>
+                  <p className="text-sm">Switching to table view...</p>
+                  <script>
+                    {setTimeout(() => setViewMode('table'), 2000)}
+                  </script>
                 </div>
+              </div>
+            )}
+            
+            {/* Show all button if we're showing top 10 */}
+            {processedData.filter(t => t[chartMetric] > 0 && t[chartMetric] !== 'N/A').length > 10 && (
+              <div className="mt-4 text-center">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setViewMode('table')}
+                >
+                  Show all therapists in table
+                </Button>
               </div>
             )}
           </CardContent>
