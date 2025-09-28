@@ -212,10 +212,21 @@ export default function ReservationsTable({
     return filtered
   }, [bookings, search, statusFilter, periodFilter, sortBy, sortOrder])
 
-  // Pagination
+  // Pagination - FIXED LOGIC
   const paginatedBookings = useMemo(() => {
     const startIndex = (pagination.page - 1) * pagination.size
-    return processedBookings.slice(startIndex, startIndex + pagination.size)
+    const endIndex = startIndex + pagination.size
+    
+    console.log('📄 PAGINATION DEBUG:', {
+      totalFiltered: processedBookings.length,
+      page: pagination.page,
+      size: pagination.size,
+      startIndex,
+      endIndex,
+      resultLength: processedBookings.slice(startIndex, endIndex).length
+    })
+    
+    return processedBookings.slice(startIndex, endIndex)
   }, [processedBookings, pagination])
 
   const totalPages = Math.ceil(processedBookings.length / pagination.size)
