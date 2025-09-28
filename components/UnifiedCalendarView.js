@@ -81,10 +81,10 @@ export default function UnifiedCalendarView({
     }
   }
 
-  // Get bookings for a specific date
+  // Get bookings for a specific date with grouping applied
   const getBookingsForDate = (date) => {
     const dateStr = date.toISOString().split('T')[0]
-    return bookings.filter(booking => {
+    let dayBookings = bookings.filter(booking => {
       const bookingDate = new Date(booking.date || booking.createdAt).toISOString().split('T')[0]
       return bookingDate === dateStr
     }).sort((a, b) => {
@@ -92,6 +92,30 @@ export default function UnifiedCalendarView({
       const timeB = b.time || '00:00'
       return timeA.localeCompare(timeB)
     })
+    
+    console.log(`📅 ${date.toLocaleDateString('fr-FR')}:`, dayBookings.length, 'bookings found')
+    
+    // Apply grouping if selected
+    if (groupBy === 'room') {
+      console.log('🏠 APPLYING ROOM GROUPING')
+      const grouped = getGroupedBookings(dayBookings)
+      // For calendar display, we'll show all bookings but with room indicators
+      dayBookings = dayBookings.map(booking => ({
+        ...booking,
+        roomGroup: booking.roomId || 'no-room',
+        groupLabel: roomOptions.find(r => r.id === booking.roomId)?.name || 'Sans salle'
+      }))
+    } else if (groupBy === 'therapist') {
+      console.log('👨‍⚕️ APPLYING THERAPIST GROUPING')
+      const grouped = getGroupedBookings(dayBookings)
+      dayBookings = dayBookings.map(booking => ({
+        ...booking,
+        therapistGroup: booking.therapistId || 'no-therapist',
+        groupLabel: therapistOptions.find(t => t.id === booking.therapistId)?.name || 'Sans préférence'
+      }))
+    }
+    
+    return dayBookings
   }
 
   // Group bookings by selected criteria - FIXED LOGIC
