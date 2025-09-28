@@ -19,7 +19,9 @@ import {
   CheckCircle,
   AlertCircle,
   XCircle,
-  Pause
+  Pause,
+  Calendar as CalendarIcon,
+  MoreHorizontal
 } from 'lucide-react'
 
 export default function ReservationsTable({ 
