@@ -55,35 +55,35 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
       label: 'Revenus', 
       key: 'revenue', 
       format: (value) => `CHF ${value.toFixed(2)}`,
-      color: colors.primary,
+      color: safeColors.primary,
       icon: DollarSign
     },
     bookings: { 
       label: 'Réservations', 
       key: 'bookings', 
       format: (value) => value.toString(),
-      color: colors.success,
+      color: safeColors.success,
       icon: Calendar
     },
     hoursWorked: { 
       label: 'Heures travaillées', 
       key: 'bookedMinutes', 
       format: (value) => `${Math.round(value / 60 * 10) / 10}h`,
-      color: colors.info,
+      color: safeColors.info,
       icon: Clock
     },
     occupancyPercent: { 
       label: 'Taux occupation', 
       key: 'occupancyPercent', 
       format: (value) => `${value}%`,
-      color: colors.warning,
+      color: safeColors.warning,
       icon: BarChart3
     },
     revenuePerHour: { 
       label: 'Revenus/heure', 
       key: 'revenuePerHour', 
       format: (value) => `CHF ${value.toFixed(2)}`,
-      color: colors.accent,
+      color: safeColors.accent,
       icon: TrendingUp
     }
   }
