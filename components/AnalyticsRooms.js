@@ -137,14 +137,22 @@ const AnalyticsRooms = ({
     return filtered
   }, [data, searchTerm, sortBy, sortOrder])
 
-  // Chart data for occupancy visualization
+  // Chart data for occupancy visualization - Sorted by Occupancy % desc
   const chartData = useMemo(() => {
-    return processedData.map(room => ({
-      name: room.roomName,
-      booked: room.bookedHours,
-      open: room.openHours,
-      occupancy: room.occupancyPercent
-    }))
+    return processedData
+      .filter(room => room.occupancyPercent !== 'N/A' && room.occupancyPercent > 0)
+      .sort((a, b) => {
+        const aOcc = a.occupancyPercent === 'N/A' ? 0 : a.occupancyPercent
+        const bOcc = b.occupancyPercent === 'N/A' ? 0 : b.occupancyPercent
+        return bOcc - aOcc // Descending by occupancy
+      })
+      .map(room => ({
+        name: room.roomName,
+        bookedHours: room.bookedHours,
+        occupancyPercent: room.occupancyPercent === 'N/A' ? 0 : room.occupancyPercent,
+        formattedBookedHours: `${room.bookedHours}h`,
+        formattedOccupancy: room.occupancyPercent === 'N/A' ? 'N/A' : `${room.occupancyPercent}%`
+      }))
   }, [processedData])
 
   // Handle sort
