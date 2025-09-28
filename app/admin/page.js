@@ -1428,26 +1428,13 @@ export default function AdminPanel() {
               
               {/* Tab 1 - Therapists */}
               {activeSection === 'analytics-therapists' && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Therapists Analytics</CardTitle>
-                    <p className="text-sm text-gray-600">
-                      Performance analysis and metrics for all therapists
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center py-12 text-gray-500">
-                      <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <h3 className="font-medium mb-2">Therapists Analytics</h3>
-                      <p className="text-sm">
-                        Table with columns: Name, Revenue, Bookings, Hours worked, Occupancy %, Revenue/hour, Avg ticket, Cancel %
-                      </p>
-                      <p className="text-xs mt-2 text-blue-600">
-                        Implementation in progress...
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <AnalyticsTherapists 
+                  dateRange={analyticsDateRange}
+                  statuses={analyticsStatuses}
+                  includeConfirmed={analyticsIncludeConfirmed}
+                  customDateFrom={analyticsCustomDateFrom}
+                  customDateTo={analyticsCustomDateTo}
+                />
               )}
 
               {/* Tab 2 - Rooms */}
