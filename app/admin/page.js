@@ -1195,25 +1195,15 @@ export default function AdminPanel() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {analyticsData.revenueData?.length > 0 ? (
-                    <DashboardCharts 
-                      revenueData={analyticsData.revenueData}
-                      bookingsData={analyticsData.bookingsData}
-                      therapistStats={analyticsData.therapistStats}
-                      serviceStats={analyticsData.serviceStats}
-                      monthlyComparison={analyticsData.monthlyComparison}
-                      realTimeStats={analyticsData.realTimeStats}
-                    />
-                  ) : (
-                    <div className="text-center py-8 text-gray-500">
-                      <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <p>Chargement des graphiques en cours...</p>
-                      <p className="text-sm">Analytics basées sur {bookings.length} réservations</p>
-                      <p className="text-xs mt-2 text-blue-600">
-                        💡 Actualisez la page si les graphiques ne se chargent pas
-                      </p>
-                    </div>
-                  )}
+                  {/* Toujours afficher DashboardCharts, même si certaines données manquent */}
+                  <DashboardCharts 
+                    revenueData={analyticsData.revenueData || []}
+                    bookingsData={analyticsData.bookingsData || []}
+                    therapistStats={analyticsData.therapistStats || []}
+                    serviceStats={analyticsData.serviceStats || []}
+                    monthlyComparison={analyticsData.monthlyComparison || {}}
+                    realTimeStats={analyticsData.realTimeStats || {}}
+                  />
                 </CardContent>
               </Card>
 
