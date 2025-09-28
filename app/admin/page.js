@@ -1169,7 +1169,7 @@ export default function AdminPanel() {
                       Par réservation payée
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      💰 Panier moyen • Mis à jour {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
+                      💰 Panier moyen
                     </p>
                   </CardContent>
                 </Card>
