@@ -1477,7 +1477,7 @@ async function handleRoute(request, { params }) {
 
     // ========== RESERVATIONS MODULE - COMPLETE FUNCTIONALITY ==========
     
-    // GET BOOKINGS WITH FILTERS
+    // GET BOOKINGS WITH DYNAMIC STATUS UPDATE
     if (route === '/admin/bookings' && method === 'GET') {
       try {
         const { searchParams } = url
@@ -1525,57 +1525,72 @@ async function handleRoute(request, { params }) {
           .limit(100)
           .toArray()
 
-        // DYNAMIC STATUS UPDATE - TIMEZONE EUROPE/ZURICH + ENDTIME
+        // DYNAMIC STATUS UPDATE - TRÈS IMPORTANT
         const now = new Date()
-        const zurichNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
-        let statusUpdates = 0
+        const updates = []
         
-        console.log('🕒 ZURICH TIME NOW:', zurichNow.toISOString())
+        console.log('🕒 CURRENT SERVER TIME:', now.toISOString())
+        
+        const updatedBookings = []
         
         for (const booking of bookings) {
-          // Only process CONFIRMED reservations (both cases)
-          if (booking.status === 'CONFIRMED' || booking.status === 'confirmed') {
-            // Calculate end time (start + duration + 15min grace)
-            const bookingStart = new Date(booking.date)
+          let updatedBooking = { ...booking }
+          
+          // Only update Confirmed reservations that are in the past
+          if (booking.status === 'confirmed') {
+            const bookingDateTime = new Date(booking.date)
+            
+            // Add time to booking date
             if (booking.time) {
               const [hours, minutes] = booking.time.split(':')
-              bookingStart.setHours(parseInt(hours), parseInt(minutes), 0, 0)
+              bookingDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0)
             }
             
-            const duration = booking.duration || 60
-            const bookingEnd = new Date(bookingStart.getTime() + (duration + 15) * 60000) // +15min grace
+            console.log(`🕒 CHECKING BOOKING ${booking.id}: ${bookingDateTime.toISOString()} vs NOW: ${now.toISOString()}`)
             
-            console.log(`🕒 ${booking.id}: End ${bookingEnd.toISOString()} vs Now ${zurichNow.toISOString()}`)
-            
-            // If end time has passed, update to completed
-            if (bookingEnd < zurichNow) {
+            // If booking date/time is in the past, auto-update to completed
+            if (bookingDateTime < now) {
+              console.log(`✅ AUTO-UPDATE TO COMPLETED: ${booking.id} (was: ${bookingDateTime.toISOString()})`)
+              
+              updatedBooking.status = 'completed'
+              updatedBooking.displayStatus = 'completed'
+              updatedBooking.autoUpdatedAt = now
+              updatedBooking.autoUpdatedBy = 'system_dynamic'
+              
+              // Update in database
               await bookingsCollection.updateOne(
                 { id: booking.id },
                 { 
                   $set: { 
-                    status: 'COMPLETED',
+                    status: 'completed',
+                    updatedAt: now,
                     autoUpdatedAt: now,
-                    autoUpdateReason: `Auto-completed: ended ${bookingEnd.toLocaleString('fr-FR', { timeZone: 'Europe/Zurich' })}`
+                    autoUpdatedBy: 'system_dynamic'
                   }
                 }
               )
               
-              booking.status = 'COMPLETED' // Update local object too
-              statusUpdates++
-              console.log(`✅ AUTO-UPDATED: ${booking.id} → COMPLETED`)
+              updates.push({
+                bookingId: booking.id,
+                oldStatus: 'confirmed',
+                newStatus: 'completed',
+                reason: 'past_date_time'
+              })
             }
           }
+          
+          updatedBookings.push(updatedBooking)
         }
         
-        console.log(`🔄 AUTO-STATUS UPDATES: ${statusUpdates} bookings updated to COMPLETED`)
-
+        console.log(`🔄 DYNAMIC STATUS UPDATES APPLIED: ${updates.length} bookings updated`)
+        
         // Enrich bookings with complete display data including service and therapist names
         const treatmentsCollection = database.collection('treatments')  
         const therapistsCollection = database.collection('therapists')
         
         const enrichedBookings = []
         
-        for (const booking of bookings) {
+        for (const booking of updatedBookings) {
           let serviceName = booking.treatmentId || 'Service Missing'
           let therapistName = booking.therapistId || 'No preference'
           
@@ -1620,6 +1635,7 @@ async function handleRoute(request, { params }) {
         }
         
         console.log(`📋 BOOKINGS RETURNED: ${enrichedBookings.length} bookings with filters`)
+        console.log(`🔄 STATUS UPDATES: ${updates.length} bookings auto-updated to completed`)
         
         return handleCORS(NextResponse.json(enrichedBookings))
         
@@ -8716,68 +8732,6 @@ startxref
         console.error('Test notification error:', error)
         return handleCORS(NextResponse.json(
           { error: 'Failed to send test notification: ' + error.message },
-          { status: 500 }
-        ))
-      }
-    }
-    
-    // TEST AUTO-STATUS UPDATE - DIAGNOSTIC ENDPOINT  
-    if (route === '/admin/bookings/test-auto-status' && method === 'POST') {
-      try {
-        const database = await connectDB()
-        const bookingsCollection = database.collection('bookings')
-        
-        console.log('🧪 TESTING AUTO-STATUS LOGIC')
-        
-        // Get a few CONFIRMED bookings for testing
-        const testBookings = await bookingsCollection.find({ 
-          status: { $in: ['CONFIRMED', 'confirmed'] } 
-        }).limit(5).toArray()
-        
-        const now = new Date()
-        const zurichNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
-        
-        console.log('🕒 TEST - ZURICH TIME:', zurichNow.toISOString())
-        
-        const results = []
-        
-        for (const booking of testBookings) {
-          const bookingStart = new Date(booking.date)
-          if (booking.time) {
-            const [hours, minutes] = booking.time.split(':')
-            bookingStart.setHours(parseInt(hours), parseInt(minutes), 0, 0)
-          }
-          
-          const duration = booking.duration || 60
-          const bookingEnd = new Date(bookingStart.getTime() + (duration + 15) * 60000) // +15min grace
-          
-          const shouldComplete = bookingEnd < zurichNow
-          
-          results.push({
-            id: booking.id,
-            currentStatus: booking.status,
-            date: booking.date,
-            time: booking.time,
-            duration: duration,
-            startTime: bookingStart.toISOString(),
-            endTime: bookingEnd.toISOString(),
-            zurichNow: zurichNow.toISOString(),
-            shouldComplete: shouldComplete,
-            recommendation: shouldComplete ? 'SHOULD BE COMPLETED' : 'KEEP CONFIRMED'
-          })
-        }
-        
-        return handleCORS(NextResponse.json({
-          success: true,
-          message: 'Auto-status logic test completed',
-          zurichTime: zurichNow.toISOString(),
-          testResults: results
-        }))
-        
-      } catch (error) {
-        console.error('Test auto-status error:', error)
-        return handleCORS(NextResponse.json(
-          { error: 'Test failed: ' + error.message },
           { status: 500 }
         ))
       }
