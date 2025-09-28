@@ -110,9 +110,41 @@ export default function ReservationsTable({
     }
   }
 
-  // Advanced filtering and sorting with memoization for performance
+  // Advanced filtering and sorting with memoization for performance + AUTO-STATUS UPDATE
   const processedBookings = useMemo(() => {
     let filtered = [...bookings]
+    
+    // AUTO-STATUS UPDATE - FRONTEND LOGIC WITH TIMEZONE
+    const now = new Date()
+    const zurichNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
+    
+    filtered = filtered.map(booking => {
+      // Only process CONFIRMED reservations
+      if (booking.status === 'CONFIRMED' || booking.status === 'confirmed') {
+        // Calculate end time (start + duration + 15min grace)
+        const bookingStart = new Date(booking.date)
+        if (booking.time) {
+          const [hours, minutes] = booking.time.split(':')
+          bookingStart.setHours(parseInt(hours), parseInt(minutes), 0, 0)
+        }
+        
+        const duration = booking.duration || 60
+        const bookingEnd = new Date(bookingStart.getTime() + (duration + 15) * 60000) // +15min grace
+        
+        // If end time has passed, mark as completed (frontend only)
+        if (bookingEnd < zurichNow) {
+          return {
+            ...booking,
+            status: 'COMPLETED',
+            displayStatus: 'COMPLETED',
+            autoUpdated: true,
+            autoUpdateReason: `Auto-completed: ended ${bookingEnd.toLocaleString('fr-FR', { timeZone: 'Europe/Zurich' })}`
+          }
+        }
+      }
+      
+      return booking
+    })
     
     // Text search (nom/téléphone/email/référence)
     if (search.trim()) {
