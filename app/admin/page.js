@@ -1171,7 +1171,7 @@ export default function AdminPanel() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <BarChart3 className="h-5 w-5" style={{ color: '#046A38' }} />
-                    📊 Analyse de Performance
+                    Analyse de Performance
                   </CardTitle>
                   <CardDescription>
                     Basé sur vos {bookings.length} réservations • Total: {new Intl.NumberFormat('fr-CH', {
