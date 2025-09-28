@@ -206,7 +206,28 @@ export default function ManualBookingModal({ isOpen, onClose, onBookingCreated }
               <Label htmlFor="treatment">Treatment</Label>
               <Select 
                 value={formData.treatmentId}
-                onValueChange={(value) => setFormData(prev => ({ ...prev, treatmentId: value }))}
+                onValueChange={(value) => {
+                  console.log('✂️ TREATMENT SELECTED:', value)
+                  
+                  // Find selected treatment to get price
+                  const selectedTreatment = treatments.find(t => t.id === value)
+                  
+                  if (selectedTreatment) {
+                    const price = selectedTreatment.durations?.[0]?.price || selectedTreatment.price || 0
+                    const duration = selectedTreatment.durations?.[0]?.duration || selectedTreatment.duration || 60
+                    
+                    console.log('💰 AUTO-SETTING PRICE:', price, 'CHF, DURATION:', duration, 'min')
+                    
+                    setFormData(prev => ({ 
+                      ...prev, 
+                      treatmentId: value,
+                      totalPrice: price,
+                      duration: duration
+                    }))
+                  } else {
+                    setFormData(prev => ({ ...prev, treatmentId: value }))
+                  }
+                }}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select treatment..." />
