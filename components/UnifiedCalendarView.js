@@ -314,20 +314,18 @@ export default function UnifiedCalendarView({
             {viewMode === 'month' && `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`}
           </h3>
           
-          {/* View Mode Toggle */}
-          <div className="flex bg-gray-100 rounded-lg p-1">
-            {['day', 'week', 'month'].map(mode => (
-              <Button
-                key={mode}
-                variant={viewMode === mode ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode(mode)}
-                className={viewMode === mode ? 'bg-white shadow-sm' : ''}
-              >
-                {mode === 'day' ? 'Jour' : mode === 'week' ? 'Semaine' : 'Mois'}
-              </Button>
-            ))}
-          </div>
+          {/* View Mode Toggle - GELATINE STYLE */}
+          <GelatineToggle 
+            options={[
+              { value: 'day', label: 'Jour', icon: <Clock className="h-4 w-4" /> },
+              { value: 'week', label: 'Semaine', icon: <CalendarIcon className="h-4 w-4" /> },
+              { value: 'month', label: 'Mois', icon: <Building className="h-4 w-4" /> }
+            ]}
+            value={viewMode}
+            onChange={setViewMode}
+            size="md"
+            className="mr-4"
+          />
           
           {/* Group By Toggle - FIXED OPTIONS */}
           <Select value={groupBy} onValueChange={(value) => {
