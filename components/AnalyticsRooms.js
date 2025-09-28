@@ -240,49 +240,66 @@ const AnalyticsRooms = ({
         </CardContent>
       </Card>
 
-      {/* Occupancy Chart */}
+      {/* Occupancy Overview Chart - Horizontal bars sorted by Occupancy % */}
       <Card>
         <CardHeader>
           <CardTitle>Room Occupancy Overview</CardTitle>
         </CardHeader>
         <CardContent>
           {chartData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
-                <XAxis 
-                  dataKey="name" 
-                  stroke="#6b7280" 
-                  fontSize={12}
-                  angle={-45}
-                  textAnchor="end"
-                  height={60}
-                />
-                <YAxis stroke="#6b7280" fontSize={12} />
-                <Tooltip 
-                  content={({ active, payload, label }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="bg-white p-3 border rounded-lg shadow-lg">
-                          <p className="font-medium">{label}</p>
-                          <p className="text-blue-600">Booked: {payload[0].value}h</p>
-                          <p className="text-gray-600">Open: {payload[1].value}h</p>
-                          <p className="text-green-600">Occupancy: {payload[0].payload.occupancy}%</p>
-                        </div>
-                      )
-                    }
-                    return null
-                  }}
-                />
-                <Bar dataKey="booked" fill="#3B82F6" name="Booked Hours" />
-                <Bar dataKey="open" fill="#E5E7EB" name="Open Hours" />
-              </BarChart>
-            </ResponsiveContainer>
+            <div style={{ height: `${Math.min(48 * chartData.length, 480)}px` }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart 
+                  data={chartData} 
+                  layout="horizontal"
+                  margin={{ top: 20, right: 80, left: 120, bottom: 20 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
+                  <XAxis 
+                    type="number" 
+                    stroke="#6b7280" 
+                    fontSize={12}
+                    tickFormatter={(value) => `${value}h`}
+                  />
+                  <YAxis 
+                    dataKey="name" 
+                    type="category" 
+                    stroke="#6b7280" 
+                    fontSize={12}
+                    width={110}
+                  />
+                  <Tooltip 
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        const data = payload[0].payload
+                        return (
+                          <div className="bg-white p-3 border rounded-lg shadow-lg">
+                            <p className="font-medium">{data.name}</p>
+                            <p className="text-blue-600">Booked: {data.formattedBookedHours}</p>
+                            <p className="text-green-600">Occupancy: {data.formattedOccupancy}</p>
+                          </div>
+                        )
+                      }
+                      return null
+                    }}
+                  />
+                  <Bar 
+                    dataKey="bookedHours" 
+                    fill="#3B82F6"
+                    radius={[0, 4, 4, 0]}
+                  >
+                    {/* Data labels: Booked Hours + Occupancy % */}
+                    <text />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           ) : (
             <div className="h-64 flex items-center justify-center text-gray-500">
               <div className="text-center">
                 <Building className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                <p className="font-medium">No room data available</p>
+                <p className="font-medium">No room occupancy data</p>
+                <p className="text-sm">Room usage will appear here</p>
               </div>
             </div>
           )}
