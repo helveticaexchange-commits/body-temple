@@ -136,22 +136,18 @@ const AnalyticsRooms = ({
     return filtered
   }, [data, searchTerm, sortBy, sortOrder])
 
-  // Chart data for occupancy visualization - Sorted by Occupancy % desc
+  // Chart data for occupancy visualization - Vertical bars, keep Room Manager order
   const chartData = useMemo(() => {
-    return processedData
-      .filter(room => room.occupancyPercent !== 'N/A' && room.occupancyPercent > 0)
-      .sort((a, b) => {
-        const aOcc = a.occupancyPercent === 'N/A' ? 0 : a.occupancyPercent
-        const bOcc = b.occupancyPercent === 'N/A' ? 0 : b.occupancyPercent
-        return bOcc - aOcc // Descending by occupancy
-      })
-      .map(room => ({
-        name: room.roomName,
-        bookedHours: room.bookedHours,
-        occupancyPercent: room.occupancyPercent === 'N/A' ? 0 : room.occupancyPercent,
-        formattedBookedHours: `${room.bookedHours}h`,
-        formattedOccupancy: room.occupancyPercent === 'N/A' ? 'N/A' : `${room.occupancyPercent}%`
-      }))
+    // Keep original order from data (Room Manager order), don't auto-sort
+    return processedData.map(room => ({
+      name: room.roomName,
+      bookedHours: room.bookedHours,
+      occupancyPercent: room.occupancyPercent === 'N/A' ? 0 : room.occupancyPercent,
+      revenue: room.revenue,
+      formattedBookedHours: `${room.bookedHours}h`,
+      formattedOccupancy: room.occupancyPercent === 'N/A' ? 'N/A' : `${room.occupancyPercent}%`,
+      formattedRevenue: `CHF ${room.revenue.toFixed(2)}`
+    }))
   }, [processedData])
 
   // Handle sort
