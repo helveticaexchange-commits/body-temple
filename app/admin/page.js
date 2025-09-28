@@ -1442,74 +1442,35 @@ export default function AdminPanel() {
 
               {/* Tab 2 - Rooms */}
               {activeSection === 'analytics-rooms' && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Rooms Analytics</CardTitle>
-                    <p className="text-sm text-gray-600">
-                      Occupancy and utilization by room
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center py-12 text-gray-500">
-                      <Building className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <h3 className="font-medium mb-2">Rooms Analytics</h3>
-                      <p className="text-sm">
-                        Table columns: Room, Booked hours, Open hours, Occupancy %, Revenue, Conflicts
-                      </p>
-                      <p className="text-xs mt-2 text-blue-600">
-                        Implementation in progress...
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <AnalyticsRooms 
+                  dateRange={analyticsDateRange}
+                  statuses={analyticsStatuses}
+                  includeConfirmed={analyticsIncludeConfirmed}
+                  customDateFrom={analyticsCustomDateFrom}
+                  customDateTo={analyticsCustomDateTo}
+                />
               )}
 
               {/* Tab 3 - Services */}
               {activeSection === 'analytics-services' && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Services Analytics</CardTitle>
-                    <p className="text-sm text-gray-600">
-                      Service mix and revenue analysis
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center py-12 text-gray-500">
-                      <Scissors className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <h3 className="font-medium mb-2">Services Analytics</h3>
-                      <p className="text-sm">
-                        Top services by Bookings and Revenue, service mix analysis
-                      </p>
-                      <p className="text-xs mt-2 text-blue-600">
-                        Implementation in progress...
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <AnalyticsServices 
+                  dateRange={analyticsDateRange}
+                  statuses={analyticsStatuses}
+                  includeConfirmed={analyticsIncludeConfirmed}
+                  customDateFrom={analyticsCustomDateFrom}
+                  customDateTo={analyticsCustomDateTo}
+                />
               )}
 
               {/* Tab 4 - Trends */}
               {activeSection === 'analytics-trends' && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Trends Analytics</CardTitle>
-                    <p className="text-sm text-gray-600">
-                      Time evolution and quality indicators
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-center py-12 text-gray-500">
-                      <TrendingUp className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                      <h3 className="font-medium mb-2">Trends Analytics</h3>
-                      <p className="text-sm">
-                        Time series, quality metrics, month-over-month comparison
-                      </p>
-                      <p className="text-xs mt-2 text-blue-600">
-                        Implementation in progress...
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <AnalyticsTrends 
+                  dateRange={analyticsDateRange}
+                  statuses={analyticsStatuses}
+                  includeConfirmed={analyticsIncludeConfirmed}
+                  customDateFrom={analyticsCustomDateFrom}
+                  customDateTo={analyticsCustomDateTo}
+                />
               )}
 
               {/* Default Analytics Landing */}
