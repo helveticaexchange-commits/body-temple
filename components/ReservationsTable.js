@@ -466,7 +466,22 @@ export default function ReservationsTable({
                   
                   <td className="p-3">
                     <div className="font-medium">{booking.displayDate}</div>
-                    <div className="text-sm text-gray-600">{booking.displayTime}</div>
+                    <div className="text-sm text-gray-600 font-mono">{booking.displayTime}</div>
+                    <div className="text-xs text-gray-500">
+                      Fin: {(() => {
+                        const start = new Date(booking.date)
+                        if (booking.time) {
+                          const [h, m] = booking.time.split(':')
+                          start.setHours(parseInt(h), parseInt(m))
+                        }
+                        const end = new Date(start.getTime() + ((booking.duration || 60) + 15) * 60000)
+                        return end.toLocaleTimeString('fr-FR', { 
+                          timeZone: 'Europe/Zurich', 
+                          hour: '2-digit', 
+                          minute: '2-digit' 
+                        })
+                      })()}
+                    </div>
                   </td>
                   
                   <td className="p-3">{booking.duration || 60}min</td>
