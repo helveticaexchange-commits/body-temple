@@ -129,6 +129,15 @@ const AnalyticsTherapists = ({
     loadData()
   }, [dateRange, statuses, includeConfirmed, customDateFrom, customDateTo])
 
+  // Auto-fallback to table if chart has no data
+  useEffect(() => {
+    if (viewMode === 'chart' && chartData.length === 0 && data.length > 0) {
+      console.log('📊 Auto-fallback: Chart has no data, switching to table')
+      const timer = setTimeout(() => setViewMode('table'), 2000)
+      return () => clearTimeout(timer)
+    }
+  }, [viewMode, chartData, data])
+
   // Filter and sort data
   const processedData = useMemo(() => {
     let filtered = [...data]
