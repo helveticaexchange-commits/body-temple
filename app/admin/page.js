@@ -1399,8 +1399,7 @@ export default function AdminPanel() {
                   </div>
                 </div>
                 <Button 
-                  className="text-white" 
-                  style={{ backgroundColor: '#046A38' }}
+                  className="text-white body-temple-button gelatine-hover" 
                   onClick={() => setShowManualBooking(true)}
                 >
                   <Plus className="h-4 w-4 mr-2" />
