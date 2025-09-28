@@ -110,36 +110,55 @@ export default function ReservationsTable({
     }
   }
 
-  // Advanced filtering and sorting with memoization for performance + AUTO-STATUS UPDATE
+  // Advanced filtering and sorting with CORRECT auto-status logic
   const processedBookings = useMemo(() => {
     let filtered = [...bookings]
     
-    // AUTO-STATUS UPDATE - FRONTEND LOGIC WITH TIMEZONE
+    // AUTO-STATUS CORRECTION - DATE + HEURE + TIMEZONE
     const now = new Date()
-    const zurichNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
+    
+    console.log('🕒 FRONTEND AUTO-STATUS CHECK - Current time:', now.toISOString())
     
     filtered = filtered.map(booking => {
-      // Only process CONFIRMED reservations
+      // Only process CONFIRMED reservations (both cases)
       if (booking.status === 'CONFIRMED' || booking.status === 'confirmed') {
-        // Calculate end time (start + duration + 15min grace)
-        const bookingStart = new Date(booking.date)
+        
+        // Calculate EXACT booking end time
+        const bookingDate = new Date(booking.date)
+        let bookingDateTime = new Date(bookingDate)
+        
+        // Add booking time
         if (booking.time) {
           const [hours, minutes] = booking.time.split(':')
-          bookingStart.setHours(parseInt(hours), parseInt(minutes), 0, 0)
+          bookingDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0)
         }
         
+        // Add duration to get END time
         const duration = booking.duration || 60
-        const bookingEnd = new Date(bookingStart.getTime() + (duration + 15) * 60000) // +15min grace
+        const endTime = new Date(bookingDateTime.getTime() + duration * 60000)
         
-        // If end time has passed, mark as completed (frontend only)
-        if (bookingEnd < zurichNow) {
+        // Add 15 minute grace period
+        const endTimeWithGrace = new Date(endTime.getTime() + 15 * 60000)
+        
+        console.log(`🔍 CHECKING ${booking.id}:`)
+        console.log(`   📅 Date: ${booking.date}`)
+        console.log(`   🕒 Time: ${booking.time}`)
+        console.log(`   ⏱️ Duration: ${duration}min`)
+        console.log(`   ⏰ End (with grace): ${endTimeWithGrace.toISOString()}`)
+        console.log(`   🌍 Now: ${now.toISOString()}`)
+        console.log(`   📊 Should complete? ${endTimeWithGrace < now}`)
+        
+        // CORRECT LOGIC: Only mark completed if END TIME + GRACE has passed
+        if (endTimeWithGrace < now) {
+          console.log(`✅ MARKING AS COMPLETED: ${booking.id}`)
           return {
             ...booking,
             status: 'COMPLETED',
             displayStatus: 'COMPLETED',
-            autoUpdated: true,
-            autoUpdateReason: `Auto-completed: ended ${bookingEnd.toLocaleString('fr-FR', { timeZone: 'Europe/Zurich' })}`
+            autoUpdated: true
           }
+        } else {
+          console.log(`ℹ️ KEEPING CONFIRMED: ${booking.id} (not yet ended)`)
         }
       }
       
