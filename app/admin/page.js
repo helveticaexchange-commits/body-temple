@@ -1201,53 +1201,13 @@ export default function AdminPanel() {
             </div>
           )}
 
-          {/* Reservations Section */}
+          {/* Reservations Section - IMPROVED WITH ADVANCED TABLE */}
           {activeSection === 'reservations' && (
             <div className="space-y-6">
-              {/* Filters and Actions */}
-              <div className="flex justify-between items-start gap-4">
-                <div className="flex items-center space-x-4">
-                  <div className="relative">
-                    <Search className="h-4 w-4 absolute left-3 top-3 text-gray-500" />
-                    <Input
-                      placeholder="Search reservations..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 w-64"
-                    />
-                  </div>
-                  <Button variant="outline" onClick={() => setShowFilters(!showFilters)}>
-                    <Filter className="h-4 w-4 mr-2" />
-                    Filters {showFilters ? '(Active)' : ''}
-                  </Button>
-                  <Button variant="outline" onClick={async () => {
-                    try {
-                      console.log('📤 STARTING CSV EXPORT')
-                      const response = await fetch('/api/admin/bookings/export/csv')
-                      
-                      if (response.ok) {
-                        const blob = await response.blob()
-                        const url = window.URL.createObjectURL(blob)
-                        const a = document.createElement('a')
-                        a.href = url
-                        a.download = `body-temple-reservations-${new Date().toISOString().split('T')[0]}.csv`
-                        document.body.appendChild(a)
-                        a.click()
-                        document.body.removeChild(a)
-                        window.URL.revokeObjectURL(url)
-                        console.log('✅ CSV EXPORT SUCCESSFUL')
-                      } else {
-                        console.error('CSV export failed:', response.status)
-                        alert('Export failed')
-                      }
-                    } catch (error) {
-                      console.error('CSV export error:', error)
-                      alert('Export error')
-                    }
-                  }}>
-                    <Download className="h-4 w-4 mr-2" />
-                    Export CSV
-                  </Button>
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-2xl font-bold" style={{ color: '#046A38' }}>Gestion des Réservations</h2>
+                  <p className="text-gray-600">Tableau avancé avec tri, filtres et pagination</p>
                 </div>
                 <Button 
                   className="text-white" 
@@ -1255,187 +1215,48 @@ export default function AdminPanel() {
                   onClick={() => setShowManualBooking(true)}
                 >
                   <Plus className="h-4 w-4 mr-2" />
-                  Manual Booking
+                  Nouvelle Réservation
                 </Button>
               </div>
 
-              {/* Filters Interface */}
-              {showFilters && (
-                <Card className="mb-6">
-                  <CardContent className="p-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div>
-                        <Label htmlFor="statusFilter">Status</Label>
-                        <Select 
-                          value={reservationFilters.status[0] || 'all'}
-                          onValueChange={(value) => setReservationFilters(prev => ({
-                            ...prev,
-                            status: value === 'all' ? [] : [value]
-                          }))}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="All statuses" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">All Statuses</SelectItem>
-                            <SelectItem value="confirmed">Confirmed</SelectItem>
-                            <SelectItem value="pending">Pending</SelectItem>
-                            <SelectItem value="cancelled">Cancelled</SelectItem>
-                            <SelectItem value="completed">Completed</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      
-                      <div>
-                        <Label htmlFor="dateStart">Start Date</Label>
-                        <Input
-                          id="dateStart"
-                          type="date"
-                          value={reservationFilters.dateRange.start}
-                          onChange={(e) => setReservationFilters(prev => ({
-                            ...prev,
-                            dateRange: { ...prev.dateRange, start: e.target.value }
-                          }))}
-                        />
-                      </div>
-                      
-                      <div>
-                        <Label htmlFor="dateEnd">End Date</Label>
-                        <Input
-                          id="dateEnd"
-                          type="date"
-                          value={reservationFilters.dateRange.end}
-                          onChange={(e) => setReservationFilters(prev => ({
-                            ...prev,
-                            dateRange: { ...prev.dateRange, end: e.target.value }
-                          }))}
-                        />
-                      </div>
-                      
-                      <div className="flex items-end gap-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          onClick={() => setReservationFilters({
-                            dateRange: { start: '', end: '' },
-                            status: [],
-                            therapist: '',
-                            service: '',
-                            client: '',
-                            source: ''
-                          })}
-                        >
-                          Reset Filters
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Reservations Table */}
-              <Card>
-                <CardContent className="p-0">
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead className="sticky top-0 bg-gray-50 border-b">
-                        <tr>
-                          <th className="text-left p-4 font-medium text-gray-900">ID</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Status</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Client</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Service(s)</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Therapist</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Date</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Time</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Duration</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Amount</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Source</th>
-                          <th className="text-left p-4 font-medium text-gray-900">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {filteredBookings.map((booking, index) => (
-                          <tr key={booking.id} className={`border-b hover:bg-gray-50 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-25'}`}>
-                            <td className="p-4">
-                              <div className="flex items-center space-x-2">
-                                <span className="text-sm font-mono">{booking.id || booking._id}</span>
-                                {/* Show badge for new unified format */}
-                                {booking.id?.match(/^BT\d{6}-[A-Z]{2}$/) && (
-                                  <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
-                                    NEW
-                                  </Badge>
-                                )}
-                              </div>
-                            </td>
-                            <td className="p-4">
-                              <Badge className={getStatusColor(booking.status)}>
-                                {getStatusIcon(booking.status)}
-                                <span className="ml-1">{booking.status || 'Pending'}</span>
-                              </Badge>
-                            </td>
-                            <td className="p-4">
-                              <div>
-                                <div className="font-medium">{booking.clientDisplayName || booking.clientName || `${booking.firstName || ''} ${booking.lastName || ''}`.trim() || 'Client Name Missing'}</div>
-                                <div className="text-sm text-gray-600">{booking.clientEmail || booking.customerEmail || 'No email'}</div>
-                              </div>
-                            </td>
-                            <td className="p-4">
-                              <div className="font-medium">{booking.serviceName || booking.treatmentId || 'Service Missing'}</div>
-                              {booking.addons && booking.addons.length > 0 && (
-                                <div className="text-sm text-gray-600">
-                                  +{booking.addons.length} add-on{booking.addons.length > 1 ? 's' : ''}
-                                </div>
-                              )}
-                            </td>
-                            <td className="p-4">{booking.therapistName || 'No preference'}</td>
-                            <td className="p-4">{booking.displayDate || formatDate(booking.date || booking.startTime)}</td>
-                            <td className="p-4">{booking.displayTime || formatTime(booking.time || booking.startTime)}</td>
-                            <td className="p-4">{booking.duration || booking.totalDuration}min</td>
-                            <td className="p-4 font-medium">{booking.displayPrice || formatCurrency(booking.totalPrice || booking.totalAmount)}</td>
-                            <td className="p-4">
-                              <Badge variant="secondary">
-                                {booking.source || 'Web'}
-                              </Badge>
-                            </td>
-                            <td className="p-4">
-                              <div className="flex space-x-1">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => setViewingBooking(booking)}
-                                  title="View booking details"
-                                >
-                                  <Eye className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => setEditingBooking(booking)}
-                                  title="Edit booking"
-                                >
-                                  <Edit className="h-3 w-3" />
-                                </Button>
-                                {/* Show History button only for bookings with new ID format or modification history */}
-                                {(booking.id?.match(/^BT\d{6}-[A-Z]{2}$/) || booking.modificationHistory) && (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => setViewingHistory(booking)}
-                                    title="View modification history"
-                                    className="bg-blue-50 hover:bg-blue-100"
-                                  >
-                                    <Clock className="h-3 w-3 text-blue-600" />
-                                  </Button>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Advanced Reservations Table */}
+              <ReservationsTable 
+                bookings={bookings}
+                loading={loading}
+                onBookingClick={(booking) => {
+                  console.log('👁️ VIEWING BOOKING:', booking.id)
+                  setViewingBooking(booking)
+                }}
+                onBookingEdit={(booking) => {
+                  console.log('✏️ EDITING BOOKING:', booking.id)
+                  setEditingBooking(booking)
+                }}
+                onExportCSV={async () => {
+                  try {
+                    console.log('📤 EXPORTING CSV FROM ADVANCED TABLE')
+                    const response = await fetch('/api/admin/bookings/export/csv')
+                    
+                    if (response.ok) {
+                      const blob = await response.blob()
+                      const url = window.URL.createObjectURL(blob)
+                      const a = document.createElement('a')
+                      a.href = url
+                      a.download = `body-temple-reservations-${new Date().toISOString().split('T')[0]}.csv`
+                      document.body.appendChild(a)
+                      a.click()
+                      document.body.removeChild(a)
+                      window.URL.revokeObjectURL(url)
+                      console.log('✅ CSV EXPORT SUCCESSFUL')
+                    } else {
+                      console.error('CSV export failed:', response.status)
+                      alert('❌ Échec de l\'export CSV')
+                    }
+                  } catch (error) {
+                    console.error('CSV export error:', error)
+                    alert('❌ Erreur export : ' + error.message)
+                  }
+                }}
+              />
             </div>
           )}
 
