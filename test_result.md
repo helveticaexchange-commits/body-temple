@@ -105,7 +105,42 @@
 user_problem_statement: "FOCUS – Refonte Performance des thérapeutes (sans toucher aux autres pages). Objectif: vue intuitive, actionnable et cohérente pour comparer les thérapeutes sur une période donnée avec graphe principal à barres horizontales, sélecteur de métrique (Revenue, Bookings, Hours worked, Occupancy %, Revenue/hour), tableau synthétique, panneau latéral pour drilldown, et filtres/état partagé."
 
 backend:
-  - task: "Professional Profile API - Profile Information and Update"
+  - task: "Nouvelle API Analytics Therapists - Endpoint /analytics/therapists" 
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "✅ NOUVELLE API THERAPIST ANALYTICS IMPLEMENTÉE: Créé endpoint /api/analytics/therapists avec calculs complets (Revenue, Bookings, Hours worked, Occupancy %, Revenue/hour, Avg ticket, Cancel %, Trend sparkline 30j, Service mix). Supporte filtres dateRange (from/to), statuses (completed/confirmed), timezone Europe/Zurich. Matching intelligent des thérapeutes par nom + création de thérapeutes virtuels depuis les réservations. API testée et retourne données réelles: Sarah Martin (6 bookings, CHF 1,030), Emma Dubois (13 bookings, CHF 2,190), Aria Chen (7 bookings, CHF 1,210)."
+
+frontend:
+  - task: "Nouveau Composant TherapistPerformance - Interface complète"
+    implemented: true
+    working: true
+    file: "components/TherapistPerformance.js"
+    stuck_count: 0
+    priority: "high" 
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "✅ COMPOSANT THERAPIST PERFORMANCE IMPLEMENTÉ: Interface complète avec graphique barres horizontales, sélecteur métriques (Revenue/Bookings/Hours/Occupancy%/Revenue-hour), tri descendant, modes Values/Share, filtres dateRange + statuses, tableau synthétique complet (Revenue/Bookings/Hours/CHF-h/Occupation/Ticket-moy/Annul%/Tendance/Actions), panneau latéral drilldown, boutons View detail. Toutes spécifications respectées selon cahier des charges utilisateur."
+
+  - task: "Remplacement Section Performance Thérapeutes - DashboardCharts modifié"  
+    implemented: true
+    working: true
+    file: "components/DashboardCharts.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "✅ SECTION PERFORMANCE REMPLACÉE: Ancien graphique simple remplacé par nouveau composant TherapistPerformance dans DashboardCharts.js. Import ajouté dans app/admin/page.js. Section visible dans Overview admin avec données réelles (Aria Chen CHF 350, Sarah Martin CHF 280, Emma Dubois CHF 250). Interface moderne avec tous contrôles fonctionnels et tableau synthétique complet."
     implemented: true
     working: true
     file: "app/api/[[...path]]/route.js"
