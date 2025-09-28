@@ -1059,11 +1059,11 @@ export default function AdminPanel() {
                   </CardContent>
                 </Card>
 
-                <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setShowDetailedStats('bookings')}>
+                <Card className="hover:shadow-lg transition-all duration-300 body-temple-card gelatine-hover" onClick={() => setShowDetailedStats('bookings')}>
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-sm font-medium text-gray-600">Bookings</CardTitle>
-                      <CalendarIcon className="h-4 w-4" style={{ color: '#D4AF37' }} />
+                      <CardTitle className="text-sm font-medium text-gray-600">Réservations</CardTitle>
+                      <CalendarIcon className="h-4 w-4" style={{ color: '#046A38' }} />
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -1071,7 +1071,10 @@ export default function AdminPanel() {
                       {dashboardStats.totalBookings || 0}
                     </div>
                     <p className="text-xs text-gray-600 mt-1">
-                      {dashboardStats.monthlyBookings || 0} this month
+                      {dashboardStats.monthlyBookings || 0} ce mois • {bookings.filter(b => b.status === 'PENDING' || b.status === 'pending').length} en attente
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      📊 Toutes périodes • Mis à jour {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
                     </p>
                   </CardContent>
                 </Card>
