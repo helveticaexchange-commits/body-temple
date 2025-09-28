@@ -301,7 +301,7 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
       <Card className="lg:col-span-2">
         <CardHeader className="space-y-4">
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" style={{ color: colors.success }} />
+            <Users className="h-5 w-5" style={{ color: safeColors.success }} />
             Performance des Thérapeutes
           </CardTitle>
 
