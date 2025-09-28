@@ -76,6 +76,7 @@ import RecurringBookingsModule from './recurring-bookings'
 import DashboardCharts from '../../components/DashboardCharts'
 import NotificationCenter from '../../components/NotificationCenter'
 import NotificationSettingsModal from '../../components/NotificationSettingsModal'
+import ReservationsTable from '../../components/ReservationsTable'
 import MonthlyComparisonCharts from '../../components/MonthlyComparisonCharts'
 import TopPerformersSection from '../../components/TopPerformersSection'
 
