@@ -8878,6 +8878,145 @@ startxref
           })
         }
         
+        // Add virtual therapists from booking data that don't exist in therapists table
+        const bookingTherapistNames = [...new Set(allBookings
+          .filter(b => b.therapistName && b.therapistName !== 'No preference' && b.therapistName !== 'no_preference')
+          .map(b => b.therapistName))]
+        
+        console.log('📋 Found booking therapists:', bookingTherapistNames)
+        
+        for (const therapistName of bookingTherapistNames) {
+          // Check if we already processed this therapist
+          if (!therapistAnalytics.find(t => 
+            t.name === therapistName || 
+            t.name.toLowerCase().includes(therapistName.replace('therapist-', '').toLowerCase())
+          )) {
+            console.log(`👤 Creating virtual therapist for: ${therapistName}`)
+            
+            // Find bookings for this virtual therapist
+            const therapistBookings = allBookings.filter(booking => 
+              booking.therapistName === therapistName &&
+              normalizedStatuses.includes(booking.status)
+            )
+            
+            console.log(`👨‍⚕️ Virtual ${therapistName}: ${therapistBookings.length} bookings`)
+            
+            if (therapistBookings.length > 0) {
+              const bookings = therapistBookings.length
+              
+              const revenue = therapistBookings.reduce((sum, booking) => 
+                sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
+              
+              const bookedMinutes = therapistBookings.reduce((sum, booking) => 
+                sum + (booking.duration || booking.totalDuration || 60), 0)
+                
+              const hoursWorked = Math.round(bookedMinutes / 60 * 10) / 10
+              const openMinutes = workingDays * 8 * 60
+              const occupancyPercent = openMinutes > 0 ? 
+                Math.round((bookedMinutes / openMinutes) * 100 * 10) / 10 : 0
+              const revenuePerHour = hoursWorked > 0 ? 
+                Math.round((revenue / hoursWorked) * 100) / 100 : 0
+              const avgTicket = bookings > 0 ? 
+                Math.round((revenue / bookings) * 100) / 100 : 0
+              
+              // Calculate cancellation rate for virtual therapist
+              const allBookingsForVirtualTherapist = await bookingsCollection.find({
+                therapistName: therapistName,
+                $or: [
+                  { paidAt: { $gte: startDate, $lte: endDate } },
+                  { endAt: { $gte: startDate, $lte: endDate } },
+                  { startAt: { $gte: startDate, $lte: endDate } },
+                  { createdAt: { $gte: startDate, $lte: endDate } }
+                ]
+              }).toArray()
+              
+              const cancelledBookings = allBookingsForVirtualTherapist.filter(b => 
+                b.status && (b.status.toLowerCase() === 'cancelled' || b.status.toLowerCase() === 'canceled'))
+              
+              const completedAndCancelledCount = allBookingsForVirtualTherapist.filter(b => 
+                b.status && ['completed', 'cancelled', 'canceled', 'confirmed'].includes(b.status.toLowerCase())).length
+              
+              const cancelPercent = completedAndCancelledCount > 0 ? 
+                Math.round((cancelledBookings.length / completedAndCancelledCount) * 100 * 10) / 10 : 0
+              
+              // Revenue trend for virtual therapist
+              const thirtyDaysAgo = new Date()
+              thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+              
+              const trendBookings = await bookingsCollection.find({
+                therapistName: therapistName,
+                paidAt: { $gte: thirtyDaysAgo, $lte: new Date() },
+                status: { $in: ['completed', 'COMPLETED', 'Completed', 'confirmed', 'CONFIRMED', 'Confirmed'] }
+              }).toArray()
+              
+              const trendData = {}
+              for (let i = 29; i >= 0; i--) {
+                const date = new Date()
+                date.setDate(date.getDate() - i)
+                const dateStr = date.toISOString().split('T')[0]
+                trendData[dateStr] = 0
+              }
+              
+              trendBookings.forEach(booking => {
+                const bookingDate = new Date(booking.paidAt || booking.endAt || booking.createdAt)
+                const dateStr = bookingDate.toISOString().split('T')[0]
+                if (trendData[dateStr] !== undefined) {
+                  trendData[dateStr] += (booking.totalPrice || booking.totalAmount || booking.price || 0)
+                }
+              })
+              
+              const trendRevenueDaily = Object.entries(trendData).map(([date, value]) => ({
+                date,
+                value: Math.round(value * 100) / 100
+              }))
+              
+              // Service mix for virtual therapist
+              const serviceCounts = therapistBookings.reduce((acc, booking) => {
+                const serviceName = booking.serviceName || booking.treatmentName || 'Service inconnu'
+                const serviceId = booking.serviceId || booking.treatmentId || 'unknown'
+                
+                if (!acc[serviceId]) {
+                  acc[serviceId] = { serviceId, name: serviceName, count: 0 }
+                }
+                acc[serviceId].count++
+                return acc
+              }, {})
+              
+              const serviceMix = Object.values(serviceCounts)
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 3)
+                .map(service => ({
+                  serviceId: service.serviceId,
+                  name: service.name,
+                  count: service.count,
+                  share: Math.round((service.count / bookings) * 100) / 100
+                }))
+              
+              // Create a clean display name
+              const displayName = therapistName.startsWith('therapist-') 
+                ? therapistName.replace('therapist-', '').charAt(0).toUpperCase() + 
+                  therapistName.replace('therapist-', '').slice(1)
+                : therapistName
+              
+              therapistAnalytics.push({
+                therapistId: therapistName, // Use the therapist name as ID for virtual therapists
+                name: displayName,
+                bookings,
+                revenue: Math.round(revenue * 100) / 100,
+                bookedMinutes: Math.round(bookedMinutes),
+                openMinutes,
+                avgTicket,
+                cancelled: cancelledBookings.length,
+                occupancyPercent,
+                revenuePerHour,
+                cancelPercent,
+                trendRevenueDaily,
+                serviceMix
+              })
+            }
+          }
+        }
+        
         console.log(`👨‍⚕️ Processed ${therapistAnalytics.length} therapists`)
         
         return handleCORS(NextResponse.json(therapistAnalytics))
