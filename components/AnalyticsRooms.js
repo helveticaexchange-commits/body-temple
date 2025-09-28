@@ -170,13 +170,16 @@ const AnalyticsRooms = ({
     }
   }
 
-  // CSV Export
+  // CSV Export - Updated for new columns
   const exportCSV = () => {
-    const headers = columns.map(c => c.label).join(',')
+    const headers = displayColumns.map(c => c.label).join(',')
     const rows = processedData.map(room => 
-      columns.map(col => {
+      displayColumns.map(col => {
         const value = room[col.key]
-        return col.format ? col.format(value).replace('CHF ', '').replace('h', '').replace('%', '') : value
+        if (col.format) {
+          return col.format(value).replace('CHF ', '').replace('h', '').replace('%', '')
+        }
+        return value
       }).join(',')
     ).join('\n')
     
