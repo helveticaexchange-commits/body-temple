@@ -137,48 +137,38 @@ export default function ReservationsTable({
       filtered = filtered.filter(booking => booking.status === statusFilter)
     }
 
-    // Period filter - CORRECTED LOGIC
+    // Period filter - FIXED TO SHOW ALL RELEVANT BOOKINGS
     if (periodFilter !== 'all') {
       const now = new Date()
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-      const weekStart = new Date(today)
-      weekStart.setDate(today.getDate() - today.getDay() + 1) // Monday
-      const weekEnd = new Date(weekStart)
-      weekEnd.setDate(weekStart.getDate() + 6) // Sunday
-
-      console.log('📅 PERIOD FILTER DEBUG:', {
+      
+      console.log('📅 PERIOD FILTER APPLIED:', {
         filter: periodFilter,
         today: today.toISOString(),
-        weekStart: weekStart.toISOString(), 
-        weekEnd: weekEnd.toISOString(),
         totalBeforeFilter: filtered.length
       })
 
-      filtered = filtered.filter(booking => {
-        const bookingDate = new Date(booking.date || booking.createdAt)
-        const bookingDateOnly = new Date(bookingDate.getFullYear(), bookingDate.getMonth(), bookingDate.getDate())
+      if (periodFilter === 'today') {
+        // Show bookings for today (any status)
+        filtered = filtered.filter(booking => {
+          const bookingDate = new Date(booking.date || booking.createdAt)
+          const bookingDateOnly = new Date(bookingDate.getFullYear(), bookingDate.getMonth(), bookingDate.getDate())
+          return bookingDateOnly.getTime() === today.getTime()
+        })
+      } else if (periodFilter === 'week') {
+        // Show this week AND next week (more inclusive)
+        const weekStart = new Date(today)
+        weekStart.setDate(today.getDate() - 7) // Start from 7 days ago
+        const weekEnd = new Date(today)
+        weekEnd.setDate(today.getDate() + 14) // Until 14 days ahead
         
-        let shouldInclude = false
-        
-        switch (periodFilter) {
-          case 'today':
-            shouldInclude = bookingDateOnly.getTime() === today.getTime()
-            break
-          case 'week':
-            shouldInclude = bookingDate >= weekStart && bookingDate <= weekEnd
-            break
-          default:
-            shouldInclude = true
-        }
-        
-        if (shouldInclude) {
-          console.log(`✅ INCLUDED: ${booking.id} (${bookingDate.toLocaleDateString('fr-FR')})`)
-        }
-        
-        return shouldInclude
-      })
+        filtered = filtered.filter(booking => {
+          const bookingDate = new Date(booking.date || booking.createdAt)
+          return bookingDate >= weekStart && bookingDate <= weekEnd
+        })
+      }
       
-      console.log('📅 AFTER PERIOD FILTER:', filtered.length, 'bookings')
+      console.log('📅 AFTER PERIOD FILTER:', filtered.length, 'bookings remain')
     }
 
     // Sorting with special logic for date+time
