@@ -525,9 +525,23 @@ export default function AdminPanel() {
       if (response.ok) {
         const data = await response.json()
         setTherapists(data)
+        setTherapistsForCalendar(data.filter(t => t.isActive)) // For calendar grouping
       }
     } catch (error) {
       console.error('Error loading therapists:', error)
+    }
+  }
+
+  const loadRooms = async () => {
+    try {
+      const response = await fetch('/api/admin/rooms')
+      if (response.ok) {
+        const data = await response.json()
+        setRooms(data.filter(r => r.isActive !== false))
+        console.log('🏠 ROOMS LOADED FOR CALENDAR:', data.length)
+      }
+    } catch (error) {
+      console.error('Error loading rooms:', error)
     }
   }
 
