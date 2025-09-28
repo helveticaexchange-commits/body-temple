@@ -857,6 +857,14 @@ export default function AdminPanel() {
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'reservations', label: 'Reservations', icon: Calendar },
     { id: 'calendar', label: 'Calendrier', icon: CalendarIcon },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3,
+      subSections: [
+        { id: 'analytics-therapists', label: 'Therapists', icon: Users },
+        { id: 'analytics-rooms', label: 'Rooms', icon: Building },
+        { id: 'analytics-services', label: 'Services', icon: Scissors },
+        { id: 'analytics-trends', label: 'Trends', icon: TrendingUp }
+      ]
+    },
     { id: 'services', label: 'Services', icon: Scissors },
     { id: 'therapists', label: 'Therapists', icon: Users },
     { id: 'addons', label: 'Add-ons', icon: Plus },
