@@ -1540,8 +1540,8 @@ async function handleRoute(request, { params }) {
         for (const booking of bookings) {
           let updatedBooking = { ...booking }
           
-          // Only update Confirmed reservations 
-          if (booking.status === 'confirmed') {
+          // Only update Confirmed reservations (check both cases)
+          if (booking.status === 'confirmed' || booking.status === 'CONFIRMED') {
             // Calculate booking START time
             const bookingStartDate = new Date(booking.date)
             if (booking.time) {
