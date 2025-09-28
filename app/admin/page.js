@@ -88,6 +88,13 @@ export default function AdminPanel() {
   const [loading, setLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   
+  // Analytics shared filters (Phase B)
+  const [analyticsDateRange, setAnalyticsDateRange] = useState('30d') // 7d, 30d, thisMonth, custom
+  const [analyticsStatuses, setAnalyticsStatuses] = useState(['completed'])
+  const [analyticsIncludeConfirmed, setAnalyticsIncludeConfirmed] = useState(false)
+  const [analyticsCustomDateFrom, setAnalyticsCustomDateFrom] = useState('')
+  const [analyticsCustomDateTo, setAnalyticsCustomDateTo] = useState('')
+  
   // Admin panel state management
   
   // Data states
