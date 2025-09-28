@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Correction de bugs critiques dans le module Réservations de l'Admin Dashboard : Manual Booking (erreur Select.Item), Export CSV (format incorrect), Filtre (non fonctionnel), Boutons Actions (informations incomplètes), et données incohérentes (services et IDs)"
+user_problem_statement: "FOCUS – Refonte Performance des thérapeutes (sans toucher aux autres pages). Objectif: vue intuitive, actionnable et cohérente pour comparer les thérapeutes sur une période donnée avec graphe principal à barres horizontales, sélecteur de métrique (Revenue, Bookings, Hours worked, Occupancy %, Revenue/hour), tableau synthétique, panneau latéral pour drilldown, et filtres/état partagé."
 
 backend:
   - task: "Professional Profile API - Profile Information and Update"
