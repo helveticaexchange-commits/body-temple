@@ -1080,7 +1080,7 @@ export default function AdminPanel() {
                       {dashboardStats.monthlyBookings || 0} ce mois • {bookings.filter(b => b.status === 'PENDING' || b.status === 'pending').length} en attente
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      📊 Toutes périodes • Mis à jour {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
+                      📊 Toutes périodes
                     </p>
                   </CardContent>
                 </Card>
