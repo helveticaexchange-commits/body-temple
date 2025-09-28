@@ -390,12 +390,12 @@ const AnalyticsTrends = ({
                 </h3>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm text-gray-600">This Month</span>
-                    <span className="font-semibold">CHF {data.monthOverMonth.currentMonth.revenue.toFixed(2)}</span>
+                    <span className="text-sm text-gray-600">{data.monthOverMonth.currentPeriod.label}</span>
+                    <span className="font-semibold">CHF {data.monthOverMonth.currentPeriod.revenue.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm text-gray-600">Last Month</span>
-                    <span className="font-semibold">CHF {data.monthOverMonth.lastMonth.revenue.toFixed(2)}</span>
+                    <span className="text-sm text-gray-600">{data.monthOverMonth.previousPeriod.label}</span>
+                    <span className="font-semibold">CHF {data.monthOverMonth.previousPeriod.revenue.toFixed(2)}</span>
                   </div>
                   <div className={`flex justify-between items-center p-3 rounded-lg ${
                     data.monthOverMonth.growth.revenue >= 0 ? 'bg-green-50' : 'bg-red-50'
@@ -425,12 +425,12 @@ const AnalyticsTrends = ({
                 </h3>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm text-gray-600">This Month</span>
-                    <span className="font-semibold">{data.monthOverMonth.currentMonth.bookings}</span>
+                    <span className="text-sm text-gray-600">{data.monthOverMonth.currentPeriod.label}</span>
+                    <span className="font-semibold">{data.monthOverMonth.currentPeriod.bookings}</span>
                   </div>
                   <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm text-gray-600">Last Month</span>
-                    <span className="font-semibold">{data.monthOverMonth.lastMonth.bookings}</span>
+                    <span className="text-sm text-gray-600">{data.monthOverMonth.previousPeriod.label}</span>
+                    <span className="font-semibold">{data.monthOverMonth.previousPeriod.bookings}</span>
                   </div>
                   <div className={`flex justify-between items-center p-3 rounded-lg ${
                     data.monthOverMonth.growth.bookings >= 0 ? 'bg-green-50' : 'bg-red-50'
