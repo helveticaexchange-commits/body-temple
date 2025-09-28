@@ -77,6 +77,7 @@ import NotificationCenter from '../../components/NotificationCenter'
 import NotificationSettingsModal from '../../components/NotificationSettingsModal'
 import ReservationsTable from '../../components/ReservationsTable'
 import UnifiedCalendarView from '../../components/UnifiedCalendarView'
+import GelatineToggle from '../../components/GelatineToggle'
 import MonthlyComparisonCharts from '../../components/MonthlyComparisonCharts'
 import TopPerformersSection from '../../components/TopPerformersSection'
 
