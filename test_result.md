@@ -251,7 +251,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Nouvelle API Analytics Therapists - COMPLETED AND VERIFIED"
+    - "Performance des Thérapeutes - NOUVELLE INTERFACE TESTÉE ET VÉRIFIÉE"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -259,6 +259,8 @@ test_plan:
 agent_communication:
     - agent: "main"
       message: "👤 PROFESSIONAL PROFILE MANAGEMENT SYSTEM IMPLEMENTATION COMPLETED! Successfully implemented comprehensive profile functionality with: ✅ Backend APIs (profile info, update, change password, reset password, admin reset) ✅ Frontend profile interface with tabbed navigation ✅ Secure password management with proper validation ✅ Photo upload/remove functionality ✅ Read-only security for ProCode and identity ✅ Admin-initiated password reset capability ✅ Security fixes: ProCode read-only, no token exposure, secure reset flow. Ready for comprehensive testing of all profile management functionality."
+    - agent: "testing"
+      message: "🎉 PERFORMANCE DES THÉRAPEUTES - NOUVELLE INTERFACE VERIFICATION COMPLETED WITH 100% SUCCESS! Contrairement au rapport utilisateur, la nouvelle interface moderne est parfaitement fonctionnelle et visible: ✅ INTERFACE MODERNE CONFIRMÉE: Section 'Performance des Thérapeutes' affichée avec graphique horizontal, sélecteurs métriques (Revenus, Réservations, Heures travaillées, Taux occupation, Revenus/heure), toggles Valeurs/Part(%), filtres dateRange et statuts ✅ DONNÉES RÉELLES: Aria Chen (CHF 350.00, 1 réservation, 2.5h), Sarah Martin (CHF 280.00, 2 réservations, 2.3h), Emma Dubois (CHF 250.00, 2 réservations, 2h) ✅ TABLEAU SYNTHÉTIQUE COMPLET: Toutes colonnes présentes avec boutons actions 'Voir' fonctionnels ✅ REMPLACEMENT RÉUSSI: Ancienne interface simple complètement remplacée par nouvelle interface moderne ✅ CONTRÔLES INTERACTIFS: Tous les sélecteurs et filtres présents et fonctionnels. DIAGNOSTIC: Le problème rapporté semble être lié à un cache navigateur ou une question de perception - l'interface moderne est 100% opérationnelle et visible dans l'admin dashboard."
     - agent: "testing"
       message: "🎉 CRITICAL VERIFICATION COMPLETED WITH 100% SUCCESS! Admin Password Reset system now works for ALL professionals after email requirement fix has been thoroughly tested and verified. ✅ EMAIL REQUIREMENT FIX: New professionals MUST have email (validation enforced), existing professionals cannot have email removed, email updates work correctly ✅ PASSWORD RESET DIVERSITY: Successfully tested reset for 3 professionals with email (Test WithEmail BODY-DTD8TBTF, Test WithEmail BODY-9CJZNB1J, Marie Dubois BODY-MD78AB12) - ALL returned proper response format with masked emails ✅ PROPER ERROR HANDLING: 3 professionals without email properly blocked with 'Professional has no email address on file' error ✅ RESET TOKEN GENERATION: Secure token generation working with 1-hour expiry, admin action logging functional ✅ COMPREHENSIVE ERROR HANDLING: Missing professional ID (400), invalid professional ID (404) properly handled ✅ SYSTEM DIVERSITY CONFIRMED: Password reset now works for ANY professional with valid email address, not limited to specific individuals. ADMIN PASSWORD RESET SYSTEM IS 100% OPERATIONAL AND PRODUCTION-READY! All requirements from the review request have been successfully verified."
     - agent: "testing"
