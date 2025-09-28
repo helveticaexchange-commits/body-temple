@@ -115,6 +115,7 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
   // Load data
   const loadData = async () => {
     setLoading(true)
+    setError(null)
     try {
       const { from, to } = getDateRange()
       const statuses = statusFilter.join(',')
@@ -128,14 +129,15 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
       )
       
       if (!response.ok) {
-        throw new Error('Failed to load therapist analytics')
+        throw new Error(`API responded with status ${response.status}: ${response.statusText}`)
       }
       
       const data = await response.json()
-      console.log('✅ Therapist analytics loaded:', data.length, 'therapists')
+      console.log('✅ Therapist analytics loaded:', data.length, 'therapists', data)
       setAnalyticsData(data)
     } catch (error) {
       console.error('❌ Error loading therapist analytics:', error)
+      setError(error.message)
       setAnalyticsData([])
     } finally {
       setLoading(false)
