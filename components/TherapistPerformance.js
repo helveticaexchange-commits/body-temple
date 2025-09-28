@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, 
-  Tooltip, Cell, Sparklines, SparklinesCurve
+  Tooltip, Cell
 } from 'recharts'
 
 const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
