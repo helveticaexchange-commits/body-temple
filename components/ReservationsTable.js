@@ -82,6 +82,16 @@ export default function ReservationsTable({
       <ArrowDown className="h-3 w-3 text-blue-600" />
   }
 
+  // Get sort icon for column
+  const getSortIcon = (column) => {
+    if (sortBy !== column) {
+      return <ArrowUpDown className="h-3 w-3 opacity-30" />
+    }
+    return sortOrder === 'asc' ? 
+      <ArrowUp className="h-3 w-3 text-blue-600" /> : 
+      <ArrowDown className="h-3 w-3 text-blue-600" />
+  }
+
   // Status colors and icons
   const getStatusColor = (status) => {
     switch (status?.toUpperCase()) {
