@@ -303,22 +303,39 @@ const AnalyticsRooms = ({
         </CardContent>
       </Card>
 
-      {/* Rooms Table */}
+      {/* Rooms Table with Fixed Layout */}
       <Card>
         <CardHeader>
-          <CardTitle>Rooms Details</CardTitle>
+          <CardTitle>Room Details</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="rooms-table w-full" style={{ tableLayout: 'fixed' }}>
+              <colgroup>
+                <col className="room" style={{ width: '160px' }} />
+                <col className="booked" style={{ width: '120px' }} />
+                <col className="occ" style={{ width: '120px' }} />
+                <col className="rev" style={{ width: '140px' }} />
+                <col className="bk" style={{ width: '110px' }} />
+                <col className="cancel" style={{ width: '110px' }} />
+                {hasConflicts && <col className="conflicts" style={{ width: '110px' }} />}
+              </colgroup>
               <thead className="bg-gray-50 border-b">
                 <tr>
                   {displayColumns.map((column) => (
-                    <th key={column.key} className="text-left p-4 font-medium text-gray-700">
+                    <th 
+                      key={column.key} 
+                      className="text-left p-4 font-medium text-gray-700"
+                      style={{ 
+                        whiteSpace: 'nowrap', 
+                        overflow: 'hidden', 
+                        textOverflow: 'ellipsis' 
+                      }}
+                    >
                       {column.sortable ? (
                         <button
                           onClick={() => handleSort(column.key)}
-                          className="flex items-center gap-1 hover:text-gray-900 transition-colors"
+                          className="flex items-center gap-1 hover:text-gray-900 transition-colors w-full"
                         >
                           {column.label}
                           {sortBy === column.key ? (
@@ -340,11 +357,19 @@ const AnalyticsRooms = ({
                 {processedData.map((room) => (
                   <tr key={room.roomId} className="border-b hover:bg-gray-50">
                     {displayColumns.map((column) => (
-                      <td key={column.key} className="p-4">
+                      <td 
+                        key={column.key} 
+                        className="p-4"
+                        style={{ 
+                          whiteSpace: 'nowrap', 
+                          overflow: 'hidden', 
+                          textOverflow: 'ellipsis' 
+                        }}
+                      >
                         {column.key === 'conflicts' && room.conflicts > 0 ? (
                           <span className="flex items-center gap-1 text-red-600">
                             <AlertTriangle className="h-4 w-4" />
-                            {column.format ? column.format(room[column.key]) : room[column.key]}
+                            {room.conflicts}
                           </span>
                         ) : (
                           column.format ? column.format(room[column.key]) : room[column.key]
