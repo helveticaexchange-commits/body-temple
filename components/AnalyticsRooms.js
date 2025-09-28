@@ -26,15 +26,29 @@ const AnalyticsRooms = ({
   const [sortBy, setSortBy] = useState('occupancyPercent')
   const [sortOrder, setSortOrder] = useState('desc')
 
-  // Column definitions
+  // Column definitions - Updated per requirements
   const columns = [
     { key: 'roomName', label: 'Room', sortable: true },
     { key: 'bookedHours', label: 'Booked Hours', sortable: true, format: (v) => `${v}h` },
-    { key: 'openHours', label: 'Open Hours', sortable: true, format: (v) => `${v}h` },
-    { key: 'occupancyPercent', label: 'Occupancy %', sortable: true, format: (v) => `${v}%` },
-    { key: 'revenue', label: 'Revenue', sortable: true, format: (v) => `CHF ${v.toFixed(2)}` },
-    { key: 'conflicts', label: 'Conflicts', sortable: true, format: (v) => `${v}` }
+    { key: 'occupancyPercent', label: 'Occupancy %', sortable: true, format: (v) => v === 'N/A' ? 'N/A' : `${v}%` },
+    { key: 'revenue', label: 'Revenue (CHF)', sortable: true, format: (v) => `CHF ${v.toFixed(2)}` },
+    { key: 'bookings', label: 'Bookings (#)', sortable: true },
+    { key: 'avgTicket', label: 'Avg ticket (CHF)', sortable: true, format: (v) => `CHF ${v.toFixed(2)}` },
+    { key: 'cancelPercent', label: 'Cancel %', sortable: true, format: (v) => `${v}%` }
   ]
+
+  // Add conflicts column only if any room has conflicts > 0
+  const hasConflicts = useMemo(() => {
+    return data.some(room => room.conflicts > 0)
+  }, [data])
+
+  const displayColumns = useMemo(() => {
+    const cols = [...columns]
+    if (hasConflicts) {
+      cols.push({ key: 'conflicts', label: 'Conflicts', sortable: true })
+    }
+    return cols
+  }, [hasConflicts])
 
   // Calculate date range for API
   const getDateRange = () => {
