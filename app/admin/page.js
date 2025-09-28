@@ -2446,7 +2446,10 @@ export default function AdminPanel() {
                           const result = await response.json()
                           console.log('✅ COMPLETE BOOKING UPDATE SUCCESS')
                           console.log('🔄 CHANGES TRACKED:', result.changesTracked)
-                          alert(`✅ Réservation mise à jour avec succès!\n\n📋 Modifications:\n${result.changesTracked?.join('\n') || 'Aucune modification détectée'}\n\n⏰ Disponibilité: ${availabilityCheck.message}`)
+                          
+                          // CLEAR SUCCESS MESSAGE
+                          alert(`✅ Réservation mise à jour avec succès !\n\nID: ${editingBooking.id}\nClient: ${editingBooking.clientDisplayName}\n\n📋 Modifications:\n${result.changesTracked?.join('\n') || 'Aucune modification détectée'}\n\n✅ Données sauvegardées en base de données`)
+                          
                           setEditingBooking(null)
                           setSelectedAddons([]) // Reset add-ons
                           loadReservations() // Reload the bookings list
