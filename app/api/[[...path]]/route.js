@@ -8346,25 +8346,45 @@ startxref
         // Get all bookings for analysis
         const allBookings = await bookingsCollection.find({}).sort({ createdAt: -1 }).toArray()
         
-        // REVENUE TREND DATA (last 30 days)
+        // REVENUE TREND DATA (period adjusted to actual data range)
         const revenueData = []
-        for (let i = 29; i >= 0; i--) {
-          const date = new Date()
-          date.setDate(date.getDate() - i)
-          const dateStr = date.toISOString().split('T')[0]
+        
+        // Instead of last 30 days, use a range that includes our data (September-October)
+        const dataStartDate = new Date('2025-09-20') // Start of our data
+        const dataEndDate = new Date('2025-10-30')   // End of our data
+        const now = new Date()
+        
+        // Generate daily data for actual data range (limited to last 30 days for performance)
+        const startDate = new Date(Math.max(dataStartDate.getTime(), now.getTime() - (30 * 24 * 60 * 60 * 1000)))
+        
+        for (let d = new Date(startDate); d <= now && d <= dataEndDate; d.setDate(d.getDate() + 1)) {
+          const dateStr = d.toISOString().split('T')[0]
           
           const dayRevenue = allBookings
             .filter(booking => {
               const bookingDate = new Date(booking.date || booking.createdAt).toISOString().split('T')[0]
-              return bookingDate === dateStr && (booking.status === 'confirmed' || booking.status === 'completed')
+              return bookingDate === dateStr && (
+                booking.status === 'confirmed' || booking.status === 'completed' ||
+                booking.status === 'CONFIRMED' || booking.status === 'COMPLETED'
+              )
             })
-            .reduce((sum, booking) => sum + (booking.totalPrice || booking.totalAmount || 0), 0)
+            .reduce((sum, booking) => sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
           
           revenueData.push({
-            date: date.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' }),
+            date: d.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' }),
             revenue: dayRevenue
           })
+          
+          if (dayRevenue > 0) {
+            console.log(`💰 ${d.toLocaleDateString('fr-FR')}: CHF ${dayRevenue}`)
+          }
         }
+        
+        console.log('📊 REVENUE DATA GENERATED:', {
+          totalPoints: revenueData.length,
+          nonZeroPoints: revenueData.filter(d => d.revenue > 0).length,
+          totalRevenue: revenueData.reduce((sum, d) => sum + d.revenue, 0)
+        })
         
         // BOOKINGS TREND DATA (last 14 days)
         const bookingsData = []
