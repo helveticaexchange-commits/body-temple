@@ -1314,6 +1314,250 @@ export default function AdminPanel() {
             </div>
           )}
 
+          {/* ========== ANALYTICS SECTION - PHASE B ========== */}
+          {(activeSection === 'analytics' || activeSection === 'analytics-therapists' || 
+            activeSection === 'analytics-rooms' || activeSection === 'analytics-services' || 
+            activeSection === 'analytics-trends') && (
+            <div className="space-y-6">
+              
+              {/* Analytics Header with Shared Filters */}
+              <div className="bg-white border rounded-lg p-6 shadow-sm">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h2 className="text-2xl font-bold text-gray-900">Analytics Dashboard</h2>
+                    <p className="text-gray-600 text-sm">Advanced performance and business intelligence</p>
+                  </div>
+                </div>
+
+                {/* Analytics Tabs */}
+                <div className="flex space-x-1 border-b border-gray-200 mb-6">
+                  {[
+                    { id: 'analytics-therapists', label: 'Therapists', icon: Users },
+                    { id: 'analytics-rooms', label: 'Rooms', icon: Building },
+                    { id: 'analytics-services', label: 'Services', icon: Scissors },
+                    { id: 'analytics-trends', label: 'Trends', icon: TrendingUp }
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveSection(tab.id)}
+                      className={`flex items-center gap-2 px-4 py-3 rounded-t-lg font-medium text-sm transition-colors ${
+                        activeSection === tab.id
+                          ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-700'
+                          : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      <tab.icon className="h-4 w-4" />
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Shared Analytics Filters */}
+                <div className="flex flex-wrap gap-4 items-center pb-6 border-b border-gray-200">
+                  
+                  {/* Date Range Filter */}
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm font-medium text-gray-700">Period:</label>
+                    <div className="flex rounded-lg border">
+                      {[
+                        { value: '7d', label: '7d' },
+                        { value: '30d', label: '30d' },
+                        { value: 'thisMonth', label: 'This month' },
+                        { value: 'custom', label: 'Custom' }
+                      ].map((option) => (
+                        <button
+                          key={option.value}
+                          onClick={() => setAnalyticsDateRange(option.value)}
+                          className={`px-3 py-2 text-xs font-medium transition-colors ${
+                            analyticsDateRange === option.value
+                              ? 'bg-blue-100 text-blue-700'
+                              : 'text-gray-600 hover:text-gray-900'
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Status Filter */}
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm font-medium text-gray-700">Status:</label>
+                    <button
+                      onClick={() => setAnalyticsIncludeConfirmed(!analyticsIncludeConfirmed)}
+                      className={`px-3 py-2 rounded text-xs font-medium transition-colors ${
+                        analyticsIncludeConfirmed
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      {analyticsIncludeConfirmed ? 'Completed + Confirmed' : 'Completed only'}
+                    </button>
+                  </div>
+
+                  {/* Custom Date Range (if selected) */}
+                  {analyticsDateRange === 'custom' && (
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="date"
+                        value={analyticsCustomDateFrom}
+                        onChange={(e) => setAnalyticsCustomDateFrom(e.target.value)}
+                        className="px-3 py-2 border rounded text-sm"
+                        placeholder="From"
+                      />
+                      <span className="text-gray-500">to</span>
+                      <input
+                        type="date"
+                        value={analyticsCustomDateTo}
+                        onChange={(e) => setAnalyticsCustomDateTo(e.target.value)}
+                        className="px-3 py-2 border rounded text-sm"
+                        placeholder="To"
+                      />
+                    </div>
+                  )}
+
+                  {/* Timezone Info */}
+                  <div className="text-xs text-gray-500">
+                    Timezone: Europe/Zurich
+                  </div>
+                </div>
+              </div>
+
+              {/* Analytics Content Based on Active Tab */}
+              
+              {/* Tab 1 - Therapists */}
+              {activeSection === 'analytics-therapists' && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Therapists Analytics</CardTitle>
+                    <p className="text-sm text-gray-600">
+                      Performance analysis and metrics for all therapists
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center py-12 text-gray-500">
+                      <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <h3 className="font-medium mb-2">Therapists Analytics</h3>
+                      <p className="text-sm">
+                        Table with columns: Name, Revenue, Bookings, Hours worked, Occupancy %, Revenue/hour, Avg ticket, Cancel %
+                      </p>
+                      <p className="text-xs mt-2 text-blue-600">
+                        Implementation in progress...
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Tab 2 - Rooms */}
+              {activeSection === 'analytics-rooms' && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Rooms Analytics</CardTitle>
+                    <p className="text-sm text-gray-600">
+                      Occupancy and utilization by room
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center py-12 text-gray-500">
+                      <Building className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <h3 className="font-medium mb-2">Rooms Analytics</h3>
+                      <p className="text-sm">
+                        Table columns: Room, Booked hours, Open hours, Occupancy %, Revenue, Conflicts
+                      </p>
+                      <p className="text-xs mt-2 text-blue-600">
+                        Implementation in progress...
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Tab 3 - Services */}
+              {activeSection === 'analytics-services' && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Services Analytics</CardTitle>
+                    <p className="text-sm text-gray-600">
+                      Service mix and revenue analysis
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center py-12 text-gray-500">
+                      <Scissors className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <h3 className="font-medium mb-2">Services Analytics</h3>
+                      <p className="text-sm">
+                        Top services by Bookings and Revenue, service mix analysis
+                      </p>
+                      <p className="text-xs mt-2 text-blue-600">
+                        Implementation in progress...
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Tab 4 - Trends */}
+              {activeSection === 'analytics-trends' && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Trends Analytics</CardTitle>
+                    <p className="text-sm text-gray-600">
+                      Time evolution and quality indicators
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center py-12 text-gray-500">
+                      <TrendingUp className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <h3 className="font-medium mb-2">Trends Analytics</h3>
+                      <p className="text-sm">
+                        Time series, quality metrics, month-over-month comparison
+                      </p>
+                      <p className="text-xs mt-2 text-blue-600">
+                        Implementation in progress...
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Default Analytics Landing */}
+              {activeSection === 'analytics' && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Select Analytics View</CardTitle>
+                    <p className="text-sm text-gray-600">
+                      Choose a specific analytics category to explore
+                    </p>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                      {[
+                        { id: 'analytics-therapists', title: 'Therapists', icon: Users, desc: 'Performance & metrics' },
+                        { id: 'analytics-rooms', title: 'Rooms', icon: Building, desc: 'Occupancy & utilization' },
+                        { id: 'analytics-services', title: 'Services', icon: Scissors, desc: 'Service mix & revenue' },
+                        { id: 'analytics-trends', title: 'Trends', icon: TrendingUp, desc: 'Time evolution & quality' }
+                      ].map((item) => (
+                        <Card 
+                          key={item.id}
+                          className="cursor-pointer hover:shadow-md transition-shadow"
+                          onClick={() => setActiveSection(item.id)}
+                        >
+                          <CardContent className="p-6 text-center">
+                            <item.icon className="h-8 w-8 mx-auto mb-3 text-blue-600" />
+                            <h3 className="font-medium mb-1">{item.title}</h3>
+                            <p className="text-sm text-gray-600">{item.desc}</p>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+            </div>
+          )}
+
           {/* Calendar Section - UNIFIED CALENDAR (Day/Week/Month + Grouping) */}
           {activeSection === 'calendar' && (
             <div className="space-y-6">
