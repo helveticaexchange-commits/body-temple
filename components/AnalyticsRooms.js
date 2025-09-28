@@ -26,15 +26,14 @@ const AnalyticsRooms = ({
   const [sortBy, setSortBy] = useState('occupancyPercent')
   const [sortOrder, setSortOrder] = useState('desc')
 
-  // Column definitions - Updated per requirements
-  const columns = [
-    { key: 'roomName', label: 'Room', sortable: true },
-    { key: 'bookedHours', label: 'Booked Hours', sortable: true, format: (v) => `${v}h` },
-    { key: 'occupancyPercent', label: 'Occupancy %', sortable: true, format: (v) => v === 'N/A' ? 'N/A' : `${v}%` },
-    { key: 'revenue', label: 'Revenue (CHF)', sortable: true, format: (v) => `CHF ${v.toFixed(2)}` },
-    { key: 'bookings', label: 'Bookings (#)', sortable: true },
-    { key: 'avgTicket', label: 'Avg ticket (CHF)', sortable: true, format: (v) => `CHF ${v.toFixed(2)}` },
-    { key: 'cancelPercent', label: 'Cancel %', sortable: true, format: (v) => `${v}%` }
+  // Column definitions - Updated per requirements (removed Avg ticket, conditional Conflicts)
+  const baseColumns = [
+    { key: 'roomName', label: 'Room', sortable: true, cssClass: 'room' },
+    { key: 'bookedHours', label: 'Booked Hours', sortable: true, format: (v) => `${v}h`, cssClass: 'booked' },
+    { key: 'occupancyPercent', label: 'Occupancy %', sortable: true, format: (v) => v === 'N/A' ? 'N/A' : `${v}%`, cssClass: 'occ' },
+    { key: 'revenue', label: 'Revenue (CHF)', sortable: true, format: (v) => `CHF ${v.toFixed(2)}`, cssClass: 'rev' },
+    { key: 'bookings', label: 'Bookings (#)', sortable: true, cssClass: 'bk' },
+    { key: 'cancelPercent', label: 'Cancel %', sortable: true, format: (v) => `${v}%`, cssClass: 'cancel' }
   ]
 
   // Add conflicts column only if any room has conflicts > 0
@@ -43,9 +42,9 @@ const AnalyticsRooms = ({
   }, [data])
 
   const displayColumns = useMemo(() => {
-    const cols = [...columns]
+    const cols = [...baseColumns]
     if (hasConflicts) {
-      cols.push({ key: 'conflicts', label: 'Conflicts', sortable: true })
+      cols.push({ key: 'conflicts', label: 'Conflicts', sortable: true, cssClass: 'conflicts' })
     }
     return cols
   }, [hasConflicts])
