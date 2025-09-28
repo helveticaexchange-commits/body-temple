@@ -550,16 +550,6 @@ export default function AdminPanel() {
           autoUpdated: sortedBookings.filter(b => b.autoUpdated).length
         })
         
-        // Debug: Log first few bookings to verify sorting
-        if (sortedBookings.length > 0) {
-          console.log('🔝 FIRST 3 BOOKINGS:', sortedBookings.slice(0, 3).map(b => ({
-            id: b.id,
-            date: b.date,
-            status: b.status,
-            client: b.clientDisplayName || b.clientName,
-            autoUpdated: b.autoUpdated || false
-          })))
-        }
       } else {
         console.error('Failed to load reservations:', response.status)
       }
