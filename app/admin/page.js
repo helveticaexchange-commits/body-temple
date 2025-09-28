@@ -1176,10 +1176,7 @@ export default function AdminPanel() {
                 </Card>
               </div>
 
-              {/* Nouvelle section Performance des Thérapeutes - Approche directe */}
-              <TherapistPerformance />
-
-              {/* Analyse de Performance - Anciens graphiques */}
+              {/* Analytics Charts - FIXED DATA DISPLAY */}
               <Card className="body-temple-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
