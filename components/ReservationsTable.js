@@ -137,25 +137,48 @@ export default function ReservationsTable({
       filtered = filtered.filter(booking => booking.status === statusFilter)
     }
 
-    // Period filter
+    // Period filter - CORRECTED LOGIC
     if (periodFilter !== 'all') {
       const now = new Date()
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
       const weekStart = new Date(today)
       weekStart.setDate(today.getDate() - today.getDay() + 1) // Monday
+      const weekEnd = new Date(weekStart)
+      weekEnd.setDate(weekStart.getDate() + 6) // Sunday
+
+      console.log('📅 PERIOD FILTER DEBUG:', {
+        filter: periodFilter,
+        today: today.toISOString(),
+        weekStart: weekStart.toISOString(), 
+        weekEnd: weekEnd.toISOString(),
+        totalBeforeFilter: filtered.length
+      })
 
       filtered = filtered.filter(booking => {
         const bookingDate = new Date(booking.date || booking.createdAt)
+        const bookingDateOnly = new Date(bookingDate.getFullYear(), bookingDate.getMonth(), bookingDate.getDate())
+        
+        let shouldInclude = false
         
         switch (periodFilter) {
           case 'today':
-            return bookingDate.toDateString() === today.toDateString()
+            shouldInclude = bookingDateOnly.getTime() === today.getTime()
+            break
           case 'week':
-            return bookingDate >= weekStart
+            shouldInclude = bookingDate >= weekStart && bookingDate <= weekEnd
+            break
           default:
-            return true
+            shouldInclude = true
         }
+        
+        if (shouldInclude) {
+          console.log(`✅ INCLUDED: ${booking.id} (${bookingDate.toLocaleDateString('fr-FR')})`)
+        }
+        
+        return shouldInclude
       })
+      
+      console.log('📅 AFTER PERIOD FILTER:', filtered.length, 'bookings')
     }
 
     // Sorting with special logic for date+time
