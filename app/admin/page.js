@@ -77,6 +77,7 @@ import DashboardCharts from '../../components/DashboardCharts'
 import NotificationCenter from '../../components/NotificationCenter'
 import NotificationSettingsModal from '../../components/NotificationSettingsModal'
 import ReservationsTable from '../../components/ReservationsTable'
+import UnifiedCalendarView from '../../components/UnifiedCalendarView'
 import MonthlyComparisonCharts from '../../components/MonthlyComparisonCharts'
 import TopPerformersSection from '../../components/TopPerformersSection'
 
