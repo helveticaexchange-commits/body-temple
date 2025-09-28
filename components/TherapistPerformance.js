@@ -156,20 +156,20 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
     const metric = metricConfigs[selectedMetric]
     let data = [...analyticsData]
 
-    // Filter out therapists with no data for the selected metric
-    data = data.filter(therapist => {
-      const value = selectedMetric === 'hoursWorked' 
-        ? therapist.bookedMinutes / 60
-        : therapist[metric.key]
-      return value > 0
-    })
+    // Ne plus filtrer les thérapeutes avec 0 données - les afficher tous
+    // data = data.filter(therapist => {
+    //   const value = selectedMetric === 'hoursWorked' 
+    //     ? therapist.bookedMinutes / 60
+    //     : therapist[metric.key]
+    //   return value > 0
+    // })
 
     // Calculate total for share mode
     const total = data.reduce((sum, therapist) => {
       const value = selectedMetric === 'hoursWorked' 
         ? therapist.bookedMinutes / 60
         : therapist[metric.key]
-      return sum + value
+      return sum + Math.max(value, 0) // Ensure positive values
     }, 0)
 
     // Process data based on display mode
@@ -186,12 +186,12 @@ const TherapistPerformance = ({ colors, dateRange, onDateRangeChange }) => {
 
       return {
         ...therapist,
-        displayValue,
-        rawValue,
+        displayValue: Math.max(displayValue, 0), // Ensure positive
+        rawValue: Math.max(rawValue, 0), // Ensure positive
         sharePercent,
         label: displayMode === 'share' 
           ? `${sharePercent}%`
-          : `${metric.format(rawValue)} • ${sharePercent}%`
+          : `${metric.format(Math.max(rawValue, 0))} • ${sharePercent}%`
       }
     })
 
