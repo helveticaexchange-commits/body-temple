@@ -1167,76 +1167,15 @@ export default function AdminPanel() {
                 </Card>
               </div>
 
-              {/* Top 5 Therapists - Simple and Direct */}
-              <Card className="lg:col-span-2">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5" style={{ color: '#D4AF37' }} />
-                    Top 5 Thérapeutes
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {analyticsData.therapistStats && analyticsData.therapistStats.filter(t => t.revenue > 0).length > 0 ? (
-                    <div className="space-y-4">
-                      {analyticsData.therapistStats
-                        .filter(t => t.revenue > 0)
-                        .sort((a, b) => b.revenue - a.revenue)
-                        .slice(0, 5)
-                        .map((therapist, index) => (
-                          <div key={therapist.name} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <div className="flex items-center gap-3">
-                              <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 text-sm font-medium">
-                                {index + 1}
-                              </div>
-                              <div>
-                                <p className="font-medium text-gray-900">{therapist.name}</p>
-                                <p className="text-sm text-gray-600">{therapist.bookings} réservations</p>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <p className="font-semibold text-gray-900">
-                                {new Intl.NumberFormat('fr-CH', {
-                                  style: 'currency',
-                                  currency: 'CHF',
-                                  minimumFractionDigits: 2
-                                }).format(therapist.revenue)}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      
-                      {/* Link to full analytics */}
-                      <div className="pt-4 border-t">
-                        <button 
-                          onClick={() => setActiveSection('analytics')}
-                          className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors"
-                        >
-                          Voir l'analyse complète
-                          <ArrowRight className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="h-40 flex items-center justify-center text-gray-500">
-                      <div className="text-center">
-                        <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                        <p className="font-medium">Aucune donnée thérapeute</p>
-                        <p className="text-sm">Les performances apparaîtront ici</p>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Analytics Charts - FIXED DATA DISPLAY */}
+              {/* SINGLE Performance Analysis Block - Phase A */}
               <Card className="body-temple-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <BarChart3 className="h-5 w-5" style={{ color: '#046A38' }} />
-                    Analyse de Performance
+                    Performance Analysis (Last 30 days)
                   </CardTitle>
                   <CardDescription>
-                    Basé sur vos {bookings.length} réservations • Total: {new Intl.NumberFormat('fr-CH', {
+                    Based on {bookings.length} bookings • Total: {new Intl.NumberFormat('fr-CH', {
                       style: 'currency',
                       currency: 'CHF'
                     }).format(bookings.filter(b => 
@@ -1247,77 +1186,60 @@ export default function AdminPanel() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {/* VERSION SIMPLIFIÉE DIRECTE - PHASE A */}
-                  
-                  {/* Top 5 Therapists */}
-                  <div className="mb-6">
-                    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                      <Users className="h-5 w-5" style={{ color: '#D4AF37' }} />
-                      Top 5 Thérapeutes
-                    </h3>
-                    {analyticsData.therapistStats && analyticsData.therapistStats.filter(t => t.revenue > 0).length > 0 ? (
-                      <div className="space-y-3">
-                        {analyticsData.therapistStats
-                          .filter(t => t.revenue > 0)
-                          .sort((a, b) => b.revenue - a.revenue)
-                          .slice(0, 5)
-                          .map((therapist, index) => (
-                            <div key={therapist.name} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                              <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-sm font-bold flex items-center justify-center">
-                                  {index + 1}
-                                </div>
-                                <div>
-                                  <p className="font-medium">{therapist.name}</p>
-                                  <p className="text-sm text-gray-600">{therapist.bookings} réservations</p>
-                                </div>
-                              </div>
-                              <p className="font-semibold">
-                                {new Intl.NumberFormat('fr-CH', {
-                                  style: 'currency',
-                                  currency: 'CHF'
-                                }).format(therapist.revenue)}
-                              </p>
-                            </div>
-                          ))}
-                        <div className="pt-3 border-t">
-                          <p className="text-sm font-medium text-blue-600">
-                            → Voir l'analyse complète / Analytics / Therapists
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="text-center py-4 text-gray-500">
-                        <Users className="h-8 w-8 mx-auto mb-2 text-gray-300" />
-                        <p className="text-sm">Aucune donnée thérapeute disponible</p>
-                      </div>
-                    )}
-                  </div>
+                  <DashboardCharts 
+                    revenueData={analyticsData.revenueData || []}
+                    bookingsData={analyticsData.bookingsData || []}
+                    therapistStats={analyticsData.therapistStats || []}
+                  />
+                </CardContent>
+              </Card>
 
-                  {/* Simple Charts Grid */}
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="bg-white border rounded-lg p-4">
-                      <h4 className="font-medium mb-3">📅 Réservations par Jour</h4>
-                      {analyticsData.bookingsData && analyticsData.bookingsData.length > 0 ? (
-                        <div className="text-sm text-gray-600">
-                          {analyticsData.bookingsData.length} points de données disponibles
-                        </div>
-                      ) : (
-                        <div className="text-sm text-gray-400">Aucune donnée disponible</div>
-                      )}
+              {/* SINGLE Top-5 Therapists Block - Phase A */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5" style={{ color: '#D4AF37' }} />
+                    Top-5 Therapists (Last 30 days)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {analyticsData.therapistStats && analyticsData.therapistStats.filter(t => t.revenue > 0).length > 0 ? (
+                    <div className="space-y-3">
+                      {analyticsData.therapistStats
+                        .filter(t => t.revenue > 0)
+                        .sort((a, b) => b.revenue - a.revenue)
+                        .slice(0, 5)
+                        .map((therapist, index) => (
+                          <div key={therapist.name} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div className="flex items-center gap-3">
+                              <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-sm font-bold flex items-center justify-center">
+                                {index + 1}
+                              </div>
+                              <div>
+                                <p className="font-medium">{therapist.name}</p>
+                                <p className="text-sm text-gray-600">{therapist.bookings} bookings</p>
+                              </div>
+                            </div>
+                            <p className="font-semibold">
+                              {new Intl.NumberFormat('fr-CH', {
+                                style: 'currency',
+                                currency: 'CHF'
+                              }).format(therapist.revenue)}
+                            </p>
+                          </div>
+                        ))}
+                      <div className="pt-3 border-t">
+                        <p className="text-sm font-medium text-blue-600 cursor-pointer">
+                          View full analytics → Analytics / Therapists
+                        </p>
+                      </div>
                     </div>
-                    
-                    <div className="bg-white border rounded-lg p-4">
-                      <h4 className="font-medium mb-3">💰 Revenus par Jour</h4>
-                      {analyticsData.revenueData && analyticsData.revenueData.length > 0 ? (
-                        <div className="text-sm text-gray-600">
-                          {analyticsData.revenueData.length} points de données disponibles
-                        </div>
-                      ) : (
-                        <div className="text-sm text-gray-400">Aucune donnée disponible</div>
-                      )}
+                  ) : (
+                    <div className="text-center py-4 text-gray-500">
+                      <Users className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                      <p className="text-sm">No therapist data available</p>
                     </div>
-                  </div>
+                  )}
                 </CardContent>
               </Card>
 
