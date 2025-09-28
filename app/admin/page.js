@@ -1045,7 +1045,8 @@ export default function AdminPanel() {
                       {dashboardStats.totalRevenue ? 
                         new Intl.NumberFormat('fr-CH', {
                           style: 'currency',
-                          currency: 'CHF'
+                          currency: 'CHF',
+                          minimumFractionDigits: 2
                         }).format(parseFloat(dashboardStats.totalRevenue)) :
                         'Chargement...'
                       }
@@ -1053,17 +1054,13 @@ export default function AdminPanel() {
                     <p className="text-sm text-gray-600 mt-2">
                       {dashboardStats.monthlyRevenue ? 
                         new Intl.NumberFormat('fr-CH', {
-                          style: 'currency',
+                          style: 'currency', 
                           currency: 'CHF'
                         }).format(parseFloat(dashboardStats.monthlyRevenue)) : 'CHF 0'
                       } ce mois
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      📅 30 derniers jours • Mis à jour {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
-                    </p>
-                    {/* Debug info */}
-                    <p className="text-xs text-red-500 mt-1">
-                      Debug: {dashboardStats.totalRevenue || 'null'} | {JSON.stringify(dashboardStats).substring(0, 50)}...
+                      📅 Revenus réalisés (paidAt) • {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
                     </p>
                   </CardContent>
                 </Card>
