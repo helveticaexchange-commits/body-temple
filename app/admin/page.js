@@ -1183,33 +1183,54 @@ export default function AdminPanel() {
             </div>
           )}
 
-          {/* Calendar Section - KEEP (seems working) */}
+          {/* Calendar Section - UNIFIED CALENDAR (Day/Week/Month + Grouping) */}
           {activeSection === 'calendar' && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold" style={{ color: '#046A38' }}>Vue Calendrier</h2>
-                  <p className="text-gray-600">Calendrier interactif des réservations</p>
+                  <h2 className="text-2xl font-bold" style={{ color: '#046A38' }}>Calendrier Unifié</h2>
+                  <p className="text-gray-600">Vues Jour/Semaine/Mois avec groupement par Salle/Thérapeute</p>
                 </div>
               </div>
               
-              <CalendarView 
+              <UnifiedCalendarView 
                 bookings={bookings}
-                onDateSelect={(selectedDate, booking) => {
-                  if (booking) {
-                    console.log('📅 CALENDAR: Booking moved, refreshing data')
-                    loadReservations() // Refresh bookings after move
-                  } else {
-                    console.log('📅 CALENDAR: Date selected for new booking', selectedDate)
-                    setShowManualBooking(true)
-                  }
-                }}
                 onBookingClick={(booking) => {
                   console.log('📅 CALENDAR: Booking clicked', booking.id)
                   setViewingBooking(booking)
                 }}
-                onCreateBooking={(selectedDateTime) => {
-                  console.log('📅 CALENDAR: Create booking at', selectedDateTime)
+                onBookingMove={async (booking, newDate, newTime) => {
+                  try {
+                    console.log('🔄 CALENDAR: Moving booking', booking.id, 'to', newDate, newTime)
+                    
+                    const response = await fetch('/api/admin/bookings/move', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        bookingId: booking.id,
+                        newDate: newDate.toISOString().split('T')[0],
+                        newTime: newTime || booking.time,
+                        forceMove: false
+                      })
+                    })
+                    
+                    if (response.ok) {
+                      const result = await response.json()
+                      console.log('✅ BOOKING MOVED:', result)
+                      alert(`✅ Réservation déplacée avec succès !\n\n${booking.clientDisplayName}\nVers: ${newDate.toLocaleDateString('fr-FR')} ${newTime || booking.time}`)
+                      loadReservations() // Refresh data
+                    } else {
+                      const errorData = await response.json()
+                      alert(`❌ Impossible de déplacer :\n${errorData.error || 'Erreur inconnue'}`)
+                    }
+                  } catch (error) {
+                    console.error('❌ MOVE ERROR:', error)
+                    alert('❌ Erreur lors du déplacement : ' + error.message)
+                  }
+                }}
+                onDateSelect={(date, time) => {
+                  console.log('📅 CALENDAR: Date/time selected', date, time)
+                  // Could pre-fill manual booking form with selected date/time
                   setShowManualBooking(true)
                 }}
               />
