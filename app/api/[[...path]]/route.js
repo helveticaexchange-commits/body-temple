@@ -9449,21 +9449,15 @@ startxref
         console.log('📊 Current period:', currentPeriodStart.toISOString(), 'to', currentPeriodEnd.toISOString())
         console.log('📊 Previous period:', previousPeriodStart.toISOString(), 'to', previousPeriodEnd.toISOString())
         
-        const currentPeriodBookings = await bookingsCollection.find({
-          $or: [
-            { paidAt: { $gte: currentPeriodStart, $lte: currentPeriodEnd } },
-            { createdAt: { $gte: currentPeriodStart, $lte: currentPeriodEnd } }
-          ],
-          status: { $in: normalizedStatuses }
-        }).toArray()
+        const currentPeriodBookings = allBookings.filter(booking => {
+          const bookingDate = new Date(booking.paidAt || booking.createdAt || booking.startAt)
+          return bookingDate >= currentPeriodStart && bookingDate <= currentPeriodEnd
+        })
         
-        const previousPeriodBookings = await bookingsCollection.find({
-          $or: [
-            { paidAt: { $gte: previousPeriodStart, $lte: previousPeriodEnd } },
-            { createdAt: { $gte: previousPeriodStart, $lte: previousPeriodEnd } }
-          ],
-          status: { $in: normalizedStatuses }
-        }).toArray()
+        const previousPeriodBookings = allBookings.filter(booking => {
+          const bookingDate = new Date(booking.paidAt || booking.createdAt || booking.startAt)
+          return bookingDate >= previousPeriodStart && bookingDate <= previousPeriodEnd
+        })
         
         const currentPeriodRevenue = currentPeriodBookings.reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
         const previousPeriodRevenue = previousPeriodBookings.reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
