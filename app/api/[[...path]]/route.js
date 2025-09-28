@@ -9261,23 +9261,31 @@ startxref
           // Average ticket
           const avgTicket = bookings > 0 ? Math.round((revenue / bookings) * 100) / 100 : 0
           
-          // Calculate cancel rate PER SERVICE (not global)
+          // Calculate cancel rate PER SERVICE (not global) - FIXED QUERY
           const allServiceBookingsForCancel = await bookingsCollection.find({
-            $or: [
-              { serviceId: service.id },
-              { treatmentId: service.id },
-              { serviceName: displayName },
-              { treatmentName: displayName }
-            ],
-            $or: [
-              { paidAt: { $gte: startDate, $lte: endDate } },
-              { endAt: { $gte: startDate, $lte: endDate } },
-              { startAt: { $gte: startDate, $lte: endDate } },
-              { createdAt: { $gte: startDate, $lte: endDate } }
+            $and: [
+              // Service filter
+              {
+                $or: [
+                  { serviceId: service.id },
+                  { treatmentId: service.id },
+                  { serviceName: displayName },
+                  { treatmentName: displayName }
+                ]
+              },
+              // Date filter
+              {
+                $or: [
+                  { paidAt: { $gte: startDate, $lte: endDate } },
+                  { endAt: { $gte: startDate, $lte: endDate } },
+                  { startAt: { $gte: startDate, $lte: endDate } },
+                  { createdAt: { $gte: startDate, $lte: endDate } }
+                ]
+              }
             ]
           }).toArray()
           
-          console.log(`🔧 ${displayName}: Analyzing ${allServiceBookingsForCancel.length} total bookings for cancel rate`)
+          console.log(`🔧 ${displayName}: Analyzing ${allServiceBookingsForCancel.length} bookings SPECIFIC to this service`)
           
           const completedForService = allServiceBookingsForCancel.filter(b => 
             b.status && b.status.toLowerCase() === 'completed').length
@@ -9286,12 +9294,12 @@ startxref
           const confirmedForService = allServiceBookingsForCancel.filter(b => 
             b.status && b.status.toLowerCase() === 'confirmed').length
           
-          // Cancel % = cancelled / (completed + cancelled + confirmed)
+          // Cancel % = cancelled / (completed + cancelled + confirmed) FOR THIS SERVICE ONLY
           const totalForCancelCalc = completedForService + cancelledForService + confirmedForService
           const cancelPercent = totalForCancelCalc > 0 ? 
             Math.round((cancelledForService / totalForCancelCalc) * 100 * 10) / 10 : 0
           
-          console.log(`🔧 ${displayName}: ${cancelledForService} cancelled / ${totalForCancelCalc} total = ${cancelPercent}%`)
+          console.log(`🔧 ${displayName}: ${cancelledForService} cancelled / ${totalForCancelCalc} THIS SERVICE = ${cancelPercent}%`)
           
           serviceAnalytics.push({
             serviceId: service.id,
