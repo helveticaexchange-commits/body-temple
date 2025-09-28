@@ -558,45 +558,6 @@ export default function UnifiedCalendarView({
           </div>
         </div>
       )}
-
-      {/* Statistics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold" style={{ color: '#046A38' }}>
-              {bookings.length}
-            </div>
-            <p className="text-sm text-gray-600">Total Réservations</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold text-emerald-600">
-              {bookings.filter(b => b.status === 'CONFIRMED' || b.status === 'confirmed').length}
-            </div>
-            <p className="text-sm text-gray-600">Confirmées</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold text-amber-600">
-              {bookings.filter(b => b.status === 'PENDING' || b.status === 'pending').length}
-            </div>
-            <p className="text-sm text-gray-600">En Attente</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold text-gray-600">
-              {bookings.filter(b => b.status === 'COMPLETED' || b.status === 'completed').length}
-            </div>
-            <p className="text-sm text-gray-600">Terminées</p>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   )
 }
