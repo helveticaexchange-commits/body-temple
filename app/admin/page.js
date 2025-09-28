@@ -82,6 +82,7 @@ import GelatineToggle from '../../components/GelatineToggle'
 import MonthlyComparisonCharts from '../../components/MonthlyComparisonCharts'
 import TopPerformersSection from '../../components/TopPerformersSection'
 import TherapistPerformance from '../../components/TherapistPerformance'
+import AnalyticsTherapists from '../../components/AnalyticsTherapists'
 
 export default function AdminPanel() {
   const [activeSection, setActiveSection] = useState('overview')
