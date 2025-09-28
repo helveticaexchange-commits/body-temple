@@ -1112,7 +1112,103 @@ export default function AdminPanel() {
                     </p>
                   </CardContent>
                 </Card>
+
+                {/* En Attente Card - NEW */}
+                <Card className="hover:shadow-lg transition-all duration-300 body-temple-card gelatine-hover">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium text-gray-600">En Attente</CardTitle>
+                      <AlertCircle className="h-4 w-4" style={{ color: '#F59E0B' }} />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold" style={{ color: '#F59E0B' }}>
+                      {bookings.filter(b => b.status === 'PENDING' || b.status === 'pending').length}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      Nécessitent attention
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      ⏰ Action requise • Mis à jour {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                {/* Valeur Moyenne Card - NEW */}
+                <Card className="hover:shadow-lg transition-all duration-300 body-temple-card gelatine-hover">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-sm font-medium text-gray-600">Valeur Moyenne</CardTitle>
+                      <TrendingUp className="h-4 w-4" style={{ color: '#10B981' }} />
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold" style={{ color: '#10B981' }}>
+                      {(() => {
+                        const paidBookings = bookings.filter(b => 
+                          (b.status === 'CONFIRMED' || b.status === 'confirmed' || 
+                           b.status === 'COMPLETED' || b.status === 'completed') &&
+                          b.status !== 'CANCELLED' && b.status !== 'cancelled'
+                        )
+                        const totalRevenue = paidBookings.reduce((sum, b) => 
+                          sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
+                        return paidBookings.length > 0 ? 
+                          new Intl.NumberFormat('fr-CH', {
+                            style: 'currency',
+                            currency: 'CHF'
+                          }).format(totalRevenue / paidBookings.length) : 'CHF 0'
+                      })()}
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">
+                      Par réservation payée
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      💰 Panier moyen • Mis à jour {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
+
+              {/* Analytics Charts - FIXED DATA DISPLAY */}
+              <Card className="body-temple-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5" style={{ color: '#046A38' }} />
+                    📊 Analyse de Performance
+                  </CardTitle>
+                  <CardDescription>
+                    Basé sur vos {bookings.length} réservations • Total: {new Intl.NumberFormat('fr-CH', {
+                      style: 'currency',
+                      currency: 'CHF'
+                    }).format(bookings.filter(b => 
+                      (b.status === 'CONFIRMED' || b.status === 'confirmed' || 
+                       b.status === 'COMPLETED' || b.status === 'completed') &&
+                      b.status !== 'CANCELLED' && b.status !== 'cancelled'
+                    ).reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0))}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {analyticsData.revenueData?.length > 0 ? (
+                    <DashboardCharts 
+                      revenueData={analyticsData.revenueData}
+                      bookingsData={analyticsData.bookingsData}
+                      therapistStats={analyticsData.therapistStats}
+                      serviceStats={analyticsData.serviceStats}
+                      monthlyComparison={analyticsData.monthlyComparison}
+                      realTimeStats={analyticsData.realTimeStats}
+                    />
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      <BarChart3 className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                      <p>Chargement des graphiques en cours...</p>
+                      <p className="text-sm">Analytics basées sur {bookings.length} réservations</p>
+                      <p className="text-xs mt-2 text-blue-600">
+                        💡 Actualisez la page si les graphiques ne se chargent pas
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Recent Bookings */}
               <Card>
