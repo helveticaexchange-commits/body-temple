@@ -167,22 +167,35 @@ const AnalyticsTherapists = ({
 
   const totalPages = Math.ceil(processedData.length / pageSize)
 
-  // Chart data for ranking view
+  // Chart data for ranking view - Simple and readable
   const chartData = useMemo(() => {
     if (viewMode !== 'chart') return []
     
-    const metric = chartMetrics[chartMetric]
     const sorted = [...processedData]
-      .filter(t => t[chartMetric] > 0 && t[chartMetric] !== 'N/A')
-      .sort((a, b) => b[chartMetric] - a[chartMetric])
-      .slice(0, 10) // Top 10 for chart
+      .filter(t => {
+        const value = t[chartMetric]
+        return value > 0 && value !== 'N/A'
+      })
+      .sort((a, b) => {
+        const aVal = a[chartMetric] === 'N/A' ? 0 : a[chartMetric]
+        const bVal = b[chartMetric] === 'N/A' ? 0 : b[chartMetric]
+        return bVal - aVal // Descending
+      })
     
-    const total = sorted.reduce((sum, t) => sum + (t[chartMetric] || 0), 0)
+    // Show all therapists or top 10 if too many
+    const displayData = sorted.length > 10 ? sorted.slice(0, 10) : sorted
     
-    return sorted.map(therapist => ({
-      ...therapist,
-      displayValue: therapist[chartMetric],
-      sharePercent: total > 0 ? Math.round((therapist[chartMetric] / total) * 100) : 0
+    return displayData.map(therapist => ({
+      name: therapist.name,
+      value: therapist[chartMetric] === 'N/A' ? 0 : therapist[chartMetric],
+      formattedValue: chartMetrics[chartMetric].format(therapist[chartMetric] === 'N/A' ? 0 : therapist[chartMetric]),
+      // Full context for tooltip
+      revenue: therapist.revenue,
+      bookings: therapist.bookings,
+      hoursWorked: therapist.hoursWorked,
+      occupancyPercent: therapist.occupancyPercent,
+      revenuePerHour: therapist.revenuePerHour,
+      rawTherapist: therapist
     }))
   }, [processedData, chartMetric, viewMode])
 
