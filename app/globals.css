@@ -14,6 +14,56 @@
   display: none;  /* Chrome, Safari and Opera */
 }
 
+/* Body Temple Gelatine Animations */
+@keyframes gelatine {
+  from, to { transform: scale(1, 1); }
+  25% { transform: scale(0.9, 1.1); }
+  50% { transform: scale(1.1, 0.9); }
+  75% { transform: scale(0.95, 1.05); }
+}
+
+@keyframes subtle-bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-2px); }
+  60% { transform: translateY(-1px); }
+}
+
+.gelatine-hover:hover {
+  animation: gelatine 0.6s ease-out;
+}
+
+.body-temple-gradient {
+  background: linear-gradient(135deg, #046A38 0%, #D4AF37 100%);
+}
+
+.body-temple-shadow {
+  box-shadow: 0 8px 16px rgba(4, 106, 56, 0.3), 0 0 0 1px rgba(212, 175, 55, 0.1);
+}
+
+.body-temple-button {
+  @apply bg-gradient-to-r from-green-700 to-amber-500 text-white font-semibold py-2 px-4 rounded-lg;
+  @apply hover:from-green-800 hover:to-amber-600 transition-all duration-300;
+  @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500;
+  @apply active:transform active:scale-95;
+  box-shadow: 0 4px 12px rgba(4, 106, 56, 0.3);
+}
+
+.body-temple-card {
+  @apply bg-white border border-gray-200 rounded-xl shadow-lg;
+  @apply hover:shadow-xl transition-all duration-300;
+  @apply hover:transform hover:scale-102;
+}
+
+/* Table hover effects */
+.table-row-hover {
+  @apply transition-all duration-200 hover:bg-gray-50 hover:shadow-sm;
+}
+
+/* Status badge animations */
+.status-badge {
+  @apply transition-all duration-300 hover:scale-105;
+}
+
 @layer base {
   :root {
     /* BODY TEMPLE SPA - PALETTE ENRICHIE ET RICHE */
