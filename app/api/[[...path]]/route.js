@@ -1525,6 +1525,50 @@ async function handleRoute(request, { params }) {
           .limit(100)
           .toArray()
 
+        // DYNAMIC STATUS UPDATE - TIMEZONE EUROPE/ZURICH + ENDTIME
+        const now = new Date()
+        const zurichNow = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
+        let statusUpdates = 0
+        
+        console.log('🕒 ZURICH TIME NOW:', zurichNow.toISOString())
+        
+        for (const booking of bookings) {
+          // Only process CONFIRMED reservations (both cases)
+          if (booking.status === 'CONFIRMED' || booking.status === 'confirmed') {
+            // Calculate end time (start + duration + 15min grace)
+            const bookingStart = new Date(booking.date)
+            if (booking.time) {
+              const [hours, minutes] = booking.time.split(':')
+              bookingStart.setHours(parseInt(hours), parseInt(minutes), 0, 0)
+            }
+            
+            const duration = booking.duration || 60
+            const bookingEnd = new Date(bookingStart.getTime() + (duration + 15) * 60000) // +15min grace
+            
+            console.log(`🕒 ${booking.id}: End ${bookingEnd.toISOString()} vs Now ${zurichNow.toISOString()}`)
+            
+            // If end time has passed, update to completed
+            if (bookingEnd < zurichNow) {
+              await bookingsCollection.updateOne(
+                { id: booking.id },
+                { 
+                  $set: { 
+                    status: 'COMPLETED',
+                    autoUpdatedAt: now,
+                    autoUpdateReason: `Auto-completed: ended ${bookingEnd.toLocaleString('fr-FR', { timeZone: 'Europe/Zurich' })}`
+                  }
+                }
+              )
+              
+              booking.status = 'COMPLETED' // Update local object too
+              statusUpdates++
+              console.log(`✅ AUTO-UPDATED: ${booking.id} → COMPLETED`)
+            }
+          }
+        }
+        
+        console.log(`🔄 AUTO-STATUS UPDATES: ${statusUpdates} bookings updated to COMPLETED`)
+
         // Enrich bookings with complete display data including service and therapist names
         const treatmentsCollection = database.collection('treatments')  
         const therapistsCollection = database.collection('therapists')
