@@ -1366,6 +1366,35 @@ export default function AdminPanel() {
                   <div className="flex items-center gap-2 mt-1">
                     <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                     <span className="text-xs text-green-600">Auto-statuts actifs (Europe/Zurich)</span>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={async () => {
+                        try {
+                          console.log('🔄 MANUAL AUTO-STATUS TRIGGER')
+                          const response = await fetch('/api/admin/bookings/auto-update-status', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' }
+                          })
+                          
+                          if (response.ok) {
+                            const result = await response.json()
+                            if (result.updated > 0) {
+                              alert(`✅ Mise à jour automatique terminée !\n\n${result.updated} réservations mises à jour vers COMPLETED\n\nHeure Zurich: ${new Date(result.zurichTime).toLocaleString('fr-FR', { timeZone: 'Europe/Zurich' })}`)
+                              loadReservations()
+                              loadDashboardStats()
+                            } else {
+                              alert(`ℹ️ Aucune mise à jour nécessaire\n\n${result.processed} réservations vérifiées\nTout est à jour !`)
+                            }
+                          }
+                        } catch (error) {
+                          alert('❌ Erreur mise à jour auto-statuts : ' + error.message)
+                        }
+                      }}
+                      className="text-xs"
+                    >
+                      🔄 Vérifier maintenant
+                    </Button>
                   </div>
                 </div>
                 <Button 
