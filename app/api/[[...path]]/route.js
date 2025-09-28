@@ -9240,12 +9240,10 @@ startxref
           const displayName = typeof serviceName === 'object' ? 
             (serviceName.fr || serviceName.en || 'Service inconnu') : serviceName
           
-          // Find bookings for this service
+          // Find bookings for this service - Use correct field mapping
           const serviceBookings = allBookings.filter(booking => {
-            return booking.serviceId === service.id || 
-                   booking.treatmentId === service.id ||
-                   booking.serviceName === displayName ||
-                   booking.treatmentName === displayName
+            return booking.treatmentId === service.id || 
+                   booking.serviceName === displayName
           })
           
           // Calculate metrics
