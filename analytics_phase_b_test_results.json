@@ -1,0 +1,194 @@
+[
+  {
+    "test": "Basic Endpoint Access",
+    "success": true,
+    "details": "Returns 6 therapists",
+    "timestamp": "2025-09-28T17:08:48.351917"
+  },
+  {
+    "test": "7-day Date Filter",
+    "success": true,
+    "details": "Returns 6 therapists",
+    "timestamp": "2025-09-28T17:08:48.633856"
+  },
+  {
+    "test": "30-day Date Filter",
+    "success": true,
+    "details": "Returns 6 therapists",
+    "timestamp": "2025-09-28T17:08:48.813637"
+  },
+  {
+    "test": "Status Filter - Completed",
+    "success": true,
+    "details": "Returns 6 therapists",
+    "timestamp": "2025-09-28T17:08:49.037154"
+  },
+  {
+    "test": "Status Filter - Confirmed",
+    "success": true,
+    "details": "Returns 6 therapists",
+    "timestamp": "2025-09-28T17:08:49.175918"
+  },
+  {
+    "test": "Status Filter - Include Confirmed",
+    "success": true,
+    "details": "Returns 6 therapists",
+    "timestamp": "2025-09-28T17:08:49.330461"
+  },
+  {
+    "test": "Data Structure - All Required Fields",
+    "success": true,
+    "details": "All 13 fields present",
+    "timestamp": "2025-09-28T17:08:49.334215"
+  },
+  {
+    "test": "Data Structure - Trend Data Format",
+    "success": true,
+    "details": "30-day trend data present",
+    "timestamp": "2025-09-28T17:08:49.334234"
+  },
+  {
+    "test": "Data Structure - Trend Data Fields",
+    "success": true,
+    "details": "Date and value fields present",
+    "timestamp": "2025-09-28T17:08:49.334241"
+  },
+  {
+    "test": "Data Structure - Service Mix Format",
+    "success": true,
+    "details": "Service mix is array with 0 services",
+    "timestamp": "2025-09-28T17:08:49.334247"
+  },
+  {
+    "test": "Revenue/Hour - Sarah Martin",
+    "success": true,
+    "details": "CHF 121.74 (expected ~120.0)",
+    "timestamp": "2025-09-28T17:08:49.334276"
+  },
+  {
+    "test": "Avg Ticket - Sarah Martin",
+    "success": true,
+    "details": "CHF 140",
+    "timestamp": "2025-09-28T17:08:49.334283"
+  },
+  {
+    "test": "Revenue/Hour - Emma Dubois",
+    "success": true,
+    "details": "CHF 125 (expected ~125.0)",
+    "timestamp": "2025-09-28T17:08:49.334290"
+  },
+  {
+    "test": "Avg Ticket - Emma Dubois",
+    "success": true,
+    "details": "CHF 125",
+    "timestamp": "2025-09-28T17:08:49.334295"
+  },
+  {
+    "test": "Revenue/Hour - Aria Chen",
+    "success": true,
+    "details": "CHF 140 (expected ~140.0)",
+    "timestamp": "2025-09-28T17:08:49.334305"
+  },
+  {
+    "test": "Avg Ticket - Aria Chen",
+    "success": true,
+    "details": "CHF 350",
+    "timestamp": "2025-09-28T17:08:49.334310"
+  },
+  {
+    "test": "Business Calculations Overall",
+    "success": true,
+    "details": "100.0% accuracy (6/6)",
+    "timestamp": "2025-09-28T17:08:49.334319"
+  },
+  {
+    "test": "Trend Data - Sarah Martin",
+    "success": false,
+    "details": "All trend values are zero (flat data)",
+    "timestamp": "2025-09-28T17:08:49.334343"
+  },
+  {
+    "test": "Trend Data - Emma Dubois",
+    "success": false,
+    "details": "All trend values are zero (flat data)",
+    "timestamp": "2025-09-28T17:08:49.334354"
+  },
+  {
+    "test": "Trend Data - Aria Chen",
+    "success": false,
+    "details": "All trend values are zero (flat data)",
+    "timestamp": "2025-09-28T17:08:49.334366"
+  },
+  {
+    "test": "Trend Data Overall",
+    "success": false,
+    "details": "Only 0.0% of therapists have trend data",
+    "timestamp": "2025-09-28T17:08:49.334372"
+  },
+  {
+    "test": "Reference Data - Aria Chen Revenue",
+    "success": true,
+    "details": "CHF 350",
+    "timestamp": "2025-09-28T17:08:49.334415"
+  },
+  {
+    "test": "Reference Data - Aria Chen Bookings",
+    "success": true,
+    "details": "1 bookings",
+    "timestamp": "2025-09-28T17:08:49.334421"
+  },
+  {
+    "test": "Reference Data - Aria Chen Hours",
+    "success": true,
+    "details": "2.5h",
+    "timestamp": "2025-09-28T17:08:49.334427"
+  },
+  {
+    "test": "Reference Data - Sarah Martin Revenue",
+    "success": true,
+    "details": "CHF 280",
+    "timestamp": "2025-09-28T17:08:49.334432"
+  },
+  {
+    "test": "Reference Data - Sarah Martin Bookings",
+    "success": true,
+    "details": "2 bookings",
+    "timestamp": "2025-09-28T17:08:49.334437"
+  },
+  {
+    "test": "Reference Data - Sarah Martin Hours",
+    "success": true,
+    "details": "2.3h",
+    "timestamp": "2025-09-28T17:08:49.334442"
+  },
+  {
+    "test": "Reference Data - Emma Dubois Revenue",
+    "success": true,
+    "details": "CHF 250",
+    "timestamp": "2025-09-28T17:08:49.334450"
+  },
+  {
+    "test": "Reference Data - Emma Dubois Bookings",
+    "success": true,
+    "details": "2 bookings",
+    "timestamp": "2025-09-28T17:08:49.334454"
+  },
+  {
+    "test": "Reference Data - Emma Dubois Hours",
+    "success": true,
+    "details": "2.0h",
+    "timestamp": "2025-09-28T17:08:49.334459"
+  },
+  {
+    "test": "Performance - Response Time",
+    "success": true,
+    "details": "0.222s (acceptable)",
+    "timestamp": "2025-09-28T17:08:49.556297"
+  },
+  {
+    "test": "Performance - Data Volume",
+    "success": true,
+    "details": "Returns 6 therapists",
+    "timestamp": "2025-09-28T17:08:49.556476"
+  }
+]
