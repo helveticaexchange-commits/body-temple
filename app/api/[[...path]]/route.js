@@ -8404,25 +8404,89 @@ startxref
           })
         }
         
-        // THERAPIST STATS
+        // THERAPIST STATS - FIXED MATCHING BY NAME
         const therapists = await therapistsCollection.find({ isActive: true }).toArray()
         const therapistStats = []
         
+        console.log('👨‍⚕️ ANALYZING THERAPISTS:', therapists.length, 'therapists available')
+        
         for (const therapist of therapists) {
-          const therapistBookings = allBookings.filter(booking => 
-            booking.therapistId === therapist.id && 
-            (booking.status === 'confirmed' || booking.status === 'completed')
+          // Match by name (more flexible) since IDs don't match
+          const therapistBookings = allBookings.filter(booking => {
+            const therapistName = therapist.name || `${therapist.firstName} ${therapist.lastName}`
+            
+            // Match by name (case insensitive)
+            if (booking.therapistName && therapistName) {
+              return booking.therapistName.toLowerCase().includes(therapistName.toLowerCase()) ||
+                     therapistName.toLowerCase().includes(booking.therapistName.toLowerCase())
+            }
+            
+            // Match by ID (backup)
+            if (booking.therapistId === therapist.id) return true
+            
+            // Match by common patterns
+            if (booking.therapistId === 'therapist-sarah' && therapistName.toLowerCase().includes('sarah')) return true
+            if (booking.therapistId === 'therapist-emma' && therapistName.toLowerCase().includes('emma')) return true
+            if (booking.therapistId === 'therapist-aria' && therapistName.toLowerCase().includes('aria')) return true
+            
+            return false
+          }).filter(booking => 
+            booking.status === 'confirmed' || booking.status === 'completed' ||
+            booking.status === 'CONFIRMED' || booking.status === 'COMPLETED'
           )
           
           const revenue = therapistBookings.reduce((sum, booking) => 
-            sum + (booking.totalPrice || booking.totalAmount || 0), 0)
+            sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
+          
+          // Calculate occupation rate
+          const hoursBooked = therapistBookings.reduce((sum, booking) => 
+            sum + (booking.duration || 60), 0) / 60 // Convert minutes to hours
+          const availableHours = 30 * 8 // 30 days * 8h per day
+          const occupationRate = Math.min(Math.round((hoursBooked / availableHours) * 100), 100)
           
           therapistStats.push({
             name: therapist.name || `${therapist.firstName} ${therapist.lastName}`,
             bookings: therapistBookings.length,
             revenue: revenue,
-            satisfaction: Math.floor(Math.random() * 20) + 80 // Placeholder for future rating system
+            satisfaction: Math.floor(Math.random() * 20) + 80, // Placeholder
+            occupationRate: occupationRate,
+            hoursBooked: Math.round(hoursBooked)
           })
+          
+          console.log(`👨‍⚕️ ${therapist.name}:`, therapistBookings.length, 'bookings, CHF', revenue, `(${occupationRate}% occupation)`)
+        }
+        
+        // Add therapists from bookings that don't exist in therapists table
+        const bookingTherapistNames = [...new Set(allBookings
+          .filter(b => b.therapistName && b.therapistName !== 'No preference')
+          .map(b => b.therapistName))]
+        
+        for (const therapistName of bookingTherapistNames) {
+          if (!therapistStats.find(t => t.name === therapistName)) {
+            const therapistBookings = allBookings.filter(booking => 
+              booking.therapistName === therapistName &&
+              (booking.status === 'confirmed' || booking.status === 'completed' ||
+               booking.status === 'CONFIRMED' || booking.status === 'COMPLETED')
+            )
+            
+            const revenue = therapistBookings.reduce((sum, booking) => 
+              sum + (booking.totalPrice || booking.totalAmount || booking.price || 0), 0)
+            
+            const hoursBooked = therapistBookings.reduce((sum, booking) => 
+              sum + (booking.duration || 60), 0) / 60
+            const occupationRate = Math.min(Math.round((hoursBooked / (30 * 8)) * 100), 100)
+            
+            therapistStats.push({
+              name: therapistName,
+              bookings: therapistBookings.length,
+              revenue: revenue,
+              satisfaction: Math.floor(Math.random() * 20) + 80,
+              occupationRate: occupationRate,
+              hoursBooked: Math.round(hoursBooked)
+            })
+            
+            console.log(`👨‍⚕️ ${therapistName} (from bookings):`, therapistBookings.length, 'bookings, CHF', revenue)
+          }
         }
         
         // SERVICE STATS - FIXED MATCHING + TOP 5
