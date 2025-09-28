@@ -82,6 +82,7 @@ const AnalyticsRooms = ({
       if (includeConfirmed) statusList.push('confirmed')
       
       console.log('🔄 Loading rooms analytics:', { from, to, statuses: statusList })
+      console.log('🏠 Component props:', { dateRange, statuses, includeConfirmed })
       
       const response = await fetch(
         `/api/analytics/rooms?from=${from}&to=${to}&statuses=${statusList.join(',')}&include=${includeConfirmed ? 'confirmed' : ''}`,
@@ -94,6 +95,7 @@ const AnalyticsRooms = ({
       
       const apiData = await response.json()
       console.log('✅ Rooms data loaded:', apiData.length, 'rooms')
+      console.log('🏠 First 3 rooms data:', apiData.slice(0, 3))
       setData(apiData)
     } catch (err) {
       console.error('❌ Error loading rooms:', err)
