@@ -1362,7 +1362,11 @@ export default function AdminPanel() {
               <div className="flex justify-between items-center">
                 <div>
                   <h2 className="text-2xl font-bold" style={{ color: '#046A38' }}>Gestion des Réservations</h2>
-                  <p className="text-gray-600">Tableau avancé avec tri, filtres et pagination</p>
+                  <p className="text-gray-600">Tableau avancé avec tri, filtres et mise à jour automatique des statuts</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="text-xs text-green-600">Auto-statuts actifs (Europe/Zurich)</span>
+                  </div>
                 </div>
                 <Button 
                   className="text-white" 
