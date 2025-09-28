@@ -8841,6 +8841,185 @@ startxref
       }
     }
     
+    // ========== DATABASE CLEANUP & CLEAN DATA GENERATION ==========
+    
+    // PURGE & GENERATE CLEAN BOOKINGS DATA
+    if (route === '/admin/data/clean-reset' && method === 'POST') {
+      try {
+        const database = await connectDB()
+        const bookingsCollection = database.collection('bookings')
+        
+        console.log('🗑️ STARTING DATABASE CLEANUP & CLEAN DATA GENERATION')
+        
+        // STEP 1: Backup current data count
+        const currentCount = await bookingsCollection.countDocuments()
+        console.log('📊 CURRENT BOOKINGS COUNT:', currentCount)
+        
+        // STEP 2: Purge all bookings
+        const deleteResult = await bookingsCollection.deleteMany({})
+        console.log('🗑️ PURGED BOOKINGS:', deleteResult.deletedCount)
+        
+        // STEP 3: Generate 50 clean test bookings
+        const cleanBookings = []
+        
+        // Services disponibles (réels de votre système)
+        const services = [
+          { id: 'massage-relaxation', name: 'Massage Relaxation', duration: 60, price: 120 },
+          { id: 'massage-oriental', name: 'Massage Oriental', duration: 60, price: 130 },
+          { id: 'massage-thai', name: 'Massage Thaï', duration: 90, price: 180 },
+          { id: 'massage-balinais', name: 'Massage Balinais', duration: 60, price: 140 },
+          { id: 'shiatsu-massage', name: 'Shiatsu Japonais', duration: 80, price: 160 },
+          { id: 'emerald-ritual', name: 'Rituel Émeraude', duration: 150, price: 350 },
+          { id: 'relaxation-massage-solo', name: 'Massage Relaxation Solo', duration: 60, price: 120 }
+        ]
+        
+        // Thérapeutes (réels de votre système)
+        const therapists = [
+          { id: 'therapist-sarah', name: 'Sarah Martin' },
+          { id: 'therapist-emma', name: 'Emma Dubois' },
+          { id: 'therapist-aria', name: 'Aria Chen' },
+          { id: 'no_preference', name: 'No preference' }
+        ]
+        
+        // Clients réalistes
+        const clients = [
+          { name: 'Marie Dubois', email: 'marie.dubois@bodytemple.ch', phone: '+41 22 123 45 67' },
+          { name: 'Jean Dupont', email: 'jean.dupont@bodytemple.ch', phone: '+41 22 234 56 78' },
+          { name: 'Sarah Martin', email: 'sarah.martin@bodytemple.ch', phone: '+41 22 345 67 89' },
+          { name: 'Pierre Moreau', email: 'pierre.moreau@bodytemple.ch', phone: '+41 22 456 78 90' },
+          { name: 'Sophie Laurent', email: 'sophie.laurent@bodytemple.ch', phone: '+41 22 567 89 01' },
+          { name: 'Michel Bernard', email: 'michel.bernard@bodytemple.ch', phone: '+41 22 678 90 12' },
+          { name: 'Catherine Roux', email: 'catherine.roux@bodytemple.ch', phone: '+41 22 789 01 23' },
+          { name: 'David Favre', email: 'david.favre@bodytemple.ch', phone: '+41 22 890 12 34' },
+          { name: 'Isabelle Vaud', email: 'isabelle.vaud@bodytemple.ch', phone: '+41 22 901 23 45' },
+          { name: 'Antoine Blanc', email: 'antoine.blanc@bodytemple.ch', phone: '+41 22 012 34 56' }
+        ]
+        
+        const startPeriod = new Date('2025-09-20')
+        const endPeriod = new Date('2025-10-30')
+        const now = new Date() // Pour déterminer statuts intelligents
+        
+        for (let i = 0; i < 50; i++) {
+          // Date aléatoire dans la période
+          const randomTime = startPeriod.getTime() + Math.random() * (endPeriod.getTime() - startPeriod.getTime())
+          const bookingDate = new Date(randomTime)
+          
+          // Heure précise (9h à 19h, créneaux de 30 min)
+          const possibleHours = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+          const hour = possibleHours[Math.floor(Math.random() * possibleHours.length)]
+          const minute = Math.random() > 0.5 ? 0 : 30
+          
+          const startDateTime = new Date(bookingDate)
+          startDateTime.setHours(hour, minute, 0, 0)
+          
+          // Service et calculs
+          const service = services[Math.floor(Math.random() * services.length)]
+          const therapist = therapists[Math.floor(Math.random() * therapists.length)]
+          const client = clients[Math.floor(Math.random() * clients.length)]
+          
+          const endDateTime = new Date(startDateTime.getTime() + service.duration * 60000)
+          const endWithGrace = new Date(endDateTime.getTime() + 15 * 60000) // +15min grace
+          
+          // Statut intelligent basé sur endTime + grace
+          let status
+          if (endWithGrace < now) {
+            // Terminé → 90% completed, 10% cancelled
+            status = Math.random() > 0.1 ? 'COMPLETED' : 'CANCELLED'
+          } else {
+            // Futur → 80% confirmed, 20% pending
+            status = Math.random() > 0.2 ? 'CONFIRMED' : 'PENDING'
+          }
+          
+          // ID uniforme BT12345-AB
+          const bookingId = `BT${(100000 + i).toString().substring(1)}-${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`
+          
+          const cleanBooking = {
+            id: bookingId,
+            clientName: client.name,
+            clientEmail: client.email,
+            clientPhone: client.phone,
+            treatmentId: service.id,
+            therapistId: therapist.id,
+            date: startDateTime,
+            time: `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
+            duration: service.duration,
+            startTime: startDateTime,
+            endTime: endDateTime,
+            totalPrice: service.price,
+            totalAmount: service.price,
+            price: service.price,
+            status: status,
+            paymentStatus: status === 'COMPLETED' ? 'paid' : status === 'CONFIRMED' ? 'paid' : 'pending',
+            notes: `Clean test booking ${i + 1} - Generated on ${now.toLocaleDateString('fr-FR')}`,
+            source: 'clean_data_generation',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            createdBy: 'clean_data_generator',
+            
+            // Display fields (clean)
+            displayDate: startDateTime.toLocaleDateString('fr-FR'),
+            displayTime: `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
+            displayPrice: `CHF ${service.price.toFixed(2)}`,
+            displayStatus: status.toLowerCase(),
+            displayPaymentStatus: status === 'COMPLETED' ? 'paid' : status === 'CONFIRMED' ? 'paid' : 'pending',
+            clientDisplayName: client.name,
+            serviceName: service.name,
+            therapistName: therapist.name,
+            
+            // Clean fields
+            clientPhone: client.phone, // Real phone
+            clientEmail: client.email // Real email
+          }
+          
+          cleanBookings.push(cleanBooking)
+        }
+        
+        // STEP 4: Insert clean bookings
+        const insertResult = await bookingsCollection.insertMany(cleanBookings)
+        console.log('✅ INSERTED CLEAN BOOKINGS:', insertResult.insertedCount)
+        
+        // STEP 5: Verify data quality
+        const verification = {
+          total: await bookingsCollection.countDocuments(),
+          confirmed: await bookingsCollection.countDocuments({ status: 'CONFIRMED' }),
+          completed: await bookingsCollection.countDocuments({ status: 'COMPLETED' }),
+          pending: await bookingsCollection.countDocuments({ status: 'PENDING' }),
+          cancelled: await bookingsCollection.countDocuments({ status: 'CANCELLED' }),
+          withValidTime: await bookingsCollection.countDocuments({ time: { $ne: null, $ne: '00:00' } }),
+          withValidService: await bookingsCollection.countDocuments({ serviceName: { $ne: null, $ne: 'Service Missing' } }),
+          withValidClient: await bookingsCollection.countDocuments({ clientDisplayName: { $ne: 'Client Name Missing' } })
+        }
+        
+        console.log('📊 DATA QUALITY VERIFICATION:', verification)
+        
+        return handleCORS(NextResponse.json({
+          success: true,
+          message: 'Database cleaned and repopulated with 50 clean test bookings',
+          purged: deleteResult.deletedCount,
+          generated: insertResult.insertedCount,
+          verification,
+          period: '20/09/2025 to 30/10/2025',
+          features: [
+            'Uniform BT12345-AB IDs',
+            'Precise times (9h-19h)',  
+            'Real service names',
+            'Real client data',
+            'Smart statuses based on date',
+            'Correct prices',
+            'No invalid dates',
+            'No missing fields'
+          ]
+        }))
+        
+      } catch (error) {
+        console.error('Clean data generation error:', error)
+        return handleCORS(NextResponse.json(
+          { error: 'Failed to clean and generate data: ' + error.message },
+          { status: 500 }
+        ))
+      }
+    }
+    
     // ========== EXPORT & BACKUP SECTION ==========
 
     // Route non trouvée
