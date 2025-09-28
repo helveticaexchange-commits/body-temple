@@ -1525,37 +1525,54 @@ async function handleRoute(request, { params }) {
           .limit(100)
           .toArray()
 
-        // DYNAMIC STATUS UPDATE - TRÈS IMPORTANT
+        // DYNAMIC STATUS UPDATE - CORRIGÉ AVEC TIMEZONE & ENDTIME
         const now = new Date()
+        
+        // Convert to Europe/Zurich timezone
+        const zurichTime = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
         const updates = []
         
-        console.log('🕒 CURRENT SERVER TIME:', now.toISOString())
+        console.log('🕒 CURRENT SERVER TIME (UTC):', now.toISOString())
+        console.log('🕒 CURRENT ZURICH TIME:', zurichTime.toISOString())
         
         const updatedBookings = []
         
         for (const booking of bookings) {
           let updatedBooking = { ...booking }
           
-          // Only update Confirmed reservations that are in the past
+          // Only update Confirmed reservations 
           if (booking.status === 'confirmed') {
-            const bookingDateTime = new Date(booking.date)
-            
-            // Add time to booking date
+            // Calculate booking START time
+            const bookingStartDate = new Date(booking.date)
             if (booking.time) {
               const [hours, minutes] = booking.time.split(':')
-              bookingDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0)
+              bookingStartDate.setHours(parseInt(hours), parseInt(minutes), 0, 0)
             }
             
-            console.log(`🕒 CHECKING BOOKING ${booking.id}: ${bookingDateTime.toISOString()} vs NOW: ${now.toISOString()}`)
+            // Calculate booking END time (start + duration)
+            const bookingEndDate = new Date(bookingStartDate)
+            const duration = booking.duration || 60 // default 60 minutes
+            bookingEndDate.setMinutes(bookingEndDate.getMinutes() + duration + 15) // +15 min grace period
             
-            // If booking date/time is in the past, auto-update to completed
-            if (bookingDateTime < now) {
-              console.log(`✅ AUTO-UPDATE TO COMPLETED: ${booking.id} (was: ${bookingDateTime.toISOString()})`)
+            // Convert booking times to Zurich timezone for comparison
+            const startZurich = new Date(bookingStartDate.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
+            const endZurich = new Date(bookingEndDate.toLocaleString("en-US", { timeZone: "Europe/Zurich" }))
+            
+            console.log(`🕒 CHECKING BOOKING ${booking.id}:`)
+            console.log(`   📅 Start Zurich: ${startZurich.toISOString()}`)
+            console.log(`   ⏰ End Zurich (+ ${duration}min + 15min grace): ${endZurich.toISOString()}`)
+            console.log(`   🕒 Now Zurich: ${zurichTime.toISOString()}`)
+            console.log(`   📊 Should complete? ${endZurich < zurichTime}`)
+            
+            // If booking END time (+ grace period) is in the past, auto-update to completed
+            if (endZurich < zurichTime) {
+              console.log(`✅ AUTO-UPDATE TO COMPLETED: ${booking.id} (ended at: ${endZurich.toISOString()})`)
               
               updatedBooking.status = 'completed'
               updatedBooking.displayStatus = 'completed'
               updatedBooking.autoUpdatedAt = now
               updatedBooking.autoUpdatedBy = 'system_dynamic'
+              updatedBooking.autoUpdateReason = `Reservation ended at ${endZurich.toLocaleString('fr-FR', { timeZone: 'Europe/Zurich' })}`
               
               // Update in database
               await bookingsCollection.updateOne(
@@ -1565,7 +1582,8 @@ async function handleRoute(request, { params }) {
                     status: 'completed',
                     updatedAt: now,
                     autoUpdatedAt: now,
-                    autoUpdatedBy: 'system_dynamic'
+                    autoUpdatedBy: 'system_dynamic',
+                    autoUpdateReason: `Auto-completed: ended ${endZurich.toLocaleString('fr-FR', { timeZone: 'Europe/Zurich' })}`
                   }
                 }
               )
@@ -1574,15 +1592,23 @@ async function handleRoute(request, { params }) {
                 bookingId: booking.id,
                 oldStatus: 'confirmed',
                 newStatus: 'completed',
-                reason: 'past_date_time'
+                reason: 'past_end_time_with_grace',
+                endTime: endZurich.toISOString()
               })
+            } else {
+              console.log(`ℹ️ KEEPING CONFIRMED: ${booking.id} (ends at: ${endZurich.toISOString()}, still future)`)
             }
+          } else {
+            console.log(`ℹ️ SKIPPING: ${booking.id} (status: ${booking.status} - no auto-update)`)
           }
           
           updatedBookings.push(updatedBooking)
         }
         
         console.log(`🔄 DYNAMIC STATUS UPDATES APPLIED: ${updates.length} bookings updated`)
+        if (updates.length > 0) {
+          console.log('📋 UPDATED BOOKINGS:', updates.map(u => `${u.bookingId}: ${u.oldStatus} → ${u.newStatus}`))
+        }
         
         // Enrich bookings with complete display data including service and therapist names
         const treatmentsCollection = database.collection('treatments')  
