@@ -1060,7 +1060,7 @@ export default function AdminPanel() {
                       } ce mois
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      📅 Revenus réalisés (paidAt) • {new Date().toLocaleTimeString('fr-FR', { timeZone: 'Europe/Zurich' })}
+                      📅 Revenus réalisés (paidAt)
                     </p>
                   </CardContent>
                 </Card>
