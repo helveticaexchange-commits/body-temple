@@ -9431,38 +9431,52 @@ startxref
           confirmationRate: totalBookings > 0 ? Math.round((confirmedBookings / totalBookings) * 100 * 10) / 10 : 0
         }
         
-        // Month over month comparison
-        const currentMonth = new Date()
-        const lastMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1)
-        const lastMonthEnd = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 0)
+        // Month over month comparison - Use available data periods
+        const currentPeriodStart = startDate
+        const currentPeriodEnd = endDate
+        const periodDays = Math.ceil((currentPeriodEnd - currentPeriodStart) / (1000 * 60 * 60 * 24))
         
-        const currentMonthBookings = await bookingsCollection.find({
-          paidAt: { $gte: new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1), $lte: currentMonth },
+        // Previous period (same length as current period)
+        const previousPeriodEnd = new Date(currentPeriodStart)
+        previousPeriodEnd.setDate(previousPeriodEnd.getDate() - 1) // Day before current period
+        const previousPeriodStart = new Date(previousPeriodEnd)
+        previousPeriodStart.setDate(previousPeriodStart.getDate() - periodDays + 1)
+        
+        console.log('📊 Current period:', currentPeriodStart.toISOString(), 'to', currentPeriodEnd.toISOString())
+        console.log('📊 Previous period:', previousPeriodStart.toISOString(), 'to', previousPeriodEnd.toISOString())
+        
+        const currentPeriodBookings = await bookingsCollection.find({
+          paidAt: { $gte: currentPeriodStart, $lte: currentPeriodEnd },
           status: { $in: normalizedStatuses }
         }).toArray()
         
-        const lastMonthBookings = await bookingsCollection.find({
-          paidAt: { $gte: lastMonth, $lte: lastMonthEnd },
+        const previousPeriodBookings = await bookingsCollection.find({
+          paidAt: { $gte: previousPeriodStart, $lte: previousPeriodEnd },
           status: { $in: normalizedStatuses }
         }).toArray()
         
-        const currentMonthRevenue = currentMonthBookings.reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
-        const lastMonthRevenue = lastMonthBookings.reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
+        const currentPeriodRevenue = currentPeriodBookings.reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
+        const previousPeriodRevenue = previousPeriodBookings.reduce((sum, b) => sum + (b.totalPrice || b.totalAmount || b.price || 0), 0)
+        
+        console.log('📊 Current period stats:', currentPeriodBookings.length, 'bookings, CHF', currentPeriodRevenue)
+        console.log('📊 Previous period stats:', previousPeriodBookings.length, 'bookings, CHF', previousPeriodRevenue)
         
         const monthOverMonth = {
-          currentMonth: {
-            bookings: currentMonthBookings.length,
-            revenue: Math.round(currentMonthRevenue * 100) / 100
+          currentPeriod: {
+            bookings: currentPeriodBookings.length,
+            revenue: Math.round(currentPeriodRevenue * 100) / 100,
+            label: `Current ${periodDays}d`
           },
-          lastMonth: {
-            bookings: lastMonthBookings.length,
-            revenue: Math.round(lastMonthRevenue * 100) / 100
+          previousPeriod: {
+            bookings: previousPeriodBookings.length,
+            revenue: Math.round(previousPeriodRevenue * 100) / 100,
+            label: `Previous ${periodDays}d`
           },
           growth: {
-            bookings: lastMonthBookings.length > 0 ? 
-              Math.round(((currentMonthBookings.length - lastMonthBookings.length) / lastMonthBookings.length) * 100 * 10) / 10 : 0,
-            revenue: lastMonthRevenue > 0 ? 
-              Math.round(((currentMonthRevenue - lastMonthRevenue) / lastMonthRevenue) * 100 * 10) / 10 : 0
+            bookings: previousPeriodBookings.length > 0 ? 
+              Math.round(((currentPeriodBookings.length - previousPeriodBookings.length) / previousPeriodBookings.length) * 100 * 10) / 10 : 0,
+            revenue: previousPeriodRevenue > 0 ? 
+              Math.round(((currentPeriodRevenue - previousPeriodRevenue) / previousPeriodRevenue) * 100 * 10) / 10 : 0
           }
         }
         
