@@ -179,13 +179,6 @@ export default function DashboardCharts({
         </CardContent>
       </Card>
 
-      {/* Therapist Performance - NOUVELLE VERSION */}
-      <TherapistPerformance 
-        colors={colors}
-        dateRange="30d"
-        onDateRangeChange={(range) => console.log('Date range changed:', range)}
-      />
-
       {/* Monthly Comparison */}
       <Card className="lg:col-span-2">
         <CardHeader>
