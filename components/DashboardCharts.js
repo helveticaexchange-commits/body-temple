@@ -4,31 +4,22 @@ import React from 'react'
 import {
   LineChart,
   Line,
-  AreaChart,
-  Area,
   BarChart,
   Bar,
-  PieChart,
-  Pie,
-  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { TrendingUp, TrendingDown, DollarSign, Calendar, Users, Scissors } from 'lucide-react'
-import TherapistPerformance from './TherapistPerformance'
+import { TrendingUp, DollarSign, Calendar, Users, ArrowRight } from 'lucide-react'
+import Link from 'next/link'
 
 export default function DashboardCharts({ 
   revenueData = [], 
   bookingsData = [], 
-  therapistStats = [], 
-  serviceStats = [],
-  monthlyComparison = {},
-  realTimeStats = {}
+  therapistStats = []
 }) {
 
   // Colors for Body Temple theme
@@ -41,218 +32,195 @@ export default function DashboardCharts({
     info: '#3B82F6'
   }
 
-  // Custom tooltip style
-  const customTooltip = (active, payload, label) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white p-3 border rounded-lg shadow-lg">
-          <p className="font-medium">{label}</p>
-          {payload.map((entry, index) => (
-            <p key={index} style={{ color: entry.color }}>
-              {entry.name}: {entry.value}
-            </p>
-          ))}
-        </div>
-      )
-    }
-    return null
+  // Format currency
+  const formatCurrency = (value) => {
+    return new Intl.NumberFormat('fr-CH', {
+      style: 'currency',
+      currency: 'CHF',
+      minimumFractionDigits: 2
+    }).format(value)
   }
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Revenue Trend Chart */}
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" style={{ color: colors.primary }} />
-            Évolution des Revenus (30 derniers jours)
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
-            <AreaChart data={revenueData}>
-              <defs>
-                <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={colors.primary} stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor={colors.primary} stopOpacity={0.1}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
-              <XAxis 
-                dataKey="date" 
-                stroke="#6b7280"
-                fontSize={12}
-              />
-              <YAxis 
-                stroke="#6b7280"
-                fontSize={12}
-                tickFormatter={(value) => `CHF ${value}`}
-              />
-              <Tooltip 
-                content={({ active, payload, label }) => customTooltip(active, payload, label)}
-              />
-              <Area 
-                type="monotone" 
-                dataKey="revenue" 
-                stroke={colors.primary}
-                strokeWidth={2}
-                fillOpacity={1} 
-                fill="url(#revenueGradient)" 
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
+  // Get top 5 therapists by revenue
+  const getTop5Therapists = () => {
+    if (!therapistStats || therapistStats.length === 0) return []
+    
+    return therapistStats
+      .filter(t => t.revenue > 0)
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 5)
+      .map(therapist => ({
+        name: therapist.name,
+        revenue: therapist.revenue,
+        bookings: therapist.bookings
+      }))
+  }
 
-      {/* Bookings Trend */}
+  const top5Therapists = getTop5Therapists()
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+      
+      {/* Daily Bookings Chart */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" style={{ color: colors.secondary }} />
+            <Calendar className="h-5 w-5" style={{ color: colors.success }} />
             Réservations par Jour
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={bookingsData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
-              <XAxis dataKey="date" stroke="#6b7280" fontSize={12} />
-              <YAxis stroke="#6b7280" fontSize={12} />
-              <Tooltip 
-                content={({ active, payload, label }) => customTooltip(active, payload, label)}
-              />
-              <Bar dataKey="bookings" fill={colors.secondary} radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          {bookingsData && bookingsData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={320}>
+              <BarChart data={bookingsData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
+                <XAxis 
+                  dataKey="date" 
+                  stroke="#6b7280" 
+                  fontSize={12}
+                />
+                <YAxis stroke="#6b7280" fontSize={12} />
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-white p-3 border rounded-lg shadow-lg">
+                          <p className="font-medium">{label}</p>
+                          <p style={{ color: colors.success }}>
+                            Réservations: {payload[0].value}
+                          </p>
+                        </div>
+                      )
+                    }
+                    return null
+                  }}
+                />
+                <Bar dataKey="bookings" fill={colors.success} radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-80 flex items-center justify-center text-gray-500">
+              <div className="text-center">
+                <Calendar className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                <p className="font-medium">Aucune donnée disponible</p>
+                <p className="text-sm">Les données de réservations apparaîtront ici</p>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
-      {/* Services Popularity */}
+      {/* Daily Revenue Chart */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Scissors className="h-5 w-5" style={{ color: colors.info }} />
-            Services Populaires
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={250}>
-            <PieChart>
-              <Pie
-                data={serviceStats}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={100}
-                paddingAngle={5}
-                dataKey="bookings"
-              >
-                {serviceStats.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={[colors.primary, colors.secondary, colors.success, colors.warning, colors.info][index % 5]} 
-                  />
-                ))}
-              </Pie>
-              <Tooltip 
-                content={({ active, payload }) => {
-                  if (active && payload && payload.length) {
-                    const data = payload[0].payload
-                    return (
-                      <div className="bg-white p-3 border rounded-lg shadow-lg">
-                        <p className="font-medium">{data.name}</p>
-                        <p style={{ color: payload[0].color }}>
-                          Réservations: {data.bookings}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          Revenus: CHF {data.revenue}
-                        </p>
-                      </div>
-                    )
-                  }
-                  return null
-                }}
-              />
-              <Legend />
-            </PieChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
-
-      {/* Monthly Comparison */}
-      <Card className="lg:col-span-2">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
             <DollarSign className="h-5 w-5" style={{ color: colors.primary }} />
-            Comparaison Mensuelle
-            {monthlyComparison.growth && (
-              <span className={`ml-2 flex items-center text-sm ${
-                monthlyComparison.growth > 0 ? 'text-green-600' : 'text-red-600'
-              }`}>
-                {monthlyComparison.growth > 0 ? (
-                  <TrendingUp className="h-4 w-4 mr-1" />
-                ) : (
-                  <TrendingDown className="h-4 w-4 mr-1" />
-                )}
-                {Math.abs(monthlyComparison.growth)}%
-              </span>
-            )}
+            Revenus par Jour
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-              <div className="text-2xl font-bold text-green-700">
-                CHF {monthlyComparison.currentMonth?.revenue || 0}
-              </div>
-              <p className="text-sm text-green-600">Ce mois</p>
-            </div>
-            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-              <div className="text-2xl font-bold text-gray-700">
-                CHF {monthlyComparison.previousMonth?.revenue || 0}
-              </div>
-              <p className="text-sm text-gray-600">Mois précédent</p>
-            </div>
-            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-              <div className="text-2xl font-bold text-blue-700">
-                {monthlyComparison.currentMonth?.bookings || 0}
-              </div>
-              <p className="text-sm text-blue-600">Réservations ce mois</p>
-            </div>
-            <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
-              <div className="text-2xl font-bold text-purple-700">
-                {monthlyComparison.growth || 0}%
-              </div>
-              <p className="text-sm text-purple-600">Croissance</p>
-            </div>
-          </div>
-          
-          {monthlyComparison.chartData && (
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={monthlyComparison.chartData}>
+          {revenueData && revenueData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={320}>
+              <LineChart data={revenueData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e0e4e7" />
-                <XAxis dataKey="month" stroke="#6b7280" fontSize={12} />
-                <YAxis stroke="#6b7280" fontSize={12} />
-                <Tooltip />
+                <XAxis 
+                  dataKey="date" 
+                  stroke="#6b7280" 
+                  fontSize={12}
+                />
+                <YAxis 
+                  stroke="#6b7280" 
+                  fontSize={12}
+                  tickFormatter={(value) => `CHF ${value}`}
+                />
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-white p-3 border rounded-lg shadow-lg">
+                          <p className="font-medium">{label}</p>
+                          <p style={{ color: colors.primary }}>
+                            Revenus: {formatCurrency(payload[0].value)}
+                          </p>
+                        </div>
+                      )
+                    }
+                    return null
+                  }}
+                />
                 <Line 
                   type="monotone" 
                   dataKey="revenue" 
                   stroke={colors.primary} 
                   strokeWidth={3}
-                  dot={{ fill: colors.primary, strokeWidth: 2, r: 6 }}
-                />
-                <Line 
-                  type="monotone" 
-                  dataKey="bookings" 
-                  stroke={colors.secondary} 
-                  strokeWidth={3}
-                  dot={{ fill: colors.secondary, strokeWidth: 2, r: 6 }}
+                  dot={{ fill: colors.primary, strokeWidth: 2, r: 4 }}
+                  activeDot={{ r: 6, stroke: colors.primary, strokeWidth: 2 }}
                 />
               </LineChart>
             </ResponsiveContainer>
+          ) : (
+            <div className="h-80 flex items-center justify-center text-gray-500">
+              <div className="text-center">
+                <DollarSign className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                <p className="font-medium">Aucune donnée disponible</p>
+                <p className="text-sm">Les données de revenus apparaîtront ici</p>
+              </div>
+            </div>
           )}
         </CardContent>
       </Card>
+
+      {/* Top 5 Therapists Card */}
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" style={{ color: colors.secondary }} />
+            Top 5 Thérapeutes
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {top5Therapists.length > 0 ? (
+            <div className="space-y-4">
+              {top5Therapists.map((therapist, index) => (
+                <div key={therapist.name} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 text-sm font-medium">
+                      {index + 1}
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{therapist.name}</p>
+                      <p className="text-sm text-gray-600">{therapist.bookings} réservations</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold text-gray-900">{formatCurrency(therapist.revenue)}</p>
+                  </div>
+                </div>
+              ))}
+              
+              {/* Link to full analytics */}
+              <div className="pt-4 border-t">
+                <Link 
+                  href="/admin?tab=analytics" 
+                  className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors"
+                >
+                  Voir l'analyse complète
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="h-40 flex items-center justify-center text-gray-500">
+              <div className="text-center">
+                <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                <p className="font-medium">Aucune donnée thérapeute</p>
+                <p className="text-sm">Les performances apparaîtront ici</p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
     </div>
   )
 }
