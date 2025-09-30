@@ -1,0 +1,187 @@
+%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >>
+>>
+endobj
+
+4 0 obj
+<< /Length 3000 >>
+stream
+% Draw border like Live Preview (dashed border)
+0.8 0.8 0.8 RG
+2 w
+[3 3] 0 d
+30 50 m 582 50 l 582 742 l 30 742 l 30 50 l S
+[] 0 d
+
+BT
+% HEADER - Centered like Live Preview
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 16 Tf
+306 700 Td
+(Body Temple Production Test) Tj
+
+% Invoice number and date - centered under header
+-250 -20 Td
+/F1 12 Tf
+0 0 0 rg
+250 0 Td
+(Invoice: BT-12345678) Tj
+-250 -15 Td
+250 0 Td
+(Date: 30/09/2025) Tj
+
+% Draw line separator like Live Preview
+ET
+0.30980392156862746 0.47843137254901963 0.1568627450980392 RG
+1 w
+[] 0 d
+50 650 m 562 650 l S
+
+BT
+% TWO-COLUMN LAYOUT - EXACT positioning like Live Preview
+% LEFT COLUMN - FACTURE (starts at x=50)
+50 620 Td
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 14 Tf
+(FACTURE) Tj
+0 -25 Td
+0 0 0 rg
+/F1 12 Tf
+(Numero: BT-12345678) Tj
+0 -20 Td
+(Date: 30/09/2025) Tj
+
+% RIGHT COLUMN - Professionnel (starts at x=350)
+300 45 Td
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 14 Tf
+(Professionnel) Tj
+0 -25 Td
+0 0 0 rg
+/F1 12 Tf
+(Marie Dubois) Tj
+0 -20 Td
+(Code: BODY-MD78AB12) Tj
+0 -20 Td
+(Email: marie@example.com) Tj
+
+ET
+
+% TABLE HEADERS - Like Live Preview with background
+0.061960784313725495 0.09568627450980394 0.03137254901960784 rg
+50 500 512 25 re f
+0.8 0.8 0.8 RG
+50 500 512 25 re S
+
+BT
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 12 Tf
+55 510 Td
+(Description) Tj
+300 0 Td
+(Credits) Tj
+80 0 Td
+(Prix) Tj
+
+% TABLE CONTENT
+-380 -30 Td
+0 0 0 rg
+/F1 12 Tf
+(Pack 10h - Forfait professionnel) Tj
+300 0 Td
+(10h) Tj
+80 0 Td
+(CHF 400) Tj
+
+ET
+
+% Table borders
+0.8 0.8 0.8 RG
+0.5 w
+50 475 512 25 re S
+
+BT
+% TOTAL - Right aligned with Prix column like Live Preview
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 18 Tf
+462 440 Td
+(TOTAL: CHF 400) Tj
+
+% PAYMENT STATUS - Left aligned like Live Preview
+-412 -40 Td
+0.2980392156862745 0.6862745098039216 0.3137254901960784 rg
+/F2 12 Tf
+(✓ STATUT: PAYÉ) Tj
+
+ET
+
+% FOOTER LINE like Live Preview
+0.30980392156862746 0.47843137254901963 0.1568627450980392 RG
+1 w
+50 340 m 562 340 l S
+
+BT
+% FOOTER TEXT - Centered like Live Preview
+0 0 0 rg
+/F1 10 Tf
+306 320 Td
+(© 2025 Body Temple Luxury Spa) Tj
+-250 -15 Td 250 0 Td (Page 1 of 1) Tj
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+6 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000244 00000 n 
+0000003300 00000 n 
+0000003370 00000 n 
+trailer
+<<
+/Size 7
+/Root 1 0 R
+>>
+startxref
+3445
++%%EOF
