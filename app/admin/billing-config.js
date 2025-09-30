@@ -380,13 +380,16 @@ export default function BillingConfigModule() {
             )}
             
             <div>
-              <Label htmlFor="customText" className="text-gray-700 font-medium">Custom Header Text</Label>
+              <Label htmlFor="customText" className="text-gray-700 font-medium">
+                Header Text {config.header.useBusinessLogo && <span className="text-xs text-blue-600">(Auto-filled from Business Info)</span>}
+              </Label>
               <Input
                 id="customText"
                 value={config.header.customText}
                 onChange={(e) => updateConfig('header', 'customText', e.target.value)}
                 className="mt-1"
                 placeholder="Body Temple – Luxury Massage & Spa"
+                disabled={config.header.useBusinessLogo}
               />
             </div>
             
