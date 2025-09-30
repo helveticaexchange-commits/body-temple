@@ -5111,7 +5111,289 @@ async function handleRoute(request, { params }) {
             yPosition -= 25
             
             // Show Invoice Number (same as line 809-813)
-            const livePreviewHTML = `
+            if (config.header.showInvoiceNumber) {
+              page.drawText(`Invoice: ${invoiceNumber}`, {
+                x: 50,
+                y: yPosition,
+                size: config.fonts.size,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              yPosition -= 20
+            }
+            
+            // Show Date (same as line 814-818)
+            if (config.header.showDate) {
+              page.drawText(`Date: ${currentDate}`, {
+                x: 50,
+                y: yPosition,
+                size: config.fonts.size,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              yPosition -= 20
+            }
+            
+            // Header Border Line (same as line 792 border-bottom)
+            page.drawLine({
+              start: { x: 50, y: yPosition },
+              end: { x: 545, y: yPosition },
+              thickness: 2,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            yPosition -= 40
+            
+            // INVOICE DETAILS SECTION - Identical to Live Preview (lines 822-841)
+            // Left column: FACTURE (same as line 823-829)
+            page.drawText('FACTURE', {
+              x: 50,
+              y: yPosition,
+              size: config.fonts.headerSize - 2,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            yPosition -= 20
+            
+            page.drawText(`Numéro: ${invoiceNumber}`, {
+              x: 50,
+              y: yPosition,
+              size: config.fonts.size,
+              font: helveticaFont,
+              color: rgb(textColor.r, textColor.g, textColor.b)
+            })
+            
+            yPosition -= 18
+            
+            page.drawText(`Date: ${currentDate}`, {
+              x: 50,
+              y: yPosition,
+              size: config.fonts.size,
+              font: helveticaFont,
+              color: rgb(textColor.r, textColor.g, textColor.b)
+            })
+            
+            // Right column: Professionnel (same as line 831-840)
+            if (config.invoice.includeClientDetails) {
+              let rightYPosition = yPosition + 38 // Align with FACTURE title
+              
+              page.drawText('Professionnel', {
+                x: 320,
+                y: rightYPosition,
+                size: config.fonts.headerSize - 2,
+                font: helveticaBoldFont,
+                color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+              })
+              
+              rightYPosition -= 20
+              
+              page.drawText('Marie Dubois', {
+                x: 320,
+                y: rightYPosition,
+                size: config.fonts.size,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              
+              rightYPosition -= 18
+              
+              page.drawText('Code: BODY-MD78AB12', {
+                x: 320,
+                y: rightYPosition,
+                size: config.fonts.size,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              
+              rightYPosition -= 18
+              
+              page.drawText('Email: marie@example.com', {
+                x: 320,
+                y: rightYPosition,
+                size: config.fonts.size,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+            }
+            
+            yPosition -= 60
+            
+            // ITEMS TABLE - Identical to Live Preview (lines 844-881)
+            // Table Header (same as line 847-866)
+            const tableTop = yPosition
+            const tableHeight = 25
+            
+            // Header background (same as line 847 backgroundColor)
+            page.drawRectangle({
+              x: 50,
+              y: tableTop - tableHeight,
+              width: 495,
+              height: tableHeight,
+              color: rgb(primaryColor.r * 0.2, primaryColor.g * 0.2, primaryColor.b * 0.2),
+              opacity: 0.3
+            })
+            
+            // Table borders
+            page.drawRectangle({
+              x: 50,
+              y: tableTop - tableHeight,
+              width: 495,
+              height: tableHeight,
+              borderColor: rgb(0.8, 0.8, 0.8),
+              borderWidth: 1
+            })
+            
+            // Table headers (same as line 849-865)
+            page.drawText('Description', {
+              x: 60,
+              y: tableTop - 18,
+              size: config.fonts.size,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            page.drawText('Crédits', {
+              x: 370,
+              y: tableTop - 18,
+              size: config.fonts.size,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            page.drawText('Prix', {
+              x: 480,
+              y: tableTop - 18,
+              size: config.fonts.size,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            // Table row (same as line 869-879)
+            yPosition = tableTop - tableHeight - 25
+            
+            page.drawRectangle({
+              x: 50,
+              y: yPosition,
+              width: 495,
+              height: tableHeight,
+              borderColor: rgb(0.8, 0.8, 0.8),
+              borderWidth: 1
+            })
+            
+            page.drawText('Pack 10h - Forfait professionnel', {
+              x: 60,
+              y: yPosition + 7,
+              size: config.fonts.size,
+              font: helveticaFont,
+              color: rgb(textColor.r, textColor.g, textColor.b)
+            })
+            
+            page.drawText('10h', {
+              x: 385,
+              y: yPosition + 7,
+              size: config.fonts.size,
+              font: helveticaFont,
+              color: rgb(textColor.r, textColor.g, textColor.b)
+            })
+            
+            page.drawText('CHF 400', {
+              x: 470,
+              y: yPosition + 7,
+              size: config.fonts.size,
+              font: helveticaFont,
+              color: rgb(textColor.r, textColor.g, textColor.b)
+            })
+            
+            yPosition -= 40
+            
+            // TOTAL (same as line 883-893)
+            page.drawText('TOTAL: CHF 400', {
+              x: 390,
+              y: yPosition,
+              size: config.fonts.headerSize + 2,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            yPosition -= 40
+            
+            // PAYMENT STATUS (same as line 896-902)
+            if (config.invoice.includePaymentStatus) {
+              page.drawText('✓ STATUT: PAYÉ', {
+                x: 50,
+                y: yPosition,
+                size: config.fonts.size,
+                font: helveticaBoldFont,
+                color: rgb(secondaryColor.r, secondaryColor.g, secondaryColor.b)
+              })
+              
+              yPosition -= 40
+            }
+            
+            // FOOTER SECTION - Identical to Live Preview (lines 904-924)
+            // Footer border line (same as line 905 border-top)
+            page.drawLine({
+              start: { x: 50, y: yPosition },
+              end: { x: 545, y: yPosition },
+              thickness: 2,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            yPosition -= 30
+            
+            // Footer text (same as line 913-918)
+            const footerText = businessInfo.copyrightNotice || config.footer.text || '© 2025 Body Temple Luxury Spa'
+            const footerLines = footerText.split('\n')
+            
+            footerLines.forEach((line) => {
+              page.drawText(line, {
+                x: 50,
+                y: yPosition,
+                size: config.fonts.footerSize,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              yPosition -= 15
+            })
+            
+            // Page numbers (same as line 919-923)
+            if (config.footer.showPageNumbers) {
+              page.drawText('Page 1 of 1', {
+                x: 270,
+                y: yPosition,
+                size: config.fonts.footerSize,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+            }
+            
+            // Generate PDF bytes
+            const pdfBytes = await pdfDoc.save()
+            
+            console.log('✅ PDF generated successfully - EXACT copy of Live Preview')
+            console.log(`📦 PDF size: ${pdfBytes.length} bytes`)
+            
+            return new Response(pdfBytes, {
+              status: 200,
+              headers: {
+                'Content-Type': 'application/pdf',
+                'Content-Disposition': `attachment; filename="body-temple-invoice-${Date.now()}.pdf"`,
+                'Cache-Control': 'no-cache'
+              }
+            })
+            
+          } catch (error) {
+            console.error('❌ Preview PDF generation error:', error)
+            return handleCORS(NextResponse.json(
+              { error: 'Failed to generate PDF', details: error.message },
+              { status: 500 }
+            ))
+          }
+        }
+        
+        // Legacy HTML code below (not used anymore)
+        const __UNUSED_HTML__ = `
 <!DOCTYPE html>
 <html>
 <head>
