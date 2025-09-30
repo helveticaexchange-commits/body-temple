@@ -5383,11 +5383,153 @@ async function handleRoute(request, { params }) {
 </body>
 </html>`
             
-            // Convert HTML to PDF using a simple but compatible approach
-            // Since we don't have puppeteer, we'll create a better PDF with proper structure
-            
             // Create proper PDF that mirrors the HTML layout exactly
-            const pdfContent = generateModernPDF(config, businessInfo)
+            // Convert hex to RGB for PDF
+            const hexToRgb = (hex) => {
+              const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
+              return result ? {
+                r: parseInt(result[1], 16) / 255,
+                g: parseInt(result[2], 16) / 255,
+                b: parseInt(result[3], 16) / 255
+              } : { r: 0.12, g: 0.16, b: 0.22 }
+            }
+            
+            const primaryRgb = hexToRgb(config.colors.primary)
+            const secondaryRgb = hexToRgb(config.colors.secondary)
+            
+            const headerText = config.header.customText || (config.header.useBusinessLogo ? businessInfo.name : 'Body Temple Massage & Spa')
+            const invoicePrefix = config.invoice.prefix || 'BT'
+            const footerText = config.footer.text || '© 2025 Body Temple Luxury Spa'
+            
+            const pdfContent = `%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >>
+>>
+endobj
+
+4 0 obj
+<< /Length 2200 >>
+stream
+BT
+${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
+/F2 ${config.fonts.headerSize} Tf
+306 720 Td
+(${headerText.replace(/[^\x20-\x7E]/g, ' ')}) Tj
+-256 -30 Td
+/F2 16 Tf
+(${config.header.showInvoiceNumber ? `FACTURE ${invoicePrefix}-${Date.now().toString().slice(-8)}` : 'FACTURE'}) Tj
+0 -25 Td
+/F1 ${config.fonts.size} Tf
+0 0 0 rg
+(${config.header.showDate ? `Date: ${new Date().toLocaleDateString('fr-FR')}` : ''}) Tj
+0 -40 Td
+${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
+/F2 ${config.fonts.headerSize - 2} Tf
+(FACTURE) Tj
+300 0 Td
+(Professionnel) Tj
+-300 -20 Td
+0 0 0 rg
+/F1 ${config.fonts.size} Tf
+(Numero: ${invoicePrefix}-12345678) Tj
+300 0 Td
+(Marie Dubois) Tj
+-300 -15 Td
+(Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
+300 0 Td
+(Code: BODY-MD78AB12) Tj
+-300 -15 Td
+300 0 Td
+(Email: marie@example.com) Tj
+-300 -40 Td
+${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
+/F2 ${config.fonts.size} Tf
+(Description) Tj
+300 0 Td
+(Credits) Tj
+100 0 Td
+(Prix) Tj
+-400 -25 Td
+0 0 0 rg
+/F1 ${config.fonts.size} Tf
+(Pack 10h - Forfait professionnel) Tj
+300 0 Td
+(10h) Tj
+100 0 Td
+(CHF 400) Tj
+-400 -40 Td
+/F2 ${config.fonts.headerSize + 2} Tf
+${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
+300 0 Td
+(TOTAL: CHF 400) Tj
+-300 -40 Td
+0 0 0 rg
+/F1 ${config.fonts.size} Tf
+${config.invoice.includePaymentStatus ? `${secondaryRgb.r} ${secondaryRgb.g} ${secondaryRgb.b} rg` : '0 0 0 rg'}
+${config.invoice.includePaymentStatus ? '(✓ STATUT: PAYÉ) Tj' : ''}
+0 -60 Td
+0 0 0 rg
+/F1 ${config.fonts.footerSize} Tf
+150 0 Td
+(${footerText.replace(/[^\x20-\x7E]/g, ' ')}) Tj
+${config.footer.showPageNumbers ? '0 -15 Td (Page 1 of 1) Tj' : ''}
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+6 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000244 00000 n 
+0000002500 00000 n 
+0000002570 00000 n 
+trailer
+<<
+/Size 7
+/Root 1 0 R
+>>
+startxref
+2645
+%%EOF`
             
             console.log('✅ PDF generated with IDENTICAL styling to Live Preview')
             
