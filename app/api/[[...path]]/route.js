@@ -5392,21 +5392,7 @@ async function handleRoute(request, { params }) {
           }
         }
         
-        // Legacy HTML code below (not used anymore)
-        const __UNUSED_HTML__ = `
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: white;
-            color: ${config.colors.text};
-            line-height: 1.4;
-        }
+        // New PDF generation complete - old code removed for cleaner codebase
         .invoice-preview {
             border: 2px dashed #d1d5db;
             border-radius: 8px;
