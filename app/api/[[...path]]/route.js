@@ -5085,59 +5085,113 @@ async function handleRoute(request, { params }) {
             const secondaryColor = hexToRgb(config.colors.secondary)
             const textColor = hexToRgb(config.colors.text)
             
-            let yPosition = 800 // Start from top
+            const pageWidth = 595
+            const pageHeight = 842
+            let yPosition = pageHeight - 50 // Start from top with margin
             
-            // Determine what to display in header (EXACT same logic as Live Preview line 793-807)
+            // Determine what to display in header
             const headerText = config.header.customText || (config.header.useBusinessLogo ? businessInfo.name : 'Body Temple')
             const invoiceNumber = `${config.invoice.prefix || 'BT'}-12345678`
             const currentDate = new Date().toLocaleDateString('fr-FR')
             
-            // HEADER SECTION - Identical to Live Preview (lines 792-819)
-            // Logo would be displayed here if present (same as line 793-799)
-            if ((config.header.useBusinessLogo && businessInfo.logoUrl) || config.header.logoUrl) {
-              // Logo handling - for now we'll leave space for it
-              yPosition -= 60
+            // Helper function to center text
+            function centerText(text, font, size) {
+              const textWidth = font.widthOfTextAtSize(text, size)
+              return (pageWidth - textWidth) / 2
             }
             
-            // Header Title (same as line 800-808)
-            page.drawText(headerText, {
-              x: 50,
+            // HEADER SECTION - EXACT copy of Live Preview (lines 828-855)
+            
+            // 1. Logo (same as line 829-835)
+            const logoUrl = config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl
+            if (logoUrl) {
+              try {
+                // Try to embed logo (PNG or JPG)
+                let logoImage
+                if (logoUrl.includes('data:image/png') || logoUrl.toLowerCase().includes('.png')) {
+                  logoImage = await pdfDoc.embedPng(logoUrl)
+                } else if (logoUrl.includes('data:image/jp') || logoUrl.toLowerCase().includes('.jpg') || logoUrl.toLowerCase().includes('.jpeg')) {
+                  logoImage = await pdfDoc.embedJpg(logoUrl)
+                }
+                
+                if (logoImage) {
+                  const logoDims = logoImage.scale(0.15) // Scale to h-16 (64px equivalent)
+                  page.drawImage(logoImage, {
+                    x: (pageWidth - logoDims.width) / 2, // Center
+                    y: yPosition - logoDims.height,
+                    width: logoDims.width,
+                    height: logoDims.height
+                  })
+                  yPosition -= logoDims.height + 16 // mb-4
+                }
+              } catch (err) {
+                console.log('Logo embedding skipped:', err.message)
+              }
+            }
+            
+            // 2. Header Text - Split into Name and Slogan (same as line 836-844)
+            // customText format: "BODY TEMPLE MASSAGE & SPA – Votre slogan ici"
+            const headerParts = headerText.split('–').map(s => s.trim())
+            const businessName = headerParts[0] || headerText
+            const slogan = headerParts[1] || ''
+            
+            // Business Name - larger, centered (same as line 836-844)
+            page.drawText(businessName, {
+              x: centerText(businessName, helveticaBoldFont, config.fonts.headerSize + 2),
               y: yPosition,
-              size: config.fonts.headerSize,
+              size: config.fonts.headerSize + 2, // Slightly larger for business name
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
             
-            yPosition -= 25
+            yPosition -= config.fonts.headerSize + 8 // mb-2
             
-            // Show Invoice Number (same as line 809-813)
+            // Slogan - smaller, centered, on separate line
+            if (slogan) {
+              page.drawText(slogan, {
+                x: centerText(slogan, helveticaFont, config.fonts.size),
+                y: yPosition,
+                size: config.fonts.size,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              yPosition -= config.fonts.size + 8
+            }
+            
+            yPosition -= 8 // Additional spacing before invoice info
+            
+            // 3. Invoice Number - centered (same as line 845-849)
             if (config.header.showInvoiceNumber) {
-              page.drawText(`Invoice: ${invoiceNumber}`, {
-                x: 50,
+              const invText = `Invoice: ${invoiceNumber}`
+              page.drawText(invText, {
+                x: centerText(invText, helveticaFont, config.fonts.size),
                 y: yPosition,
                 size: config.fonts.size,
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
-              yPosition -= 20
+              yPosition -= config.fonts.size + 4
             }
             
-            // Show Date (same as line 814-818)
+            // 4. Date - centered (same as line 850-854)
             if (config.header.showDate) {
-              page.drawText(`Date: ${currentDate}`, {
-                x: 50,
+              const dateText = `Date: ${currentDate}`
+              page.drawText(dateText, {
+                x: centerText(dateText, helveticaFont, config.fonts.size),
                 y: yPosition,
                 size: config.fonts.size,
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
-              yPosition -= 20
+              yPosition -= config.fonts.size + 4
             }
             
-            // Header Border Line (same as line 792 border-bottom)
+            yPosition -= 16 // pb-4
+            
+            // Header Border Line - full width (same as line 828 border-b-2)
             page.drawLine({
               start: { x: 50, y: yPosition },
-              end: { x: 545, y: yPosition },
+              end: { x: pageWidth - 50, y: yPosition },
               thickness: 2,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
