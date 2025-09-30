@@ -1,0 +1,200 @@
+%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >>
+>>
+endobj
+
+4 0 obj
+<< /Length 3200 >>
+stream
+% Draw border like Live Preview (dashed border)
+0.8 0.8 0.8 RG
+2 w
+[3 3] 0 d
+30 50 m 582 50 l 582 742 l 30 742 l 30 50 l S
+[] 0 d
+
+BT
+% HEADER - Business Info (Name + Slogan) CENTERED like Live Preview
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 16 Tf
+306 700 Td
+(Body Temple Test) Tj
+
+% Business Slogan (smaller, centered) if using business logo
+-48 -15 Td
+/F1 12 Tf
+(Test Configuration) Tj
+48 15 Td
+
+% TITLE, INVOICE NUMBER AND DATE - CENTERED with same color as Live Preview
+-250 -35 Td
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 14 Tf
+250 0 Td
+(Invoice: BT-12345678) Tj
+-250 -20 Td
+/F1 12 Tf
+250 0 Td
+(Date: 30/09/2025) Tj
+
+% Draw line separator like Live Preview
+ET
+0.30980392156862746 0.47843137254901963 0.1568627450980392 RG
+1 w
+[] 0 d
+50 620 m 562 620 l S
+
+BT
+% TWO-COLUMN LAYOUT - EXACT positioning like Live Preview
+% LEFT COLUMN - FACTURE (starts at x=60)
+60 590 Td
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 14 Tf
+(FACTURE) Tj
+0 -25 Td
+0 0 0 rg
+/F1 12 Tf
+(Numéro: BT-12345678) Tj
+0 -20 Td
+(Date: 30/09/2025) Tj
+
+% RIGHT COLUMN - Professionnel (starts at x=360)
+300 45 Td
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 14 Tf
+(Professionnel) Tj
+0 -25 Td
+0 0 0 rg
+/F1 12 Tf
+(Marie Dubois) Tj
+0 -20 Td
+(Code: BODY-MD78AB12) Tj
+0 -20 Td
+(Email: marie@example.com) Tj
+
+ET
+
+% TABLE HEADERS - Like Live Preview with background (positioned correctly)
+0.061960784313725495 0.09568627450980394 0.03137254901960784 rg
+60 480 452 25 re f
+0.8 0.8 0.8 RG
+60 480 452 25 re S
+
+% Table vertical lines
+60 480 m 60 455 l S
+312 480 m 312 455 l S
+412 480 m 412 455 l S
+512 480 m 512 455 l S
+
+BT
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 12 Tf
+65 490 Td
+(Description) Tj
+250 0 Td
+(Crédits) Tj
+100 0 Td
+(Prix) Tj
+
+% TABLE CONTENT - Properly aligned
+-350 -30 Td
+0 0 0 rg
+/F1 12 Tf
+(Pack 10h - Forfait professionnel) Tj
+250 0 Td
+(10h) Tj
+100 0 Td
+(CHF 400) Tj
+
+ET
+
+% Table content borders
+0.8 0.8 0.8 RG
+0.5 w
+60 455 452 25 re S
+
+BT
+% TOTAL - Right aligned WITHIN table limits like Live Preview
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 18 Tf
+507 420 Td
+(TOTAL: CHF 400) Tj
+
+% PAYMENT STATUS - Left aligned, proper French characters
+-447 -40 Td
+0.2980392156862745 0.6862745098039216 0.3137254901960784 rg
+/F2 12 Tf
+(✓ STATUT: PAYÉ) Tj
+
+ET
+
+% FOOTER LINE like Live Preview - BOTTOM of page
+0.30980392156862746 0.47843137254901963 0.1568627450980392 RG
+1 w
+50 120 m 562 120 l S
+
+BT
+% FOOTER TEXT - Bottom of page, centered, from Copyright Notice
+0 0 0 rg
+/F1 10 Tf
+306 100 Td
+(© 2025 Body Temple Luxury Spa) Tj
+-200 -15 Td 200 0 Td (Page 1 of 1) Tj
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+6 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000244 00000 n 
+0000003500 00000 n 
+0000003570 00000 n 
+trailer
+<<
+/Size 7
+/Root 1 0 R
+>>
+startxref
+3645
+%%EOF
