@@ -1,0 +1,97 @@
+%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>>>endobj
+4 0 obj<</Length 1400>>stream
+BT
+% HEADER CENTERED - Green color like Live Preview
+0.016 0.416 0.220 rg
+/F2 18 Tf
+306 720 Td (Body Temple Production Test) Tj
+% Invoice and Date CENTERED under header - Green color
+-180 -25 Td
+/F1 12 Tf
+180 0 Td (Invoice: BT-12345678) Tj
+-180 -15 Td
+180 0 Td (Date: 30/09/2025) Tj
+% Line separator
+ET
+0.016 0.416 0.220 RG
+1 w
+50 665 m 562 665 l S
+BT
+% TWO COLUMNS - FACTURE left, Professionnel right
+60 630 Td
+0.016 0.416 0.220 rg
+/F2 14 Tf
+(FACTURE) Tj
+300 0 Td
+(Professionnel) Tj
+-300 -20 Td
+0 0 0 rg
+/F1 12 Tf
+(Numéro: BT-12345678) Tj
+300 0 Td
+(Marie Dubois) Tj
+-300 -15 Td
+(Date: 30/09/2025) Tj
+300 0 Td
+(Code: BODY-MD78AB12) Tj
+-300 -15 Td
+300 0 Td
+(Email: marie@example.com) Tj
+% TABLE with proper alignment
+-300 -50 Td
+0.016 0.416 0.220 rg
+/F2 12 Tf
+(Description) Tj
+250 0 Td
+(Crédits) Tj
+100 0 Td
+(Prix) Tj
+-350 -25 Td
+0 0 0 rg
+/F1 12 Tf
+(Pack 10h - Forfait professionnel) Tj
+250 0 Td
+(10h) Tj
+95 0 Td
+(CHF 400) Tj
+% TOTAL aligned with Prix column
+-345 -30 Td
+0.016 0.416 0.220 rg
+/F2 16 Tf
+345 0 Td
+(TOTAL: CHF 400) Tj
+% PAYMENT STATUS with proper French
+-345 -30 Td
+0.063 0.725 0.505 rg
+/F1 12 Tf
+(✓ STATUT: PAYÉ) Tj
+% FOOTER at bottom, centered
+0 -180 Td
+0 0 0 rg
+/F1 10 Tf
+200 0 Td
+(© 2025 Body Temple Luxury Spa) Tj
+-200 -15 Td
+200 0 Td
+(Page 1 of 1) Tj
+ET
+endstream
+endobj
+5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+6 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000244 00000 n 
+0000001700 00000 n 
+0000001770 00000 n 
+trailer<</Size 7/Root 1 0 R>>
+startxref
+1845
+%%EOF
