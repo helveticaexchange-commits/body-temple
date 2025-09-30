@@ -5258,8 +5258,8 @@ trailer
 /Size 7
 /Root 1 0 R
 >>
-+startxref
-+2845
+startxref
+3445
 +%%EOF`
             
             console.log('✅ PDF generated with IDENTICAL styling to Live Preview')
