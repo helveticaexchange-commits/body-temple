@@ -5278,14 +5278,14 @@ async function handleRoute(request, { params }) {
             const tableTop = yPosition
             const tableHeight = 25
             
-            // Header background (same as line 847 backgroundColor)
+            // Header background (same as line 883 backgroundColor: primary + '20' = 20% opacity)
             page.drawRectangle({
               x: 50,
               y: tableTop - tableHeight,
               width: 495,
               height: tableHeight,
-              color: rgb(primaryColor.r * 0.2, primaryColor.g * 0.2, primaryColor.b * 0.2),
-              opacity: 0.3
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b),
+              opacity: 0.2 // 20% opacity to match '20' hex suffix
             })
             
             // Table borders
