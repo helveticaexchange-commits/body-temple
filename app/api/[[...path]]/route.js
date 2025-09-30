@@ -5193,12 +5193,12 @@ async function handleRoute(request, { params }) {
             
             yPosition -= 40
             
-            // INVOICE DETAILS SECTION - Identical to Live Preview (lines 822-841)
-            // Left column: FACTURE (same as line 823-829)
+            // INVOICE DETAILS SECTION - Taille unifiée à 12pt
+            // Left column: FACTURE
             page.drawText('FACTURE', {
               x: 50,
               y: yPosition,
-              size: config.fonts.headerSize - 2,
+              size: UNIFIED_SIZE + 2, // Légèrement plus gros pour les titres
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
@@ -5208,7 +5208,7 @@ async function handleRoute(request, { params }) {
             page.drawText(`Numéro: ${invoiceNumber}`, {
               x: 50,
               y: yPosition,
-              size: config.fonts.size,
+              size: UNIFIED_SIZE, // Taille unifiée
               font: helveticaFont,
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
@@ -5218,19 +5218,19 @@ async function handleRoute(request, { params }) {
             page.drawText(`Date: ${currentDate}`, {
               x: 50,
               y: yPosition,
-              size: config.fonts.size,
+              size: UNIFIED_SIZE, // Taille unifiée
               font: helveticaFont,
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
             
-            // Right column: Professionnel (same as line 831-840)
+            // Right column: Professionnel
             if (config.invoice.includeClientDetails) {
               let rightYPosition = yPosition + 38 // Align with FACTURE title
               
               page.drawText('Professionnel', {
                 x: 320,
                 y: rightYPosition,
-                size: config.fonts.headerSize - 2,
+                size: UNIFIED_SIZE + 2, // Légèrement plus gros pour les titres
                 font: helveticaBoldFont,
                 color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
               })
@@ -5240,7 +5240,7 @@ async function handleRoute(request, { params }) {
               page.drawText('Marie Dubois', {
                 x: 320,
                 y: rightYPosition,
-                size: config.fonts.size,
+                size: UNIFIED_SIZE, // Taille unifiée
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
@@ -5250,7 +5250,7 @@ async function handleRoute(request, { params }) {
               page.drawText('Code: BODY-MD78AB12', {
                 x: 320,
                 y: rightYPosition,
-                size: config.fonts.size,
+                size: UNIFIED_SIZE, // Taille unifiée
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
@@ -5260,7 +5260,7 @@ async function handleRoute(request, { params }) {
               page.drawText('Email: marie@example.com', {
                 x: 320,
                 y: rightYPosition,
-                size: config.fonts.size,
+                size: UNIFIED_SIZE, // Taille unifiée
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
