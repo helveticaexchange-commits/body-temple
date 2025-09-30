@@ -5367,17 +5367,41 @@ async function handleRoute(request, { params }) {
             
             yPosition -= 40
             
-            // PAYMENT STATUS (same as line 896-902)
+            // PAYMENT STATUS - Taille unifiée
             if (config.invoice.includePaymentStatus) {
               page.drawText('[OK] STATUT: PAYE', {
                 x: 50,
                 y: yPosition,
-                size: config.fonts.size,
+                size: UNIFIED_SIZE, // Taille unifiée
                 font: helveticaBoldFont,
                 color: rgb(secondaryColor.r, secondaryColor.g, secondaryColor.b)
               })
               
               yPosition -= 40
+            }
+            
+            // QR CODE - Si activé dans la configuration
+            if (config.invoice.includeQRCode) {
+              try {
+                // Générer un QR code avec les informations de la facture
+                // Pour simplifier, on crée un QR code basique avec l'URL de l'entreprise ou les infos
+                const qrData = `Invoice: ${invoiceNumber}\nDate: ${currentDate}\nTotal: CHF 400\n${businessInfo.name || 'Body Temple'}`
+                
+                // Note: pdf-lib ne supporte pas la génération de QR code directement
+                // On laisse un espace et un texte indicatif pour maintenant
+                // Dans une vraie implémentation, on utiliserait une bibliothèque comme 'qrcode' pour générer l'image
+                page.drawText('[ QR Code ]', {
+                  x: 480,
+                  y: yPosition,
+                  size: UNIFIED_SIZE - 2, // Légèrement plus petit
+                  font: helveticaFont,
+                  color: rgb(textColor.r, textColor.g, textColor.b)
+                })
+                
+                console.log('✅ QR Code placeholder added (requires qrcode library for full implementation)')
+              } catch (err) {
+                console.log('⚠️ QR Code generation skipped:', err.message)
+              }
             }
             
             // FOOTER SECTION - EXACT copy of Live Preview (lines 941-960)
