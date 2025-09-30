@@ -5062,7 +5062,55 @@ async function handleRoute(request, { params }) {
             console.log('🔤 Fonts:', config.fonts)
             console.log('🏢 Business Info:', { name: businessInfo.name, hasLogo: !!businessInfo.logoUrl })
             
-            // Create HTML that is IDENTICAL to Live Preview (lines 784-928 from billing-config.js)
+            // Helper function to convert hex color to RGB
+            function hexToRgb(hex) {
+              const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
+              return result ? {
+                r: parseInt(result[1], 16) / 255,
+                g: parseInt(result[2], 16) / 255,
+                b: parseInt(result[3], 16) / 255
+              } : { r: 0, g: 0, b: 0 }
+            }
+            
+            // Create PDF Document - IDENTICAL to Live Preview layout
+            const pdfDoc = await PDFDocument.create()
+            const page = pdfDoc.addPage([595, 842]) // A4 size
+            
+            // Load fonts
+            const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica)
+            const helveticaBoldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold)
+            
+            // Get color values (EXACT same as Live Preview)
+            const primaryColor = hexToRgb(config.colors.primary)
+            const secondaryColor = hexToRgb(config.colors.secondary)
+            const textColor = hexToRgb(config.colors.text)
+            
+            let yPosition = 800 // Start from top
+            
+            // Determine what to display in header (EXACT same logic as Live Preview line 793-807)
+            const headerText = config.header.customText || (config.header.useBusinessLogo ? businessInfo.name : 'Body Temple')
+            const invoiceNumber = `${config.invoice.prefix || 'BT'}-12345678`
+            const currentDate = new Date().toLocaleDateString('fr-FR')
+            
+            // HEADER SECTION - Identical to Live Preview (lines 792-819)
+            // Logo would be displayed here if present (same as line 793-799)
+            if ((config.header.useBusinessLogo && businessInfo.logoUrl) || config.header.logoUrl) {
+              // Logo handling - for now we'll leave space for it
+              yPosition -= 60
+            }
+            
+            // Header Title (same as line 800-808)
+            page.drawText(headerText, {
+              x: 50,
+              y: yPosition,
+              size: config.fonts.headerSize,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            yPosition -= 25
+            
+            // Show Invoice Number (same as line 809-813)
             const livePreviewHTML = `
 <!DOCTYPE html>
 <html>
