@@ -5392,8 +5392,9 @@ async function handleRoute(request, { params }) {
           }
         }
         
-        // New PDF generation complete - old code removed for cleaner codebase
-        .invoice-preview {
+        // Previous endpoint: /admin/billing-config/preview-pdf completed above
+        
+    // ========== PROFESSIONAL PROFILE MANAGEMENT ==========
             border: 2px dashed #d1d5db;
             border-radius: 8px;
             padding: 32px;
