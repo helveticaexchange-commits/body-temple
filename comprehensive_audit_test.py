@@ -25,7 +25,7 @@ import os
 import pytz
 
 # Configuration
-BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
+BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
 HEADERS_FR = {"Accept-Language": "fr", "Content-Type": "application/json"}
 HEADERS_EN = {"Accept-Language": "en", "Content-Type": "application/json"}
 

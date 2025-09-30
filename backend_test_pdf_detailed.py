@@ -10,7 +10,7 @@ import json
 import re
 from datetime import datetime
 
-BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
+BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
 
 def analyze_pdf_content():
     """Analyze PDF content in detail"""

@@ -5,7 +5,7 @@ Quick test to verify no "Root Not Found" errors in admin endpoints
 
 import requests
 
-BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
+BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
 HEADERS = {"Content-Type": "application/json"}
 
 def test_no_root_errors():

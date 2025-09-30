@@ -10,7 +10,7 @@ import sys
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
+BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
 ADMIN_CREDENTIALS = {
     "username": "admin",
     "password": "admin2025"

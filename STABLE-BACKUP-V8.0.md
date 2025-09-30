@@ -123,8 +123,8 @@ Version: V8.0-STABLE-RESTORED
 - **Mot de passe universel**: body2025
 
 ### URLs de Test :
-- **Admin**: https://luxbooking.preview.emergentagent.com/admin
-- **Professional Portal**: https://luxbooking.preview.emergentagent.com/pro/login
+- **Admin**: https://admin-dashboard-254.preview.emergentagent.com/admin
+- **Professional Portal**: https://admin-dashboard-254.preview.emergentagent.com/pro/login
 
 ## 📦 SAUVEGARDE PHYSIQUE CRÉÉE
 

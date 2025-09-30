@@ -22,7 +22,7 @@ import io
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = "https://luxbooking.preview.emergentagent.com/api"
+BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
 HEADERS = {"Content-Type": "application/json"}
 
 def log_test(test_name, success, details=""):
