@@ -1,0 +1,129 @@
+%PDF-1.4
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+
+2 0 obj
+<<
+/Type /Pages
+/Kids [3 0 R]
+/Count 1
+>>
+endobj
+
+3 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Contents 4 0 R
+/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >>
+>>
+endobj
+
+4 0 obj
+<< /Length 2200 >>
+stream
+BT
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 16 Tf
+306 720 Td
+(Body Temple Production Test) Tj
+-256 -30 Td
+/F2 16 Tf
+(FACTURE BT-67102726) Tj
+0 -25 Td
+/F1 12 Tf
+0 0 0 rg
+(Date: 30/09/2025) Tj
+0 -40 Td
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 14 Tf
+(FACTURE) Tj
+300 0 Td
+(Professionnel) Tj
+-300 -20 Td
+0 0 0 rg
+/F1 12 Tf
+(Numero: BT-12345678) Tj
+300 0 Td
+(Marie Dubois) Tj
+-300 -15 Td
+(Date: 30/09/2025) Tj
+300 0 Td
+(Code: BODY-MD78AB12) Tj
+-300 -15 Td
+300 0 Td
+(Email: marie@example.com) Tj
+-300 -40 Td
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+/F2 12 Tf
+(Description) Tj
+300 0 Td
+(Credits) Tj
+100 0 Td
+(Prix) Tj
+-400 -25 Td
+0 0 0 rg
+/F1 12 Tf
+(Pack 10h - Forfait professionnel) Tj
+300 0 Td
+(10h) Tj
+100 0 Td
+(CHF 400) Tj
+-400 -40 Td
+/F2 18 Tf
+0.30980392156862746 0.47843137254901963 0.1568627450980392 rg
+300 0 Td
+(TOTAL: CHF 400) Tj
+-300 -40 Td
+0 0 0 rg
+/F1 12 Tf
+0.2980392156862745 0.6862745098039216 0.3137254901960784 rg
+(✓ STATUT: PAYÉ) Tj
+0 -60 Td
+0 0 0 rg
+/F1 10 Tf
+150 0 Td
+(  2025 Body Temple Production - Chemin Louis-Hubert 2, 1213 Petit-Lancy) Tj
+0 -15 Td (Page 1 of 1) Tj
+ET
+endstream
+endobj
+
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+
+6 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica-Bold
+>>
+endobj
+
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000244 00000 n 
+0000002500 00000 n 
+0000002570 00000 n 
+trailer
+<<
+/Size 7
+/Root 1 0 R
+>>
+startxref
+2645
+%%EOF
