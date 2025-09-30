@@ -5033,7 +5033,10 @@ async function handleRoute(request, { params }) {
         // GENERATE PREVIEW PDF - CONVERT LIVE PREVIEW HTML TO PDF DIRECTLY
         if (route === '/admin/billing-config/preview-pdf' && method === 'POST') {
           try {
-            console.log('🎯 CONVERTING LIVE PREVIEW HTML TO PDF DIRECTLY')
+            console.log('🎯 GENERATING PDF - EXACT COPY OF LIVE PREVIEW')
+            
+            // Import pdf-lib for professional PDF generation
+            const { PDFDocument, rgb, StandardFonts } = await import('pdf-lib')
             
             // Get the latest saved billing configuration from database (SAME AS LIVE PREVIEW)
             const billingConfigCollection = database.collection('billingConfig')
@@ -5050,12 +5053,14 @@ async function handleRoute(request, { params }) {
               colors: savedConfig.colors || { primary: '#046A38', secondary: '#10B981', text: '#333333', background: '#FFFFFF' },
               fonts: savedConfig.fonts || { size: 12, headerSize: 16, footerSize: 10 },
               footer: savedConfig.footer || { text: '© 2025 Body Temple Luxury Spa', showPageNumbers: true },
-              invoice: savedConfig.invoice || { prefix: 'BT', includePaymentStatus: true, includeClientDetails: true }
+              invoice: savedConfig.invoice || { prefix: 'BT', includePaymentStatus: true, includeClientDetails: true },
+              watermark: savedConfig.watermark || { enabled: false }
             }
             
             console.log('📄 Using EXACT config from Live Preview')
             console.log('🎨 Colors:', config.colors)
             console.log('🔤 Fonts:', config.fonts)
+            console.log('🏢 Business Info:', { name: businessInfo.name, hasLogo: !!businessInfo.logoUrl })
             
             // Create HTML that is IDENTICAL to Live Preview (lines 784-928 from billing-config.js)
             const livePreviewHTML = `
