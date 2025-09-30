@@ -5040,17 +5040,26 @@ async function handleRoute(request, { params }) {
 1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>>>endobj
-4 0 obj<</Length 1200>>stream
+4 0 obj<</Length 1400>>stream
 BT
+% HEADER CENTERED - Green color like Live Preview
 0.016 0.416 0.220 rg
 /F2 18 Tf
 306 720 Td (Body Temple Production Test) Tj
--200 -25 Td
+% Invoice and Date CENTERED under header - Green color
+-180 -25 Td
 /F1 12 Tf
-200 0 Td (Invoice: BT-12345678) Tj
--200 -15 Td
-200 0 Td (Date: 30/09/2025) Tj
--200 -40 Td
+180 0 Td (Invoice: BT-12345678) Tj
+-180 -15 Td
+180 0 Td (Date: 30/09/2025) Tj
+% Line separator
+ET
+0.016 0.416 0.220 RG
+1 w
+50 665 m 562 665 l S
+BT
+% TWO COLUMNS - FACTURE left, Professionnel right
+60 630 Td
 0.016 0.416 0.220 rg
 /F2 14 Tf
 (FACTURE) Tj
@@ -5069,7 +5078,8 @@ BT
 -300 -15 Td
 300 0 Td
 (Email: marie@example.com) Tj
--300 -40 Td
+% TABLE with proper alignment
+-300 -50 Td
 0.016 0.416 0.220 rg
 /F2 12 Tf
 (Description) Tj
@@ -5083,18 +5093,21 @@ BT
 (Pack 10h - Forfait professionnel) Tj
 250 0 Td
 (10h) Tj
-100 0 Td
+95 0 Td
 (CHF 400) Tj
--350 -30 Td
+% TOTAL aligned with Prix column
+-345 -30 Td
 0.016 0.416 0.220 rg
 /F2 16 Tf
-350 0 Td
+345 0 Td
 (TOTAL: CHF 400) Tj
--350 -30 Td
+% PAYMENT STATUS with proper French
+-345 -30 Td
 0.063 0.725 0.505 rg
 /F1 12 Tf
 (✓ STATUT: PAYÉ) Tj
-0 -150 Td
+% FOOTER at bottom, centered
+0 -180 Td
 0 0 0 rg
 /F1 10 Tf
 200 0 Td
@@ -5114,11 +5127,11 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000244 00000 n 
-0000001500 00000 n 
-0000001570 00000 n 
+0000001700 00000 n 
+0000001770 00000 n 
 trailer<</Size 7/Root 1 0 R>>
 startxref
-1645
+1845
 %%EOF`
             
             console.log('✅ SIMPLIFIED PDF generated with proper alignment')
