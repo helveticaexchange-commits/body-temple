@@ -5320,7 +5320,7 @@ async function handleRoute(request, { params }) {
             
             // PAYMENT STATUS (same as line 896-902)
             if (config.invoice.includePaymentStatus) {
-              page.drawText('✓ STATUT: PAYÉ', {
+              page.drawText('[OK] STATUT: PAYE', {
                 x: 50,
                 y: yPosition,
                 size: config.fonts.size,
