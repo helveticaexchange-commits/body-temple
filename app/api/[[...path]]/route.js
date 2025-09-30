@@ -5103,68 +5103,127 @@ endobj
 4 0 obj
 << /Length 3000 >>
 stream
+% Draw border like Live Preview (dashed border)
+0.8 0.8 0.8 RG
+2 w
+[3 3] 0 d
+30 50 m 582 50 l 582 742 l 30 742 l 30 50 l S
+[] 0 d
+
 BT
+% HEADER - Centered like Live Preview
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.headerSize} Tf
-306 720 Td
-(${headerText.replace(/[^\x20-\x7E]/g, ' ')}) Tj
--256 -25 Td
+306 700 Td
+(${headerText}) Tj
+
+% Invoice number and date - centered under header
+-250 -20 Td
 /F1 ${config.fonts.size} Tf
-306 0 Td
+0 0 0 rg
+250 0 Td
 (${config.header.showInvoiceNumber ? `Invoice: ${invoicePrefix}-12345678` : ''}) Tj
--306 -15 Td
-306 0 Td
+-250 -15 Td
+250 0 Td
 (${config.header.showDate ? `Date: ${new Date().toLocaleDateString('fr-FR')}` : ''}) Tj
--306 -30 Td
+
+% Draw line separator like Live Preview
+ET
+${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} RG
+1 w
+[] 0 d
+50 650 m 562 650 l S
+
+BT
+% TWO-COLUMN LAYOUT - EXACT positioning like Live Preview
+% LEFT COLUMN - FACTURE (starts at x=50)
+50 620 Td
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.headerSize - 2} Tf
 (FACTURE) Tj
-280 0 Td
-(${config.invoice.includeClientDetails ? 'Professionnel' : ''}) Tj
--280 -20 Td
+0 -25 Td
 0 0 0 rg
 /F1 ${config.fonts.size} Tf
 (Numero: ${invoicePrefix}-12345678) Tj
-280 0 Td
-(${config.invoice.includeClientDetails ? 'Marie Dubois' : ''}) Tj
--280 -15 Td
+0 -20 Td
 (Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
-280 0 Td
+
+% RIGHT COLUMN - Professionnel (starts at x=350)
+300 45 Td
+${config.invoice.includeClientDetails ? `${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg` : '0 0 0 rg'}
+/F2 ${config.fonts.headerSize - 2} Tf
+(${config.invoice.includeClientDetails ? 'Professionnel' : ''}) Tj
+0 -25 Td
+0 0 0 rg
+/F1 ${config.fonts.size} Tf
+(${config.invoice.includeClientDetails ? 'Marie Dubois' : ''}) Tj
+0 -20 Td
 (${config.invoice.includeClientDetails ? 'Code: BODY-MD78AB12' : ''}) Tj
--280 -15 Td
-280 0 Td
+0 -20 Td
 (${config.invoice.includeClientDetails ? 'Email: marie@example.com' : ''}) Tj
--280 -40 Td
+
+ET
+
+% TABLE HEADERS - Like Live Preview with background
+${primaryRgb.r * 0.2} ${primaryRgb.g * 0.2} ${primaryRgb.b * 0.2} rg
+50 500 512 25 re f
+0.8 0.8 0.8 RG
+50 500 512 25 re S
+
+BT
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.size} Tf
+55 510 Td
 (Description) Tj
-200 0 Td
+300 0 Td
 (Credits) Tj
-100 0 Td
+80 0 Td
 (Prix) Tj
--300 -25 Td
+
+% TABLE CONTENT
+-380 -30 Td
 0 0 0 rg
 /F1 ${config.fonts.size} Tf
 (Pack 10h - Forfait professionnel) Tj
-200 0 Td
+300 0 Td
 (10h) Tj
-100 0 Td
+80 0 Td
 (CHF 400) Tj
--300 -30 Td
-/F2 ${config.fonts.headerSize + 2} Tf
+
+ET
+
+% Table borders
+0.8 0.8 0.8 RG
+0.5 w
+50 475 512 25 re S
+
+BT
+% TOTAL - Right aligned with Prix column like Live Preview
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
-200 0 Td
+/F2 ${config.fonts.headerSize + 2} Tf
+462 440 Td
 (TOTAL: CHF 400) Tj
--200 -40 Td
+
+% PAYMENT STATUS - Left aligned like Live Preview
+-412 -40 Td
 ${config.invoice.includePaymentStatus ? `${secondaryRgb.r} ${secondaryRgb.g} ${secondaryRgb.b} rg` : '0 0 0 rg'}
-/F1 ${config.fonts.size} Tf
+/F2 ${config.fonts.size} Tf
 (${config.invoice.includePaymentStatus ? '✓ STATUT: PAYÉ' : ''}) Tj
-0 -60 Td
+
+ET
+
+% FOOTER LINE like Live Preview
+${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} RG
+1 w
+50 340 m 562 340 l S
+
+BT
+% FOOTER TEXT - Centered like Live Preview
 0 0 0 rg
 /F1 ${config.fonts.footerSize} Tf
-150 0 Td
-(${footerText.replace(/[^\x20-\x7E]/g, ' ')}) Tj
-${config.footer.showPageNumbers ? '0 -15 Td (Page 1 of 1) Tj' : ''}
+306 320 Td
+(${footerText}) Tj
+${config.footer.showPageNumbers ? '-250 -15 Td 250 0 Td (Page 1 of 1) Tj' : ''}
 ET
 endstream
 endobj
