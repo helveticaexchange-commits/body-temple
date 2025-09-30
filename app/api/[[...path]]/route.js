@@ -5385,37 +5385,75 @@ async function handleRoute(request, { params }) {
               yPosition -= 40
             }
             
-            // FOOTER SECTION - Identical to Live Preview (lines 904-924)
-            // Footer border line (same as line 905 border-top)
+            // FOOTER SECTION - EXACT copy of Live Preview (lines 941-960)
+            // Position footer at bottom of page (2-3 cm from bottom = ~60-80 points)
+            let footerYPosition = 80 // Bottom margin
+            
+            // Calculate total footer height first to position correctly
+            const footerText = config.footer.text || ''
+            const footerLines = footerText.split('\n').filter(line => line.trim())
+            const totalFooterHeight = footerLines.length * (config.fonts.footerSize + 4) + 
+                                     (config.footer.showPageNumbers ? config.fonts.footerSize + 8 : 0) + 
+                                     20 // padding
+            
+            footerYPosition = 80 + totalFooterHeight // Start from calculated position
+            
+            // Footer border line - full width (same as line 941 border-t-2)
             page.drawLine({
-              start: { x: 50, y: yPosition },
-              end: { x: 545, y: yPosition },
+              start: { x: 50, y: footerYPosition },
+              end: { x: pageWidth - 50, y: footerYPosition },
               thickness: 2,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
             
-            yPosition -= 30
+            footerYPosition -= 20 // pt-4
             
-            // Footer text (same as line 913-918)
-            const footerText = businessInfo.copyrightNotice || config.footer.text || '© 2025 Body Temple Luxury Spa'
-            const footerLines = footerText.split('\n')
+            // Footer image if present (same as line 942-948)
+            if (config.footer.imageUrl) {
+              try {
+                let footerImage
+                if (config.footer.imageUrl.includes('data:image/png') || config.footer.imageUrl.toLowerCase().includes('.png')) {
+                  footerImage = await pdfDoc.embedPng(config.footer.imageUrl)
+                } else if (config.footer.imageUrl.includes('data:image/jp') || config.footer.imageUrl.toLowerCase().includes('.jpg')) {
+                  footerImage = await pdfDoc.embedJpg(config.footer.imageUrl)
+                }
+                
+                if (footerImage) {
+                  const footerImgDims = footerImage.scale(0.1) // h-12
+                  page.drawImage(footerImage, {
+                    x: (pageWidth - footerImgDims.width) / 2, // Center
+                    y: footerYPosition - footerImgDims.height,
+                    width: footerImgDims.width,
+                    height: footerImgDims.height
+                  })
+                  footerYPosition -= footerImgDims.height + 16 // mb-4
+                }
+              } catch (err) {
+                console.log('Footer image embedding skipped:', err.message)
+              }
+            }
             
+            // Footer text - centered, multi-line (same as line 949-954)
             footerLines.forEach((line) => {
-              page.drawText(line, {
-                x: 50,
-                y: yPosition,
-                size: config.fonts.footerSize,
-                font: helveticaFont,
-                color: rgb(textColor.r, textColor.g, textColor.b)
-              })
-              yPosition -= 15
+              const trimmedLine = line.trim()
+              if (trimmedLine) {
+                page.drawText(trimmedLine, {
+                  x: centerText(trimmedLine, helveticaFont, config.fonts.footerSize),
+                  y: footerYPosition,
+                  size: config.fonts.footerSize,
+                  font: helveticaFont,
+                  color: rgb(textColor.r, textColor.g, textColor.b)
+                })
+                footerYPosition -= config.fonts.footerSize + 4
+              }
             })
             
-            // Page numbers (same as line 919-923)
+            // Page numbers - centered (same as line 955-959)
             if (config.footer.showPageNumbers) {
-              page.drawText('Page 1 of 1', {
-                x: 270,
-                y: yPosition,
+              const pageNumText = 'Page 1 of 1'
+              page.drawText(pageNumText, {
+                x: centerText(pageNumText, helveticaFont, config.fonts.footerSize),
+                y: footerYPosition,
                 size: config.fonts.footerSize,
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
