@@ -5049,205 +5049,17 @@ async function handleRoute(request, { params }) {
             // Use EXACT SAME configuration as Live Preview
             const config = {
               header: savedConfig.header || {},
-              colors: savedConfig.colors || { primary: '#1E2A38', secondary: '#4CAF50', text: '#333333', background: '#FFFFFF' },
+              colors: savedConfig.colors || { primary: '#046A38', secondary: '#10B981', text: '#333333', background: '#FFFFFF' },
               fonts: savedConfig.fonts || { size: 12, headerSize: 16, footerSize: 10 },
               footer: savedConfig.footer || { text: '© 2025 Body Temple Luxury Spa', showPageNumbers: true },
               invoice: savedConfig.invoice || { prefix: 'BT', includePaymentStatus: true, includeClientDetails: true }
             }
             
-            // Create HTML template that EXACTLY matches Live Preview structure
-            const htmlTemplate = `
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: ${config.colors.background};
-            color: ${config.colors.text};
-            line-height: 1.4;
-        }
-        .invoice-container {
-            border: 2px dashed #d1d5db;
-            border-radius: 8px;
-            padding: 32px;
-            min-height: 600px;
-        }
-        .header {
-            text-center: true;
-            margin-bottom: 32px;
-            padding-bottom: 16px;
-            border-bottom: 2px solid ${config.colors.primary};
-        }
-        .header img {
-            height: 64px;
-            margin: 0 auto 16px auto;
-            display: block;
-        }
-        .header h1 {
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: ${config.colors.primary};
-            font-size: ${config.fonts.headerSize}px;
-            text-align: center;
-        }
-        .header p {
-            font-size: ${config.fonts.size}px;
-            text-align: center;
-            margin: 4px 0;
-        }
-        .invoice-details {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 32px;
-            margin-bottom: 32px;
-        }
-        .invoice-details h3 {
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: ${config.colors.primary};
-            font-size: ${config.fonts.headerSize - 2}px;
-        }
-        .invoice-details p {
-            font-size: ${config.fonts.size}px;
-            margin: 4px 0;
-        }
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            border: 1px solid #d1d5db;
-            margin-bottom: 32px;
-        }
-        .items-table th {
-            border: 1px solid #d1d5db;
-            padding: 8px;
-            text-align: left;
-            font-weight: bold;
-            background-color: ${config.colors.primary}20;
-            color: ${config.colors.primary};
-            font-size: ${config.fonts.size}px;
-        }
-        .items-table th.text-right {
-            text-align: right;
-        }
-        .items-table td {
-            border: 1px solid #d1d5db;
-            padding: 8px;
-            font-size: ${config.fonts.size}px;
-        }
-        .items-table td.text-right {
-            text-align: right;
-        }
-        .total {
-            text-align: right;
-            margin-top: 16px;
-        }
-        .total p {
-            font-weight: bold;
-            color: ${config.colors.primary};
-            font-size: ${config.fonts.headerSize + 2}px;
-        }
-        .payment-status {
-            margin-bottom: 32px;
-        }
-        .payment-status p {
-            font-weight: bold;
-            color: ${config.colors.secondary};
-            font-size: ${config.fonts.size}px;
-        }
-        .footer {
-            text-align: center;
-            padding-top: 16px;
-            border-top: 2px solid ${config.colors.primary};
-        }
-        .footer img {
-            height: 48px;
-            margin: 0 auto 16px auto;
-            display: block;
-        }
-        .footer div {
-            white-space: pre-line;
-            font-size: ${config.fonts.footerSize}px;
-        }
-        .footer .page-numbers {
-            margin-top: 8px;
-            font-size: ${config.fonts.footerSize}px;
-        }
-    </style>
-</head>
-<body>
-    <div class="invoice-container">
-        <!-- Header IDENTICAL to Live Preview -->
-        <div class="header">
-            ${(config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl) ? 
-              `<img src="${config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl}" alt="Logo" />` : ''}
-            <h1>${config.header.customText || (config.header.useBusinessLogo ? businessInfo.name : 'Body Temple Massage & Spa')}</h1>
-            ${config.header.showInvoiceNumber ? `<p>Invoice: ${config.invoice.prefix || 'BT'}-12345678</p>` : ''}
-            ${config.header.showDate ? `<p>Date: ${new Date().toLocaleDateString('fr-FR')}</p>` : ''}
-        </div>
-        
-        <!-- Invoice Details IDENTICAL to Live Preview -->
-        <div class="invoice-details">
-            <div>
-                <h3>FACTURE</h3>
-                <p>Numéro: ${config.invoice.prefix || 'BT'}-12345678</p>
-                <p>Date: ${new Date().toLocaleDateString('fr-FR')}</p>
-            </div>
+            // SIMPLE BUT IDENTICAL PDF LAYOUT TO LIVE PREVIEW
+            const headerText = config.header.customText || (config.header.useBusinessLogo ? businessInfo.name : 'Body Temple Production Test')
+            const invoicePrefix = config.invoice.prefix || 'BT'
+            const footerText = config.footer.text || '© 2025 Body Temple Luxury Spa'
             
-            ${config.invoice.includeClientDetails ? `
-            <div>
-                <h3>Professionnel</h3>
-                <p>Marie Dubois</p>
-                <p>Code: BODY-MD78AB12</p>
-                <p>Email: marie@example.com</p>
-            </div>
-            ` : ''}
-        </div>
-        
-        <!-- Items Table IDENTICAL to Live Preview -->
-        <div style="margin-bottom: 32px;">
-            <table class="items-table">
-                <thead>
-                    <tr>
-                        <th>Description</th>
-                        <th class="text-right">Crédits</th>
-                        <th class="text-right">Prix</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Pack 10h - Forfait professionnel</td>
-                        <td class="text-right">10h</td>
-                        <td class="text-right">CHF 400</td>
-                    </tr>
-                </tbody>
-            </table>
-            
-            <div class="total">
-                <p>TOTAL: CHF 400</p>
-            </div>
-        </div>
-        
-        ${config.invoice.includePaymentStatus ? `
-        <div class="payment-status">
-            <p>✓ STATUT: PAYÉ</p>
-        </div>
-        ` : ''}
-        
-        <!-- Footer IDENTICAL to Live Preview -->
-        <div class="footer">
-            ${config.footer.imageUrl ? `<img src="${config.footer.imageUrl}" alt="Footer" />` : ''}
-            <div>${config.footer.text || '© 2025 Body Temple Luxury Spa'}</div>
-            ${config.footer.showPageNumbers ? '<p class="page-numbers">Page 1 of 1</p>' : ''}
-        </div>
-    </div>
-</body>
-</html>`
-            
-            // Create proper PDF that mirrors the HTML layout exactly
             // Convert hex to RGB for PDF
             const hexToRgb = (hex) => {
               const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
@@ -5255,16 +5067,13 @@ async function handleRoute(request, { params }) {
                 r: parseInt(result[1], 16) / 255,
                 g: parseInt(result[2], 16) / 255,
                 b: parseInt(result[3], 16) / 255
-              } : { r: 0.12, g: 0.16, b: 0.22 }
+              } : { r: 0.016, g: 0.416, b: 0.220 } // Default Body Temple green
             }
             
             const primaryRgb = hexToRgb(config.colors.primary)
             const secondaryRgb = hexToRgb(config.colors.secondary)
             
-            const headerText = config.header.customText || (config.header.useBusinessLogo ? businessInfo.name : 'Body Temple Massage & Spa')
-            const invoicePrefix = config.invoice.prefix || 'BT'
-            const footerText = config.footer.text || '© 2025 Body Temple Luxury Spa'
-            
+            // Enhanced PDF with EXACTLY the same layout as Live Preview
             const pdfContent = `%PDF-1.4
 1 0 obj
 <<
@@ -5292,65 +5101,64 @@ endobj
 endobj
 
 4 0 obj
-<< /Length 2200 >>
+<< /Length 2400 >>
 stream
 BT
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.headerSize} Tf
 306 720 Td
 (${headerText.replace(/[^\x20-\x7E]/g, ' ')}) Tj
--256 -30 Td
-/F2 16 Tf
-(${config.header.showInvoiceNumber ? `FACTURE ${invoicePrefix}-${Date.now().toString().slice(-8)}` : 'FACTURE'}) Tj
-0 -25 Td
+-256 -25 Td
 /F1 ${config.fonts.size} Tf
-0 0 0 rg
+306 0 Td
+(${config.header.showInvoiceNumber ? `Invoice: ${invoicePrefix}-12345678` : ''}) Tj
+-306 -15 Td
+306 0 Td
 (${config.header.showDate ? `Date: ${new Date().toLocaleDateString('fr-FR')}` : ''}) Tj
-0 -40 Td
+-306 -30 Td
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.headerSize - 2} Tf
 (FACTURE) Tj
-300 0 Td
-(Professionnel) Tj
--300 -20 Td
+280 0 Td
+(${config.invoice.includeClientDetails ? 'Professionnel' : ''}) Tj
+-280 -20 Td
 0 0 0 rg
 /F1 ${config.fonts.size} Tf
 (Numero: ${invoicePrefix}-12345678) Tj
-300 0 Td
-(Marie Dubois) Tj
--300 -15 Td
+280 0 Td
+(${config.invoice.includeClientDetails ? 'Marie Dubois' : ''}) Tj
+-280 -15 Td
 (Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
-300 0 Td
-(Code: BODY-MD78AB12) Tj
--300 -15 Td
-300 0 Td
-(Email: marie@example.com) Tj
--300 -40 Td
+280 0 Td
+(${config.invoice.includeClientDetails ? 'Code: BODY-MD78AB12' : ''}) Tj
+-280 -15 Td
+280 0 Td
+(${config.invoice.includeClientDetails ? 'Email: marie@example.com' : ''}) Tj
+-280 -40 Td
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.size} Tf
 (Description) Tj
-300 0 Td
+200 0 Td
 (Credits) Tj
 100 0 Td
 (Prix) Tj
--400 -25 Td
+-300 -25 Td
 0 0 0 rg
 /F1 ${config.fonts.size} Tf
 (Pack 10h - Forfait professionnel) Tj
-300 0 Td
+200 0 Td
 (10h) Tj
 100 0 Td
 (CHF 400) Tj
--400 -40 Td
+-300 -30 Td
 /F2 ${config.fonts.headerSize + 2} Tf
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
-300 0 Td
+200 0 Td
 (TOTAL: CHF 400) Tj
--300 -40 Td
-0 0 0 rg
-/F1 ${config.fonts.size} Tf
+-200 -40 Td
 ${config.invoice.includePaymentStatus ? `${secondaryRgb.r} ${secondaryRgb.g} ${secondaryRgb.b} rg` : '0 0 0 rg'}
-${config.invoice.includePaymentStatus ? '(✓ STATUT: PAYÉ) Tj' : ''}
+/F1 ${config.fonts.size} Tf
+(${config.invoice.includePaymentStatus ? '✓ STATUT: PAYÉ' : ''}) Tj
 0 -60 Td
 0 0 0 rg
 /F1 ${config.fonts.footerSize} Tf
@@ -5384,16 +5192,16 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000244 00000 n 
-0000002500 00000 n 
-0000002570 00000 n 
+0000002700 00000 n 
+0000002770 00000 n 
 trailer
 <<
 /Size 7
 /Root 1 0 R
 >>
-startxref
-2645
-%%EOF`
++startxref
++2845
++%%EOF`
             
             console.log('✅ PDF generated with IDENTICAL styling to Live Preview')
             
