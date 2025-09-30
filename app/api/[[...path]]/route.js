@@ -5101,7 +5101,7 @@ endobj
 endobj
 
 4 0 obj
-<< /Length 3000 >>
+<< /Length 3200 >>
 stream
 % Draw border like Live Preview (dashed border)
 0.8 0.8 0.8 RG
@@ -5111,19 +5111,26 @@ stream
 [] 0 d
 
 BT
-% HEADER - Centered like Live Preview
+% HEADER - Business Info (Name + Slogan) CENTERED like Live Preview
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.headerSize} Tf
 306 700 Td
-(${headerText}) Tj
+(${config.header.useBusinessLogo ? (businessInfo.name || 'Body Temple Massage & Spa') : (config.header.customText || 'Body Temple Production Test')}) Tj
 
-% Invoice number and date - centered under header
--250 -20 Td
+% Business Slogan (smaller, centered) if using business logo
+${config.header.useBusinessLogo && businessInfo.slogan ? `-${(businessInfo.name || 'Body Temple').length * 3} -15 Td
 /F1 ${config.fonts.size} Tf
-0 0 0 rg
+(${businessInfo.slogan || ''}) Tj
+${(businessInfo.name || 'Body Temple').length * 3} 15 Td` : ''}
+
+% TITLE, INVOICE NUMBER AND DATE - CENTERED with same color as Live Preview
+-250 -35 Td
+${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
+/F2 ${config.fonts.size + 2} Tf
 250 0 Td
 (${config.header.showInvoiceNumber ? `Invoice: ${invoicePrefix}-12345678` : ''}) Tj
--250 -15 Td
+-250 -20 Td
+/F1 ${config.fonts.size} Tf
 250 0 Td
 (${config.header.showDate ? `Date: ${new Date().toLocaleDateString('fr-FR')}` : ''}) Tj
 
@@ -5132,23 +5139,23 @@ ET
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} RG
 1 w
 [] 0 d
-50 650 m 562 650 l S
+50 620 m 562 620 l S
 
 BT
 % TWO-COLUMN LAYOUT - EXACT positioning like Live Preview
-% LEFT COLUMN - FACTURE (starts at x=50)
-50 620 Td
+% LEFT COLUMN - FACTURE (starts at x=60)
+60 590 Td
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.headerSize - 2} Tf
 (FACTURE) Tj
 0 -25 Td
 0 0 0 rg
 /F1 ${config.fonts.size} Tf
-(Numero: ${invoicePrefix}-12345678) Tj
+(Numéro: ${invoicePrefix}-12345678) Tj
 0 -20 Td
 (Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
 
-% RIGHT COLUMN - Professionnel (starts at x=350)
+% RIGHT COLUMN - Professionnel (starts at x=360)
 300 45 Td
 ${config.invoice.includeClientDetails ? `${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg` : '0 0 0 rg'}
 /F2 ${config.fonts.headerSize - 2} Tf
@@ -5164,66 +5171,72 @@ ${config.invoice.includeClientDetails ? `${primaryRgb.r} ${primaryRgb.g} ${prima
 
 ET
 
-% TABLE HEADERS - Like Live Preview with background
+% TABLE HEADERS - Like Live Preview with background (positioned correctly)
 ${primaryRgb.r * 0.2} ${primaryRgb.g * 0.2} ${primaryRgb.b * 0.2} rg
-50 500 512 25 re f
+60 480 452 25 re f
 0.8 0.8 0.8 RG
-50 500 512 25 re S
+60 480 452 25 re S
+
+% Table vertical lines
+60 480 m 60 455 l S
+312 480 m 312 455 l S
+412 480 m 412 455 l S
+512 480 m 512 455 l S
 
 BT
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.size} Tf
-55 510 Td
+65 490 Td
 (Description) Tj
-300 0 Td
-(Credits) Tj
-80 0 Td
+250 0 Td
+(Crédits) Tj
+100 0 Td
 (Prix) Tj
 
-% TABLE CONTENT
--380 -30 Td
+% TABLE CONTENT - Properly aligned
+-350 -30 Td
 0 0 0 rg
 /F1 ${config.fonts.size} Tf
 (Pack 10h - Forfait professionnel) Tj
-300 0 Td
+250 0 Td
 (10h) Tj
-80 0 Td
+100 0 Td
 (CHF 400) Tj
 
 ET
 
-% Table borders
+% Table content borders
 0.8 0.8 0.8 RG
 0.5 w
-50 475 512 25 re S
+60 455 452 25 re S
 
 BT
-% TOTAL - Right aligned with Prix column like Live Preview
+% TOTAL - Right aligned WITHIN table limits like Live Preview
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
 /F2 ${config.fonts.headerSize + 2} Tf
-462 440 Td
+507 420 Td
 (TOTAL: CHF 400) Tj
 
-% PAYMENT STATUS - Left aligned like Live Preview
--412 -40 Td
+% PAYMENT STATUS - Left aligned, proper French characters
+-447 -40 Td
 ${config.invoice.includePaymentStatus ? `${secondaryRgb.r} ${secondaryRgb.g} ${secondaryRgb.b} rg` : '0 0 0 rg'}
 /F2 ${config.fonts.size} Tf
 (${config.invoice.includePaymentStatus ? '✓ STATUT: PAYÉ' : ''}) Tj
 
 ET
 
-% FOOTER LINE like Live Preview
+% FOOTER LINE like Live Preview - BOTTOM of page
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} RG
 1 w
-50 340 m 562 340 l S
+50 120 m 562 120 l S
 
 BT
-% FOOTER TEXT - Centered like Live Preview
+% FOOTER TEXT - Bottom of page, centered, from Copyright Notice
 0 0 0 rg
 /F1 ${config.fonts.footerSize} Tf
-306 320 Td
-(${footerText}) Tj
-${config.footer.showPageNumbers ? '-250 -15 Td 250 0 Td (Page 1 of 1) Tj' : ''}
+306 100 Td
+(${businessInfo.copyrightNotice || config.footer.text || '© 2025 Body Temple Luxury Spa'}) Tj
+${config.footer.showPageNumbers ? '-200 -15 Td 200 0 Td (Page 1 of 1) Tj' : ''}
 ET
 endstream
 endobj
@@ -5251,16 +5264,16 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000244 00000 n 
-0000003300 00000 n 
-0000003370 00000 n 
+0000003500 00000 n 
+0000003570 00000 n 
 trailer
 <<
 /Size 7
 /Root 1 0 R
 >>
 startxref
-3445
-+%%EOF`
+3645
+%%EOF`
             
             console.log('✅ PDF generated with IDENTICAL styling to Live Preview')
             
