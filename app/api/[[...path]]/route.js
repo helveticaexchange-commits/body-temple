@@ -5252,26 +5252,23 @@ async function handleRoute(request, { params }) {
               const invoicePrefix = config.invoice.prefix || 'BT'
               const footerText = businessInfo.copyrightNotice || config.footer.text || '© 2025 Body Temple Luxury Spa'
               
-              // Create proper PDF content with better structure
+              // Create PROPER PDF content with better structure
               const pdfContent = `%PDF-1.4
 1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>>>endobj
-4 0 obj<</Length 1800>>stream
+4 0 obj<</Length 1600>>stream
 BT
 /F2 18 Tf
 0.31 0.48 0.16 rg
 297 800 Td (${headerText}) Tj
 0 0 0 rg
 /F1 12 Tf
--150 -25 Td (Invoice: ${invoicePrefix}-12345678) Tj
-0 -15 Td (Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
-ET
-0.31 0.48 0.16 RG
-1 w
-50 750 m 545 750 l S
-BT
-60 720 Td
+-150 -25 Td
+150 0 Td (Invoice: ${invoicePrefix}-12345678) Tj
+-150 -15 Td
+150 0 Td (Date: ${new Date().toLocaleDateString('fr-FR')}) Tj
+-150 -30 Td
 0.31 0.48 0.16 rg
 /F2 14 Tf
 (FACTURE) Tj
@@ -5335,11 +5332,11 @@ xref
 0000000058 00000 n 
 0000000115 00000 n 
 0000000244 00000 n 
-0000002100 00000 n 
-0000002170 00000 n 
+0000001900 00000 n 
+0000001970 00000 n 
 trailer<</Size 7/Root 1 0 R>>
 startxref
-2245
+2045
 %%EOF`
               
               console.log('✅ PDF generated with corrected structure')
