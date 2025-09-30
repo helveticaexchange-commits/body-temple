@@ -57,6 +57,36 @@ export default function BillingConfigModule() {
     Promise.all([fetchConfig(), fetchBusinessInfo()])
   }, [])
 
+  // Auto-fill fields when "Use Business Info" is checked
+  useEffect(() => {
+    if (config.header.useBusinessLogo && businessInfo.name) {
+      // Auto-fill header text with business name + slogan
+      const headerText = businessInfo.slogan 
+        ? `${businessInfo.name} – ${businessInfo.slogan}`
+        : businessInfo.name
+      
+      // Auto-fill footer with business address and copyright
+      const footerParts = []
+      if (businessInfo.copyrightNotice) footerParts.push(businessInfo.copyrightNotice)
+      if (businessInfo.address) footerParts.push(businessInfo.address)
+      if (businessInfo.phone) footerParts.push(`Tel: ${businessInfo.phone}`)
+      const footerText = footerParts.join('\n')
+      
+      setConfig(prev => ({
+        ...prev,
+        header: {
+          ...prev.header,
+          customText: headerText,
+          logoUrl: businessInfo.logoUrl || prev.header.logoUrl
+        },
+        footer: {
+          ...prev.footer,
+          text: footerText || prev.footer.text
+        }
+      }))
+    }
+  }, [config.header.useBusinessLogo, businessInfo])
+
   const fetchConfig = async () => {
     try {
       const response = await fetch('/api/admin/billing-config')
