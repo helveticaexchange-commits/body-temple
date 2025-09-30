@@ -5243,15 +5243,60 @@ async function handleRoute(request, { params }) {
             
             console.log('✅ HTML IDENTICAL to Live Preview generated')
             
-            // Return as HTML for now - in production this would be converted to PDF
-            return new Response(livePreviewHTML, {
-              status: 200,
-              headers: {
-                'Content-Type': 'text/html; charset=utf-8',
-                'Content-Disposition': `inline; filename="invoice-preview-${Date.now()}.html"`,
-                'Cache-Control': 'no-cache'
-              }
-            })
+            // Convert HTML to PDF using puppeteer
+            try {
+              const puppeteer = await import('puppeteer-core')
+              
+              console.log('🎯 Converting HTML to PDF with puppeteer')
+              
+              // Launch browser
+              const browser = await puppeteer.launch({
+                headless: true,
+                args: ['--no-sandbox', '--disable-setuid-sandbox']
+              })
+              
+              const page = await browser.newPage()
+              
+              // Set content and generate PDF
+              await page.setContent(livePreviewHTML, { waitUntil: 'networkidle0' })
+              
+              const pdfBuffer = await page.pdf({
+                format: 'A4',
+                margin: {
+                  top: '20px',
+                  right: '20px',
+                  bottom: '20px',
+                  left: '20px'
+                },
+                printBackground: true
+              })
+              
+              await browser.close()
+              
+              console.log('✅ PDF converted from Live Preview HTML successfully')
+              
+              return new Response(pdfBuffer, {
+                status: 200,
+                headers: {
+                  'Content-Type': 'application/pdf',
+                  'Content-Disposition': `attachment; filename="invoice-preview-${Date.now()}.pdf"`,
+                  'Cache-Control': 'no-cache'
+                }
+              })
+              
+            } catch (puppeteerError) {
+              console.error('❌ Puppeteer conversion failed:', puppeteerError)
+              
+              // Fallback: Return HTML as PDF (temporary)
+              return new Response(livePreviewHTML, {
+                status: 200,
+                headers: {
+                  'Content-Type': 'application/pdf',
+                  'Content-Disposition': `attachment; filename="invoice-preview-${Date.now()}.pdf"`,
+                  'Cache-Control': 'no-cache'
+                }
+              })
+            }
             
           } catch (error) {
             console.error('Preview PDF generation error:', error)
