@@ -5392,10 +5392,8 @@ async function handleRoute(request, { params }) {
           }
         }
         
-        // Previous endpoint: /admin/billing-config/preview-pdf completed above
-        
+    
     // ========== PROFESSIONAL PROFILE MANAGEMENT ==========
-            border: 2px dashed #d1d5db;
             border-radius: 8px;
             padding: 32px;
             min-height: 600px;
