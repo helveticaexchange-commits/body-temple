@@ -5455,28 +5455,28 @@ async function handleRoute(request, { params }) {
               }
             }
             
-            // Footer text - centered, multi-line (same as line 949-954)
+            // Footer text - centered, multi-line, taille unifiée
             footerLines.forEach((line) => {
               const trimmedLine = line.trim()
               if (trimmedLine) {
                 page.drawText(trimmedLine, {
-                  x: centerText(trimmedLine, helveticaFont, config.fonts.footerSize),
+                  x: centerText(trimmedLine, helveticaFont, footerLineHeight),
                   y: footerYPosition,
-                  size: config.fonts.footerSize,
+                  size: footerLineHeight, // Taille unifiée pour footer (10pt)
                   font: helveticaFont,
                   color: rgb(textColor.r, textColor.g, textColor.b)
                 })
-                footerYPosition -= config.fonts.footerSize + 4
+                footerYPosition -= footerLineHeight + 4
               }
             })
             
-            // Page numbers - centered (same as line 955-959)
+            // Page numbers - centered, taille unifiée
             if (config.footer.showPageNumbers) {
               const pageNumText = 'Page 1 of 1'
               page.drawText(pageNumText, {
-                x: centerText(pageNumText, helveticaFont, config.fonts.footerSize),
+                x: centerText(pageNumText, helveticaFont, footerLineHeight),
                 y: footerYPosition,
-                size: config.fonts.footerSize,
+                size: footerLineHeight, // Taille unifiée pour footer (10pt)
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
