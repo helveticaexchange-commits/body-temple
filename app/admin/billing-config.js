@@ -132,46 +132,58 @@ export default function BillingConfigModule() {
 
   const generatePreviewPDF = async () => {
     try {
-      // Import jsPDF for client-side PDF generation
-      const { jsPDF } = await import('jspdf')
-      const html2canvas = await import('html2canvas')
+      // Save configuration first
+      setSaving(true)
+      const saveResponse = await fetch('/api/admin/billing-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config)
+      })
       
-      console.log('📄 Generating PDF from LIVE PREVIEW HTML directly')
-      
-      // Get the Live Preview container element
-      const previewElement = document.querySelector('.invoice-container') || 
-                            document.querySelector('[style*="border: 2px dashed"]')
-      
-      if (!previewElement) {
-        alert('Live Preview not found. Please refresh the page.')
+      if (!saveResponse.ok) {
+        setSaving(false)
+        alert('Failed to save configuration. Cannot generate PDF.')
         return
       }
       
-      // Create PDF from the exact Live Preview HTML
-      const canvas = await html2canvas.default(previewElement, {
-        backgroundColor: config.colors.background,
-        scale: 2, // Higher quality
-        useCORS: true,
-        allowTaint: true
+      setSaving(false)
+      
+      // Generate PDF
+      const response = await fetch('/api/admin/billing-config/preview-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
       })
       
-      const imgData = canvas.toDataURL('image/png')
-      
-      // Create PDF with the exact dimensions
-      const doc = new jsPDF('p', 'mm', 'a4')
-      const imgWidth = 190 // A4 width minus margins
-      const imgHeight = (canvas.height * imgWidth) / canvas.width
-      
-      doc.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight)
-      
-      // Download PDF
-      doc.save(`body-temple-invoice-preview-${Date.now()}.pdf`)
-      
-      console.log('✅ PDF generated from LIVE PREVIEW HTML - 100% identical!')
+      if (response.ok) {
+        const blob = await response.blob()
+        
+        if (blob.size > 0) {
+          const url = window.URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = `body-temple-invoice-preview-${Date.now()}.pdf`
+          a.style.display = 'none'
+          document.body.appendChild(a)
+          a.click()
+          document.body.removeChild(a)
+          window.URL.revokeObjectURL(url)
+          
+          alert('PDF preview downloaded successfully!')
+        } else {
+          alert('PDF generation failed: Empty file received')
+        }
+      } else {
+        const errorText = await response.text()
+        alert(`PDF generation failed: ${response.status} - ${errorText}`)
+        console.error('PDF generation error:', response.status, errorText)
+      }
       
     } catch (error) {
-      console.error('❌ Error generating PDF from Live Preview:', error)
-      alert('Failed to generate PDF. Error: ' + error.message)
+      console.error('PDF Preview error:', error)
+      alert(`PDF generation error: ${error.message}`)
+    } finally {
+      setSaving(false)
     }
   }
 
