@@ -5101,7 +5101,7 @@ endobj
 endobj
 
 4 0 obj
-<< /Length 2400 >>
+<< /Length 3000 >>
 stream
 BT
 ${primaryRgb.r} ${primaryRgb.g} ${primaryRgb.b} rg
