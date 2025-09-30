@@ -669,7 +669,9 @@ export default function BillingConfigModule() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label htmlFor="footerText" className="text-gray-700 font-medium">Footer Text</Label>
+              <Label htmlFor="footerText" className="text-gray-700 font-medium">
+                Footer Text {config.header.useBusinessLogo && <span className="text-xs text-blue-600">(Auto-filled from Business Info)</span>}
+              </Label>
               <Textarea
                 id="footerText"
                 value={config.footer.text}
@@ -677,6 +679,7 @@ export default function BillingConfigModule() {
                 className="mt-1"
                 rows={4}
                 placeholder="Company information, address, legal notes..."
+                disabled={config.header.useBusinessLogo}
               />
             </div>
             
