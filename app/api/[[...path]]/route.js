@@ -5100,95 +5100,90 @@ async function handleRoute(request, { params }) {
               return (pageWidth - textWidth) / 2
             }
             
-            // HEADER SECTION - EXACT copy of Live Preview (lines 828-855)
+            // HEADER SECTION - Professional & Unified Design
+            // POLICE UNIQUE: Helvetica pour tout le document
+            // TAILLES UNIFIÉES: Business Name (18pt), Slogan (12pt), Reste (12pt)
             
-            // 1. Logo (same as line 829-835)
+            const UNIFIED_SIZE = 12 // Taille unifiée pour tout le document
+            const BUSINESS_NAME_SIZE = 18 // Business Name plus gros pour visibilité
+            
+            // 1. Logo centré en haut
             const logoUrl = config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl
             if (logoUrl) {
               try {
-                // Try to embed logo (PNG or JPG)
+                console.log('🖼️ Attempting to embed logo:', logoUrl?.substring(0, 50))
                 let logoImage
-                if (logoUrl.includes('data:image/png') || logoUrl.toLowerCase().includes('.png')) {
-                  logoImage = await pdfDoc.embedPng(logoUrl)
-                } else if (logoUrl.includes('data:image/jp') || logoUrl.toLowerCase().includes('.jpg') || logoUrl.toLowerCase().includes('.jpeg')) {
-                  logoImage = await pdfDoc.embedJpg(logoUrl)
+                
+                // Handle base64 data URLs
+                if (logoUrl.startsWith('data:image/png')) {
+                  const base64Data = logoUrl.split(',')[1]
+                  logoImage = await pdfDoc.embedPng(base64Data)
+                } else if (logoUrl.startsWith('data:image/jp')) {
+                  const base64Data = logoUrl.split(',')[1]
+                  logoImage = await pdfDoc.embedJpg(base64Data)
+                } else if (logoUrl.toLowerCase().match(/\.(png)$/)) {
+                  // External PNG URL - fetch and embed
+                  const response = await fetch(logoUrl)
+                  const arrayBuffer = await response.arrayBuffer()
+                  logoImage = await pdfDoc.embedPng(arrayBuffer)
+                } else if (logoUrl.toLowerCase().match(/\.(jpg|jpeg)$/)) {
+                  // External JPG URL - fetch and embed
+                  const response = await fetch(logoUrl)
+                  const arrayBuffer = await response.arrayBuffer()
+                  logoImage = await pdfDoc.embedJpg(arrayBuffer)
                 }
                 
                 if (logoImage) {
-                  const logoDims = logoImage.scale(0.15) // Scale to h-16 (64px equivalent)
+                  const logoScale = 64 / logoImage.height // Scale to 64px height (h-16)
+                  const logoDims = logoImage.scale(logoScale)
                   page.drawImage(logoImage, {
-                    x: (pageWidth - logoDims.width) / 2, // Center
+                    x: (pageWidth - logoDims.width) / 2, // Centré
                     y: yPosition - logoDims.height,
                     width: logoDims.width,
                     height: logoDims.height
                   })
                   yPosition -= logoDims.height + 16 // mb-4
+                  console.log('✅ Logo embedded successfully')
                 }
               } catch (err) {
-                console.log('Logo embedding skipped:', err.message)
+                console.log('⚠️ Logo embedding failed:', err.message)
               }
             }
             
-            // 2. Header Text - Split into Name and Slogan (same as line 836-844)
-            // customText format: "BODY TEMPLE MASSAGE & SPA – Votre slogan ici"
+            // 2. Business Name + Slogan (2 lignes, centré, espacement réduit)
+            // Format: "BODY TEMPLE MASSAGE & SPA – Votre slogan ici"
             const headerParts = headerText.split('–').map(s => s.trim())
             const businessName = headerParts[0] || headerText
             const slogan = headerParts[1] || ''
             
-            // Business Name - larger, centered (same as line 836-844)
+            // Business Name - Plus gros, bien visible, centré
             page.drawText(businessName, {
-              x: centerText(businessName, helveticaBoldFont, config.fonts.headerSize + 2),
+              x: centerText(businessName, helveticaBoldFont, BUSINESS_NAME_SIZE),
               y: yPosition,
-              size: config.fonts.headerSize + 2, // Slightly larger for business name
+              size: BUSINESS_NAME_SIZE,
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
             
-            yPosition -= config.fonts.headerSize + 8 // mb-2
+            yPosition -= BUSINESS_NAME_SIZE + 4 // Espacement réduit entre nom et slogan
             
-            // Slogan - smaller, centered, on separate line
+            // Slogan - Plus petit, juste en dessous, centré
             if (slogan) {
               page.drawText(slogan, {
-                x: centerText(slogan, helveticaFont, config.fonts.size),
+                x: centerText(slogan, helveticaFont, UNIFIED_SIZE),
                 y: yPosition,
-                size: config.fonts.size,
+                size: UNIFIED_SIZE,
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
-              yPosition -= config.fonts.size + 8
+              yPosition -= UNIFIED_SIZE + 8
             }
             
-            yPosition -= 8 // Additional spacing before invoice info
+            // ❌ SUPPRIMÉ: Invoice Number et Date ici (redondants avec section FACTURE)
+            // ✅ MAIS on garde la même distance verticale pour l'équilibre
+            yPosition -= 40 // Espacement équivalent pour équilibre du design
             
-            // 3. Invoice Number - centered (same as line 845-849)
-            if (config.header.showInvoiceNumber) {
-              const invText = `Invoice: ${invoiceNumber}`
-              page.drawText(invText, {
-                x: centerText(invText, helveticaFont, config.fonts.size),
-                y: yPosition,
-                size: config.fonts.size,
-                font: helveticaFont,
-                color: rgb(textColor.r, textColor.g, textColor.b)
-              })
-              yPosition -= config.fonts.size + 4
-            }
-            
-            // 4. Date - centered (same as line 850-854)
-            if (config.header.showDate) {
-              const dateText = `Date: ${currentDate}`
-              page.drawText(dateText, {
-                x: centerText(dateText, helveticaFont, config.fonts.size),
-                y: yPosition,
-                size: config.fonts.size,
-                font: helveticaFont,
-                color: rgb(textColor.r, textColor.g, textColor.b)
-              })
-              yPosition -= config.fonts.size + 4
-            }
-            
-            yPosition -= 16 // pb-4
-            
-            // Header Border Line - full width (same as line 828 border-b-2)
+            // Header Border Line - full width
             page.drawLine({
               start: { x: 50, y: yPosition },
               end: { x: pageWidth - 50, y: yPosition },
