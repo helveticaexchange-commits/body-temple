@@ -5251,7 +5251,7 @@ async function handleRoute(request, { params }) {
             // Since we don't have puppeteer, we'll create a better PDF with proper structure
             
             // Create proper PDF that mirrors the HTML layout exactly
-            const pdfContent = this.generateModernPDF(config, businessInfo)
+            const pdfContent = generateModernPDF(config, businessInfo)
             
             console.log('✅ PDF generated with IDENTICAL styling to Live Preview')
             
