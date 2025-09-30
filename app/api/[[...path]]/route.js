@@ -5073,7 +5073,7 @@ async function handleRoute(request, { params }) {
             const primaryRgb = hexToRgb(config.colors.primary)
             const secondaryRgb = hexToRgb(config.colors.secondary)
             
-            // Enhanced PDF with EXACTLY the same layout as Live Preview
+            // Enhanced PDF with PERFECT alignment matching Live Preview
             const pdfContent = `%PDF-1.4
 1 0 obj
 <<
