@@ -5404,18 +5404,21 @@ async function handleRoute(request, { params }) {
               }
             }
             
-            // FOOTER SECTION - EXACT copy of Live Preview (lines 941-960)
-            // Position footer at bottom of page (2-3 cm from bottom = ~60-80 points)
-            let footerYPosition = 80 // Bottom margin
+            // FOOTER SECTION - Collé en bas de page (2-3 cm = 56-85 points)
+            // Position: 2.5 cm du bas = ~70 points
+            const FOOTER_BOTTOM_MARGIN = 60 // 2.1 cm du bas de page
             
             // Calculate total footer height first to position correctly
             const footerText = config.footer.text || ''
             const footerLines = footerText.split('\n').filter(line => line.trim())
-            const totalFooterHeight = footerLines.length * (config.fonts.footerSize + 4) + 
-                                     (config.footer.showPageNumbers ? config.fonts.footerSize + 8 : 0) + 
-                                     20 // padding
             
-            footerYPosition = 80 + totalFooterHeight // Start from calculated position
+            // Calcul de la hauteur totale du footer
+            const footerLineHeight = UNIFIED_SIZE - 2 // Taille footer unifiée (10pt)
+            const totalFooterHeight = footerLines.length * (footerLineHeight + 4) + 
+                                     (config.footer.showPageNumbers ? footerLineHeight + 8 : 0) + 
+                                     20 // border + padding
+            
+            let footerYPosition = FOOTER_BOTTOM_MARGIN + totalFooterHeight // Start from calculated position
             
             // Footer border line - full width (same as line 941 border-t-2)
             page.drawLine({
