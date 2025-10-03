@@ -5573,8 +5573,8 @@ async function handleRoute(request, { params }) {
               }
             }
             
-            // FOOTER SECTION - Ancré à 36pt du bas (conforme demande utilisateur)
-            const FOOTER_BOTTOM_MARGIN = 36 // 36pt = ~1.27cm du bas de page
+            // FOOTER SECTION - Ancré à 56pt du bas (2 cm exactement)
+            const FOOTER_BOTTOM_MARGIN = 56 // 56pt = 2 cm du bas de page
             const FOOTER_FONT_SIZE = FOOTER_SIZE // 10px
             
             // Fonction helper pour wrapper le texte du footer
