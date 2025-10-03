@@ -5380,6 +5380,9 @@ async function handleRoute(request, { params }) {
             // Header text - COULEUR PRIMAIRE COMME LIVE PREVIEW (ligne 886, 892, 898)
             // PHASE 1 CORRECTION: texte VERT/PRIMARY, pas blanc
             
+            // Calculate header text Y position (centered in header row)
+            const headerY = tableTop - headerHeight / 2 - BODY_SIZE / 2
+            
             page.drawText('Description', {
               x: col1X + 8,
               y: headerY,
