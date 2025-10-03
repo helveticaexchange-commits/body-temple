@@ -5387,29 +5387,31 @@ async function handleRoute(request, { params }) {
               const paymentStatus = 'PAYÉ' // Peut être: PAYÉ, EN ATTENTE, ANNULÉ, REFUSÉ
               
               // Définir couleur selon statut
+              // Note: Helvetica ne supporte pas les caractères Unicode spéciaux (✓, ⏳, ✗)
+              // On utilise des caractères ASCII compatibles
               let statusColor
-              let statusSymbol
+              let statusPrefix
               
               switch(paymentStatus) {
                 case 'PAYÉ':
                   statusColor = rgb(0.06, 0.72, 0.32) // Vert ✅
-                  statusSymbol = '✓'
+                  statusPrefix = '[OK]' // Compatible ASCII
                   break
                 case 'EN ATTENTE':
                   statusColor = rgb(0.96, 0.76, 0.05) // Jaune 🟡
-                  statusSymbol = '⏳'
+                  statusPrefix = '[...]'
                   break
                 case 'ANNULÉ':
                 case 'REFUSÉ':
                   statusColor = rgb(0.92, 0.26, 0.21) // Rouge 🔴
-                  statusSymbol = '✗'
+                  statusPrefix = '[X]'
                   break
                 default:
                   statusColor = rgb(secondaryColor.r, secondaryColor.g, secondaryColor.b)
-                  statusSymbol = '•'
+                  statusPrefix = '[-]'
               }
               
-              page.drawText(`${statusSymbol} STATUT : ${paymentStatus}`, {
+              page.drawText(`${statusPrefix} STATUT : ${paymentStatus}`, {
                 x: 50,
                 y: yPosition,
                 size: UNIFIED_SIZE,
