@@ -5298,7 +5298,173 @@ async function handleRoute(request, { params }) {
             // ITEMS TABLE - EXACT COPY OF LIVE PREVIEW (lines 880-930)
             // ========================================
             
+            
+            // ========================================
+            // ITEMS TABLE - EXACT COPY OF LIVE PREVIEW (lines 880-930)
+            // ========================================
+            
+            const tableLeft = PAGE_MARGIN_SIDE
+            const tableWidth = pageWidth - (2 * PAGE_MARGIN_SIDE)
             const tableTop = yPosition
+            
+            // Colonnes (largeurs proportionnelles)
+            const colDescWidth = tableWidth * 0.50  // 50% pour Description
+            const colCreditsWidth = tableWidth * 0.25 // 25% pour Crédits
+            const colPrixWidth = tableWidth * 0.25   // 25% pour Prix
+            
+            const col1X = tableLeft
+            const col2X = tableLeft + colDescWidth
+            const col3X = col2X + colCreditsWidth
+            
+            // TABLE HEADER ROW - Background 20% primary + white text
+            const headerHeight = 25
+            
+            // Background rectangle (primary color 20% opacity)
+            const primaryWith20Opacity = `${config.colors.primary}33` // Hex avec 33 = 20% opacity
+            const bgColor = hexToRgb(primaryWith20Opacity)
+            page.drawRectangle({
+              x: tableLeft,
+              y: tableTop - headerHeight,
+              width: tableWidth,
+              height: headerHeight,
+              color: rgb(bgColor.r * 0.2 + 0.8, bgColor.g * 0.2 + 0.8, bgColor.b * 0.2 + 0.8) // 20% primary + 80% white
+            })
+            
+            // Header borders
+            page.drawRectangle({
+              x: tableLeft,
+              y: tableTop - headerHeight,
+              width: tableWidth,
+              height: headerHeight,
+              borderColor: rgb(0.7, 0.7, 0.7),
+              borderWidth: 0.5
+            })
+            
+            // Header text - white on primary background
+            const headerY = tableTop - 17
+            
+            page.drawText('Description', {
+              x: col1X + 8,
+              y: headerY,
+              size: BODY_SIZE,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            // Crédits centré dans sa colonne
+            const creditsText = 'Crédits'
+            const creditsWidth = helveticaBoldFont.widthOfTextAtSize(creditsText, BODY_SIZE)
+            page.drawText(creditsText, {
+              x: col2X + (colCreditsWidth - creditsWidth) / 2,
+              y: headerY,
+              size: BODY_SIZE,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            // Prix aligné à droite dans sa colonne
+            const prixHeaderText = 'Prix'
+            const prixHeaderWidth = helveticaBoldFont.widthOfTextAtSize(prixHeaderText, BODY_SIZE)
+            page.drawText(prixHeaderText, {
+              x: col3X + colPrixWidth - prixHeaderWidth - 8,
+              y: headerY,
+              size: BODY_SIZE,
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            // Séparateurs verticaux header
+            page.drawLine({
+              start: { x: col2X, y: tableTop },
+              end: { x: col2X, y: tableTop - headerHeight },
+              thickness: 0.5,
+              color: rgb(0.7, 0.7, 0.7)
+            })
+            page.drawLine({
+              start: { x: col3X, y: tableTop },
+              end: { x: col3X, y: tableTop - headerHeight },
+              thickness: 0.5,
+              color: rgb(0.7, 0.7, 0.7)
+            })
+            
+            yPosition = tableTop - headerHeight
+            
+            // DATA ROW
+            const rowHeight = 30
+            
+            // Row rectangle
+            page.drawRectangle({
+              x: tableLeft,
+              y: yPosition - rowHeight,
+              width: tableWidth,
+              height: rowHeight,
+              borderColor: rgb(0.7, 0.7, 0.7),
+              borderWidth: 0.5
+            })
+            
+            // Séparateurs verticaux row
+            page.drawLine({
+              start: { x: col2X, y: yPosition },
+              end: { x: col2X, y: yPosition - rowHeight },
+              thickness: 0.5,
+              color: rgb(0.7, 0.7, 0.7)
+            })
+            page.drawLine({
+              start: { x: col3X, y: yPosition },
+              end: { x: col3X, y: yPosition - rowHeight },
+              thickness: 0.5,
+              color: rgb(0.7, 0.7, 0.7)
+            })
+            
+            const rowY = yPosition - 20
+            
+            // Description (align left)
+            page.drawText('Pack 10h - Forfait professionnel', {
+              x: col1X + 8,
+              y: rowY,
+              size: BODY_SIZE,
+              font: helveticaFont,
+              color: rgb(textColor.r, textColor.g, textColor.b)
+            })
+            
+            // Crédits (align center)
+            const creditsValueText = '10h'
+            const creditsValueWidth = helveticaFont.widthOfTextAtSize(creditsValueText, BODY_SIZE)
+            page.drawText(creditsValueText, {
+              x: col2X + (colCreditsWidth - creditsValueWidth) / 2,
+              y: rowY,
+              size: BODY_SIZE,
+              font: helveticaFont,
+              color: rgb(textColor.r, textColor.g, textColor.b)
+            })
+            
+            // Prix (align right avec format CHF 400.00)
+            const prixText = 'CHF 400.00'
+            const prixWidth = helveticaFont.widthOfTextAtSize(prixText, BODY_SIZE)
+            page.drawText(prixText, {
+              x: col3X + colPrixWidth - prixWidth - 8,
+              y: rowY,
+              size: BODY_SIZE,
+              font: helveticaFont,
+              color: rgb(textColor.r, textColor.g, textColor.b)
+            })
+            
+            yPosition = yPosition - rowHeight - 16 // Gap après table
+            
+            // TOTAL - Aligné à droite sur le même bord que la colonne Prix
+            const totalText = 'TOTAL : CHF 400.00'
+            const totalWidth = helveticaBoldFont.widthOfTextAtSize(totalText, TOTAL_SIZE)
+            const totalX = col3X + colPrixWidth - totalWidth - 8 // Même alignement que Prix
+            
+            page.drawText(totalText, {
+              x: totalX,
+              y: yPosition,
+              size: TOTAL_SIZE, // 18px (headerSize + 2)
+              font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            
+            yPosition -= TOTAL_SIZE + 24 // mb-8
             const tableHeight = 25
             
             // Header background (same as line 883 backgroundColor: primary + '20' = 20% opacity)
