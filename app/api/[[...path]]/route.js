@@ -5088,6 +5088,16 @@ async function handleRoute(request, { params }) {
             
             // Create PDF Document - IDENTICAL to Live Preview layout
             const pdfDoc = await PDFDocument.create()
+            
+            // Register fontkit for custom font support (required for DejaVu Sans)
+            try {
+              const fontkit = await import('@pdf-lib/fontkit')
+              pdfDoc.registerFontkit(fontkit.default)
+              console.log('✅ Fontkit registered for custom fonts')
+            } catch (err) {
+              console.log('⚠️ Fontkit registration failed:', err.message)
+            }
+            
             const page = pdfDoc.addPage([595, 842]) // A4 size
             
             // Load fonts
