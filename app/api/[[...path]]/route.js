@@ -5497,22 +5497,60 @@ async function handleRoute(request, { params }) {
               }
             }
             
-            // FOOTER SECTION - PHASE 1 CORRECTION: Footer collé en bas (2 cm = ~56-60pt)
+            // FOOTER SECTION - PHASE 1 FINAL: Footer ancré exactement à 56pt du bas
+            // Marges recommandées: top 36pt, left/right 36pt, bottom 56pt
             const FOOTER_BOTTOM_MARGIN = 56 // 2 cm du bas de page (exactement)
+            const FOOTER_FONT_SIZE = 10 // Taille footer
             
-            // Calculate total footer height first to position correctly
+            // Fonction helper pour wrapper le texte du footer
+            function wrapText(text, maxWidth, font, fontSize) {
+              const words = text.split(' ')
+              const lines = []
+              let currentLine = ''
+              
+              for (const word of words) {
+                const testLine = currentLine ? `${currentLine} ${word}` : word
+                const testWidth = font.widthOfTextAtSize(testLine, fontSize)
+                
+                if (testWidth > maxWidth && currentLine) {
+                  lines.push(currentLine)
+                  currentLine = word
+                } else {
+                  currentLine = testLine
+                }
+              }
+              
+              if (currentLine) {
+                lines.push(currentLine)
+              }
+              
+              return lines
+            }
+            
+            // Préparer les lignes de footer avec wrapping pour éviter troncature
             const footerText = config.footer.text || ''
-            const footerLines = footerText.split('\n').filter(line => line.trim())
+            const footerMaxWidth = pageWidth - 100 // Marges left/right 50pt
+            const footerRawLines = footerText.split('\n')
+            const footerLines = []
+            
+            // Wrapper chaque ligne individuellement
+            for (const line of footerRawLines) {
+              if (line.trim()) {
+                const wrappedLines = wrapText(line, footerMaxWidth, helveticaFont, FOOTER_FONT_SIZE)
+                footerLines.push(...wrappedLines)
+              }
+            }
             
             // Calcul de la hauteur totale du footer
-            const footerLineHeight = UNIFIED_SIZE - 2 // Taille footer (10pt)
-            const totalFooterHeight = footerLines.length * (footerLineHeight + 4) + 
-                                     (config.footer.showPageNumbers ? footerLineHeight + 8 : 0) + 
+            const footerLineHeight = FOOTER_FONT_SIZE + 3 // Espacement entre lignes
+            const totalFooterHeight = footerLines.length * footerLineHeight + 
+                                     (config.footer.showPageNumbers ? footerLineHeight + 6 : 0) + 
                                      20 // border + padding
             
-            let footerYPosition = FOOTER_BOTTOM_MARGIN + totalFooterHeight // Start from calculated position
+            // Position de départ du footer (depuis le bas)
+            let footerYPosition = FOOTER_BOTTOM_MARGIN + totalFooterHeight
             
-            // Footer border line - full width (same as line 941 border-t-2)
+            // Footer border line - full width
             page.drawLine({
               start: { x: 50, y: footerYPosition },
               end: { x: pageWidth - 50, y: footerYPosition },
@@ -5520,7 +5558,7 @@ async function handleRoute(request, { params }) {
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
             
-            footerYPosition -= 20 // pt-4
+            footerYPosition -= 15 // Espacement après la ligne
             
             // Footer image if present (same as line 942-948)
             if (config.footer.imageUrl) {
