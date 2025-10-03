@@ -5144,6 +5144,9 @@ async function handleRoute(request, { params }) {
             const invoiceNumber = `${config.invoice.prefix || 'BT'}-12345678`
             const currentDate = new Date().toLocaleDateString('fr-FR')
             
+            console.log('  - Invoice ID:', invoiceNumber)
+            console.log('  - Date:', currentDate)
+            
             // Helper function to center text
             function centerText(text, font, size) {
               const textWidth = font.widthOfTextAtSize(text, size)
