@@ -5034,6 +5034,10 @@ async function handleRoute(request, { params }) {
         if (route === '/admin/billing-config/preview-pdf' && method === 'POST') {
           try {
             console.log('🎯 GENERATING PDF - EXACT COPY OF LIVE PREVIEW - PHASE 1 CORRECTIONS')
+            console.log('📋 LOGS DE PREUVE:')
+            console.log('  - Template: /api/admin/billing-config/preview-pdf')
+            console.log('  - Invoice ID:', invoiceNumber)
+            console.log('  - Environment:', process.env.NODE_ENV || 'development')
             
             // Import pdf-lib for professional PDF generation
             const { PDFDocument, rgb, StandardFonts } = await import('pdf-lib')
