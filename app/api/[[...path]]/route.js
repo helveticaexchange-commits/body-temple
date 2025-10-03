@@ -5204,33 +5204,10 @@ async function handleRoute(request, { params }) {
             })
             yPosition -= HEADER_SIZE + 8 // mb-2 = 8pt spacing exact
             
-            // 3. INVOICE NUMBER (si activé)
-            if (config.header.showInvoiceNumber) {
-              const invText = `Invoice: ${invoiceNumber}`
-              page.drawText(invText, {
-                x: centerText(invText, helveticaFont, BODY_SIZE),
-                y: yPosition,
-                size: BODY_SIZE,
-                font: helveticaFont,
-                color: rgb(textColor.r, textColor.g, textColor.b)
-              })
-              yPosition -= BODY_SIZE + 4
-            }
+            // ❌ SUPPRIMÉ: Invoice Number et Date ici (redondants avec section FACTURE)
+            // Ils sont affichés uniquement dans la section FACTURE comme le Live Preview
             
-            // 4. DATE (si activé)
-            if (config.header.showDate) {
-              const dateText = `Date: ${currentDate}`
-              page.drawText(dateText, {
-                x: centerText(dateText, helveticaFont, BODY_SIZE),
-                y: yPosition,
-                size: BODY_SIZE,
-                font: helveticaFont,
-                color: rgb(textColor.r, textColor.g, textColor.b)
-              })
-              yPosition -= BODY_SIZE + 4
-            }
-            
-            // 5. BORDER BOTTOM (border-b-2) sous le header
+            // 3. BORDER BOTTOM (border-b-2) sous le header
             yPosition -= 12 // pb-4
             page.drawLine({
               start: { x: PAGE_MARGIN_SIDE, y: yPosition },
