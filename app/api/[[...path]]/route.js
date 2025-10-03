@@ -5316,31 +5316,34 @@ async function handleRoute(request, { params }) {
             const col2X = tableLeft + colDescWidth
             const col3X = col2X + colCreditsWidth
             
-            // TABLE HEADER ROW - Background 20% primary + white text
+            // TABLE HEADER ROW - Background 20% primary color
             const headerHeight = 25
             
-            // Background rectangle (primary color 20% opacity)
-            const primaryWith20Opacity = `${config.colors.primary}33` // Hex avec 33 = 20% opacity
-            const bgColor = hexToRgb(primaryWith20Opacity)
+            // Background rectangle avec couleur primaire à 20% d'opacité
+            // Live Preview: backgroundColor: config.colors.primary + '20'
             page.drawRectangle({
               x: tableLeft,
               y: tableTop - headerHeight,
               width: tableWidth,
               height: headerHeight,
-              color: rgb(bgColor.r * 0.2 + 0.8, bgColor.g * 0.2 + 0.8, bgColor.b * 0.2 + 0.8) // 20% primary + 80% white
+              color: rgb(
+                primaryColor.r * 0.2 + 0.8, 
+                primaryColor.g * 0.2 + 0.8, 
+                primaryColor.b * 0.2 + 0.8
+              ) // 20% couleur primaire + 80% blanc
             })
             
-            // Header borders
+            // Header borders - 0.5pt comme demandé
             page.drawRectangle({
               x: tableLeft,
               y: tableTop - headerHeight,
               width: tableWidth,
               height: headerHeight,
-              borderColor: rgb(0.7, 0.7, 0.7),
+              borderColor: rgb(0.5, 0.5, 0.5), // Gris foncé pour visibilité
               borderWidth: 0.5
             })
             
-            // Header text - white on primary background
+            // Header text - couleur primaire (PAS blanc, conforme Live Preview)
             const headerY = tableTop - 17
             
             page.drawText('Description', {
