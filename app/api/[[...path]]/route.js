@@ -5036,7 +5036,6 @@ async function handleRoute(request, { params }) {
             console.log('🎯 GENERATING PDF - EXACT COPY OF LIVE PREVIEW - PHASE 1 CORRECTIONS')
             console.log('📋 LOGS DE PREUVE:')
             console.log('  - Template: /api/admin/billing-config/preview-pdf')
-            console.log('  - Invoice ID:', invoiceNumber)
             console.log('  - Environment:', process.env.NODE_ENV || 'development')
             
             // Import pdf-lib for professional PDF generation
