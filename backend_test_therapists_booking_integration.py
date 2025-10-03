@@ -9,7 +9,7 @@ import json
 import os
 
 # Get base URL from environment
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://invoice-wizard-18.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://invoice-ninja-5.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
 def test_therapist_booking_integration():

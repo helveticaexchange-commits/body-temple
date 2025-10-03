@@ -10,7 +10,7 @@ import requests
 import json
 from datetime import datetime
 
-BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-ninja-5.preview.emergentagent.com/api"
 
 def comprehensive_pdf_validation():
     """Comprehensive validation of PDF vs Live Preview"""

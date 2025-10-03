@@ -40,7 +40,7 @@ import sys
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com"
+BASE_URL = "https://invoice-ninja-5.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 def test_admin_notification_settings_api():

@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 import pytz
 
 # Configuration
-BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-ninja-5.preview.emergentagent.com/api"
 
 def test_timezone_availability_critical():
     """

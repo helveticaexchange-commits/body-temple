@@ -18,7 +18,7 @@ import random
 import string
 
 # Configuration
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://invoice-wizard-18.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://invoice-ninja-5.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 
 def log_test(test_name, status, details=""):

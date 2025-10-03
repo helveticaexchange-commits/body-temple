@@ -17,7 +17,7 @@ IMPACT: Professional booking creation is completely broken despite slots API wor
 import requests
 import json
 
-BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-ninja-5.preview.emergentagent.com/api"
 MARIE_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwcm9mZXNzaW9uYWxJZCI6InByby1tYXJpZS1kdWJvaXMiLCJwcm9Db2RlIjoiQk9EWS1NRDc4QUIxMiIsIm5hbWUiOiJNYXJpZSBEdWJvaXMiLCJpYXQiOjE3NTgyMDIzNTEsImV4cCI6MTc1ODgwNzE1MX0.G0ZNn54_JXzKGVCUeaAKO59gmuuzPxpZIbSOfbo-zCw"
 
 def test_room_lookup_bug():

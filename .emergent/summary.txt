@@ -1,61 +1,60 @@
 <analysis>
-The trajectory details an intensely iterative and challenging development cycle focused on perfecting a single, critical feature: the PDF invoice generation in the Admin Dashboard's Billing Configuration section. The user, acting as a cofounder, demanded that the generated PDF be a 100% pixel-perfect replica of the Live Invoice Preview.
-
-The initial implementation, which manually constructed a raw PDF string in the backend, was fundamentally flawed and led to numerous visual discrepancies. The AI engineer first attempted to pivot to an HTML-to-PDF conversion strategy using libraries like , but this failed due to environment constraints (missing Chromium). The engineer then settled on the  library to programmatically construct the PDF document from scratch.
-
-This refactoring process was arduous, marked by significant difficulties in cleaning up legacy code within the monolithic  file, resulting in syntax errors and multiple server restarts. After establishing a baseline with , the work proceeded through several feedback loops with the user, who meticulously pointed out issues with layout (header/footer positioning), styling (font unification, colors), and content (missing logo, redundant text). The most recent work involved a complete overhaul of the PDF drawing logic to unify fonts, correctly embed the business logo, add a QR code, simplify the header, and ensure the footer was correctly positioned at the bottom of the page. The engineer has just generated the latest version of the PDF and is awaiting final validation.
+The trajectory describes an intensive, iterative development to create a pixel-perfect PDF invoice from a Live Invoice Preview in a Next.js application using . The user, acting as a co-founder, has provided extremely detailed and demanding feedback, leading to multiple refactoring rounds in the monolithic  API handler. Initial challenges included failing  attempts, server memory issues preventing screenshots, and difficulties in correctly drawing elements like header, footer, payment statuses, logo, and QR code. A significant recurring problem is the persistent failure to dynamically embed the business logo, despite the logo being present in the database and accessible via the API. The most recent debug uncovered a caching issue where the PDF generation logic was fetching an incorrect/stale  document ID from MongoDB, even after various cache-clearing and server restart attempts. The AI engineer has just confirmed the logo data is correctly exposed by the API but still isn't consumed by the PDF logic.
 </analysis>
 
 <product_requirements>
-The application is a luxury spa management system. The primary product requirement is to create a professional and reliable invoicing system within the Billing Configuration admin panel.
-
-The core directive is that the generated PDF invoice must be a **100% identical, pixel-perfect copy** of the Live Invoice Preview shown in the UI.
-
-This requirement breaks down into several key specifications:
-1.  **Dynamic Content:** The PDF must automatically populate with data from the Business Info settings (Name, Slogan, Logo, Address) when the corresponding option is enabled.
-2.  **Visual Fidelity:** All visual elements must match the preview exactly, including colors (especially for table headers), fonts (unified to a single family), font sizes (consistent and hierarchical), and layout (centered elements, proper spacing).
-3.  **Structural Integrity:** The header must display the business name and slogan on two separate, centered lines. The footer must be centered and anchored to the bottom of the page.
-4.  **Completeness:** The business logo and a QR code must be correctly embedded in the final PDF. Redundant information (like Invoice and Date at the top) must be removed to create a clean, professional document suitable for clients.
+The core product requirement for this luxury spa management system is a professional, reliable invoicing system within the Billing Configuration admin panel. The generated PDF invoice must be a **100% identical, pixel-perfect copy** of the Live Invoice Preview. Key specifications include: dynamic content (Business Info, Client Info), visual fidelity (colors, fonts, sizes, spacing, alignment), structural integrity (centered, two-line header with business name/slogan; centered footer anchored to page bottom), and completeness (embedded business logo, QR code). Redundant elements like Invoice and Date at the top must be removed. Later enhancements required include an option to toggle QR code display, print optimization with correct margins, and a theme parameter (light/dark). The invoice must serve as the official, unique template across the entire system.
 </product_requirements>
 
 <key_technical_concepts>
-- **Backend Framework**: Next.js API Routes, using a single monolithic  file to handle all API logic.
-- **PDF Generation**: Transitioned from a flawed manual PDF string creation to a programmatic approach using the **** library. Attempts to use HTML-to-PDF converters like  failed due to environment limitations.
-- **Frontend Framework**: React with the  directive, utilizing shadcn/ui and Tailwind CSS for components and styling.
-- **Image Handling**: Embedding Base64 encoded logo images directly into the PDF document.
+- **Backend Framework**: Next.js API Routes, with a single  handling all API logic.
+- **PDF Generation**: Programmatic document creation using the  library.
+- **QR Code Generation**:  library for embedding dynamic QR codes.
+- **Font Handling**: Embedding custom Unicode fonts () using  to support special characters (e.g., checkmark).
+- **Frontend**: React (), shadcn/ui, Tailwind CSS.
+- **Database**: MongoDB for configuration and business info storage.
 </key_technical_concepts>
 
 <code_architecture>
-The application follows a standard Next.js structure with a centralized API handler.
+The application follows a standard Next.js structure.
 
 
 
 - ****
-    - **Importance**: This is the single backend entry point for the entire application. It contains the logic for all API endpoints, including the critical PDF generation.
-    - **Summary of Changes**: This file underwent a massive and difficult refactoring. The endpoint  was completely rewritten multiple times. The initial, brittle logic for manually creating a raw PDF string was entirely removed. It was replaced with a sophisticated implementation using the  library to programmatically build the PDF document. This new code draws each element (text, images, shapes) based on the configuration data, aiming to precisely replicate the frontend's Live Invoice Preview. The refactoring process was challenging, involving extensive cleanup of dead code and fixing syntax errors.
+    - **Importance**: This is the central backend API endpoint, handling all application logic, including the highly critical PDF invoice generation. All API requests are routed through this file.
+    - **Summary of Changes**: This file has undergone extensive, iterative refactoring. The PDF generation logic, specifically for the  endpoint, was entirely rewritten from manual string construction to . Changes include:
+        - Implementation of  for drawing text, images (logo), and shapes.
+        - Integration of  library for dynamic QR code generation.
+        - Loading and embedding  font using  for Unicode support (e.g., '✓').
+        - Logic for dynamic content display (Business Name, Slogan, Logo, Invoice details, Payment Status with conditional coloring).
+        - Detailed drawing functions for table headers, rows, total, footer, ensuring precise positioning, styling, and text wrapping.
+        - Addition of  header and verbose logging for debugging.
+        - Attempts to include commit hash in PDF metadata/footer for versioning.
 
 - ****
-    - **Importance**: This client-side component contains the user interface for configuring invoices and, crucially, renders the Live Invoice Preview which serves as the visual source of truth for the PDF.
-    - **Summary of Changes**: The AI engineer primarily read this file to understand the exact styling, layout, and logic of the live preview. Minor edits were made to make header and footer input fields  when the Use Business Info toggle is active, improving the user experience by preventing accidental edits.
+    - **Importance**: This client-side React component renders the Live Invoice Preview which is the visual source of truth for the generated PDF. It also provides the UI for configuring invoice settings.
+    - **Summary of Changes**: Primarily read to understand the visual layout and data structure for PDF replication. Minor edits were made to make header/footer input fields  when Use Business Info is active. The AI engineer is actively using this component's rendering as a reference.
+
+- ****
+    - **Importance**: This directory was created by the AI engineer to store custom font files necessary for embedding non-standard Unicode characters in the PDF.
+    - **Summary of Changes**: The  and  files were downloaded and copied here to enable correct rendering of symbols like '✓' and French accents that are not supported by default Helvetica in .
 </code_architecture>
 
 <pending_tasks>
-- **User Validation**: The user needs to test the latest generated PDF () to confirm that all recent feedback has been addressed, including font unification, header simplification, correct footer placement, and the successful integration of the logo and QR code.
-- **Analytics Enhancements**: Broader application tasks, mentioned in the initial context but not worked on, include adding heatmaps for room utilization, stacked bar charts for services, and polishing CSV export functions.
+- **Logo Integration**: Dynamically display the business logo from Business Info in the PDF, centered above the business name. (Still not working, despite DB presence and API availability)
+- **Header Structure**: Ensure Business Name (H1) and Slogan (H2) are on two separate, centered lines with 8pt spacing.
+- **Table Visuals**: Implement detailed grid lines (0.5pt), header with 20% primary background and white text, correct column alignments (Description: left, Credits: center, Price: right), and price formatting (e.g., CHF 400.00).
+- **TOTAL Alignment**: Precisely align TOTAL: CHF 400.00 to the right edge of the price column.
+- **QR Code Finalization**: Position QR in bottom-right (144px, quiet zone ≥ 4 modules, correction M), ensure it encodes the specified JSON content, and add 12-16pt padding.
+- **Footer Position**: Anchor footer precisely 56pt from the bottom, ensure text wrapping, and add optional Page X of Y alignment.
+- **Pipeline & Sync**: Verify Cache-Control, add commit hash to PDF metadata/footer, ensure no duplicate renderers, and consider HTML-to-PDF if  proves insufficient for pixel-perfect match.
+- **Visual Proofs**: Provide all Definition of Done proofs (screenshots, QR scan, logs) as demanded by the user.
 </pending_tasks>
 
 <current_work>
-The engineer has just completed the third major iteration of the PDF generation logic in response to highly specific user feedback aimed at achieving a professional, pixel-perfect invoice. The work focused on fine-tuning the output of the  implementation within the  endpoint in .
-
-The most recent changes were:
-1.  **Font Unification**: Refactored the code to use a single font family and consistent, hierarchical font sizes throughout the document, removing visual clutter.
-2.  **Header Simplification**: Removed redundant Invoice, Invoice Number, and Date lines from the top of the PDF, as they were already present elsewhere.
-3.  **Footer Correction**: Adjusted the y-coordinate calculation for the footer to ensure it is rendered at the absolute bottom of the page (approx. 2-3 cm from the margin) and is properly centered.
-4.  **Logo & QR Code Integration**: Implemented logic to fetch and embed the business logo (as a Base64 image) and a QR code into the document, which were previously missing.
-
-The final action was executing a  command to generate a new PDF () incorporating all these fixes. The server logs confirm the PDF was created successfully, and the next step is to validate this output against the user's stringent requirements.
+The immediate focus is debugging why the business logo is not appearing in the generated PDF, despite it being correctly stored in MongoDB and accessible via the  endpoint. The AI engineer identified a critical issue where the PDF generation logic was retrieving an incorrect/stale  for configuration from MongoDB. Attempts were made to resolve this by restarting the Next.js server, clearing build cache, and even trying to update or delete non-existent documents to force a refresh. Currently, a  command to  has confirmed the correct logo URL is returned by the API. The problem appears to be a persistent caching issue within the PDF generation context in , or how the  object is being utilized by  after retrieval, leading to  and  in the logs during PDF generation.
 </current_work>
 
 <optional_next_step>
-Test the latest generated PDF () with the full Business Info configuration, which includes a logo, to confirm that all of the user's latest feedback points have been resolved perfectly.
+Investigate and resolve the persistent caching issue that prevents the PDF generation logic from correctly loading the dynamic  from MongoDB.
 </optional_next_step>

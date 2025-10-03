@@ -4,7 +4,7 @@ test('Professional Billing Interface Test', async ({ page }) => {
   console.log('🧪 Testing Professional Billing Interface...')
   
   // Navigate to login
-  await page.goto('https://invoice-wizard-18.preview.emergentagent.com/pro/login')
+  await page.goto('https://invoice-ninja-5.preview.emergentagent.com/pro/login')
   await page.waitForLoadState('networkidle')
   
   // Login with Marie Dubois credentials
@@ -17,7 +17,7 @@ test('Professional Billing Interface Test', async ({ page }) => {
   await page.waitForTimeout(3000)
   
   // Navigate to billing
-  await page.goto('https://invoice-wizard-18.preview.emergentagent.com/pro/billing')
+  await page.goto('https://invoice-ninja-5.preview.emergentagent.com/pro/billing')
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(5000)
   

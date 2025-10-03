@@ -34,7 +34,7 @@ from datetime import datetime, timedelta
 import sys
 
 # Configuration
-BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-ninja-5.preview.emergentagent.com/api"
 HEADERS = {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
