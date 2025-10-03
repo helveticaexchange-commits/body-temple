@@ -5712,16 +5712,28 @@ async function handleRoute(request, { params }) {
               }
             })
             
-            // Page numbers - centered
-            if (config.footer.showPageNumbers) {
+            // Page numbers et version - centered
+            if (config.footer.showPageNumbers || true) { // Toujours afficher version
               footerYPosition -= 6 // Petit espacement avant page numbers
-              const pageNumText = 'Page 1 of 1'
-              page.drawText(pageNumText, {
-                x: centerText(pageNumText, helveticaFont, FOOTER_FONT_SIZE),
+              
+              let footerBottomText = ''
+              if (config.footer.showPageNumbers) {
+                footerBottomText += 'Page 1 of 1'
+              }
+              
+              // Ajouter hash commit en petit gris (PHASE 0 requirement)
+              if (footerBottomText) {
+                footerBottomText += ` • v${commitHash}`
+              } else {
+                footerBottomText = `v${commitHash}`
+              }
+              
+              page.drawText(footerBottomText, {
+                x: centerText(footerBottomText, helveticaFont, FOOTER_FONT_SIZE - 1), // 9pt pour version
                 y: footerYPosition,
-                size: FOOTER_FONT_SIZE,
+                size: FOOTER_FONT_SIZE - 1, // 9pt plus petit pour version
                 font: helveticaFont,
-                color: rgb(textColor.r, textColor.g, textColor.b)
+                color: rgb(0.5, 0.5, 0.5) // Gris pour version (au lieu de textColor)
               })
             }
             
