@@ -5094,6 +5094,18 @@ async function handleRoute(request, { params }) {
             const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica)
             const helveticaBoldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold)
             
+            // Load DejaVu Sans for Unicode support (✓, accents français, etc.)
+            let dejaVuFont = null
+            try {
+              const fs = await import('fs')
+              const dejaVuPath = '/app/public/fonts/DejaVuSans.ttf'
+              const dejaVuBytes = fs.readFileSync(dejaVuPath)
+              dejaVuFont = await pdfDoc.embedFont(dejaVuBytes)
+              console.log('✅ Police Unicode DejaVu Sans chargée pour symboles ✓')
+            } catch (err) {
+              console.log('⚠️ DejaVu Sans non disponible, fallback à Helvetica:', err.message)
+            }
+            
             // Get color values (EXACT same as Live Preview)
             const primaryColor = hexToRgb(config.colors.primary)
             const secondaryColor = hexToRgb(config.colors.secondary)
