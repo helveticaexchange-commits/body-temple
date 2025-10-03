@@ -5078,7 +5078,8 @@ async function handleRoute(request, { params }) {
             console.log('📄 Using EXACT config from Live Preview')
             console.log('🎨 Colors (validated):', config.colors)
             console.log('🔤 Fonts:', config.fonts)
-            console.log('🏢 Business Info:', { name: businessInfo.name, hasLogo: !!businessInfo.logoUrl })
+            console.log('🏢 Business Info:', { name: businessInfo.name, hasLogo: !!businessInfo.logoUrl, logoUrl: businessInfo.logoUrl?.substring(0, 60) })
+            console.log('🔄 Cache status: no-store (force refresh)')
             
             // Helper function to convert hex color to RGB
             function hexToRgb(hex) {
