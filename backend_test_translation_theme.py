@@ -22,7 +22,7 @@ import sys
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
 MARIE_CREDENTIALS = {
     "proCode": "BODY-EG67NV02",
     "password": "body2025"

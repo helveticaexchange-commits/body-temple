@@ -22,7 +22,7 @@ from datetime import datetime, timedelta
 import sys
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
 
 def test_admin_overview_endpoint():
     """Test GET /api/admin/overview for correct stats and data"""

@@ -10,7 +10,7 @@ import time
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 def test_new_room_manager_features():

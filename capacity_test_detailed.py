@@ -9,7 +9,7 @@ import json
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
 HEADERS = {"Content-Type": "application/json"}
 
 def test_capacity_enforcement_detailed():

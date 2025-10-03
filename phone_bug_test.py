@@ -10,7 +10,7 @@ import sys
 from datetime import datetime
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
 
 def log_test(message, status="INFO"):
     timestamp = datetime.now().strftime("%H:%M:%S")

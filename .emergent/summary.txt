@@ -1,86 +1,61 @@
 <analysis>
-The AI engineer's trajectory showcases an iterative development process, primarily focused on the Admin Dashboard's Reservations and Overview modules. Initial work involved systematically fixing critical bugs across Manual Booking, CSV Export, Filters, View/Edit actions, and booking ID inconsistencies. Subsequent phases introduced significant features like a comprehensive Edit Booking form, unified booking IDs, modification history, and a unified Calendar View.
+The trajectory details an intensely iterative and challenging development cycle focused on perfecting a single, critical feature: the PDF invoice generation in the Admin Dashboard's Billing Configuration section. The user, acting as a cofounder, demanded that the generated PDF be a 100% pixel-perfect replica of the Live Invoice Preview.
 
-However, the development was characterized by frequent regressions, particularly with data consistency, API logic mismatches (e.g.,  vs. Sun Sep 28 14:31:52 UTC 2025,  formats), and frontend rendering issues like React hydration errors and empty charts. The engineer diligently addressed each bug, often resorting to data cleanups and incremental fixes. Advanced features like custom SMTP notifications, recurring bookings, auto-status updates (Europe/Zurich timezone), and Gelatine UI styles were successfully implemented. The work culminated in extensive debugging of the Overview section, battling persistent issues with empty analytics charts, particularly the Performance des Thérapeutes chart, due to data aggregation and ID matching problems.
+The initial implementation, which manually constructed a raw PDF string in the backend, was fundamentally flawed and led to numerous visual discrepancies. The AI engineer first attempted to pivot to an HTML-to-PDF conversion strategy using libraries like , but this failed due to environment constraints (missing Chromium). The engineer then settled on the  library to programmatically construct the PDF document from scratch.
+
+This refactoring process was arduous, marked by significant difficulties in cleaning up legacy code within the monolithic  file, resulting in syntax errors and multiple server restarts. After establishing a baseline with , the work proceeded through several feedback loops with the user, who meticulously pointed out issues with layout (header/footer positioning), styling (font unification, colors), and content (missing logo, redundant text). The most recent work involved a complete overhaul of the PDF drawing logic to unify fonts, correctly embed the business logo, add a QR code, simplify the header, and ensure the footer was correctly positioned at the bottom of the page. The engineer has just generated the latest version of the PDF and is awaiting final validation.
 </analysis>
 
 <product_requirements>
-The application is designed as a bilingual luxury spa website with a PWA and an Admin Dashboard, featuring a 5-star Persian aesthetic. Key client functionalities include a 5-step booking flow, online payments, memberships, gift cards, and loyalty programs. The Admin Panel requires robust CRUD operations for Reservations, Services, Subscriptions, Add-ons, Therapists, Gift Cards, and comprehensive Configuration.
+The application is a luxury spa management system. The primary product requirement is to create a professional and reliable invoicing system within the Billing Configuration admin panel.
 
-Recent development prioritized the **Professional Module (Room Rental)**, encompassing:
--   **Authentication**: ProCode + Password login (JWT), secure sessions.
--   **Dashboard**: Real-time credits, upcoming bookings, and a Book a Room button.
--   **Booking System for Professionals**: Self-service booking with validations and anti-abuse rules.
--   **Calendar Views**: Personal day/week views, room filters, iCal/Google Calendar export.
--   **Billing**: Viewing/downloading invoices (PDF, ZIP), full credit history, payment tracking. Admin can configure invoice layout (logo, header, watermark, footer, colors).
--   **Profile Management**: Update photo, bio, contact, secure password change/reset (email-based for users, Admin-initiated reset). ProCode must be read-only.
--   **Dynamic Branding**: Consistent logo, name, slogan, and copyright.
--   **Notifications**: Email confirmations, cancellations, 24-hour reminders; configurable preferences.
--   **Multi-language**: FR/EN support system-wide.
--   **Theme**: Personal dark/light mode toggle.
--   **Admin Management**: View/approve/reject professional applications, manage credentials.
+The core directive is that the generated PDF invoice must be a **100% identical, pixel-perfect copy** of the Live Invoice Preview shown in the UI.
 
-Recent bug fixes and enhancements involved UI readability, phone number synchronization, proper display of notifications, consistent language/theme settings, and crucial Admin Dashboard improvements. These include advanced sorting/filtering in Reservations, dynamic status updates, manual booking, CSV export, custom SMTP email notifications, recurring bookings, and detailed analytics with various charts (revenue, bookings, popular services, therapist performance).
+This requirement breaks down into several key specifications:
+1.  **Dynamic Content:** The PDF must automatically populate with data from the Business Info settings (Name, Slogan, Logo, Address) when the corresponding option is enabled.
+2.  **Visual Fidelity:** All visual elements must match the preview exactly, including colors (especially for table headers), fonts (unified to a single family), font sizes (consistent and hierarchical), and layout (centered elements, proper spacing).
+3.  **Structural Integrity:** The header must display the business name and slogan on two separate, centered lines. The footer must be centered and anchored to the bottom of the page.
+4.  **Completeness:** The business logo and a QR code must be correctly embedded in the final PDF. Redundant information (like Invoice and Date at the top) must be removed to create a clean, professional document suitable for clients.
 </product_requirements>
 
 <key_technical_concepts>
--   Next.js (App Router, Client/Server Components) & React (Hooks)
--   MongoDB (Mongoose/Prisma) for data persistence
--   Tailwind CSS & shadcn/ui for UI design
--   JWT for authentication &  for password hashing
--   Modular API design ()
--    for client-side state persistence (theme, language, read notifications)
--   NodeMailer for custom SMTP email notifications
--   Recharts for dynamic data visualization
--    for timezone-aware date handling (Europe/Zurich)
+- **Backend Framework**: Next.js API Routes, using a single monolithic  file to handle all API logic.
+- **PDF Generation**: Transitioned from a flawed manual PDF string creation to a programmatic approach using the **** library. Attempts to use HTML-to-PDF converters like  failed due to environment limitations.
+- **Frontend Framework**: React with the  directive, utilizing shadcn/ui and Tailwind CSS for components and styling.
+- **Image Handling**: Embedding Base64 encoded logo images directly into the PDF document.
 </key_technical_concepts>
 
 <code_architecture>
+The application follows a standard Next.js structure with a centralized API handler.
 
--   : Central API handler.
-    -   **Summary**: Extensively modified for new endpoints (calendar move, duplicate booking check, auto-status update, email settings, recurring bookings, analytics overview/monthly-comparison). Includes fixes for , data matching (service/therapist IDs), correct revenue aggregation (, , , ), and robust date/time comparisons (Europe/Zurich timezone).
--   : Main Admin Dashboard.
-    -   **Summary**: Heavily refactored to integrate numerous new components (ReservationsTable, UnifiedCalendarView, NotificationCenter, EmailSettingsModule, RecurringBookingsModule, DashboardCharts, etc.), manage dynamic tab visibility, and implement global states for filtering, sorting, and date ranges. Addressed React hydration errors, fixed menu scrollbar, and contains logic for auto-updating booking statuses.
--   : Modal for manual booking.
-    -   **Summary**: Created and then debugged to auto-fill service prices/durations upon selection, and ensure accurate data binding for client details.
--   : Advanced reservations table component.
-    -   **Summary**: Created to manage advanced sorting by multiple columns (Date/Time, Client, Therapist, Status, Price), diverse filtering options (period, status chips, search), pagination, and persistence of these states. Displays dynamically updated booking statuses.
--   : Unified calendar component.
-    -   **Summary**: Created to provide Day/Week/Month views, intelligent grouping by Room/Therapist, drag & drop functionality with validation for collisions and opening hours, and a synchronized legend. It replaced previous partial calendar implementations.
--   : Reusable animated toggle button.
-    -   **Summary**: Created to apply a modern Gelatine animation effect and Body Temple design tokens across various UI elements, including calendar view toggles and main action buttons.
--   : Overview analytics charts component.
-    -   **Summary**: Created for displaying revenue trends, bookings by day, popular services (pie chart), and therapist performance (bar chart) using Recharts. Required fixes for data binding, API  matching, and period alignment.
--   : Admin SMTP configuration module.
-    -   **Summary**: Created to provide an interface for configuring and testing custom SMTP settings, including host, port, username, password, and sender email.
--   : Data purging and test data generation utility.
-    -   **Summary**: Created to facilitate testing by clearing all existing bookings and generating a consistent set of 50 new test reservations with precise details and varied statuses.
+
+
+- ****
+    - **Importance**: This is the single backend entry point for the entire application. It contains the logic for all API endpoints, including the critical PDF generation.
+    - **Summary of Changes**: This file underwent a massive and difficult refactoring. The endpoint  was completely rewritten multiple times. The initial, brittle logic for manually creating a raw PDF string was entirely removed. It was replaced with a sophisticated implementation using the  library to programmatically build the PDF document. This new code draws each element (text, images, shapes) based on the configuration data, aiming to precisely replicate the frontend's Live Invoice Preview. The refactoring process was challenging, involving extensive cleanup of dead code and fixing syntax errors.
+
+- ****
+    - **Importance**: This client-side component contains the user interface for configuring invoices and, crucially, renders the Live Invoice Preview which serves as the visual source of truth for the PDF.
+    - **Summary of Changes**: The AI engineer primarily read this file to understand the exact styling, layout, and logic of the live preview. Minor edits were made to make header and footer input fields  when the Use Business Info toggle is active, improving the user experience by preventing accidental edits.
 </code_architecture>
 
 <pending_tasks>
--   Full Stripe integration (robust production setup).
--   Implement PWA enhancements and user authentication (magic link/passwordless) for clients.
--   Complete email delivery workflow for gift cards.
--   Complete the Apply Form with actual document/photo uploads for professionals.
--   Implement Admin panel to view pending professional applications, approve/reject, and manage credentials.
--   Implement client login/dashboard (client portal).
--   Implement Admin Override (emergency) to generate temporary passwords for professionals.
--   Implement Optional SMS Integration for password resets.
--   Refine Analytics module with advanced KPIs (rang 2), cohorts, and rich UX tooltips.
--   Implement Feature Flags for secure deployment.
+- **User Validation**: The user needs to test the latest generated PDF () to confirm that all recent feedback has been addressed, including font unification, header simplification, correct footer placement, and the successful integration of the logo and QR code.
+- **Analytics Enhancements**: Broader application tasks, mentioned in the initial context but not worked on, include adding heatmaps for room utilization, stacked bar charts for services, and polishing CSV export functions.
 </pending_tasks>
 
 <current_work>
-The AI engineer is currently focused on resolving a critical display issue within the Admin Dashboard's Overview section, specifically the Performance des Thérapeutes chart. The user reported that this chart was not rendering any data, despite other Overview elements becoming functional.
+The engineer has just completed the third major iteration of the PDF generation logic in response to highly specific user feedback aimed at achieving a professional, pixel-perfect invoice. The work focused on fine-tuning the output of the  implementation within the  endpoint in .
 
-**Recent Actions:**
-1.  **Diagnosis (Backend API):** The AI engineer investigated the backend API () responsible for providing therapist statistics. It was discovered that the API was returning  and  for all therapists. The core problem was identified as a mismatch in  formats between the  collection (e.g., therapist-aria) and the  collection (e.g., therapist-175...), preventing accurate data aggregation.
-2.  **Correction (Backend API):** The file  was modified. The API logic for aggregating therapist performance was enhanced to use a more flexible matching strategy, primarily matching therapists by their  (case-insensitive) to correctly link booking data to therapist profiles. This correction also included the calculation of  and  metrics.
-3.  **Verification (Backend):** Subsequent API calls confirmed that  now return actual, correct data for therapists (e.g., Emma Dubois with 15 bookings, CHF 2,440 revenue). Debug logs were added to  to confirm that these corrected data points are successfully being passed to the frontend component.
+The most recent changes were:
+1.  **Font Unification**: Refactored the code to use a single font family and consistent, hierarchical font sizes throughout the document, removing visual clutter.
+2.  **Header Simplification**: Removed redundant Invoice, Invoice Number, and Date lines from the top of the PDF, as they were already present elsewhere.
+3.  **Footer Correction**: Adjusted the y-coordinate calculation for the footer to ensure it is rendered at the absolute bottom of the page (approx. 2-3 cm from the margin) and is properly centered.
+4.  **Logo & QR Code Integration**: Implemented logic to fetch and embed the business logo (as a Base64 image) and a QR code into the document, which were previously missing.
 
-The current state is that the backend API is now supplying accurate therapist performance data. The next step is to verify if this change allows the Performance des Thérapeutes chart to render correctly in the frontend.
+The final action was executing a  command to generate a new PDF () incorporating all these fixes. The server logs confirm the PDF was created successfully, and the next step is to validate this output against the user's stringent requirements.
 </current_work>
 
 <optional_next_step>
-Test the Performance des Thérapeutes chart in the Admin Dashboard's Overview to confirm it now displays data.
+Test the latest generated PDF () with the full Business Info configuration, which includes a logo, to confirm that all of the user's latest feedback points have been resolved perfectly.
 </optional_next_step>

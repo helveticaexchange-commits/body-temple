@@ -8,7 +8,7 @@ import requests
 import json
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
 HEADERS = {"Content-Type": "application/json"}
 
 def investigate_credit_system():

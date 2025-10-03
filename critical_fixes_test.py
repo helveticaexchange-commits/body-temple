@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 import time
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com/api"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com/api"
 HEADERS_FR = {"Accept-Language": "fr", "Content-Type": "application/json"}
 
 def log_test(test_name, status, details=""):

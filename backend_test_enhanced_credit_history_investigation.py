@@ -8,7 +8,7 @@ import requests
 import json
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 # Test credentials

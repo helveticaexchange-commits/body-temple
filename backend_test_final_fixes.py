@@ -11,7 +11,7 @@ import os
 from datetime import datetime, timedelta
 
 # Configuration
-BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://admin-dashboard-254.preview.emergentagent.com')
+BASE_URL = os.getenv('NEXT_PUBLIC_BASE_URL', 'https://invoice-wizard-18.preview.emergentagent.com')
 API_BASE = f"{BASE_URL}/api"
 HEADERS = {"Content-Type": "application/json"}
 

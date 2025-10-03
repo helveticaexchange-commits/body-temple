@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Any
 
 # Configuration
-BASE_URL = "https://admin-dashboard-254.preview.emergentagent.com"
+BASE_URL = "https://invoice-wizard-18.preview.emergentagent.com"
 API_BASE = f"{BASE_URL}/api"
 
 class AnalyticsTherapistsPhaseB:
