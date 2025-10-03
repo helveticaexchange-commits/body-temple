@@ -5464,19 +5464,19 @@ async function handleRoute(request, { params }) {
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
             
-            // Crédits (align center)
+            // Crédits (align right comme Live Preview ligne 909)
             const creditsValueText = '10h'
             const creditsValueWidth = helveticaFont.widthOfTextAtSize(creditsValueText, BODY_SIZE)
             page.drawText(creditsValueText, {
-              x: col2X + (colCreditsWidth - creditsValueWidth) / 2,
+              x: col2X + colCreditsWidth - creditsValueWidth - 8, // ALIGN RIGHT
               y: rowY,
               size: BODY_SIZE,
               font: helveticaFont,
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
             
-            // Prix (align right avec format CHF 400.00)
-            const prixText = 'CHF 400.00'
+            // Prix (align right avec format CHF 400 EXACT comme Live Preview ligne 913)
+            const prixText = 'CHF 400'
             const prixWidth = helveticaFont.widthOfTextAtSize(prixText, BODY_SIZE)
             page.drawText(prixText, {
               x: col3X + colPrixWidth - prixWidth - 8,
@@ -5488,8 +5488,8 @@ async function handleRoute(request, { params }) {
             
             yPosition = yPosition - rowHeight - 16 // Gap après table
             
-            // TOTAL - Aligné à droite sur le même bord que la colonne Prix
-            const totalText = 'TOTAL : CHF 400.00'
+            // TOTAL - Format EXACT Live Preview "CHF 400" (ligne 927)
+            const totalText = 'TOTAL: CHF 400'
             const totalWidth = helveticaBoldFont.widthOfTextAtSize(totalText, TOTAL_SIZE)
             const totalX = col3X + colPrixWidth - totalWidth - 8 // Même alignement que Prix
             
