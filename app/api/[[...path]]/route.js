@@ -5033,10 +5033,13 @@ async function handleRoute(request, { params }) {
         // GENERATE PREVIEW PDF - CONVERT LIVE PREVIEW HTML TO PDF DIRECTLY
         if (route === '/admin/billing-config/preview-pdf' && method === 'POST') {
           try {
-            console.log('🎯 GENERATING PDF - EXACT COPY OF LIVE PREVIEW')
+            console.log('🎯 GENERATING PDF - EXACT COPY OF LIVE PREVIEW - PHASE 1 CORRECTIONS')
             
             // Import pdf-lib for professional PDF generation
             const { PDFDocument, rgb, StandardFonts } = await import('pdf-lib')
+            
+            // Import qrcode for QR code generation
+            const QRCode = await import('qrcode')
             
             // Get the latest saved billing configuration from database (SAME AS LIVE PREVIEW)
             const billingConfigCollection = database.collection('billingConfig')
@@ -5048,9 +5051,20 @@ async function handleRoute(request, { params }) {
             const businessInfo = businessConfig.businessInfo || {}
             
             // Use EXACT SAME configuration as Live Preview
+            // PHASE 1 CORRECTION: Ensure text color defaults to #333333 and validate hex colors
+            const validateHexColor = (color, defaultColor) => {
+              const hexPattern = /^#[0-9A-Fa-f]{6}$/
+              return hexPattern.test(color) ? color : defaultColor
+            }
+            
             const config = {
               header: savedConfig.header || { useBusinessLogo: true, customText: '', showInvoiceNumber: true, showDate: true },
-              colors: savedConfig.colors || { primary: '#046A38', secondary: '#10B981', text: '#333333', background: '#FFFFFF' },
+              colors: {
+                primary: validateHexColor(savedConfig.colors?.primary, '#046A38'),
+                secondary: validateHexColor(savedConfig.colors?.secondary, '#10B981'),
+                text: validateHexColor(savedConfig.colors?.text, '#333333'),
+                background: validateHexColor(savedConfig.colors?.background, '#FFFFFF')
+              },
               fonts: savedConfig.fonts || { size: 12, headerSize: 16, footerSize: 10 },
               footer: savedConfig.footer || { text: '© 2025 Body Temple Luxury Spa', showPageNumbers: true },
               invoice: savedConfig.invoice || { prefix: 'BT', includePaymentStatus: true, includeClientDetails: true },
@@ -5058,7 +5072,7 @@ async function handleRoute(request, { params }) {
             }
             
             console.log('📄 Using EXACT config from Live Preview')
-            console.log('🎨 Colors:', config.colors)
+            console.log('🎨 Colors (validated):', config.colors)
             console.log('🔤 Fonts:', config.fonts)
             console.log('🏢 Business Info:', { name: businessInfo.name, hasLogo: !!businessInfo.logoUrl })
             
@@ -5069,7 +5083,7 @@ async function handleRoute(request, { params }) {
                 r: parseInt(result[1], 16) / 255,
                 g: parseInt(result[2], 16) / 255,
                 b: parseInt(result[3], 16) / 255
-              } : { r: 0, g: 0, b: 0 }
+              } : { r: 0.2, g: 0.2, b: 0.2 } // Fallback to dark gray
             }
             
             // Create PDF Document - IDENTICAL to Live Preview layout
