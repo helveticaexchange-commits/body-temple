@@ -5239,114 +5239,88 @@ async function handleRoute(request, { params }) {
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
             yPosition -= 32 // mb-8
-              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
-            })
             
-            yPosition -= BUSINESS_NAME_SIZE + 4 // Espacement réduit entre nom et slogan
+            // ========================================
+            // INVOICE DETAILS SECTION - Grid 2 colonnes (EXACT COPY OF LIVE PREVIEW lines 858-877)
+            // ========================================
             
-            // Slogan - Plus petit, juste en dessous, centré
-            if (slogan) {
-              page.drawText(slogan, {
-                x: centerText(slogan, helveticaFont, UNIFIED_SIZE),
-                y: yPosition,
-                size: UNIFIED_SIZE,
-                font: helveticaFont,
-                color: rgb(textColor.r, textColor.g, textColor.b)
-              })
-              yPosition -= UNIFIED_SIZE + 8
-            }
+            const leftColX = PAGE_MARGIN_SIDE
+            const rightColX = pageWidth / 2 + 40 // Second column start
+            const detailsStartY = yPosition
             
-            // ❌ SUPPRIMÉ: Invoice Number et Date ici (redondants avec section FACTURE)
-            // ✅ MAIS on garde la même distance verticale pour l'équilibre
-            yPosition -= 40 // Espacement équivalent pour équilibre du design
-            
-            // Header Border Line - full width
-            page.drawLine({
-              start: { x: 50, y: yPosition },
-              end: { x: pageWidth - 50, y: yPosition },
-              thickness: 2,
-              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
-            })
-            
-            yPosition -= 40
-            
-            // INVOICE DETAILS SECTION - Taille unifiée à 12pt
-            // Left column: FACTURE
+            // LEFT COLUMN: FACTURE
             page.drawText('FACTURE', {
-              x: 50,
+              x: leftColX,
               y: yPosition,
-              size: UNIFIED_SIZE + 2, // Légèrement plus gros pour les titres
+              size: SUBTITLE_SIZE, // 14px (headerSize - 2)
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
-            
-            yPosition -= 20
+            yPosition -= SUBTITLE_SIZE + 8 // mb-2
             
             page.drawText(`Numéro: ${invoiceNumber}`, {
-              x: 50,
+              x: leftColX,
               y: yPosition,
-              size: UNIFIED_SIZE, // Taille unifiée
+              size: BODY_SIZE,
               font: helveticaFont,
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
-            
-            yPosition -= 18
+            yPosition -= BODY_SIZE + 4
             
             page.drawText(`Date: ${currentDate}`, {
-              x: 50,
+              x: leftColX,
               y: yPosition,
-              size: UNIFIED_SIZE, // Taille unifiée
+              size: BODY_SIZE,
               font: helveticaFont,
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
             
-            // Right column: Professionnel
+            // RIGHT COLUMN: Professionnel
             if (config.invoice.includeClientDetails) {
-              let rightYPosition = yPosition + 38 // Align with FACTURE title
+              let rightY = detailsStartY
               
               page.drawText('Professionnel', {
-                x: 320,
-                y: rightYPosition,
-                size: UNIFIED_SIZE + 2, // Légèrement plus gros pour les titres
+                x: rightColX,
+                y: rightY,
+                size: SUBTITLE_SIZE,
                 font: helveticaBoldFont,
                 color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
               })
-              
-              rightYPosition -= 20
+              rightY -= SUBTITLE_SIZE + 8
               
               page.drawText('Marie Dubois', {
-                x: 320,
-                y: rightYPosition,
-                size: UNIFIED_SIZE, // Taille unifiée
+                x: rightColX,
+                y: rightY,
+                size: BODY_SIZE,
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
-              
-              rightYPosition -= 18
+              rightY -= BODY_SIZE + 4
               
               page.drawText('Code: BODY-MD78AB12', {
-                x: 320,
-                y: rightYPosition,
-                size: UNIFIED_SIZE, // Taille unifiée
+                x: rightColX,
+                y: rightY,
+                size: BODY_SIZE,
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
-              
-              rightYPosition -= 18
+              rightY -= BODY_SIZE + 4
               
               page.drawText('Email: marie@example.com', {
-                x: 320,
-                y: rightYPosition,
-                size: UNIFIED_SIZE, // Taille unifiée
+                x: rightColX,
+                y: rightY,
+                size: BODY_SIZE,
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
             }
             
-            yPosition -= 60
+            yPosition -= 32 // mb-8 gap after details section
             
-            // ITEMS TABLE - Identical to Live Preview (lines 844-881)
-            // Table Header (same as line 847-866)
+            // ========================================
+            // ITEMS TABLE - EXACT COPY OF LIVE PREVIEW (lines 880-930)
+            // ========================================
+            
             const tableTop = yPosition
             const tableHeight = 25
             
