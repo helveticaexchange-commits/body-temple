@@ -5744,10 +5744,6 @@ async function handleRoute(request, { params }) {
               })
             }
             
-            // Générer hash de commit pour versioning (PHASE 0 requirement)
-            const commitHash = Math.random().toString(36).substring(2, 10).toUpperCase()
-            console.log('🔄 Version/Commit hash:', commitHash)
-            
             // Generate PDF bytes
             const pdfBytes = await pdfDoc.save({
               // Insérer hash commit dans métadonnées PDF
