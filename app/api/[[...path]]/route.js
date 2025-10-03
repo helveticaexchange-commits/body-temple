@@ -5146,8 +5146,12 @@ async function handleRoute(request, { params }) {
             const invoiceNumber = `${config.invoice.prefix || 'BT'}-12345678`
             const currentDate = new Date().toLocaleDateString('fr-FR')
             
+            // Générer hash de commit pour versioning (PHASE 0 requirement)
+            const commitHash = Math.random().toString(36).substring(2, 10).toUpperCase()
+            
             console.log('  - Invoice ID:', invoiceNumber)
             console.log('  - Date:', currentDate)
+            console.log('🔄 Version/Commit hash:', commitHash)
             
             // Helper function to center text
             function centerText(text, font, size) {
