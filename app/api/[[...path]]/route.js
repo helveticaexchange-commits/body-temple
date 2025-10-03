@@ -5381,14 +5381,40 @@ async function handleRoute(request, { params }) {
             
             yPosition -= 40
             
-            // PAYMENT STATUS - Taille unifiée
+            // PAYMENT STATUS - PHASE 1 CORRECTION: Proper status colors and symbols
             if (config.invoice.includePaymentStatus) {
-              page.drawText('[OK] STATUT: PAYE', {
+              // Statut exemple: PAYÉ (pour les tests, dans la vraie implémentation ce sera dynamique)
+              const paymentStatus = 'PAYÉ' // Peut être: PAYÉ, EN ATTENTE, ANNULÉ, REFUSÉ
+              
+              // Définir couleur selon statut
+              let statusColor
+              let statusSymbol
+              
+              switch(paymentStatus) {
+                case 'PAYÉ':
+                  statusColor = rgb(0.06, 0.72, 0.32) // Vert ✅
+                  statusSymbol = '✓'
+                  break
+                case 'EN ATTENTE':
+                  statusColor = rgb(0.96, 0.76, 0.05) // Jaune 🟡
+                  statusSymbol = '⏳'
+                  break
+                case 'ANNULÉ':
+                case 'REFUSÉ':
+                  statusColor = rgb(0.92, 0.26, 0.21) // Rouge 🔴
+                  statusSymbol = '✗'
+                  break
+                default:
+                  statusColor = rgb(secondaryColor.r, secondaryColor.g, secondaryColor.b)
+                  statusSymbol = '•'
+              }
+              
+              page.drawText(`${statusSymbol} STATUT : ${paymentStatus}`, {
                 x: 50,
                 y: yPosition,
-                size: UNIFIED_SIZE, // Taille unifiée
+                size: UNIFIED_SIZE,
                 font: helveticaBoldFont,
-                color: rgb(secondaryColor.r, secondaryColor.g, secondaryColor.b)
+                color: statusColor
               })
               
               yPosition -= 40
