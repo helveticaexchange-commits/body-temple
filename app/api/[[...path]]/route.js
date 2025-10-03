@@ -5053,6 +5053,8 @@ async function handleRoute(request, { params }) {
             const businessConfig = await configCollection.findOne({}) || {}
             const businessInfo = businessConfig.businessInfo || {}
             
+            console.log('🔍 DEBUG Business Config:', JSON.stringify(businessConfig, null, 2).substring(0, 500))
+            
             // Use EXACT SAME configuration as Live Preview
             // PHASE 1 CORRECTION: Ensure text color defaults to #333333 and validate hex colors
             const validateHexColor = (color, defaultColor) => {
