@@ -5560,7 +5560,7 @@ async function handleRoute(request, { params }) {
             
             footerYPosition -= 15 // Espacement après la ligne
             
-            // Footer image if present (same as line 942-948)
+            // Footer image if present
             if (config.footer.imageUrl) {
               try {
                 let footerImage
@@ -5578,35 +5578,36 @@ async function handleRoute(request, { params }) {
                     width: footerImgDims.width,
                     height: footerImgDims.height
                   })
-                  footerYPosition -= footerImgDims.height + 16 // mb-4
+                  footerYPosition -= footerImgDims.height + 10 // Espacement
                 }
               } catch (err) {
                 console.log('Footer image embedding skipped:', err.message)
               }
             }
             
-            // Footer text - centered, multi-line, taille unifiée
+            // Footer text - centered, multi-line avec wrapping correct
             footerLines.forEach((line) => {
               const trimmedLine = line.trim()
               if (trimmedLine) {
                 page.drawText(trimmedLine, {
-                  x: centerText(trimmedLine, helveticaFont, footerLineHeight),
+                  x: centerText(trimmedLine, helveticaFont, FOOTER_FONT_SIZE),
                   y: footerYPosition,
-                  size: footerLineHeight, // Taille unifiée pour footer (10pt)
+                  size: FOOTER_FONT_SIZE,
                   font: helveticaFont,
                   color: rgb(textColor.r, textColor.g, textColor.b)
                 })
-                footerYPosition -= footerLineHeight + 4
+                footerYPosition -= footerLineHeight
               }
             })
             
-            // Page numbers - centered, taille unifiée
+            // Page numbers - centered
             if (config.footer.showPageNumbers) {
+              footerYPosition -= 6 // Petit espacement avant page numbers
               const pageNumText = 'Page 1 of 1'
               page.drawText(pageNumText, {
-                x: centerText(pageNumText, helveticaFont, footerLineHeight),
+                x: centerText(pageNumText, helveticaFont, FOOTER_FONT_SIZE),
                 y: footerYPosition,
-                size: footerLineHeight, // Taille unifiée pour footer (10pt)
+                size: FOOTER_FONT_SIZE,
                 font: helveticaFont,
                 color: rgb(textColor.r, textColor.g, textColor.b)
               })
