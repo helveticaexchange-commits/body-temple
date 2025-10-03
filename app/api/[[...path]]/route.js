@@ -5704,7 +5704,9 @@ async function handleRoute(request, { params }) {
               headers: {
                 'Content-Type': 'application/pdf',
                 'Content-Disposition': `attachment; filename="body-temple-invoice-${Date.now()}.pdf"`,
-                'Cache-Control': 'no-cache'
+                'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+                'Pragma': 'no-cache',
+                'Expires': '0'
               }
             })
             
