@@ -5348,7 +5348,7 @@ async function handleRoute(request, { params }) {
             page.drawText('Description', {
               x: 60,
               y: tableTop - 18,
-              size: UNIFIED_SIZE, // Taille unifiée
+              size: BODY_SIZE, // Taille unifiée
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
@@ -5356,7 +5356,7 @@ async function handleRoute(request, { params }) {
             page.drawText('Crédits', {
               x: 370,
               y: tableTop - 18,
-              size: UNIFIED_SIZE, // Taille unifiée
+              size: BODY_SIZE, // Taille unifiée
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
@@ -5364,7 +5364,7 @@ async function handleRoute(request, { params }) {
             page.drawText('Prix', {
               x: 480,
               y: tableTop - 18,
-              size: UNIFIED_SIZE, // Taille unifiée
+              size: BODY_SIZE, // Taille unifiée
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
@@ -5384,7 +5384,7 @@ async function handleRoute(request, { params }) {
             page.drawText('Pack 10h - Forfait professionnel', {
               x: 60,
               y: yPosition + 7,
-              size: UNIFIED_SIZE, // Taille unifiée
+              size: BODY_SIZE, // Taille unifiée
               font: helveticaFont,
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
@@ -5392,7 +5392,7 @@ async function handleRoute(request, { params }) {
             page.drawText('10h', {
               x: 385,
               y: yPosition + 7,
-              size: UNIFIED_SIZE, // Taille unifiée
+              size: BODY_SIZE, // Taille unifiée
               font: helveticaFont,
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
@@ -5400,7 +5400,7 @@ async function handleRoute(request, { params }) {
             page.drawText('CHF 400', {
               x: 470,
               y: yPosition + 7,
-              size: UNIFIED_SIZE, // Taille unifiée
+              size: BODY_SIZE, // Taille unifiée
               font: helveticaFont,
               color: rgb(textColor.r, textColor.g, textColor.b)
             })
@@ -5411,7 +5411,7 @@ async function handleRoute(request, { params }) {
             page.drawText('TOTAL: CHF 400', {
               x: 390,
               y: yPosition,
-              size: UNIFIED_SIZE + 4, // Légèrement plus gros que le reste
+              size: BODY_SIZE + 4, // Légèrement plus gros que le reste
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
@@ -5452,7 +5452,7 @@ async function handleRoute(request, { params }) {
               page.drawText(statusText, {
                 x: 50,
                 y: yPosition,
-                size: UNIFIED_SIZE,
+                size: BODY_SIZE,
                 font: statusFont,
                 color: statusColor
               })
