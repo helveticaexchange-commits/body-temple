@@ -5343,7 +5343,7 @@ async function handleRoute(request, { params }) {
               borderWidth: 0.5
             })
             
-            // Header text - couleur primaire (PAS blanc, conforme Live Preview)
+            // Header text - BLANC sur fond coloré (conforme Live Preview)
             const headerY = tableTop - 17
             
             page.drawText('Description', {
@@ -5351,7 +5351,7 @@ async function handleRoute(request, { params }) {
               y: headerY,
               size: BODY_SIZE,
               font: helveticaBoldFont,
-              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+              color: rgb(1, 1, 1) // BLANC
             })
             
             // Crédits centré dans sa colonne
@@ -5362,7 +5362,7 @@ async function handleRoute(request, { params }) {
               y: headerY,
               size: BODY_SIZE,
               font: helveticaBoldFont,
-              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+              color: rgb(1, 1, 1) // BLANC
             })
             
             // Prix aligné à droite dans sa colonne
@@ -5373,7 +5373,7 @@ async function handleRoute(request, { params }) {
               y: headerY,
               size: BODY_SIZE,
               font: helveticaBoldFont,
-              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+              color: rgb(1, 1, 1) // BLANC
             })
             
             // Séparateurs verticaux header - 0.5pt
