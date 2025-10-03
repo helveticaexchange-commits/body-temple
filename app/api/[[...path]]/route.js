@@ -5393,43 +5393,46 @@ async function handleRoute(request, { params }) {
             
             yPosition -= 40
             
-            // PAYMENT STATUS - PHASE 1 CORRECTION: Proper status colors and symbols
+            // PAYMENT STATUS - PHASE 1 FINAL: Symbole ✓ réel avec police Unicode
             if (config.invoice.includePaymentStatus) {
               // Statut exemple: PAYÉ (pour les tests, dans la vraie implémentation ce sera dynamique)
               const paymentStatus = 'PAYÉ' // Peut être: PAYÉ, EN ATTENTE, ANNULÉ, REFUSÉ
               
               // Définir couleur selon statut
-              // Note: Helvetica ne supporte pas les caractères Unicode spéciaux (✓, ⏳, ✗)
-              // On utilise des caractères ASCII compatibles
               let statusColor
-              let statusPrefix
+              let statusText
               
               switch(paymentStatus) {
                 case 'PAYÉ':
                   statusColor = rgb(0.06, 0.72, 0.32) // Vert ✅
-                  statusPrefix = '[OK]' // Compatible ASCII
+                  statusText = '✓ STATUT : PAYÉ'
                   break
                 case 'EN ATTENTE':
                   statusColor = rgb(0.96, 0.76, 0.05) // Jaune 🟡
-                  statusPrefix = '[...]'
+                  statusText = '⏳ STATUT : EN ATTENTE'
                   break
                 case 'ANNULÉ':
                 case 'REFUSÉ':
                   statusColor = rgb(0.92, 0.26, 0.21) // Rouge 🔴
-                  statusPrefix = '[X]'
+                  statusText = '✗ STATUT : ' + paymentStatus.toUpperCase()
                   break
                 default:
                   statusColor = rgb(secondaryColor.r, secondaryColor.g, secondaryColor.b)
-                  statusPrefix = '[-]'
+                  statusText = '• STATUT : ' + paymentStatus.toUpperCase()
               }
               
-              page.drawText(`${statusPrefix} STATUT : ${paymentStatus}`, {
+              // Utiliser DejaVu Sans pour les symboles Unicode, sinon fallback Helvetica
+              const statusFont = dejaVuFont || helveticaBoldFont
+              
+              page.drawText(statusText, {
                 x: 50,
                 y: yPosition,
                 size: UNIFIED_SIZE,
-                font: helveticaBoldFont,
+                font: statusFont,
                 color: statusColor
               })
+              
+              console.log(`✅ Statut "${statusText}" affiché avec police ${dejaVuFont ? 'DejaVu Sans' : 'Helvetica'}`)
               
               yPosition -= 40
             }
