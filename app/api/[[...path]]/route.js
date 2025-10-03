@@ -5420,40 +5420,62 @@ async function handleRoute(request, { params }) {
               yPosition -= 40
             }
             
-            // QR CODE - Si activé dans la configuration
+            // QR CODE - PHASE 1 CORRECTION: Real QR Code implementation
             if (config.invoice.includeQRCode) {
               try {
-                // Générer un QR code avec les informations de la facture
-                // Pour simplifier, on crée un QR code basique avec l'URL de l'entreprise ou les infos
+                // Générer les données du QR code avec informations de la facture
                 const qrData = `Invoice: ${invoiceNumber}\nDate: ${currentDate}\nTotal: CHF 400\n${businessInfo.name || 'Body Temple'}`
                 
-                // Note: pdf-lib ne supporte pas la génération de QR code directement
-                // On laisse un espace et un texte indicatif pour maintenant
-                // Dans une vraie implémentation, on utiliserait une bibliothèque comme 'qrcode' pour générer l'image
+                // Générer le QR code en tant qu'image base64
+                const qrCodeDataUrl = await QRCode.default.toDataURL(qrData, {
+                  errorCorrectionLevel: 'M',
+                  type: 'image/png',
+                  width: 100,
+                  margin: 1,
+                  color: {
+                    dark: '#000000',
+                    light: '#FFFFFF'
+                  }
+                })
+                
+                // Extraire les données base64
+                const qrBase64 = qrCodeDataUrl.split(',')[1]
+                
+                // Embarquer l'image QR code dans le PDF
+                const qrImage = await pdfDoc.embedPng(qrBase64)
+                const qrDims = qrImage.scale(0.8) // Taille du QR code
+                
+                // Positionner le QR code en bas à droite
+                page.drawImage(qrImage, {
+                  x: pageWidth - qrDims.width - 50, // 50pt de marge à droite
+                  y: yPosition - qrDims.height,
+                  width: qrDims.width,
+                  height: qrDims.height
+                })
+                
+                console.log('✅ QR Code généré et intégré avec succès')
+              } catch (err) {
+                console.log('⚠️ QR Code generation error:', err.message)
+                // Fallback: texte simple si échec
                 page.drawText('[ QR Code ]', {
                   x: 480,
                   y: yPosition,
-                  size: UNIFIED_SIZE - 2, // Légèrement plus petit
+                  size: UNIFIED_SIZE - 2,
                   font: helveticaFont,
                   color: rgb(textColor.r, textColor.g, textColor.b)
                 })
-                
-                console.log('✅ QR Code placeholder added (requires qrcode library for full implementation)')
-              } catch (err) {
-                console.log('⚠️ QR Code generation skipped:', err.message)
               }
             }
             
-            // FOOTER SECTION - Collé en bas de page (2-3 cm = 56-85 points)
-            // Position: 2.5 cm du bas = ~70 points
-            const FOOTER_BOTTOM_MARGIN = 60 // 2.1 cm du bas de page
+            // FOOTER SECTION - PHASE 1 CORRECTION: Footer collé en bas (2 cm = ~56-60pt)
+            const FOOTER_BOTTOM_MARGIN = 56 // 2 cm du bas de page (exactement)
             
             // Calculate total footer height first to position correctly
             const footerText = config.footer.text || ''
             const footerLines = footerText.split('\n').filter(line => line.trim())
             
             // Calcul de la hauteur totale du footer
-            const footerLineHeight = UNIFIED_SIZE - 2 // Taille footer unifiée (10pt)
+            const footerLineHeight = UNIFIED_SIZE - 2 // Taille footer (10pt)
             const totalFooterHeight = footerLines.length * (footerLineHeight + 4) + 
                                      (config.footer.showPageNumbers ? footerLineHeight + 8 : 0) + 
                                      20 // border + padding
