@@ -5503,7 +5503,10 @@ async function handleRoute(request, { params }) {
             
             yPosition -= TOTAL_SIZE + 24 // mb-8
             
-            // PAYMENT STATUS - PHASE 1 FINAL: Symbole ✓ réel avec police Unicode
+            // PAYMENT STATUS et QR CODE - ALIGNEMENT HORIZONTAL (même ligne de base)
+            const statusQrY = yPosition - 20 // Position de base commune
+            
+            // PAYMENT STATUS - Aligné verticalement avec QR code (côté gauche)
             if (config.invoice.includePaymentStatus) {
               // Statut exemple: PAYÉ (pour les tests, dans la vraie implémentation ce sera dynamique)
               const paymentStatus = 'PAYÉ' // Peut être: PAYÉ, EN ATTENTE, ANNULÉ, REFUSÉ
@@ -5514,40 +5517,38 @@ async function handleRoute(request, { params }) {
               
               switch(paymentStatus) {
                 case 'PAYÉ':
-                  statusColor = rgb(0.06, 0.72, 0.32) // Vert ✅
-                  statusText = '✓ STATUT : PAYÉ'
+                  statusColor = rgb(0.06, 0.72, 0.32) // Vert ✅ (EXACT Live Preview ligne 934)
+                  statusText = '✓ STATUT: PAYÉ'
                   break
                 case 'EN ATTENTE':
                   statusColor = rgb(0.96, 0.76, 0.05) // Jaune 🟡
-                  statusText = '⏳ STATUT : EN ATTENTE'
+                  statusText = '⏳ STATUT: EN ATTENTE'
                   break
                 case 'ANNULÉ':
                 case 'REFUSÉ':
                   statusColor = rgb(0.92, 0.26, 0.21) // Rouge 🔴
-                  statusText = '✗ STATUT : ' + paymentStatus.toUpperCase()
+                  statusText = '✗ STATUT: ' + paymentStatus.toUpperCase()
                   break
                 default:
                   statusColor = rgb(secondaryColor.r, secondaryColor.g, secondaryColor.b)
-                  statusText = '• STATUT : ' + paymentStatus.toUpperCase()
+                  statusText = '• STATUT: ' + paymentStatus.toUpperCase()
               }
               
               // Utiliser DejaVu Sans pour les symboles Unicode, sinon fallback Helvetica
               const statusFont = dejaVuFont || helveticaBoldFont
               
               page.drawText(statusText, {
-                x: 50,
-                y: yPosition,
+                x: 60, // Côté gauche avec marge
+                y: statusQrY,
                 size: BODY_SIZE,
                 font: statusFont,
                 color: statusColor
               })
               
               console.log(`✅ Statut "${statusText}" affiché avec police ${dejaVuFont ? 'DejaVu Sans' : 'Helvetica'}`)
-              
-              yPosition -= 40
             }
             
-            // QR CODE - PHASE 1 FINAL: Real QR Code with structured JSON data
+            // QR CODE - Positionné en bas-droite, aligné verticalement avec status
             if (config.invoice.includeQRCode) {
               try {
                 // Créer le payload JSON structuré complet pour le QR Code
@@ -5591,10 +5592,10 @@ async function handleRoute(request, { params }) {
                 const qrImage = await pdfDoc.embedPng(qrBase64)
                 const qrDims = qrImage.scale(0.6) // Scale approprié pour PDF
                 
-                // Positionner le QR code en bas à droite avec marges correctes
+                // Positionner le QR code en bas à droite, aligné avec status
                 page.drawImage(qrImage, {
-                  x: pageWidth - qrDims.width - 50, // 50pt de marge à droite
-                  y: yPosition - qrDims.height - 20, // Espacé du contenu
+                  x: pageWidth - qrDims.width - 60, // 60pt de marge à droite
+                  y: statusQrY - qrDims.height + 10, // Aligné avec status (ajusté pour centrer)
                   width: qrDims.width,
                   height: qrDims.height
                 })
@@ -5606,6 +5607,8 @@ async function handleRoute(request, { params }) {
                 console.error(err)
               }
             }
+            
+            yPosition = statusQrY - 80 // Espace après statut + QR
             
             // FOOTER SECTION - Ancré à 56pt du bas (2 cm exactement)
             const FOOTER_BOTTOM_MARGIN = 56 // 56pt = 2 cm du bas de page
