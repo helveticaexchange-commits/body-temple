@@ -5202,40 +5202,37 @@ async function handleRoute(request, { params }) {
               }
             }
             
-            // 2. BUSINESS NAME + SLOGAN (2 lignes séparées)
-            // Live Preview: config.header.customText contient "Name – Slogan"
+            // 2. HEADER TEXT - UNE SEULE LIGNE COMME LIVE PREVIEW
+            // Live Preview: config.header.customText affiché directement (ligne 843)
             const headerText = config.header.customText || businessInfo.name || 'Body Temple'
             
-            // Séparer nom et slogan sur "–" ou "-"
-            let businessName = headerText
-            let slogan = ''
+            console.log('📝 Header text:', headerText)
             
-            if (headerText.includes(' – ')) {
-              const parts = headerText.split(' – ')
-              businessName = parts[0].trim()
-              slogan = parts.slice(1).join(' – ').trim()
-            } else if (headerText.includes(' - ')) {
-              const parts = headerText.split(' - ')
-              businessName = parts[0].trim()
-              slogan = parts.slice(1).join(' - ').trim()
-            }
-            
-            console.log('📝 Header:', { businessName, slogan })
-            
-            // Business Name (H1) - font-bold, headerSize (16px), primary color, centré
-            page.drawText(businessName, {
-              x: centerText(businessName, helveticaBoldFont, HEADER_SIZE),
+            // Header Text (H1) - font-bold, headerSize (16px), primary color, centré (EXACT comme ligne 837-844)
+            page.drawText(headerText, {
+              x: centerText(headerText, helveticaBoldFont, HEADER_SIZE),
               y: yPosition,
               size: HEADER_SIZE,
               font: helveticaBoldFont,
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
-            yPosition -= HEADER_SIZE + 8 // mb-2 = 8pt spacing exact
+            yPosition -= HEADER_SIZE + 16 // mb-4 spacing
             
-            // Slogan (H2) - plus petit, centré, 8pt sous le nom
-            if (slogan) {
-              page.drawText(slogan, {
-                x: centerText(slogan, helveticaFont, BODY_SIZE),
+            // PHASE 1 CORRECTION: SHOW INVOICE & DATE IN HEADER COMME LIVE PREVIEW (lignes 845-854)
+            if (config.header.showInvoiceNumber) {
+              page.drawText(`Invoice: ${invoiceNumber}`, {
+                x: centerText(`Invoice: ${invoiceNumber}`, helveticaFont, BODY_SIZE),
+                y: yPosition,
+                size: BODY_SIZE,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              yPosition -= BODY_SIZE + 4
+            }
+            
+            if (config.header.showDate) {
+              page.drawText(`Date: ${currentDate}`, {
+                x: centerText(`Date: ${currentDate}`, helveticaFont, BODY_SIZE),
                 y: yPosition,
                 size: BODY_SIZE,
                 font: helveticaFont,
@@ -5243,9 +5240,6 @@ async function handleRoute(request, { params }) {
               })
               yPosition -= BODY_SIZE + 8
             }
-            
-            // ❌ SUPPRIMÉ: Invoice Number et Date ici (redondants avec section FACTURE)
-            // Ils sont affichés uniquement dans la section FACTURE comme le Live Preview
             
             // 3. BORDER BOTTOM (border-b-2) sous le header
             yPosition -= 12 // pb-4
