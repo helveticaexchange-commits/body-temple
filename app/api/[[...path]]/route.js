@@ -5376,18 +5376,18 @@ async function handleRoute(request, { params }) {
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
             
-            // Séparateurs verticaux header
+            // Séparateurs verticaux header - 0.5pt
             page.drawLine({
               start: { x: col2X, y: tableTop },
               end: { x: col2X, y: tableTop - headerHeight },
               thickness: 0.5,
-              color: rgb(0.7, 0.7, 0.7)
+              color: rgb(0.5, 0.5, 0.5)
             })
             page.drawLine({
               start: { x: col3X, y: tableTop },
               end: { x: col3X, y: tableTop - headerHeight },
               thickness: 0.5,
-              color: rgb(0.7, 0.7, 0.7)
+              color: rgb(0.5, 0.5, 0.5)
             })
             
             yPosition = tableTop - headerHeight
@@ -5395,28 +5395,28 @@ async function handleRoute(request, { params }) {
             // DATA ROW
             const rowHeight = 30
             
-            // Row rectangle
+            // Row rectangle avec bordures visibles
             page.drawRectangle({
               x: tableLeft,
               y: yPosition - rowHeight,
               width: tableWidth,
               height: rowHeight,
-              borderColor: rgb(0.7, 0.7, 0.7),
+              borderColor: rgb(0.5, 0.5, 0.5), // Gris foncé pour visibilité
               borderWidth: 0.5
             })
             
-            // Séparateurs verticaux row
+            // Séparateurs verticaux row - 0.5pt
             page.drawLine({
               start: { x: col2X, y: yPosition },
               end: { x: col2X, y: yPosition - rowHeight },
               thickness: 0.5,
-              color: rgb(0.7, 0.7, 0.7)
+              color: rgb(0.5, 0.5, 0.5)
             })
             page.drawLine({
               start: { x: col3X, y: yPosition },
               end: { x: col3X, y: yPosition - rowHeight },
               thickness: 0.5,
-              color: rgb(0.7, 0.7, 0.7)
+              color: rgb(0.5, 0.5, 0.5)
             })
             
             const rowY = yPosition - 20
