@@ -5121,12 +5121,22 @@ async function handleRoute(request, { params }) {
             const secondaryColor = hexToRgb(config.colors.secondary)
             const textColor = hexToRgb(config.colors.text)
             
+            // MARGES PAGE : 36pt partout
+            const PAGE_MARGIN_TOP = 36
+            const PAGE_MARGIN_SIDE = 36
+            const PAGE_MARGIN_BOTTOM = 36
+            
             const pageWidth = 595
             const pageHeight = 842
-            let yPosition = pageHeight - 50 // Start from top with margin
+            let yPosition = pageHeight - PAGE_MARGIN_TOP // Start from top with margin
             
-            // Determine what to display in header
-            const headerText = config.header.customText || (config.header.useBusinessLogo ? businessInfo.name : 'Body Temple')
+            // Sizes from Live Preview
+            const BODY_SIZE = config.fonts.size // 12px
+            const HEADER_SIZE = config.fonts.headerSize // 16px
+            const FOOTER_SIZE = config.fonts.footerSize // 10px
+            const SUBTITLE_SIZE = HEADER_SIZE - 2 // 14px for "FACTURE" / "Professionnel"
+            const TOTAL_SIZE = HEADER_SIZE + 2 // 18px for TOTAL
+            
             const invoiceNumber = `${config.invoice.prefix || 'BT'}-12345678`
             const currentDate = new Date().toLocaleDateString('fr-FR')
             
@@ -5136,21 +5146,17 @@ async function handleRoute(request, { params }) {
               return (pageWidth - textWidth) / 2
             }
             
-            // HEADER SECTION - Professional & Unified Design
-            // POLICE UNIQUE: Helvetica pour tout le document
-            // TAILLES UNIFIÉES: Business Name (18pt), Slogan (12pt), Reste (12pt)
+            // ========================================
+            // HEADER SECTION - EXACT COPY OF LIVE PREVIEW
+            // ========================================
             
-            const UNIFIED_SIZE = 12 // Taille unifiée pour tout le document
-            const BUSINESS_NAME_SIZE = 18 // Business Name plus gros pour visibilité
-            
-            // 1. Logo centré en haut
+            // 1. LOGO - Centré, au-dessus du Business Name (h-16 = 64px, scale to ~140-160px width)
             const logoUrl = config.header.useBusinessLogo ? businessInfo.logoUrl : config.header.logoUrl
             if (logoUrl) {
               try {
-                console.log('🖼️ Attempting to embed logo:', logoUrl?.substring(0, 50))
+                console.log('🖼️ Embedding logo:', logoUrl?.substring(0, 50))
                 let logoImage
                 
-                // Handle base64 data URLs
                 if (logoUrl.startsWith('data:image/png')) {
                   const base64Data = logoUrl.split(',')[1]
                   logoImage = await pdfDoc.embedPng(base64Data)
@@ -5158,46 +5164,81 @@ async function handleRoute(request, { params }) {
                   const base64Data = logoUrl.split(',')[1]
                   logoImage = await pdfDoc.embedJpg(base64Data)
                 } else if (logoUrl.toLowerCase().match(/\.(png)$/)) {
-                  // External PNG URL - fetch and embed
                   const response = await fetch(logoUrl)
                   const arrayBuffer = await response.arrayBuffer()
                   logoImage = await pdfDoc.embedPng(arrayBuffer)
                 } else if (logoUrl.toLowerCase().match(/\.(jpg|jpeg)$/)) {
-                  // External JPG URL - fetch and embed
                   const response = await fetch(logoUrl)
                   const arrayBuffer = await response.arrayBuffer()
                   logoImage = await pdfDoc.embedJpg(arrayBuffer)
                 }
                 
                 if (logoImage) {
-                  const logoScale = 64 / logoImage.height // Scale to 64px height (h-16)
+                  // Scale to 64px height (h-16), preserving aspect ratio
+                  const targetHeight = 64
+                  const logoScale = targetHeight / logoImage.height
                   const logoDims = logoImage.scale(logoScale)
+                  
                   page.drawImage(logoImage, {
-                    x: (pageWidth - logoDims.width) / 2, // Centré
+                    x: (pageWidth - logoDims.width) / 2,
                     y: yPosition - logoDims.height,
                     width: logoDims.width,
                     height: logoDims.height
                   })
-                  yPosition -= logoDims.height + 16 // mb-4
-                  console.log('✅ Logo embedded successfully')
+                  yPosition -= logoDims.height + 16 // mb-4 = 16pt
+                  console.log(`✅ Logo embedded: ${logoDims.width.toFixed(0)}x${logoDims.height.toFixed(0)}pt`)
                 }
               } catch (err) {
                 console.log('⚠️ Logo embedding failed:', err.message)
               }
             }
             
-            // 2. Business Name + Slogan (2 lignes, centré, espacement réduit)
-            // Format: "BODY TEMPLE MASSAGE & SPA – Votre slogan ici"
-            const headerParts = headerText.split('–').map(s => s.trim())
-            const businessName = headerParts[0] || headerText
-            const slogan = headerParts[1] || ''
-            
-            // Business Name - Plus gros, bien visible, centré
-            page.drawText(businessName, {
-              x: centerText(businessName, helveticaBoldFont, BUSINESS_NAME_SIZE),
+            // 2. BUSINESS NAME (H1) - font-bold, headerSize (16px), primary color, centré
+            const headerText = config.header.customText || businessInfo.name || 'Body Temple'
+            page.drawText(headerText, {
+              x: centerText(headerText, helveticaBoldFont, HEADER_SIZE),
               y: yPosition,
-              size: BUSINESS_NAME_SIZE,
+              size: HEADER_SIZE,
               font: helveticaBoldFont,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            yPosition -= HEADER_SIZE + 8 // mb-2 = 8pt spacing exact
+            
+            // 3. INVOICE NUMBER (si activé)
+            if (config.header.showInvoiceNumber) {
+              const invText = `Invoice: ${invoiceNumber}`
+              page.drawText(invText, {
+                x: centerText(invText, helveticaFont, BODY_SIZE),
+                y: yPosition,
+                size: BODY_SIZE,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              yPosition -= BODY_SIZE + 4
+            }
+            
+            // 4. DATE (si activé)
+            if (config.header.showDate) {
+              const dateText = `Date: ${currentDate}`
+              page.drawText(dateText, {
+                x: centerText(dateText, helveticaFont, BODY_SIZE),
+                y: yPosition,
+                size: BODY_SIZE,
+                font: helveticaFont,
+                color: rgb(textColor.r, textColor.g, textColor.b)
+              })
+              yPosition -= BODY_SIZE + 4
+            }
+            
+            // 5. BORDER BOTTOM (border-b-2) sous le header
+            yPosition -= 12 // pb-4
+            page.drawLine({
+              start: { x: PAGE_MARGIN_SIDE, y: yPosition },
+              end: { x: pageWidth - PAGE_MARGIN_SIDE, y: yPosition },
+              thickness: 2,
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
+            })
+            yPosition -= 32 // mb-8
               color: rgb(primaryColor.r, primaryColor.g, primaryColor.b)
             })
             
