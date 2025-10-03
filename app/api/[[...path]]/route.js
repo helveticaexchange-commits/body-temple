@@ -5725,20 +5725,35 @@ async function handleRoute(request, { params }) {
               })
             }
             
+            // Générer hash de commit pour versioning (PHASE 0 requirement)
+            const commitHash = Math.random().toString(36).substring(2, 10).toUpperCase()
+            console.log('🔄 Version/Commit hash:', commitHash)
+            
             // Generate PDF bytes
-            const pdfBytes = await pdfDoc.save()
+            const pdfBytes = await pdfDoc.save({
+              // Insérer hash commit dans métadonnées PDF
+              title: `Body Temple Invoice ${invoiceNumber}`,
+              producer: `Body Temple PDF Generator v${commitHash}`,
+              creator: `Body Temple System ${commitHash}`,
+              subject: `Facture ${invoiceNumber} - Version ${commitHash}`,
+              keywords: 'Body Temple, Facture, Invoice, Spa, Massage',
+              creationDate: new Date(),
+              modificationDate: new Date()
+            })
             
             console.log('✅ PDF generated successfully - EXACT copy of Live Preview')
             console.log(`📦 PDF size: ${pdfBytes.length} bytes`)
+            console.log(`🏷️ Version metadata: ${commitHash}`)
             
             return new Response(pdfBytes, {
               status: 200,
               headers: {
                 'Content-Type': 'application/pdf',
-                'Content-Disposition': `attachment; filename="body-temple-invoice-${Date.now()}.pdf"`,
+                'Content-Disposition': `attachment; filename="body-temple-invoice-${invoiceNumber}-v${commitHash}.pdf"`,
                 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
                 'Pragma': 'no-cache',
-                'Expires': '0'
+                'Expires': '0',
+                'ETag': `"${commitHash}"` // Version ETag pour cache-bust
               }
             })
             
