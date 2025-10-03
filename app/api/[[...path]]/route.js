@@ -5422,18 +5422,37 @@ async function handleRoute(request, { params }) {
               yPosition -= 40
             }
             
-            // QR CODE - PHASE 1 CORRECTION: Real QR Code implementation
+            // QR CODE - PHASE 1 FINAL: Real QR Code with structured JSON data
             if (config.invoice.includeQRCode) {
               try {
-                // Générer les données du QR code avec informations de la facture
-                const qrData = `Invoice: ${invoiceNumber}\nDate: ${currentDate}\nTotal: CHF 400\n${businessInfo.name || 'Body Temple'}`
+                // Créer le payload JSON structuré complet pour le QR Code
+                const dueDate = new Date()
+                dueDate.setDate(dueDate.getDate() + 7) // 7 jours après émission
                 
-                // Générer le QR code en tant qu'image base64
+                const qrPayload = {
+                  t: "invoice",
+                  id: invoiceNumber,
+                  dt: new Date().toISOString().split('T')[0], // Format YYYY-MM-DD
+                  due: dueDate.toISOString().split('T')[0],
+                  amt: "400.00",
+                  ccy: "CHF",
+                  status: "PAYE",
+                  biz: businessInfo.name || "Body Temple Massage & Spa",
+                  cust: "Marie Dubois",
+                  url: `https://app.bodytemple.ch/invoices/${invoiceNumber}`
+                }
+                
+                // Encoder en JSON compact
+                const qrData = JSON.stringify(qrPayload)
+                
+                console.log('📱 QR Code Data:', qrData)
+                
+                // Générer le QR code avec spécifications professionnelles
                 const qrCodeDataUrl = await QRCode.default.toDataURL(qrData, {
-                  errorCorrectionLevel: 'M',
+                  errorCorrectionLevel: 'M', // Medium correction (15%)
                   type: 'image/png',
-                  width: 100,
-                  margin: 1,
+                  width: 144, // 144px (128-160 recommandé, ~40mm à 96dpi)
+                  margin: 4, // Quiet zone ≥ 4 modules
                   color: {
                     dark: '#000000',
                     light: '#FFFFFF'
@@ -5445,27 +5464,21 @@ async function handleRoute(request, { params }) {
                 
                 // Embarquer l'image QR code dans le PDF
                 const qrImage = await pdfDoc.embedPng(qrBase64)
-                const qrDims = qrImage.scale(0.8) // Taille du QR code
+                const qrDims = qrImage.scale(0.6) // Scale approprié pour PDF
                 
-                // Positionner le QR code en bas à droite
+                // Positionner le QR code en bas à droite avec marges correctes
                 page.drawImage(qrImage, {
                   x: pageWidth - qrDims.width - 50, // 50pt de marge à droite
-                  y: yPosition - qrDims.height,
+                  y: yPosition - qrDims.height - 20, // Espacé du contenu
                   width: qrDims.width,
                   height: qrDims.height
                 })
                 
-                console.log('✅ QR Code généré et intégré avec succès')
+                console.log('✅ QR Code généré avec JSON structuré et intégré avec succès')
+                console.log('📊 QR dimensions:', qrDims.width, 'x', qrDims.height, 'pt')
               } catch (err) {
                 console.log('⚠️ QR Code generation error:', err.message)
-                // Fallback: texte simple si échec
-                page.drawText('[ QR Code ]', {
-                  x: 480,
-                  y: yPosition,
-                  size: UNIFIED_SIZE - 2,
-                  font: helveticaFont,
-                  color: rgb(textColor.r, textColor.g, textColor.b)
-                })
+                console.error(err)
               }
             }
             
