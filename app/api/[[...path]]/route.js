@@ -5377,26 +5377,26 @@ async function handleRoute(request, { params }) {
               borderWidth: 0.5
             })
             
-            // Header text - BLANC sur fond coloré (conforme Live Preview)
-            const headerY = tableTop - 17
+            // Header text - COULEUR PRIMAIRE COMME LIVE PREVIEW (ligne 886, 892, 898)
+            // PHASE 1 CORRECTION: texte VERT/PRIMARY, pas blanc
             
             page.drawText('Description', {
               x: col1X + 8,
               y: headerY,
               size: BODY_SIZE,
               font: helveticaBoldFont,
-              color: rgb(1, 1, 1) // BLANC
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b) // COULEUR PRIMAIRE VERT
             })
             
-            // Crédits centré dans sa colonne
+            // Crédits aligné à droite dans sa colonne (CORRECTION: text-right comme ligne 891)
             const creditsText = 'Crédits'
             const creditsWidth = helveticaBoldFont.widthOfTextAtSize(creditsText, BODY_SIZE)
             page.drawText(creditsText, {
-              x: col2X + (colCreditsWidth - creditsWidth) / 2,
+              x: col2X + colCreditsWidth - creditsWidth - 8, // ALIGN RIGHT
               y: headerY,
               size: BODY_SIZE,
               font: helveticaBoldFont,
-              color: rgb(1, 1, 1) // BLANC
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b) // COULEUR PRIMAIRE VERT
             })
             
             // Prix aligné à droite dans sa colonne
@@ -5407,7 +5407,7 @@ async function handleRoute(request, { params }) {
               y: headerY,
               size: BODY_SIZE,
               font: helveticaBoldFont,
-              color: rgb(1, 1, 1) // BLANC
+              color: rgb(primaryColor.r, primaryColor.g, primaryColor.b) // COULEUR PRIMAIRE VERT
             })
             
             // Séparateurs verticaux header - 0.5pt
